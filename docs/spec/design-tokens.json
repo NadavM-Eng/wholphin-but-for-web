@@ -1229,6 +1229,10 @@
     "DarkCyan": "#21556E",
     "DarkPurple": "#261370",
     "GoldenYellow": "#DAB440",
+    "adminOk": "#9BE3AE",
+    "adminWarn": "#FFE08A",
+    "adminTile": { "streams": "#2B5F8A", "plays": "#5B3A9E", "attention": "#8F2B36", "tasks": "#5E5C24", "grey": "#48415B" },
+    "adminApp": { "a1": "#338CED", "a2": "#E76624", "a3": "#00A888", "a4": "#D28E05" },
     "discover": {
       "blue": "#2563EB",
       "purple": "#9333EA",

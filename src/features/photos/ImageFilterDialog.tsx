@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Slider, captureOpener, focusFromScript, restoreFocus } from '../../ui'
+import { Button, Slider, captureOpener, focusFromScript, restoreFocus, useCloseOnBack } from '../../ui'
 import { DEFAULT_FILTER, FILTER_SLIDERS, type ImageFilter } from './slideshowModel'
 import styles from './ImageFilterDialog.module.css'
 
@@ -26,6 +26,8 @@ export function ImageFilterDialog({ filter, showSaveAlbum, onChange, onSave, onS
   useEffect(() => {
     close.current = onClose
   })
+  // the phone's Back closes the panel instead of leaving the slideshow / page
+  useCloseOnBack(true, () => close.current())
 
   // Focus moves to the first slider once, when the panel opens (the caller re-renders with a new onClose on every
   // slider change), and back to the opener when it closes if that is still there (as ViewOptionsPanel does).

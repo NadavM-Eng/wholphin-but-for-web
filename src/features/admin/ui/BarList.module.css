@@ -1,0 +1,42 @@
+/* Ranked bars: name, an 8px bar on the track, the number at the end; 36px rows. */
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  composes: secondary from './AdminType.module.css';
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 3.5em;
+  gap: 16px;
+  align-items: center;
+  min-height: 36px;
+}
+
+.name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.track {
+  position: relative;
+  block-size: 8px;
+  border-radius: 4px;
+  background: var(--admin-track);
+}
+
+.fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: 4px;
+  background: var(--c-tertiary);
+}
+
+.value {
+  text-align: end;
+}

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createHoverIntent, HOVER_INTENT_MS } from './hoverIntent'
+import { createHoverIntent, HOVER_INTENT_MS, isFocusReturn } from './hoverIntent'
 
 describe('hover intent', () => {
   beforeEach(() => {
@@ -62,5 +62,36 @@ describe('hover intent', () => {
     h.over(null, fire)
     vi.advanceTimersByTime(HOVER_INTENT_MS * 2)
     expect(fire).not.toHaveBeenCalled()
+  })
+})
+
+describe('isFocusReturn', () => {
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  it('is true only for focus coming back to the element that lost it to nothing, with no key or pointer press since', () => {
+    document.body.innerHTML = '<button id="a">a</button><button id="b">b</button>'
+    const a = document.getElementById('a')!
+    const b = document.getElementById('b')!
+    const seen: boolean[] = []
+    const record = (e: FocusEvent) => seen.push(isFocusReturn(e))
+    document.addEventListener('focusin', record)
+    a.focus() // a first focus
+    // the window or tab goes to the background and comes back (browsers blur and re-focus the focused element),
+    // or a script blurs and re-focuses it
+    a.blur()
+    a.focus()
+    b.focus() // a move from one element to another
+    b.blur()
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    b.focus() // a key pressed in between: the user's own move
+    b.blur()
+    window.dispatchEvent(new Event('pointerdown'))
+    b.focus() // a press in between
+    b.blur()
+    a.focus() // another element than the one that lost focus
+    document.removeEventListener('focusin', record)
+    expect(seen).toEqual([false, true, false, false, false, false])
   })
 })

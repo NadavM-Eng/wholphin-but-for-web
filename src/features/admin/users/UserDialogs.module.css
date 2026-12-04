@@ -1,0 +1,96 @@
+/* The Users dialogs (board P-AddUser): 480px wide, title with a close button, labelled fields, the primary action filled at the end. */
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  inline-size: 520px;
+  max-inline-size: 100%;
+  padding: 20px 24px 24px;
+  color: var(--c-on-surface);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  composes: heading from '../ui/AdminType.module.css';
+  margin: 0;
+}
+
+.close {
+  inline-size: 36px;
+  block-size: 36px;
+  margin-inline-end: -8px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-on-surface-variant);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+}
+
+.close:hover,
+.close:focus-visible {
+  background: color-mix(in srgb, var(--c-on-surface) 10%, transparent);
+  color: var(--c-on-surface);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  composes: label from '../ui/AdminType.module.css';
+}
+
+.help {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.error {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+  color: var(--c-error);
+}
+
+.switchRow {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-block-size: 50vh;
+  overflow-y: auto;
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 12px;
+}

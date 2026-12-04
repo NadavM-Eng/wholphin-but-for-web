@@ -1,0 +1,63 @@
+// The Overview's "Media volumes" panel: one line per disk the server reports (name · free space, bar, percent; the error colour from 90% full), four of them, then "+N more volumes".
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { nav } from '../../../app/nav'
+import { useStorage } from '../api/queries'
+import { diskUsages } from '../api/useAttention'
+import { AdminButton } from '../ui/AdminButton'
+import { BlockEmpty, BlockError, BlockLoading } from './BlockStates'
+import styles from './Overview.module.css'
+import { subjectLink } from './overviewModel'
+import { Panel } from '../ui/Panel'
+import dash from './Dash.module.css'
+import { STORAGE_ID } from './sectionIds'
+import { VolumeItem } from './VolumeItem'
+
+/** Volumes shown before "+N more volumes" (design D). */
+export const VOLUME_ROWS = 4
+
+export function VolumesSection() {
+  const { t } = useTranslation()
+  const query = useStorage()
+  const disks = useMemo(() => diskUsages(query.data), [query.data])
+  // volumes are managed under Server (paths and storage): the link shows once that subject is built
+  const manage = subjectLink('server', nav.admin.server())
+  const [all, setAll] = useState(false)
+  const hidden = disks.length - VOLUME_ROWS
+  return (
+    <Panel
+      id={STORAGE_ID}
+      name="volumes"
+      span={6}
+      title={t('web_admin_overview_storage')}
+      end={
+        manage ? (
+          <AdminButton kind="text" to={manage} className={dash.headLink}>
+            {t('web_admin_overview_storage_manage')}
+          </AdminButton>
+        ) : undefined
+      }
+    >
+      {query.isError && !query.data ? (
+        <BlockError onRetry={() => void query.refetch()} />
+      ) : query.isPending ? (
+        <BlockLoading />
+      ) : disks.length === 0 ? (
+        <BlockEmpty text={t('web_admin_overview_storage_empty')} />
+      ) : (
+        <>
+          <ul className={styles.list}>
+            {(all ? disks : disks.slice(0, VOLUME_ROWS)).map((d) => (
+              <VolumeItem key={d.path} disk={d} />
+            ))}
+          </ul>
+          {hidden > 0 && (
+            <button type="button" className={dash.moreLink} aria-expanded={all} onClick={() => setAll((a) => !a)} data-focusable data-admin-more="volumes">
+              {all ? t('web_admin_overview_fewer') : t('web_admin_overview_more_volumes', { count: hidden })}
+            </button>
+          )}
+        </>
+      )}
+    </Panel>
+  )
+}

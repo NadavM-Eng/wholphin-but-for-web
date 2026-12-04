@@ -1,0 +1,107 @@
+/* The Server page (board P-Server): disks with their bar and contents, API keys in a monospace face, the CSS and folder dialogs. */
+.muted {
+  color: var(--c-on-surface-variant);
+}
+
+.full {
+  color: var(--c-error);
+  font-weight: 500;
+}
+
+.disks {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.disk {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.diskHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.diskName {
+  composes: primary from '../ui/AdminType.module.css';
+}
+
+.key {
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  font-size: 15px;
+  color: var(--c-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+.headAction {
+  min-height: 32px;
+  margin-block: -4px;
+  margin-inline-end: -12px;
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  inline-size: 600px;
+  max-inline-size: 100%;
+  padding: 20px 24px 24px;
+  color: var(--c-on-surface);
+}
+
+.dialogTitle {
+  composes: heading from '../ui/AdminType.module.css';
+  margin: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  composes: label from '../ui/AdminType.module.css';
+}
+
+.help {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.textarea {
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--c-surface-variant);
+  border-radius: 4px;
+  background: var(--c-surface);
+  color: var(--c-on-surface);
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  font-size: 14px;
+  line-height: 20px;
+  resize: vertical;
+  outline: none;
+}
+
+.textarea:focus-visible {
+  border-color: var(--c-border);
+  box-shadow: 0 0 0 1px var(--c-border);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Wholphin Web",
+  "short_name": "Wholphin",
+  "description": "A Jellyfin client for the web, ported from the Wholphin Android TV app.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#15121C",
+  "theme_color": "#15121C",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

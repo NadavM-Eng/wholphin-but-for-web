@@ -1,0 +1,20 @@
+# Second throwaway Jellyfin ("admin" instance) for the admin panel work: port 8098, its own container, config and cache,
+# the default instance's media mounted read-only. Never touches a real Jellyfin on 8096, nor the default instance on 8097.
+# Provision with: node tools/testserver/setup.mjs --instance admin. See tools/testserver/README.md.
+name: wholphin-web-test-admin
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:10.11.11
+    pull_policy: never
+    container_name: wholphin-web-test-jellyfin-admin
+    restart: unless-stopped
+    ports:
+      - "8098:8096"
+    environment:
+      - TZ=UTC
+    volumes:
+      - ./data/admin/config:/config
+      - ./data/admin/cache:/cache
+      - ./data/media:/media:ro
+    # CPU cap so this server (scans, trickplay, transcodes) never starves the development machine.
+    cpus: 2

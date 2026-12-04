@@ -52,6 +52,9 @@ dev/caddy-trial/
 # local-only launchers: never committed
 dev/local/
 
+# Windows-native hosting (tools/windows/): releases, pointers, run state, logs, its configuration
+dev/native/
+
 # local-only progress page: never committed
 /progress.html
 

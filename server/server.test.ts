@@ -84,6 +84,9 @@ beforeAll(async () => {
   writeFileSync(join(dist, 'assets', 'app-abc123.js'), 'console.log(1)')
   writeFileSync(join(dist, 'config.json'), '{"serverName":"Fallback","seerrProxyPath":"/old"}')
   writeFileSync(join(dist, '.secret'), 'x')
+  writeFileSync(join(dist, 'manifest.webmanifest'), '{"name":"Wholphin Web"}')
+  mkdirSync(join(dist, 'icons'))
+  writeFileSync(join(dist, 'icons', 'icon-192.png'), 'png')
 
   const cfg = loadConfig({
     DIST_DIR: dist,
@@ -126,6 +129,16 @@ describe('static + config', () => {
     expect((await fetch(`${base}/nope.png`)).status).toBe(404)
     expect((await fetch(`${base}/.secret`)).status).toBe(404)
     expect(await (await fetch(`${base}/%2e%2e/%2e%2e/etc/passwd`)).text()).toContain('<title>spa</title>')
+  })
+  it('serves the web app manifest and its icons with their types and the security headers', async () => {
+    const m = await fetch(`${base}/manifest.webmanifest`)
+    expect(m.status).toBe(200)
+    expect(m.headers.get('content-type')).toContain('application/manifest+json')
+    expect(m.headers.get('content-security-policy')).toContain("manifest-src 'self'")
+    const i = await fetch(`${base}/icons/icon-192.png`)
+    expect(i.status).toBe(200)
+    expect(i.headers.get('content-type')).toBe('image/png')
+    expect(i.headers.get('x-content-type-options')).toBe('nosniff')
   })
   it('answers conditional requests and health', async () => {
     const first = await fetch(`${base}/`)

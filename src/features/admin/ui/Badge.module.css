@@ -1,0 +1,37 @@
+/* Badge: the .bdg look of the admin mockup, mapped onto theme tokens. */
+.badge {
+  composes: t-labelMedium from global;
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding-inline: 8px;
+  border-radius: 6px;
+  font-weight: 500;
+  background: var(--c-inverse-on-surface);
+  color: var(--c-on-surface-variant);
+  white-space: nowrap;
+}
+
+.neutral {
+  background: var(--c-inverse-on-surface);
+}
+
+.ok {
+  background: color-mix(in srgb, var(--fx-admin-ok) 18%, var(--c-surface));
+  color: var(--fx-admin-ok);
+}
+
+.warn {
+  background: color-mix(in srgb, var(--fx-admin-warn) 18%, var(--c-surface));
+  color: var(--fx-admin-warn);
+}
+
+.err {
+  background: var(--c-error-container);
+  color: var(--c-on-error-container);
+}
+
+.pri {
+  background: var(--c-on-secondary);
+  color: var(--c-on-primary-container);
+}

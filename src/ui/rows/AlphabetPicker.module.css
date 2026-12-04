@@ -69,3 +69,32 @@
     color: var(--c-border);
   }
 }
+
+/*
+ * Touch: the column is the finger's (AlphabetPicker.tsx: sliding along it picks letters; no page scroll starts on
+ * it), and its touch strip is 8dp wider at the start, taken from the 8-16dp gap every grid leaves before it (the
+ * negative margin keeps the layout where it was).
+ */
+@media (pointer: coarse) {
+  .picker {
+    /* above the grid: the edge of a card next to the column can reach into the gap */
+    position: relative;
+    z-index: 1;
+    margin-inline-start: -8px;
+    padding-inline-start: 10px;
+    touch-action: none;
+  }
+
+  /* the strip belongs to the letters (a press on bare padding is moved by the browser to the nearest link: the
+     card beside the column), and the 1.1dp gaps too */
+  .letter {
+    position: relative;
+  }
+
+  .letter::before {
+    content: '';
+    position: absolute;
+    inset-block: -0.55px;
+    inset-inline: -10px -2px;
+  }
+}

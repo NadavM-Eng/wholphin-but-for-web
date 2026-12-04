@@ -1,0 +1,21 @@
+/* Pager: .pager of the admin mockup. */
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.size,
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.muted {
+  composes: t-bodyMedium from global;
+  color: var(--c-on-surface-variant);
+}

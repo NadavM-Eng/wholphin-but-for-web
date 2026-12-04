@@ -1,0 +1,434 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-24T15:20:00Z"
+  },
+  "title": "Wholphin Web admin panel mockup",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1600,
+      "h": 1700,
+      "title": "Overview (first screen)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Server.dc.html": {
+      "x": 0,
+      "y": 2120,
+      "w": 1600,
+      "h": 2700,
+      "title": "Server",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "DialogShutdown.dc.html": {
+      "x": 1680,
+      "y": 2120,
+      "w": 720,
+      "h": 600,
+      "title": "Dialog: shut down",
+      "is_interactive": true
+    },
+    "Users.dc.html": {
+      "x": 0,
+      "y": 5240,
+      "w": 1600,
+      "h": 900,
+      "title": "Users",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "User.dc.html": {
+      "x": 1680,
+      "y": 5240,
+      "w": 1600,
+      "h": 2600,
+      "title": "One user",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "DialogAddUser.dc.html": {
+      "x": 3360,
+      "y": 5240,
+      "w": 720,
+      "h": 640,
+      "title": "Dialog: add user",
+      "is_interactive": true
+    },
+    "Libraries.dc.html": {
+      "x": 0,
+      "y": 8260,
+      "w": 1600,
+      "h": 950,
+      "title": "Libraries",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Library.dc.html": {
+      "x": 1680,
+      "y": 8260,
+      "w": 1600,
+      "h": 2600,
+      "title": "One library",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LibraryDefaults.dc.html": {
+      "x": 3360,
+      "y": 8260,
+      "w": 1600,
+      "h": 950,
+      "title": "Defaults for all libraries",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "DialogAddLibrary.dc.html": {
+      "x": 5040,
+      "y": 8260,
+      "w": 720,
+      "h": 900,
+      "title": "Dialog: add library",
+      "is_interactive": true
+    },
+    "Playback.dc.html": {
+      "x": 0,
+      "y": 11280,
+      "w": 1600,
+      "h": 1700,
+      "title": "Playback",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Transcoding.dc.html": {
+      "x": 1680,
+      "y": 11280,
+      "w": 1600,
+      "h": 2700,
+      "title": "Transcoding",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Devices.dc.html": {
+      "x": 0,
+      "y": 14400,
+      "w": 1600,
+      "h": 1500,
+      "title": "Devices",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Activity.dc.html": {
+      "x": 1680,
+      "y": 14400,
+      "w": 1600,
+      "h": 1250,
+      "title": "Activity",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "DialogCleanDevices.dc.html": {
+      "x": 3360,
+      "y": 14400,
+      "w": 720,
+      "h": 640,
+      "title": "Dialog: clean up old devices",
+      "is_interactive": true
+    },
+    "Plugins.dc.html": {
+      "x": 0,
+      "y": 16320,
+      "w": 1600,
+      "h": 1250,
+      "title": "Plugins: installed",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PluginsCatalog.dc.html": {
+      "x": 1680,
+      "y": 16320,
+      "w": 1600,
+      "h": 1250,
+      "title": "Plugins: catalog",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PluginsRepositories.dc.html": {
+      "x": 3360,
+      "y": 16320,
+      "w": 1600,
+      "h": 700,
+      "title": "Plugins: repositories",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "DialogAddRepository.dc.html": {
+      "x": 5040,
+      "y": 16320,
+      "w": 720,
+      "h": 620,
+      "title": "Dialog: add repository",
+      "is_interactive": true
+    },
+    "Plugin.dc.html": {
+      "x": 5840,
+      "y": 16320,
+      "w": 1600,
+      "h": 1000,
+      "title": "One installed plugin",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PluginInstall.dc.html": {
+      "x": 7520,
+      "y": 16320,
+      "w": 1600,
+      "h": 900,
+      "title": "A plugin from the catalog",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PluginSettings.dc.html": {
+      "x": 9200,
+      "y": 16320,
+      "w": 1600,
+      "h": 900,
+      "title": "Plugin settings: the plugin's own page",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PluginSettingsSimple.dc.html": {
+      "x": 10880,
+      "y": 16320,
+      "w": 1600,
+      "h": 800,
+      "title": "Plugin settings: simple editor",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Tasks.dc.html": {
+      "x": 0,
+      "y": 17990,
+      "w": 1600,
+      "h": 1750,
+      "title": "Scheduled tasks",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Task.dc.html": {
+      "x": 1680,
+      "y": 17990,
+      "w": 1600,
+      "h": 1100,
+      "title": "One task",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Backups.dc.html": {
+      "x": 3360,
+      "y": 17990,
+      "w": 1600,
+      "h": 1000,
+      "title": "Backups",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Logs.dc.html": {
+      "x": 5040,
+      "y": 17990,
+      "w": 1600,
+      "h": 1500,
+      "title": "Logs",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LogViewer.dc.html": {
+      "x": 6720,
+      "y": 17990,
+      "w": 1600,
+      "h": 1150,
+      "title": "Log viewer",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LiveTv.dc.html": {
+      "x": 0,
+      "y": 20160,
+      "w": 1600,
+      "h": 2600,
+      "title": "Live TV",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Network.dc.html": {
+      "x": 1680,
+      "y": 20160,
+      "w": 1600,
+      "h": 2000,
+      "title": "Network",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "DialogNetworkReview.dc.html": {
+      "x": 3360,
+      "y": 20160,
+      "w": 720,
+      "h": 760,
+      "title": "Dialog: review network changes",
+      "is_interactive": true
+    },
+    "PhoneOverview.dc.html": {
+      "x": 0,
+      "y": 23180,
+      "w": 390,
+      "h": 2900,
+      "title": "Overview on a phone",
+      "is_interactive": true
+    },
+    "PhoneUser.dc.html": {
+      "x": 470,
+      "y": 23180,
+      "w": 390,
+      "h": 5600,
+      "title": "A user on a phone",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Server.dc.html",
+    "DialogShutdown.dc.html",
+    "Users.dc.html",
+    "User.dc.html",
+    "DialogAddUser.dc.html",
+    "Libraries.dc.html",
+    "Library.dc.html",
+    "LibraryDefaults.dc.html",
+    "DialogAddLibrary.dc.html",
+    "Playback.dc.html",
+    "Transcoding.dc.html",
+    "Devices.dc.html",
+    "Activity.dc.html",
+    "DialogCleanDevices.dc.html",
+    "Plugins.dc.html",
+    "PluginsCatalog.dc.html",
+    "PluginsRepositories.dc.html",
+    "DialogAddRepository.dc.html",
+    "Plugin.dc.html",
+    "PluginInstall.dc.html",
+    "PluginSettings.dc.html",
+    "PluginSettingsSimple.dc.html",
+    "Tasks.dc.html",
+    "Task.dc.html",
+    "Backups.dc.html",
+    "Logs.dc.html",
+    "LogViewer.dc.html",
+    "LiveTv.dc.html",
+    "Network.dc.html",
+    "DialogNetworkReview.dc.html",
+    "PhoneOverview.dc.html",
+    "PhoneUser.dc.html"
+  ],
+  "notes": {
+    "t-start": {
+      "x": 0,
+      "y": -300,
+      "text": "Start",
+      "kind": "title1",
+      "maxW": 1600,
+      "w": 240
+    },
+    "t-server": {
+      "x": 0,
+      "y": 1820,
+      "text": "Server",
+      "kind": "title1",
+      "maxW": 2400,
+      "w": 240
+    },
+    "t-users": {
+      "x": 0,
+      "y": 4940,
+      "text": "Users",
+      "kind": "title1",
+      "maxW": 4080,
+      "w": 240
+    },
+    "t-libraries": {
+      "x": 0,
+      "y": 7960,
+      "text": "Libraries",
+      "kind": "title1",
+      "maxW": 5760,
+      "w": 240
+    },
+    "t-playback": {
+      "x": 0,
+      "y": 10980,
+      "text": "Playback",
+      "kind": "title1",
+      "maxW": 3280,
+      "w": 240
+    },
+    "t-devices": {
+      "x": 0,
+      "y": 14100,
+      "text": "Devices and activity",
+      "kind": "title1",
+      "maxW": 4080,
+      "w": 240
+    },
+    "t-plugins": {
+      "x": 0,
+      "y": 16020,
+      "text": "Plugins",
+      "kind": "title1",
+      "maxW": 12480,
+      "w": 240
+    },
+    "t-maintenance": {
+      "x": 0,
+      "y": 17690,
+      "text": "Maintenance",
+      "kind": "title1",
+      "maxW": 8320,
+      "w": 240
+    },
+    "t-livetv": {
+      "x": 0,
+      "y": 19860,
+      "text": "Live TV and network",
+      "kind": "title1",
+      "maxW": 4080,
+      "w": 240
+    },
+    "t-phone": {
+      "x": 0,
+      "y": 22880,
+      "text": "On a phone",
+      "kind": "title1",
+      "maxW": 1600,
+      "w": 240
+    }
+  },
+  "designSystems": [],
+  "attachments": {},
+  "noteOrder": [
+    "t-start",
+    "t-server",
+    "t-users",
+    "t-libraries",
+    "t-playback",
+    "t-devices",
+    "t-plugins",
+    "t-maintenance",
+    "t-livetv",
+    "t-phone"
+  ]
+}

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { captureOpener, focusFromScript, restoreFocus } from '../../ui'
+import { captureOpener, focusFromScript, restoreFocus, useCloseOnBack } from '../../ui'
 import { ChoicePreference } from '../settings/ChoicePreference'
 import { ClickPreference } from '../settings/ClickPreference'
 import { SliderPreference } from '../settings/SliderPreference'
@@ -33,6 +33,8 @@ export function ViewOptionsPanel({ value, defaults, onChange, onClose }: ViewOpt
   useEffect(() => {
     close.current = onClose
   })
+  // the phone's Back closes the panel instead of leaving the slideshow / page
+  useCloseOnBack(true, () => close.current())
 
   // Focus moves into the panel once, when it opens, and goes back to the opener (the toolbar button) when it
   // closes (src/ui/lib/inputModality, as the kit's Dialog does).

@@ -24,17 +24,20 @@ export function expectedSegments(episode) {
   return l.map(([n, s], i) => ({ type: type[n], start: s, end: l[i + 1]?.[1] ?? CLIP_SECONDS })).filter((x) => x.type);
 }
 
-function probeChapters(file) {
+function probeChapters(file, container = CONTAINER) {
   return new Promise((resolve) => {
-    const p = spawn('docker', ['exec', CONTAINER, '/usr/lib/jellyfin-ffmpeg/ffprobe', '-v', 'error', '-show_chapters', '-of', 'json', file], { stdio: ['ignore', 'pipe', 'ignore'] });
+    const p = spawn('docker', ['exec', container, '/usr/lib/jellyfin-ffmpeg/ffprobe', '-v', 'error', '-show_chapters', '-of', 'json', file], { stdio: ['ignore', 'pipe', 'ignore'] });
     let out = '';
     p.stdout.on('data', (d) => (out += d));
     p.on('close', () => { try { resolve((JSON.parse(out).chapters ?? []).map((c) => c.tags?.title)); } catch { resolve([]); } });
   });
 }
 
-/** Adds the chapters to every season 1 episode file that lacks them. Returns the number of files rewritten. */
-export async function ensureChapters(log = console.log) {
+/**
+ * Adds the chapters to every season 1 episode file that lacks them. Returns the number of files rewritten.
+ * `container` probes through another instance; `readOnly` (an instance whose /media is mounted read-only) only reports.
+ */
+export async function ensureChapters(log = console.log, { container = CONTAINER, readOnly = false } = {}) {
   const dir = path.join(MEDIA, SEGMENT_SERIES);
   if (!(await exists(dir))) { log('segments: Orbital Drift season 1 is not generated yet, skipping chapters'); return 0; }
   let changed = 0;
@@ -43,8 +46,9 @@ export async function ensureChapters(log = console.log) {
     if (!ep) continue;
     const layout = layoutFor(ep);
     const rel = `${SEGMENT_SERIES}/${f}`;
-    const have = await probeChapters(`/media/${rel}`);
+    const have = await probeChapters(`/media/${rel}`, container);
     if (have.length === layout.length && have.every((t, i) => t === layout[i][0])) continue;
+    if (readOnly) { log(`segments: ${f} has no chapters; run gen-media.mjs segments for the default instance first`); continue; }
     const meta = ';FFMETADATA1\n' + layout.map(([title, s], i) => `[CHAPTER]\nTIMEBASE=1/1000\nSTART=${s * 1000}\nEND=${(layout[i + 1]?.[1] ?? CLIP_SECONDS) * 1000}\ntitle=${title}\n`).join('');
     await mkdir(path.join(GEN, 'meta'), { recursive: true });
     await mkdir(path.join(GEN, 'tmp'), { recursive: true });

@@ -7,6 +7,8 @@
 //   node tools/testserver/setup.mjs verify        read-only checks as the `tester` user
 //   node tools/testserver/setup.mjs guide [--force]   write a new Live TV guide when the server's copy is running out
 //
+// Every mode takes `--instance admin` (or TESTSRV_INSTANCE=admin) for the second server on port 8098 (instances.mjs);
+// without it, the default server on port 8097.
 // Credentials are generated once and stored in .env.local (TESTSRV_*); they are never printed.
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -15,15 +17,20 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ensureChapters, expectedSegments } from './segments.mjs';
-import { buildGuideXml, GUIDE_CONTAINER_PATH } from './guide.mjs';
-import { CONTAINER } from './lib.mjs';
+import { buildGuideXml } from './guide.mjs';
+import { selectInstance } from './instances.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const COMPOSE = path.join(REPO, 'dev/testserver/docker-compose.yml');
-const DATA = path.join(REPO, 'dev/testserver/data');
+const { instance: INSTANCE, args: ARGS } = selectInstance();
+const COMPOSE = INSTANCE.compose;
+const CONTAINER = INSTANCE.container;
+/** this instance's config and cache (dev/testserver/data for the default one) */
+const DATA = INSTANCE.data;
+/** media and avatars, shared by every instance (read-only for all but the default one) */
+const MEDIA = INSTANCE.media;
 const ENV_FILE = path.join(REPO, '.env.local');
-const URL_BASE = 'http://localhost:8097';
-const log = (...a) => console.log('[testserver]', ...a);
+const URL_BASE = INSTANCE.url;
+const log = (...a) => console.log(INSTANCE.name === 'default' ? '[testserver]' : `[testserver:${INSTANCE.name}]`, ...a);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ------------------------------------------------------------------ .env.local
@@ -47,10 +54,12 @@ const strongPassword = () => randomBytes(18).toString('base64url');
 function ensureEnv() {
   const env = readEnv();
   const defaults = {
-    TESTSRV_URL: URL_BASE, TESTSRV_ADMIN_USER: 'admin', TESTSRV_USER: 'tester', TESTSRV_USER2: 'Casey Rivera',
+    [INSTANCE.envUrl]: URL_BASE, TESTSRV_ADMIN_USER: 'admin', TESTSRV_USER: 'tester', TESTSRV_USER2: 'Casey Rivera',
   };
   for (const [k, v] of Object.entries(defaults)) if (!env[k]) { setEnv(k, v); env[k] = v; }
   for (const k of ['TESTSRV_ADMIN_PASSWORD', 'TESTSRV_PASSWORD', 'TESTSRV_PASSWORD2']) if (!env[k]) { const v = strongPassword(); setEnv(k, v); env[k] = v; }
+  // each server makes its own API key; the rest of this script reads it as API_KEY
+  env.API_KEY = env[INSTANCE.envApiKey];
   return env;
 }
 
@@ -107,12 +116,13 @@ async function login(name, password) {
 
 async function ensureApiKey(env, adminToken) {
   const valid = async (k) => { try { await api('GET', '/System/Info', { token: k }); return true; } catch { return false; } };
-  if (env.TESTSRV_API_KEY && await valid(env.TESTSRV_API_KEY)) return;
+  if (env.API_KEY && await valid(env.API_KEY)) return;
   const list = await api('GET', '/Auth/Keys', { token: adminToken });
   let key = list.Items.find((k) => k.AppName === 'wholphin-web-tests');
   if (!key) { await api('POST', '/Auth/Keys', { token: adminToken, query: { app: 'wholphin-web-tests' } }); key = (await api('GET', '/Auth/Keys', { token: adminToken })).Items.find((k) => k.AppName === 'wholphin-web-tests'); }
-  setEnv('TESTSRV_API_KEY', key.AccessToken);
-  env.TESTSRV_API_KEY = key.AccessToken;
+  setEnv(INSTANCE.envApiKey, key.AccessToken);
+  env.API_KEY = key.AccessToken;
+  env[INSTANCE.envApiKey] = key.AccessToken;
   log('api key stored in .env.local');
 }
 
@@ -135,7 +145,7 @@ async function ensureUsers(env, adminToken) {
     const full = await api('GET', `/Users/${u.Id}`, { token: adminToken });
     const policy = { ...full.Policy, MaxParentalRating: pg13?.Value ?? 7, BlockUnratedItems: ['Movie', 'Series'], EnableContentDeletion: false };
     await api('POST', `/Users/${u.Id}/Policy`, { token: adminToken, body: policy });
-    const avatar = path.join(DATA, 'avatars/casey.jpg');
+    const avatar = path.join(INSTANCE.avatars, 'casey.jpg');
     if (existsSync(avatar)) await api('POST', `/Users/${u.Id}/Images/Primary`, { token: adminToken, text: { type: 'image/jpeg', data: readFileSync(avatar).toString('base64') } });
     else log('avatar image missing; run gen-media.mjs extras first');
   }
@@ -189,17 +199,22 @@ async function ensureLiveTv(env, adminToken) {
   const lines = ['#EXTM3U'];
   names.forEach(([n, name, grp], i) => {
     const m = movies.Items.find((x) => x.Name.includes(sources[i]));
-    if (m) lines.push(`#EXTINF:-1 tvg-id="${n}" tvg-name="${name}" tvg-chno="${n}" group-title="${grp}",${name}`, `http://127.0.0.1:8096/Videos/${m.Id}/stream?static=true&api_key=${env.TESTSRV_API_KEY}`);
+    if (m) lines.push(`#EXTINF:-1 tvg-id="${n}" tvg-name="${name}" tvg-chno="${n}" group-title="${grp}",${name}`, `http://127.0.0.1:8096/Videos/${m.Id}/stream?static=true&api_key=${env.API_KEY}`);
   });
-  writeFileSync(path.join(DATA, 'media/LiveTV/channels.m3u'), lines.join(String.fromCharCode(10)) + String.fromCharCode(10));
+  // the M3U carries this server's own API key, so each instance has its own copy (INSTANCE.m3u)
+  const m3uFile = INSTANCE.hostPath(INSTANCE.m3u);
+  mkdirSync(path.dirname(m3uFile), { recursive: true });
+  writeFileSync(m3uFile, lines.join(String.fromCharCode(10)) + String.fromCharCode(10));
+  const guideFile = INSTANCE.hostPath(INSTANCE.guide);
+  if (!existsSync(guideFile)) writeFileSync(guideFile, buildGuideXml());
   const cfg = await api('GET', '/System/Configuration/livetv', { token: adminToken });
-  if (!cfg.TunerHosts?.some((t) => t.Url === '/media/LiveTV/channels.m3u')) {
+  if (!cfg.TunerHosts?.some((t) => t.Url === INSTANCE.m3u)) {
     log('adding Live TV M3U tuner');
-    await api('POST', '/LiveTv/TunerHosts', { token: adminToken, body: { Type: 'm3u', Url: '/media/LiveTV/channels.m3u', FriendlyName: 'Test M3U', ImportFavoritesOnly: false, AllowHWTranscoding: false, AllowStreamSharing: true, FallbackMaxStreamingBitrate: 30000000, EnableStreamLooping: true, IgnoreDts: true, TunerCount: 0 } });
+    await api('POST', '/LiveTv/TunerHosts', { token: adminToken, body: { Type: 'm3u', Url: INSTANCE.m3u, FriendlyName: 'Test M3U', ImportFavoritesOnly: false, AllowHWTranscoding: false, AllowStreamSharing: true, FallbackMaxStreamingBitrate: 30000000, EnableStreamLooping: true, IgnoreDts: true, TunerCount: 0 } });
   }
-  if (!cfg.ListingProviders?.some((l) => l.Path === '/media/LiveTV/guide.xml')) {
+  if (!cfg.ListingProviders?.some((l) => l.Path === INSTANCE.guide)) {
     log('adding Live TV XMLTV guide');
-    await api('POST', '/LiveTv/ListingProviders', { token: adminToken, query: { validateListings: 'false', validateLogin: 'false' }, body: { Type: 'xmltv', Path: '/media/LiveTV/guide.xml', EnableAllTuners: true, EnabledTuners: [], NewsCategories: ['News'], KidsCategories: ['Kids'], MovieCategories: ['Movies'], SportsCategories: [], ChannelMappings: [] } });
+    await api('POST', '/LiveTv/ListingProviders', { token: adminToken, query: { validateListings: 'false', validateLogin: 'false' }, body: { Type: 'xmltv', Path: INSTANCE.guide, EnableAllTuners: true, EnabledTuners: [], NewsCategories: ['News'], KidsCategories: ['Kids'], MovieCategories: ['Movies'], SportsCategories: [], ChannelMappings: [] } });
   }
   const ch = await api('GET', '/LiveTv/Channels', { token: adminToken });
   if (ch.TotalRecordCount === 0) {
@@ -225,7 +240,7 @@ async function renewGuide(adminToken, force = false) {
   try {
     const file = path.join(tmp, 'guide.xml');
     writeFileSync(file, buildGuideXml());
-    if (docker(['cp', file, `${CONTAINER}:${GUIDE_CONTAINER_PATH}`], { stdio: 'ignore' }).status !== 0) throw new Error('docker cp of the guide failed');
+    if (docker(['cp', file, `${CONTAINER}:${INSTANCE.guide}`], { stdio: 'ignore' }).status !== 0) throw new Error('docker cp of the guide failed');
   } finally { rmSync(tmp, { recursive: true, force: true }); }
   const tasks = await api('GET', '/ScheduledTasks', { token: adminToken });
   const g = tasks.find((t) => t.Key === 'RefreshGuide');
@@ -423,7 +438,7 @@ async function ensureEpisodeResume(env) {
 /** A generic mixed-content ("folders") library: a few photos and two clips in plain sub-folders (copied from Photos). */
 const MIXED = { name: 'Mixed Folders', path: '/media/Mixed' };
 async function ensureMixedLibrary(adminToken) {
-  const dir = path.join(DATA, 'media/Mixed');
+  const dir = path.join(MEDIA, 'Mixed');
   const copies = [
     ['Photos/2024-07 Alpine Trip/alpine-01.jpg', 'Trip Snapshots/alpine-01.jpg'],
     ['Photos/2024-07 Alpine Trip/alpine-02.jpg', 'Trip Snapshots/alpine-02.jpg'],
@@ -432,7 +447,8 @@ async function ensureMixedLibrary(adminToken) {
     ['Photos/Home Videos/Birthday Cake Clip.mp4', 'Clips/More Clips/Birthday Cake Clip.mp4'],
   ];
   for (const [from, to] of copies) {
-    const src = path.join(DATA, 'media', from);
+    if (INSTANCE.mediaReadOnly) break; // the default instance makes these copies in the shared media
+    const src = path.join(MEDIA, from);
     const dst = path.join(dir, to);
     if (existsSync(dst) || !existsSync(src)) continue;
     mkdirSync(path.dirname(dst), { recursive: true });
@@ -513,7 +529,7 @@ async function ensureSegmentPlugin(adminToken) {
     }
   }
   log('restarting the container so the plugin loads');
-  docker(['restart', 'wholphin-web-test-jellyfin']);
+  docker(['restart', CONTAINER]);
   await sleep(3000);
   await waitForServer();
   if (!(await active())) throw new Error('segment plugin did not become Active');
@@ -526,7 +542,7 @@ const chaptersOk = (e) => { const want = expectedSegments(e.IndexNumber); return
 
 /** Chapters in the Orbital Drift S1 files -> library knows them -> Media Segment Scan has produced the segments. */
 async function ensureMediaSegments(admin) {
-  const filesChanged = await ensureChapters(log);
+  const filesChanged = await ensureChapters(log, { container: CONTAINER, readOnly: INSTANCE.mediaReadOnly });
   let eps = await segmentEpisodes(admin.token, admin.userId);
   const zoo = await items(admin.token, admin.userId, { includeItemTypes: 'Movie', searchTerm: 'Image Subtitles' });
   // Codec Zoo items added after the first seed: a server provisioned before them needs one scan to see them
@@ -558,6 +574,7 @@ async function ensureMediaSegments(admin) {
 // ------------------------------------------------------------------ main
 async function provision() {
   const env = ensureEnv();
+  for (const d of ['config', 'cache']) mkdirSync(path.join(DATA, d), { recursive: true });
   const up = compose('up', '-d');
   if (up.status !== 0) throw new Error('docker compose up failed');
   const wizardRan = await wizard(env);
@@ -568,27 +585,27 @@ async function provision() {
   await ensureSegmentPlugin(admin.token);
   const libsCreated = await ensureLibraries(admin.token);
   if (libsCreated) await startScan(admin.token);
-  if (existsSync(path.join(DATA, 'media/LiveTV/guide.xml'))) await ensureLiveTv(env, admin.token);
+  if (existsSync(path.join(MEDIA, 'LiveTV/guide.xml'))) await ensureLiveTv(env, admin.token);
   await seedUser(env);
   await ensureCollectionsAndPlaylists(env);
   await ensureEpisodeResume(env);
   // a new sign-in with the same DeviceId revokes the previous token (ensureCollectionsAndPlaylists signed in again)
   const admin2 = await login(env.TESTSRV_ADMIN_USER, env.TESTSRV_ADMIN_PASSWORD);
   if (await ensureMixedLibrary(admin2.token)) await startScan(admin2.token);
-  if (existsSync(path.join(DATA, 'media/LiveTV/guide.xml')) && await ensureRecordings(admin2)) await startScan(admin2.token);
+  if (existsSync(path.join(MEDIA, 'LiveTV/guide.xml')) && await ensureRecordings(admin2)) await startScan(admin2.token);
   await ensureMediaSegments(admin2);
   log(wizardRan || usersCreated || libsCreated ? 'provisioning finished' : 'nothing to do (already provisioned)');
 }
 
-const mode = process.argv[2] ?? 'provision';
+const mode = ARGS.find((a) => !a.startsWith('--')) ?? 'provision';
 switch (mode) {
   case 'provision': await provision(); break;
   case 'up': compose('up', '-d'); await waitForServer(); log('up at', URL_BASE); break;
   case 'down': compose('down'); break;
-  case 'status': docker(['ps', '--filter', 'name=wholphin-web-test-jellyfin', '--format', '{{.Names}} {{.Status}} {{.Ports}}']); break;
+  case 'status': docker(['ps', '-a', '--filter', `name=^${CONTAINER}$`, '--format', '{{.Names}} {{.Status}} {{.Ports}}']); break;
   case 'rescan': { const env = ensureEnv(); const a = await login(env.TESTSRV_ADMIN_USER, env.TESTSRV_ADMIN_PASSWORD); await startScan(a.token); break; }
   case 'verify': await verify(ensureEnv()); break;
-  case 'guide': { const env = ensureEnv(); const a = await login(env.TESTSRV_ADMIN_USER, env.TESTSRV_ADMIN_PASSWORD); await renewGuide(a.token, process.argv.includes('--force')); break; }
+  case 'guide': { const env = ensureEnv(); const a = await login(env.TESTSRV_ADMIN_USER, env.TESTSRV_ADMIN_PASSWORD); await renewGuide(a.token, ARGS.includes('--force')); break; }
   case 'reset': {
     compose('down');
     rmSync(path.join(DATA, 'config'), { recursive: true, force: true });
@@ -598,5 +615,5 @@ switch (mode) {
     await provision();
     break;
   }
-  default: console.error('usage: setup.mjs [provision|up|down|status|rescan|verify|guide|reset]'); process.exit(2);
+  default: console.error('usage: setup.mjs [provision|up|down|status|rescan|verify|guide|reset] [--instance default|admin]'); process.exit(2);
 }

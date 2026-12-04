@@ -6,6 +6,7 @@ import { getPlaybackEngine, usePlaybackStore } from './engine'
 import styles from './SubtitleLayer.module.css'
 import { activeCues, type SubtitleCue } from './subtitles/cues'
 import { cueLineDirections, cueLineText, trackLayout } from './subtitles/direction'
+import { usePhoneStrip } from '../ui/usePhoneStrip'
 import { containedVideoRect, isHdrVideo, RAISED_BY, stylePrefsFor, subtitleBottomMargin, subtitleStyle, type SubtitleStylePrefs } from './subtitles/style'
 
 // JASSUB (libass WASM + worker) is loaded only when an ASS/SSA track is selected, keeping it out of the player chunk.
@@ -84,7 +85,9 @@ function TextSubtitles({ cues, delayMs, raised, hidden = false, sample = false }
   // the original (pre-transcode) item streams say whether the content is HDR, even when the server tone-maps
   const hdr = usePlaybackStore((s) => isHdrVideo(s.item?.MediaSources?.find((m) => m.Id === s.source?.Id)?.MediaStreams ?? s.source?.MediaStreams))
   const prefs: SubtitleStylePrefs = useMemo(() => stylePrefsFor(allPrefs, hdr), [allPrefs, hdr])
-  const style = useMemo(() => subtitleStyle(prefs, rect.height), [prefs, rect.height])
+  // the same phones as the player's phone strip: a touch screen that is narrow or low
+  const phone = usePhoneStrip()
+  const style = useMemo(() => subtitleStyle(prefs, rect.height, phone), [prefs, rect.height, phone])
   // what the track as a whole says about its layout: read once per track
   const track = useMemo(() => trackLayout(cues.flatMap((c) => c.text.split('\n').map(cueLineText))), [cues])
 

@@ -72,12 +72,13 @@
   background: var(--c-border);
 }
 
-/* drawCircle(radius = size.height + 2): bar height + 2 physical px, which is 1dp at the TV's density of 2 */
+/* drawCircle(radius = size.height + 2): bar height + 2 physical px, which is 1dp at the TV's density of 2. The phone
+   strip sets a finger-sized handle through --seek-knob (Controller.module.css). */
 .knob {
   position: absolute;
   top: 50%;
-  width: calc(var(--bar) * 2 + 2px);
-  height: calc(var(--bar) * 2 + 2px);
+  width: var(--seek-knob, calc(var(--bar) * 2 + 2px));
+  height: var(--seek-knob, calc(var(--bar) * 2 + 2px));
   border-radius: 50%;
   background: var(--fx-white);
   transform: translate(-50%, -50%);

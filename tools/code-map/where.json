@@ -1,5 +1,156 @@
 [
   {
+    "area": "Admin",
+    "see": "The Admin entry in the sidebar (administrators only) and the gate that sends everyone else back to Home",
+    "files": [
+      "src/app/shell/NavDrawer.tsx",
+      "src/features/admin/shell/RequireAdmin.tsx",
+      "src/features/admin/shell/gate.ts",
+      "src/features/admin/shell/subjects.ts"
+    ],
+    "find": "Inspect: the drawer item with data-drawer-id=\"admin\"; routes under /admin in src/app/routes.tsx",
+    "note": "a subject shows up only when its shipped flag in subjects.ts is true"
+  },
+  {
+    "area": "Admin",
+    "see": "The admin Overview page (design D, charts): the top bar with period, library and person filters, four solid tiles, chart panels, Now playing, media volumes, running tasks",
+    "files": [
+      "src/features/admin/overview/OverviewPage.tsx",
+      "src/features/admin/overview/FilterBar.tsx",
+      "src/features/admin/overview/StatTiles.tsx",
+      "src/features/admin/ui/Panel.tsx",
+      "src/features/admin/overview/Dash.module.css",
+      "src/features/admin/overview/useOverviewFilters.ts"
+    ],
+    "find": "Address /admin (filters in ?days=&library=&person=); one file per panel in src/features/admin/overview/; inspect data-admin-panel and data-admin-figure",
+    "note": "reads come from src/features/admin/api/queries.ts and statsQueries.ts; live updates from adminSocket.ts; the buttons act through src/features/admin/api/serverActions.ts, each behind a confirmation where it changes something"
+  },
+  {
+    "area": "Admin",
+    "see": "The Overview's charts: plays by library, when people watch, plays per day, plays by app, sign-ins, and where their numbers come from (Playback Reporting or the activity log)",
+    "files": [
+      "src/features/admin/api/playStats.ts",
+      "src/features/admin/api/statsQueries.ts",
+      "src/features/admin/overview/statsModel.ts",
+      "src/features/admin/overview/useOverviewStats.ts",
+      "src/features/admin/overview/LibraryChart.tsx",
+      "src/features/admin/overview/WatchChart.tsx",
+      "src/features/admin/overview/PlaysPerDayChart.tsx",
+      "src/features/admin/overview/AppsChart.tsx",
+      "src/features/admin/overview/SignInsChart.tsx",
+      "src/features/admin/overview/useChartTip.ts",
+      "src/features/admin/overview/ChartTipBox.tsx"
+    ],
+    "find": "Inspect: data-admin-chart, data-stats-source on the page (plugin or core); a chart's hover value is data-admin-chart-tip",
+    "note": "the plugin's SQL endpoint runs anything, so playStats.ts sends only two fixed SELECTs (isReadOnlySelect guards every call); the plugin stores server-local time, converted with the offset the first SELECT reads"
+  },
+  {
+    "area": "Admin",
+    "see": "Now playing on the admin Overview: full rows up to five streams, compact rows in a scrolling list from six, the Pause, Stop and Message buttons",
+    "files": [
+      "src/features/admin/overview/NowPlayingPanel.tsx",
+      "src/features/admin/overview/StreamRow.tsx",
+      "src/features/admin/overview/CompactStreamRow.tsx",
+      "src/features/admin/overview/SessionActions.tsx"
+    ],
+    "find": "Inspect: data-admin-session, data-admin-now-list, data-admin-now-summary",
+    "note": "a compact row shows its buttons on hover, keyboard focus or a tap of the line; transcoding first, paused last"
+  },
+  {
+    "area": "Admin",
+    "see": "The \"Needs attention\" list that the red tile on the admin Overview opens",
+    "files": [
+      "src/features/admin/overview/AttentionDialog.tsx",
+      "src/features/admin/overview/useAttentionLines.ts",
+      "src/features/admin/api/useAttention.ts"
+    ],
+    "find": "Inspect: data-admin-figure=\"attention\" (the tile), data-admin-attention-dialog"
+  },
+  {
+    "area": "Admin",
+    "see": "The admin Users list (search, Show filter, sort, four tiles, 30 rows at a time, most active, sign-ins) and the Add a user dialog",
+    "files": [
+      "src/features/admin/users/UsersPage.tsx",
+      "src/features/admin/users/AddUserDialog.tsx",
+      "src/features/admin/users/usersModel.ts",
+      "src/features/admin/api/users.ts"
+    ],
+    "find": "Address /admin/users (?show=&sort=&add=1); inspect data-admin-user, data-admin-add-user",
+    "note": "Add user creates the account, then restricts its libraries on a fresh copy of the policy; the new user's page opens next"
+  },
+  {
+    "area": "Admin",
+    "see": "One user's admin page: profile, permissions, library access, playback, content limits, sign-in, the Save bar, password, picture, delete",
+    "files": [
+      "src/features/admin/users/UserPage.tsx",
+      "src/features/admin/users/UserDialogs.tsx",
+      "src/features/admin/api/users.ts",
+      "src/features/admin/api/resources.ts"
+    ],
+    "find": "Address /admin/users/:userId; every field row has data-admin-field=<policy key>",
+    "note": "the policy and the name are one draft (api/useDraft) saved through api/configQueue; password, picture and delete act at once; you cannot delete, disable or demote yourself"
+  },
+  {
+    "area": "Admin",
+    "see": "The admin Server page: general settings, branding, about, paths and disks, API keys, restart and shut down",
+    "files": [
+      "src/features/admin/server/ServerPage.tsx",
+      "src/features/admin/server/serverModel.ts",
+      "src/features/admin/api/server.ts"
+    ],
+    "find": "Address /admin/server; data-admin-field=<config key>, data-admin-danger=restart|shutdown",
+    "note": "configuration and branding are one draft saved through two configQueue resources; API keys show masked and reveal only on a click"
+  },
+  {
+    "area": "Admin",
+    "see": "The admin Libraries list, one library's settings, Add a library, and Defaults for all libraries",
+    "files": [
+      "src/features/admin/libraries/LibrariesPage.tsx",
+      "src/features/admin/libraries/LibraryPage.tsx",
+      "src/features/admin/libraries/AddLibraryDialog.tsx",
+      "src/features/admin/libraries/LibraryDefaultsPage.tsx",
+      "src/features/admin/libraries/librariesModel.ts",
+      "src/features/admin/api/libraries.ts"
+    ],
+    "find": "Addresses /admin/libraries, /admin/libraries/:itemId, /admin/libraries/defaults; data-admin-library, data-admin-folder",
+    "note": "a library's options are one draft saved through libraryOptionsResource (read fresh right before the write); a rename refreshes and the page follows the library's new id"
+  },
+  {
+    "area": "Admin",
+    "see": "The parts every design D admin page shares: top bar with the restart line, solid tiles, panels, setting rows with the gold changed dot, the Save/Discard bar, danger strip, folder browser",
+    "files": [
+      "src/features/admin/ui/PageBar.tsx",
+      "src/features/admin/ui/StatTile.tsx",
+      "src/features/admin/ui/Panel.tsx",
+      "src/features/admin/ui/FormRow.tsx",
+      "src/features/admin/ui/SaveBar.tsx",
+      "src/features/admin/ui/DangerStrip.tsx",
+      "src/features/admin/ui/FolderBrowser.tsx"
+    ],
+    "find": "data-admin-page-bar, data-admin-figure, data-admin-panel, data-admin-save-bar, data-admin-danger",
+    "note": "the restart line is in every page's top bar (PageBar adds it); SaveBar asks before leaving a page with changes"
+  },
+  {
+    "area": "Admin",
+    "see": "Why a session is transcoded: the floating panel under \"Transcoding\" on the admin Overview (sentence + Part/Reason table)",
+    "files": [
+      "src/features/admin/overview/TranscodeMethod.tsx",
+      "src/features/admin/overview/overviewModel.ts"
+    ],
+    "find": "Inspect: data-admin-transcode (the button) and data-admin-reasons (the panel)",
+    "note": "opens after a 0.3 s hover, on keyboard focus, or by click/tap (pinned); Escape closes it without leaving the page"
+  },
+  {
+    "area": "Admin",
+    "see": "The \"restart needed\" line at the top of every admin page (on the Overview: at the end of its top bar)",
+    "files": [
+      "src/features/admin/shell/RestartBanner.tsx",
+      "src/features/admin/api/liveStore.ts"
+    ],
+    "find": "Rendered by src/features/admin/shell/AdminLayout.tsx",
+    "note": "shows on a pending restart from the server, a restart message on the socket, or a plugin waiting for a restart"
+  },
+  {
     "area": "Sidebar and shell",
     "see": "The whole left sidebar (nav drawer): the narrow icon strip that opens into a wide list on hover or focus",
     "files": [
@@ -434,6 +585,20 @@
       "src/stores/playbackChoices.ts"
     ],
     "find": "setItemMenuHandlers(...) in startup.ts"
+  },
+  {
+    "area": "Start-up",
+    "see": "The installable web app: the manifest, the home-screen icons and the browser theme colour",
+    "files": [
+      "public/manifest.webmanifest",
+      "public/icons/icon-192.png",
+      "public/icons/icon-512.png",
+      "public/icons/icon-maskable-512.png",
+      "public/icons/apple-touch-icon.png",
+      "index.html"
+    ],
+    "find": "Inspect: <link rel=\"manifest\"> and <meta name=\"theme-color\"> in index.html",
+    "note": "installed from a phone's home screen it runs without the address bar (display: standalone); checked by tools/web-manifest.test.ts"
   },
   {
     "area": "Themes and size",
@@ -1084,6 +1249,17 @@
     "find": "Inspect: role=\"toolbar\" with data-focus-enter=\"current\"; each letter has data-letter=\"A\""
   },
   {
+    "area": "Rows and grids",
+    "see": "Sliding a finger along the letter column of a grid to pick a letter, and its wider touch strip",
+    "files": [
+      "src/ui/rows/AlphabetPicker.tsx",
+      "src/ui/rows/AlphabetPicker.module.css",
+      "src/ui/rows/letterAt.ts"
+    ],
+    "find": "Search for letterAtRects; @media (pointer: coarse) in AlphabetPicker.module.css",
+    "note": "the grids keep only the last letter's jump (jumpSeq in LibraryGrid, TileGrid, PhotoFolderView)"
+  },
+  {
     "area": "Dialogs and menus",
     "see": "The pop-up window itself: dark backdrop, background colour, rounded corners, open animation, closing with Esc or a click outside",
     "files": [
@@ -1175,6 +1351,19 @@
       "src/ui/overlays/Dialog.tsx"
     ],
     "find": "CSS classes ConfirmDialog_title, ConfirmDialog_deleteHeading, ConfirmDialog_buttons"
+  },
+  {
+    "area": "Dialogs and menus",
+    "see": "A phone's Back button or gesture closing the open menu, dialog, drawer or player sheet instead of leaving the page",
+    "files": [
+      "src/ui/lib/useCloseOnBack.ts",
+      "src/ui/overlays/Dialog.tsx",
+      "src/ui/overlays/DropdownMenu.tsx",
+      "src/app/AppShell.tsx",
+      "src/features/playback/ui/PlayerSheet.tsx"
+    ],
+    "find": "Search for useCloseOnBack",
+    "note": "uses the browser's CloseWatcher (Chromium); history is not touched; Escape stays with each overlay"
   },
   {
     "area": "Inputs",
@@ -3716,6 +3905,16 @@
     "find": "role=\"status\" with CSS class hud; search volumeHud in PlayerView.tsx"
   },
   {
+    "area": "Player",
+    "see": "Double tap on the picture with a finger: left or right third skips back or forward, the middle third is fullscreen; a single tap shows or hides the controls",
+    "files": [
+      "src/features/playback/ui/touchTaps.ts",
+      "src/features/playback/PlayerView.tsx"
+    ],
+    "find": "Search for decideTap; the click catcher's onPointerUp in PlayerView.tsx",
+    "note": "the mouse keeps its own rules (useMouseClickGate.ts); a dblclick after a finger press is ignored"
+  },
+  {
     "area": "Player control strip",
     "see": "The control strip at the bottom: the time line and the row of buttons (layout, order of buttons, which show or hide)",
     "files": [
@@ -3828,6 +4027,18 @@
     ],
     "find": "data-player-skip; string keys skip_segment_intro (\"Skip Intro\"), skip_segment_outro, skip_segment_recap, skip_segment_preview, skip_segment_commercial; CSS class segmentButton",
     "note": "Shows while the controls are up. While they are hidden the floating button (src/features/playback/ui/SkipSegmentButton.tsx) shows instead; when a part can be skipped is decided in src/features/playback/engine/segments.ts"
+  },
+  {
+    "area": "Player control strip",
+    "see": "The phone control strip: finger-sized mute | previous, skip back, play / pause, skip forward, next | fullscreen and More (touch screens that are narrow or low)",
+    "files": [
+      "src/features/playback/ui/Controller.tsx",
+      "src/features/playback/ui/Controller.module.css",
+      "src/features/playback/ui/usePhoneStrip.ts",
+      "src/features/playback/PlayerView.module.css"
+    ],
+    "find": "Inspect: data-player-strip with data-phone-strip; data-player-button=\"more\"; CSS class .phone in Controller.module.css",
+    "note": "which phones get it: PHONE_STRIP_QUERY in usePhoneStrip.ts (the CSS repeats it); its height: --player-strip-h in PlayerView.module.css"
   },
   {
     "area": "Player top bar",
@@ -3966,6 +4177,17 @@
       "src/features/playback/ui/keymap.ts"
     ],
     "find": "aria-label \"Keyboard shortcuts\" (key web_shortcut_title); the list itself is SHORTCUT_SHEET in keymap.ts"
+  },
+  {
+    "area": "Player menus",
+    "see": "The More sheet of the phone player: subtitles, audio, chapters, queue, settings, favourite, picture in picture",
+    "files": [
+      "src/features/playback/ui/MoreSheet.tsx",
+      "src/features/playback/ui/PlaybackDialogs.tsx",
+      "src/features/playback/ui/PlaybackDialogs.module.css"
+    ],
+    "find": "aria-label \"More\" inside data-player-sheet=\"bottom-right\"; rows carry data-more-row",
+    "note": "opened by the phone strip's More button (dialog 'more' in ui/types.ts)"
   },
   {
     "area": "Player keys",
@@ -5541,5 +5763,30 @@
       "src/features/photos/AppScreensaver.module.css"
     ],
     "find": "texts no_results and web_screensaver_error \"Error connecting to Jellyfin server\"; classes .placeholder, .placeholderText with data-align"
+  },
+  {
+    "area": "Admin",
+    "see": "The quick-action buttons at the top of the admin Overview (Scan all libraries, Add user, Restart, Shut down) and the Customise dialog that picks and orders them",
+    "files": [
+      "src/features/admin/shell/quickActions.ts",
+      "src/features/admin/shell/QuickActionsRow.tsx",
+      "src/features/admin/shell/QuickActionsDialog.tsx",
+      "src/features/admin/shell/quickActionsStore.ts",
+      "src/features/admin/shell/useQuickActionRunners.ts"
+    ],
+    "find": "Inspect: data-admin-quick-actions; the list of actions is QUICK_ACTIONS in quickActions.ts; the choice is saved per user in localStorage (wholphin.admin.quickActions.v1)",
+    "note": "later waves add their actions to the one registry in quickActions.ts"
+  },
+  {
+    "area": "Admin",
+    "see": "The sidebar while inside the admin area: Back to media, Overview and the subjects (greyed out until built)",
+    "files": [
+      "src/app/shell/NavDrawer.tsx",
+      "src/app/shell/NavDrawerItem.tsx",
+      "src/features/admin/shell/AdminSubjectIcon.tsx",
+      "src/features/admin/shell/subjects.ts"
+    ],
+    "find": "Inspect: drawer items with data-drawer-id=\"admin-back\" and \"admin-<subject>\"; an unbuilt subject has aria-disabled",
+    "note": "the media items come back as soon as the address leaves /admin; the backdrop picture is not drawn under /admin (AppShell.tsx)"
   }
 ]

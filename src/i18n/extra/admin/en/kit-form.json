@@ -1,0 +1,18 @@
+{
+  "web_admin_kit_saved": "Saved",
+  "web_admin_kit_move_up": "Move {{p1}} up",
+  "web_admin_kit_move_down": "Move {{p1}} down",
+  "web_admin_kit_remove": "Remove {{p1}}",
+  "web_admin_kit_tag_add": "Add",
+  "web_admin_kit_folder_heading": "Add folder",
+  "web_admin_kit_folder_up": "Up one level",
+  "web_admin_kit_folder_path": "Folder path",
+  "web_admin_kit_folder_network": "Network share path (optional)",
+  "web_admin_kit_folder_network_placeholder": "Network path",
+  "web_admin_kit_folder_network_help": "Use the network path when other devices reach this folder under a different path.",
+  "web_admin_kit_folder_add": "Add folder",
+  "web_admin_kit_folder_loading": "Loading folders",
+  "web_admin_kit_folder_error": "This folder cannot be opened.",
+  "web_admin_kit_folder_empty": "No folders here.",
+  "web_admin_kit_folder_go": "Open"
+}

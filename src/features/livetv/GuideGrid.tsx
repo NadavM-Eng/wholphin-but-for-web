@@ -12,7 +12,7 @@
   type Ref,
 } from 'react'
 import { flushSync } from 'react-dom'
-import { isHoverPointer, useHoverIntent } from '../common/hoverIntent'
+import { isFocusReturn, isHoverPointer, useHoverIntent } from '../common/hoverIntent'
 import { useTranslate } from '../common/useTranslate'
 import { focusDrawerEntry, isKeyboardModality, mayTakeInitialFocus } from '../../app/shell/shellFocus'
 import { useDp } from '../../theme/scale'
@@ -398,7 +398,7 @@ export function GuideGrid({
         style={{ top: r * rowH, left: 0, width: chW, height: rowH }}
         onClick={() => onClickChannel(r, ch)}
         // upstream: a focused channel is position (row, 0), so the header shows the row's first program
-        onFocus={() => handleFocus({ row: r, programId: null }, listOf(r)[0] ?? null)}
+        onFocus={(e) => !isFocusReturn(e) && handleFocus({ row: r, programId: null }, listOf(r)[0] ?? null)}
       />,
     )
     const inWindow = r >= firstRow && r <= lastRow
@@ -420,7 +420,7 @@ export function GuideGrid({
           isDefault={r === 0 && i === 0}
           style={{ left: chW + s.start * hourW, top: tlH + r * rowH, width: (s.end - s.start) * hourW, height: rowH }}
           onClick={() => onClickProgram(p)}
-          onFocus={() => handleFocus({ row: r, programId: p.id }, p)}
+          onFocus={(e) => !isFocusReturn(e) && handleFocus({ row: r, programId: p.id }, p)}
           onPointerEnter={(e) => isHoverPointer(e) && hover.over(p.id, () => onHoverProgram(p))}
         />,
       )

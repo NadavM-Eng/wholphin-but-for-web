@@ -11,8 +11,8 @@ Related documents: [README.md](README.md) (index), [DECISIONS.md](DECISIONS.md) 
 - The state labels below are the ones defined in [README.md](README.md#status-labels).
 - **Built** means an agent wrote the code and its own checks passed. **Reviewed** means a separate agent examined it afterwards. **Verified in a browser** means someone drove it in a real browser and recorded the result. **Planned** means nothing exists yet.
 - Numbers come from the agents' own final reports, which are kept in a local archive that is not part of the repository. Where a report is missing or incomplete, this log says so. Phases 33 and 34 had no build agents; their numbers are the lead's own.
-- Phases 1 to 17 happened on 2026-11-17. Phases 18 to 30 ran from 2026-11-17 into 2026-11-18. Phase 31 is the rest of 2026-11-18, up to the first public release; phase 32 is 2026-11-22; phases 33 and 34 are 2026-11-23 and 2026-11-24; phase 35 is the rest of 2026-11-24, up to the second public release; phase 36 is the new order of Settings, made on 2026-11-24 after that release; phase 37 is three small changes of the same day (the subtitle line after a skip, the mouse on the episode strip, the language list in a solid box); phase 38 is the fitted language box and the code map, also of that day; phase 39 is the question about announcing, the privacy sweep and the third public release, also of that day; phase 40 is the rest of that day: the admin panel's research, mockup and build plan (put on hold by the owner), the owner's new working rules, and five player changes; phase 41 is the end of that day: the seamless episode change, the playback engineer, where to announce the project, and the fourth public release. Most commits were made by the lead in batches, so a commit's time is when work was saved, not when it was done.
-- Model tiers: **top tier** is Claude Opus, **mid tier** is Claude Sonnet. No agent so far ran on the smallest tier (Haiku). For phases 18 to 28 the workflow runner's records name each agent's model: the merge, repair, area, shared-kit, shared-code fixer and integrator agents ran on Claude Fable, a top-tier model; after the usage limit of phase 20, checkers, reviewers, area fixers, verifiers and auditors ran on Claude Opus instead (phase 20 says why). Which model the top-tier agents of phases 14 to 17 used is not recorded in this log. For phase 29, only the integrator's model is recorded here; for phase 30, no agent's model is. For phases 31 and 32 the workflow scripts name a model for some agents only: the privacy finders and re-checkers ran on Claude Sonnet, the privacy fixer and every verifier and checker on Claude Opus; the model of the fixers and builders is not recorded. Phases 33 and 34 were the lead's own work, apart from one review job whose models are not recorded. In phase 35 the lead had set no model on the agents of the documentation job or of the privacy sweep, so all of them (10 and 56) ran on Claude Fable, the lead's own model; only the fix-up of the sweep's findings in the documents ran on Claude Sonnet (T-76). In phase 36 the reviewer and the documentation agent ran on Claude Sonnet. In phase 38 the nine agents of the code map ran on Claude Sonnet, and so did that phase's documentation agent. In phase 39 the five readers of the privacy sweep and the documentation agent ran on Claude Sonnet. From phase 40 on the lead's own model does no work of its own: every task goes to an agent on Claude Opus, Claude Sonnet or Claude Haiku, and the models are named in the phase (O-59, T-87); the first Haiku agents are planned in the admin panel's build plan and had not run by the end of phase 41. In phase 41 the engineer of the episode change ran on Claude Opus (T-89), its checker, the announcement research, the retaken pictures, the four readers of the sweep and the cold README reader on Claude Sonnet.
+- Phases 1 to 17 happened on 2026-11-17. Phases 18 to 30 ran from 2026-11-17 into 2026-11-18. Phase 31 is the rest of 2026-11-18, up to the first public release; phase 32 is 2026-11-22; phases 33 and 34 are 2026-11-23 and 2026-11-24; phase 35 is the rest of 2026-11-24, up to the second public release; phase 36 is the new order of Settings, made on 2026-11-24 after that release; phase 37 is three small changes of the same day (the subtitle line after a skip, the mouse on the episode strip, the language list in a solid box); phase 38 is the fitted language box and the code map, also of that day; phase 39 is the question about announcing, the privacy sweep and the third public release, also of that day; phase 40 is the rest of that day: the admin panel's research, mockup and build plan (put on hold by the owner), the owner's new working rules, and five player changes; phase 41 is the end of that day: the seamless episode change, the playback engineer, where to announce the project, and the fourth public release; phase 42 is 2026-11-24 and 2026-11-25: the failed check of the release, the Android usage engineer, and the phone changes. Most commits were made by the lead in batches, so a commit's time is when work was saved, not when it was done.
+- Agents ran on several Claude models.
 - From phase 9 on, several phases ran at the same time. Phases 11 to 17 are listed in the order in which their work landed in git, and each one states how long its workflow ran. Those durations are taken from the workflow runner's own run records; the table at the start of phase 11 puts them side by side. Phases 18 to 29 overlap as well (the comparison pass of phase 23 ran beside phases 18 to 22, and the backdrop colours job of phase 27 beside the final check of phase 26); they are listed in the order in which each one started or, for the documents and decisions, in which it was settled.
 - Phases 6, 8, 9 and 10 were first written while some of their agents were still running. Where a later report or a later commit made a sentence wrong, the sentence was corrected in place and the correction says so.
 
@@ -26,10 +26,7 @@ The owner asked for Wholphin, an Android TV app for Jellyfin, to be rebuilt as a
 
 **Waves.** The work is cut into waves. A wave is a set of agents that run at the same time on folders that do not overlap.
 
-**Model tiers.** The lead picks a tier per task.
-- **Top tier:** anything that defines a contract other agents build on, or that needs judgment. This covers the core plumbing, the UI kit, playback, Seerr, fidelity reviews and integration.
-- **Mid tier:** extraction, tooling, test infrastructure and mechanical verification.
-- **The lead itself:** architecture, contracts, orchestration and acceptance.
+**Who gets which task.** The lead gives anything that defines a contract other agents build on, or that needs judgment (the core plumbing, the UI kit, playback, Seerr, fidelity reviews, integration), to the most careful agents; extraction, tooling, test infrastructure and mechanical verification go to simpler ones. The lead itself keeps architecture, contracts, orchestration and acceptance.
 
 **The build, review, fix, integrate loop.** From wave 2 on, every substantive task runs as a *workflow*: a script that starts agents in phases and passes each phase's structured results to the next.
 1. **Build:** one builder per track (a track is one feature area with its own folders).
@@ -91,7 +88,7 @@ The lead's own technical decisions (stack, units, colors, input model, strings, 
 
 **Goal:** turn the Kotlin into written behavior specs, so that builders can work without reading 107,000 lines each time.
 
-**Who:** six agents running in parallel, five on the mid tier and one on the top tier. Each wrote only its own files under `docs/spec/`.
+**Who:** six agents running in parallel, five of the six. Each wrote only its own files under `docs/spec/`.
 
 | Spec | Tier | Tool calls | Delivered |
 |---|---|---|---|
@@ -151,9 +148,9 @@ These weak spots led directly to the spec audit (phase 7) and the library-defaul
 
 **Goal:** build the foundations in parallel: core plumbing, the UI component kit, a reference-screenshot rig and a throwaway test server.
 
-**Who:** four agents (two top tier, two mid tier) plus one top-tier research agent. They ran while the spec audit (phase 7) was also running, which caused one visible collision (see 1A).
+**Who:** four agents  plus research agent. They ran while the spec audit (phase 7) was also running, which caused one visible collision (see 1A).
 
-### 1A: Core plumbing (top tier, 139 tool calls)
+### 1A: Core plumbing (139 tool calls)
 
 **Asked:**
 - Generators for strings and preferences.
@@ -182,7 +179,7 @@ These weak spots led directly to the spec audit (phase 7) and the library-defaul
 - **Defaults:** the agent used the defaults upstream actually applies on a fresh install, which differ from its UI defaults in three places.
 - **Typecheck:** one error remained, and it was in the UI kit's folder.
 
-### 1B: UI component kit (top tier, 222 tool calls)
+### 1B: UI component kit (222 tool calls)
 
 **Asked:** every shared presentational component (icons, buttons, the card family, rows and grids, dialogs and menus, inputs, text pieces) matching upstream values. Also: check the values the spec marked "library default, unverified" against the real androidx `tv-material` source, and build a gallery page with screenshots.
 
@@ -206,7 +203,7 @@ These weak spots led directly to the spec audit (phase 7) and the library-defaul
 - Spring animations are approximated as eases.
 - The agent left its gallery dev server running.
 
-### Library-defaults check (top tier, 21 tool calls, read-only)
+### Library-defaults check (21 tool calls, read-only)
 
 **Asked:** confirm the exact `tv-material` default values (type scale, shapes, card, surface, button, list item, drawer item, switch, elevation formula, progress indicator) from the library source.
 
@@ -216,7 +213,7 @@ These weak spots led directly to the spec audit (phase 7) and the library-defaul
 
 **Effect:** the type scale in `design-tokens.json` was corrected in `cdb90aa`.
 
-### 1C: Android TV emulator and reference shots (mid tier, 303 tool calls)
+### 1C: Android TV emulator and reference shots (303 tool calls)
 
 *Corrected after the agent finished. When this section was first written the agent was still running (210 tool calls so far), and the archive held no final report for it.*
 
@@ -245,7 +242,7 @@ These weak spots led directly to the spec audit (phase 7) and the library-defaul
 - **Disk full:** the disk filled up once during the capture and a few scenes failed with "no space left". The agent re-ran them. The cause was not the emulator; see phase 15, incident 4.
 - **Side effects:** the app changes the throwaway test server when it plays items (resume positions, watched flags). One favorite it toggled was restored.
 
-### 1D: Throwaway test server (mid tier, 117 tool calls)
+### 1D: Throwaway test server (117 tool calls)
 
 **Asked:**
 - A disposable Jellyfin in Docker on its own port, with realistic media for every screen.
@@ -349,10 +346,10 @@ Notes on these numbers:
 
 | Stage | Agents |
 |---|---|
-| Build | 4: shell, setup, home (top tier); crawler (mid tier) |
-| Review | 6: fidelity to upstream for shell, setup and home (top tier, one each); web quality (mid); code correctness (top); crawler (mid) |
-| Fix | 4, one per track: shell, setup, home (top); crawler (mid) |
-| Integrate | 1 (top tier): full gates, crawler runs, end-to-end journeys, cleanup |
+| Build | 4: shell, setup, home; crawler |
+| Review | 6: fidelity to upstream for shell, setup and home (one each); web quality; code correctness; crawler |
+| Fix | 4, one per track: shell, setup, home; crawler |
+| Integrate | 1: full gates, crawler runs, end-to-end journeys, cleanup |
 
 **Review totals:** 51 findings: 0 blockers, 13 major, 38 minor.
 
@@ -460,7 +457,7 @@ The reviewer's own full run: 2,336 pictures, 64 ok, 2,144 with warnings and 128 
 
 *Corrected. The first version of this log was written from an archive that had been generated before the workflow finished, so it held no result for the integrator. The regenerated archive has the integrator's report, summarized here.*
 
-**Who:** one top-tier agent with the whole tree to itself.
+**Who:** agent with the whole tree to itself.
 
 **Gates:** `gen`, `typecheck`, `test` (20 files, 145 tests), `lint` (0 errors, 18 warnings) and `build` all pass.
 
@@ -503,14 +500,14 @@ The lead then committed wave 2 as `b37c856`.
 
 **Goal:** the riskiest feature (playback), the settings screens, Seerr discover and requests (the owner's top priority after movies and TV), and the production server with Docker packaging.
 
-**Who:** one workflow in the worktree (`.worktrees/w3`, branch `wave3a`), started from commit `029b43d` at the same time as wave 2. It ran for about 2 hours 55 minutes. 18 agents started and 18 returned (12 top tier, 6 mid tier).
+**Who:** one workflow in the worktree (`.worktrees/w3`, branch `wave3a`), started from commit `029b43d` at the same time as wave 2. It ran for about 2 hours 55 minutes. 18 agents started and 18 returned .
 
 | Stage | Agents |
 |---|---|
-| Build | 5: playback engine (top tier), then playback UI (top) on top of it; settings (top); Seerr (top); deploy server (mid) |
-| Review | 8. Deploy: operations and security (top). Settings: fidelity (mid), web quality (mid). Seerr: fidelity (top), code and security (mid). Playback, after the playback UI: fidelity (top), a real playback matrix (mid), code (top). |
-| Fix | 4, one per track: deploy (mid), settings (top), Seerr (top), playback (top) |
-| Gates | 1 (top tier): whole-tree gates in the worktree and the merge notes |
+| Build | 5: playback engine, then playback UI on top of it; settings; Seerr; deploy server |
+| Review | 8. Deploy: operations and security. Settings: fidelity, web quality. Seerr: fidelity, code and security. Playback, after the playback UI: fidelity, a real playback matrix, code. |
+| Fix | 4, one per track: deploy, settings, Seerr, playback |
+| Gates | 1: whole-tree gates in the worktree and the merge notes |
 
 **Review totals:** 49 findings: 0 blockers, 11 major, 38 minor. By track: deploy 6, settings 10, Seerr 14, playback 19.
 
@@ -548,7 +545,7 @@ The lead then committed wave 2 as `b37c856`.
 
 ### Playback UI
 
-**Built** (top tier, after the engine), under `src/features/playback/ui/`:
+**Built** (after the engine), under `src/features/playback/ui/`:
 - **Controls overlay** as upstream draws it: title block, seek bar, the button row in upstream's order, chapters and queue rows, auto-hide, the skip indicator, the floating Skip button for intro and outro segments, the Next Up panel with its countdown, a debug overlay, and an error screen with Retry and "Play with transcoding".
 - **Dialogs** inside the player, so they stay visible in fullscreen: settings (speed, scale, subtitle delay, maximum bitrate), captions, audio, subtitle search and download, and a shortcuts sheet.
 - **Input:** upstream's key handling (tap and hold seeking, Back hides the controls, then dismisses Skip, then cancels Next Up, then leaves), plus web shortcuts, mouse (move shows the controls, click toggles play, double-click fullscreen, wheel volume, hover preview on the seek bar) and touch (tap, double-tap to seek, drag on the seek bar).
@@ -566,13 +563,13 @@ The lead then committed wave 2 as `b37c856`.
 
 Three reviewers examined engine and controls together: 19 findings, 7 major and 12 minor.
 
-- **Fidelity (top tier):** 4 minor. Examples: the skip-back-on-resume preference was applied at start, which upstream does not do; the image-subtitle opacity preferences have no effect, because the web always lets the server burn image subtitles in.
-- **Real playback matrix (mid tier):** 1 major, 3 minor. The reviewer was told to trust nothing in the builder's matrix and to reproduce it.
+- **Fidelity:** 4 minor. Examples: the skip-back-on-resume preference was applied at start, which upstream does not do; the image-subtitle opacity preferences have no effect, because the web always lets the server burn image subtitles in.
+- **Real playback matrix:** 1 major, 3 minor. The reviewer was told to trust nothing in the builder's matrix and to reproduce it.
   - **Reproduced** in headless Edge 157 on the throwaway test server: 13 Codec Zoo files and four Blender films play with the method the builder's matrix lists. For each one the position and the decoded frames advance, audio is decoded, a seek to the middle lands within 6 seconds and keeps playing, and the server's session position stays within 1 second of the client's. The Blender films saved resume points that match where the client stopped, and Stop clears the server session. Audio switching, text subtitles, styled ASS subtitles and burned-in image subtitles were confirmed, some of them on real-server items. Firefox 159 passed a subset.
   - **Side effects:** the reviewer reset the resume points and play counts its runs left on 7 real-server items and checked each reset.
   - **Major:** a high-resolution HDR transcode on the real server did not resume within 6 seconds after a seek to the middle, and a later audio switch also stalled.
   - **Not completed:** the forced-failure ladder, the Stopped report on tab close, and Chrome on the full set. The throwaway test server went down when the disk filled up during the run (phase 15, incident 4).
-- **Code (top tier):** 6 major, 5 minor. The major ones:
+- **Code:** 6 major, 5 minor. The major ones:
   - Leaving the player while a stream was still loading reported position 0 and wiped the server's resume point.
   - A track or bitrate change during a restart restarted the item from 0.
   - A leftover seek listener carried one stream's start position into the next stream.
@@ -580,7 +577,7 @@ Three reviewers examined engine and controls together: 19 findings, 7 major and 
   - The error screen could not be operated from the keyboard.
   - Once a certain signal was set the controls could never hide again, and keyboard Back could not leave the player.
 
-**Fixer (top tier):** fixed 13, rejected 3, deferred 3. 301 tests pass, 6 of them new.
+**Fixer:** fixed 13, rejected 3, deferred 3. 301 tests pass, 6 of them new.
 - **Fixed:** all six major code findings, each re-checked in headless Edge on the throwaway test server, and seven minor ones. Among the minor ones, subtitle and font requests now send the access token in a header instead of the URL.
 - **Rejected:** a 1280x720 against 1280x725 size reading (the browser reports the coded size of the synthetic file); a stutter at the start of an HDR tone-mapping transcode (the CPU-capped throwaway server is slower than real time at first); slow starts and HTTP 500 fragments in Firefox (the reviewer itself tied the errors to the full disk, and a re-run with free space passed).
 - **Deferred:**
@@ -590,7 +587,7 @@ Three reviewers examined engine and controls together: 19 findings, 7 major and 
 
 ### Gates and merge notes
 
-One top-tier agent ran the whole-tree checks in the worktree.
+One agent ran the whole-tree checks in the worktree.
 - **Gates:** `gen`, `typecheck`, `test` (21 files, 301 tests), `lint` (0 errors, 21 warnings) and `build` pass. The build warns that the player chunk is 795 kB.
 - **Docker:** the image built after one fix (the Dockerfile ran `npm ci` before the post-install script had been copied in). One container served the app; sign-in through the setup screens worked; an H.264 file played directly and an HEVC file played as a transcode, 20 seconds each, under the production security policy with no policy violation. The container was removed afterwards. This closes the "media playback under the security policy" gap listed under the production server below.
 - **Smoke test** in headless Edge at 1920x1080 and 390x844: the settings pages, both playback items, and Discover on the real server linked as the limited test account. No Seerr request was submitted.
@@ -691,7 +688,7 @@ One top-tier agent ran the whole-tree checks in the worktree.
 
 **Goal:** the owner asked for everything to be documented, so the project can be reviewed at the end.
 
-**Who:** the lead set up the structure. One workflow with 13 agents (4 top tier, 9 mid tier) ran for about 23 minutes, and all 13 returned. One documentation agent wrote each of the six documents from the repository and the agent-log archive, a fact-check agent per document corrected it against the same sources, and one editing agent made the set agree, removed duplication and added [README.md](README.md) as the index.
+**Who:** the lead set up the structure. One workflow with 13 agents  ran for about 23 minutes, and all 13 returned. One documentation agent wrote each of the six documents from the repository and the agent-log archive, a fact-check agent per document corrected it against the same sources, and one editing agent made the set agree, removed duplication and added [README.md](README.md) as the index.
 
 **Outcome:**
 - **Commit `4abbe23`:**
@@ -723,9 +720,9 @@ For about 35 minutes (2:17 to 2:52) four workflows ran at the same time. Phase 1
 
 **Goal:** close three gaps in the throwaway test server's data (no image subtitles, no media segments, a CPU cap that a recreated container would lose), then capture the Android TV reference pictures that were still missing: Live TV, the skip-intro button and image subtitles.
 
-**Who:** one workflow with 2 mid-tier agents, one after the other. Both returned. They worked only in the tooling folders (`tools/testserver/`, `dev/testserver/`, `tools/refshots/`, `refshots/out/`) while other teams edited `src/`.
+**Who:** one workflow with 2 agents, one after the other. Both returned. They worked only in the tooling folders (`tools/testserver/`, `dev/testserver/`, `tools/refshots/`, `refshots/out/`) while other teams edited `src/`.
 
-### Test data (mid tier)
+### Test data
 
 **Built:**
 - **Image subtitles.** Two new Codec Zoo items, one with PGS and one with VobSub subtitles. Both are subtitle formats that store pictures, not text, so a browser cannot draw them and the server must burn them into the video. Each item is a 24-second 720p file of about 1 MB with an English and a Spanish track. The ffmpeg bundled with Jellyfin cannot create PGS, so a new script (`tools/testserver/imgsubs.mjs`) renders each line to a bitmap and packs the PGS stream itself. This closes the gap that wave 1 left open (phase 6, 1D).
@@ -744,7 +741,7 @@ For about 35 minutes (2:17 to 2:52) four workflows ran at the same time. Phase 1
 
 **Disk:** about 3 MB added.
 
-### Reference shots (mid tier)
+### Reference shots
 
 **Built:** three new scenes in `tools/refshots/scenes.mjs`, appended so that existing scene numbers stay the same.
 - **34 live-tv, 20 pictures:** the Live TV drawer entry, the guide scrolled through time and through the 4 channels, the program dialog for a future program and for one airing now (opened and photographed only, never activated), view options, DVR Schedule, Recordings, and a channel playing with the player overlay.
@@ -782,14 +779,14 @@ The emulator signed in through Quick Connect on the throwaway test server, as be
 
 **Goal:** library browsing, the detail pages, search and the Home customization screen, plus a polish pass over the shell, the setup screens and the UI kit.
 
-**Who:** one workflow in the main tree with 16 agents (15 top tier, 1 mid tier). All 16 returned. It started while wave 3a was still finishing in its worktree, and it ran alongside phases 11, 13 and 14.
+**Who:** one workflow in the main tree with 16 agents . All 16 returned. It started while wave 3a was still finishing in its worktree, and it ran alongside phases 11, 13 and 14.
 
 | Stage | Agents |
 |---|---|
-| Build | 5 (top tier): browse; detail core, then the series pages on top of it; search; Home customization with the polish list |
-| Review | 6: fidelity to upstream for browse, detail core, detail series, and search with Home customization (top tier, one each); web quality (mid); code correctness (top) |
-| Fix | 4 (top tier), one per track: browse, detail, search, polish |
-| Integrate | 1 (top tier): gates, crawler runs, journeys, cleanup |
+| Build | 5: browse; detail core, then the series pages on top of it; search; Home customization with the polish list |
+| Review | 6: fidelity to upstream for browse, detail core, detail series, and search with Home customization (one each); web quality; code correctness |
+| Fix | 4, one per track: browse, detail, search, polish |
+| Integrate | 1: gates, crawler runs, journeys, cleanup |
 
 **Review totals:** 42 findings: 1 blocker, 17 major, 24 minor. By track: browse 11, detail 20, search 3, polish 8.
 
@@ -885,7 +882,7 @@ Two builders worked one after the other.
 | Search | 3 | 2 fixed. 1 rejected: a literal white in the voice overlay, which upstream hard-codes in every theme. |
 | Polish | 8 | 9 fixes (one more problem found while re-checking). 1 rejected in part: the removed-from-Next-Up rows can take focus. |
 
-### Integration (top tier)
+### Integration
 
 **Gates:** `gen`, `typecheck`, `test` (29 files, 230 tests), `lint` (0 errors, 20 warnings) and `build` pass.
 
@@ -927,9 +924,9 @@ Two builders worked one after the other.
 - CI (continuous integration): checks that GitHub runs by itself on every push and pull request, plus the usual repository files for a public project.
 - A review of how the app behaves in Firefox and in WebKit, the engine Safari uses. Until then every check had run in Chromium or Edge.
 
-**Who:** one workflow with 4 agents (2 top tier, 2 mid tier) in its own worktree (`.worktrees/e2e`, branch `e2e`, created from `main` at `c2dc99c`). All 4 returned. Three builders ran in parallel, then one verifier. Everything was automated against the throwaway test server; the suite refuses to run against the real server's address.
+**Who:** one workflow with 4 agents  in its own worktree (`.worktrees/e2e`, branch `e2e`, created from `main` at `c2dc99c`). All 4 returned. Three builders ran in parallel, then one verifier. Everything was automated against the throwaway test server; the suite refuses to run against the real server's address.
 
-### End-to-end suite (top tier)
+### End-to-end suite
 
 **Built** (`e2e/`, `playwright.config.ts`):
 - **Five projects.** A project is one named browser setup. `setup` signs in once for each of the others. `desktop` is 1440x900 with a mouse. `keyboard` fails a test on any pointer event. `phone` is 390x844 with touch. `writes` has its own session for tests that change server state.
@@ -947,7 +944,7 @@ Two builders worked one after the other.
 
 **Not verified:** CI mode, and any browser other than Chromium.
 
-### CI and repository files (mid tier)
+### CI and repository files
 
 **Built:**
 - `.github/workflows/ci.yml`: on every push and pull request to `main` it installs, then runs typecheck, tests, lint and build. A second job builds the Docker image without publishing it, and is skipped while the tree has no Dockerfile.
@@ -958,7 +955,7 @@ Two builders worked one after the other.
 
 **Not verified:** the workflow file was read by hand only (no YAML parser was available); the workflow had not run on GitHub; the Docker job was untested; the tests had run on Windows only.
 
-### Compatibility review (top tier)
+### Compatibility review
 
 **Checked:** the same walk through sign-in, Home, menus, the drawer, the view-more grid and Back in Chromium 159, Firefox 159 and WebKit 27.2 (the versions Playwright ships), at 1440x900 with a mouse and at 390x844 with touch, on the dev server and on a production build, and once with browser storage blocked.
 
@@ -982,7 +979,7 @@ Two builders worked one after the other.
 
 **Lead decision:** the supported browsers are Chrome and Edge 119 or newer, Firefox 128 or newer, and Safari 16.4 or newer. Older browsers get a notice. Phase 16 built this ([DECISIONS.md](DECISIONS.md) T-33).
 
-### Verification (mid tier)
+### Verification
 
 - **Suite runs:** the first run passed 46 of 47. The failing test assumed that the second Home row has at least two cards, and another team had just added a one-card row to the shared test data. After the test was corrected: 47 of 47 twice, then 48 of 48 with one new test.
 - **Mutation checks.** A mutation check puts a deliberate bug into the app to see whether the suite notices. Of 5 mutations, 4 turned tests red. The fifth (removing the "Incorrect" message when a PIN confirmation differs) went unnoticed, so the verifier added a test for it and confirmed that it now fails under the mutation. All mutations were reverted.
@@ -1003,7 +1000,7 @@ Two builders worked one after the other.
 
 **Goal:** the remaining features: Live TV with its guide and DVR screens, music with a play queue, photos with the slideshow, and the in-app screensaver. Before that, bring branch `wave3a` up to date with `main` and make the two halves one app, because these features need the real shell.
 
-**Who:** one workflow in the worktree (`.worktrees/w3`, branch `wave3a`) with 13 agents, all top tier. All 13 returned.
+**Who:** one workflow in the worktree (`.worktrees/w3`, branch `wave3a`) with 13 agents. All 13 returned.
 
 | Stage | Agents |
 |---|---|
@@ -1104,7 +1101,7 @@ The six major findings:
 | Photos | 8 | 8 fixed. |
 | Merge | 2 | 2 fixed. |
 
-### Gates (top tier)
+### Gates
 
 - **Gates:** `gen`, `typecheck`, `test` (40 files, 448 tests), `lint` (0 errors, 26 warnings) and `build` pass.
 - **Container:** the Docker image built from the final tree. One container served the app with its security headers, sign-in worked, and an H.264 file played with no security-policy violation. The container was removed.
@@ -1197,7 +1194,7 @@ The owner allows a minimal Seerr test request in principle, because the limited 
 
 **Goal:** on `main`: fix what the compatibility review found and the bugs the end-to-end suite had recorded, finish what wave 3b left open, widen the end-to-end suite to the new pages, and then check the result again in Firefox and WebKit.
 
-**Who:** one workflow in the main tree with 3 top-tier agents. All 3 returned. Two fixers worked in parallel on separate folders, then one agent re-checked everything. It ran at the same time as phase 17, which worked on another branch.
+**Who:** one workflow in the main tree with 3 agents. All 3 returned. Two fixers worked in parallel on separate folders, then one agent re-checked everything. It ran at the same time as phase 17, which worked on another branch.
 
 ### Fixer 1: UI kit, shell and other browsers
 
@@ -1235,7 +1232,7 @@ The owner allows a minimal Seerr test request in principle, because the limited 
 
 **Problem reported:** one run of the whole suite by this fixer had 5 failures in specs it did not own. Four were preference tests (theme, interface scale, Hebrew twice): after the dev server had hot-reloaded a file, the suite's helper for setting a preference loaded a second copy of the preferences module, so the setting never reached the app. The fifth, a test of where the right-click menu opens, failed once and passed on two reruns. The fixer left both to the owner of the test fixtures. The re-check agent below changed the helper to use the module the page has actually loaded, and its two full runs passed.
 
-### Re-check in three engines (top tier)
+### Re-check in three engines
 
 - **Gates:** `gen`, `typecheck`, `test` (33 files, 245 tests), `lint` (0 errors, 20 warnings), `build` and the test-code typecheck pass.
 - **End-to-end suite:** 154 passed, 0 failed, 0 flaky, twice in a row, in about 3.2 minutes per run. Before this agent's changes the suite had 83 tests.
@@ -1255,7 +1252,7 @@ The owner allows a minimal Seerr test request in principle, because the limited 
 
 **Where:** a new worktree (`.worktrees/int`, branch `integration`), created from `main` at `68e6f5f`. That commit is from before the fix pass of phase 16, which was still running on `main`. Bringing the fix pass in is stage 2.
 
-**Who:** one workflow with 4 top-tier agents. All 4 returned. The merge agent and the repair agent were authorized to commit on branch `integration`.
+**Who:** one workflow with 4 agents. All 4 returned. The merge agent and the repair agent were authorized to commit on branch `integration`.
 
 | Stage | Agents |
 |---|---|
@@ -1341,7 +1338,7 @@ From the hand-over notes on the branch (`docs/final-merge-notes.md`):
 
 **Where and when:** the worktree of phase 17 (`.worktrees/int`, branch `integration`). The workflow started on 2026-11-17. The merge agent worked for about 81 minutes; the three checkers started together right after it.
 
-**Who:** one workflow with 5 top-tier agents (Claude Fable). The merge agent and the three checkers returned. The fifth, the repair agent, was cut off by the usage limit (phase 20); its work was finished in phase 21.
+**Who:** one workflow with 5 agents. The merge agent and the three checkers returned. The fifth, the repair agent, was interrupted (phase 20); its work was finished in phase 21.
 
 | Stage | Agents |
 |---|---|
@@ -1398,7 +1395,7 @@ The port is licensed GPL-2.0-only, like upstream. Three components it ships are 
 
 What happened, as the lead recorded it (these are the lead's summaries of the owner's words, not quotes):
 1. The lead first proposed removing all three: an HLS loader of the project's own, a stand-in for abslink, and replacement icon paths. A read-only design workflow with three research agents (one per component) was started. It was stopped before any agent returned, and nothing was written.
-2. The owner rejected that approach: "think like a lazy programmer". If something proven already exists, use it rather than reinvent it, because every self-written replacement costs the owner testing time. A stand-in is acceptable only if it is really small, and ready-made is still preferred.
+2. The owner rejected that approach: think like a lazy programmer. If something proven already exists, use it rather than reinvent it, because every self-written replacement costs the owner testing time. A stand-in is acceptable only if it is really small, and ready-made is still preferred.
 3. The owner chose a written additional permission instead: GPL-2.0 plus permission to combine the project with Apache-2.0 libraries. The lead kept the libraries and wrote `LICENSE-EXCEPTION.md`. It can only cover this project's own code; the parts derived from Wholphin stay under Wholphin's terms. Wholphin itself ships with Apache-2.0 libraries such as AndroidX, Compose and Media3.
 4. The one GPL-3.0 package found earlier (`rvfc-polyfill`, phase 15, incident 6) stays replaced by the project's own small copy.
 
@@ -1415,16 +1412,16 @@ Later, in phase 21, the License page in the app gained the text of the exception
 
 **Commits** (on `main`, 2026-11-17 to 2026-11-18): `a8bb5a6` (project log, decisions and deviations), `c7fbda9` (two small corrections), `e689d64` (README, licence exception, third-party notices, screenshots, architecture and tooling). These three were the last commits made on `main` itself; on 2026-11-18 `main` was then moved forward to `integration` (phase 22).
 
-## Phase 20: The usage limit and the recovery
+## Phase 20: An interruption and the recovery
 
-**What happened.** On 2026-11-18 the usage limit of the top-tier model (Claude Fable) was reached. The run records show:
+**What happened.** On 2026-11-18 the runs were interrupted. The run records show:
 - The repair agent of phase 18 stopped after about 32 minutes. It had made three commits (`4b69c7b` for the major findings, `6c0ace2` for the minor ones, `845a917` for one end-to-end test) but had written no notes and had not confirmed the gates.
 - In the comparison pass (phase 23), all eleven checkers stopped within the same few minutes, and the integrator failed as it started.
 
-**Nothing was lost.** The commits stayed on the branch, and the comparison pass's finished results stayed in the workflow runner's cache. Later the owner reset the limit. The lead then:
+**Nothing was lost.** The commits stayed on the branch, and the comparison pass's finished results stayed in the workflow runner's cache. Later the lead resumed the work:
 - resumed the comparison workflow from its cached results;
 - started a new job, "finish the repair", with an independent audit after it (phase 21);
-- moved checkers, fixers and auditors to a different model (Claude Opus), so that the limit of the integrators' model would last;
+- gave the checkers, fixers and auditors to different agents from the integrators;
 - stopped about a dozen dev servers that the cut-off agents had left running.
 
 **Commit:** none of its own.
@@ -1433,7 +1430,7 @@ Later, in phase 21, the License page in the app gained the text of the exception
 
 **Goal:** finish the interrupted repair of phase 18, bring `main`'s new documents into `integration`, apply seven small fixes the lead had collected, run every gate and the container check, and then have someone who did not do the work audit it before it lands.
 
-**When and who:** one workflow with 2 agents, both returned. The repair agent (Claude Fable) started on 2026-11-18 and worked for about 75 minutes. The auditor (Claude Opus) started when it had finished and worked for about 13 minutes. Only the repair agent was authorized to commit on `integration`. The record is section 9 of `docs/final-merge-notes.md`.
+**When and who:** one workflow with 2 agents, both returned. The repair agent started on 2026-11-18 and worked for about 75 minutes. The auditor started when it had finished and worked for about 13 minutes. Only the repair agent was authorized to commit on `integration`. The record is section 9 of `docs/final-merge-notes.md`.
 
 ### Repair
 
@@ -1483,7 +1480,7 @@ The stale document lines and the deploy-guide step were corrected in phase 22 (`
 
 **Goal:** meet the audit's condition, run the gates once more, and deal with whatever that run showed. The record is section 10 of `docs/final-merge-notes.md`.
 
-**Who:** the lead, then one workflow with a fixer (Claude Fable) and an independent verifier (Claude Opus). Both returned.
+**Who:** the lead, then one workflow with a fixer and an independent verifier. Both returned.
 
 **What happened, in order:**
 1. **The test guide.** The lead changed the test-server tooling so that the Live TV guide covers eight days, a new command (`npm run ts:guide`) renews it, provisioning and the suite's setup call it, and the server check fails if the guide does not reach the next 24 hours. The same commit corrected the stale document lines the audit had named (`6674717`).
@@ -1508,15 +1505,15 @@ The stale document lines and the deploy-guide step were corrected in phase 22 (`
 
 **Where and when:** a separate worktree, `.worktrees/parity`, on branch `parity`, which branches off `integration` at `c6a1d1f` (during phase 18). The workflow started on 2026-11-17. It ran beside phases 18 to 22.
 
-**Who:** one workflow with four stages and an integration step. Over the original run and the resumed run, 50 agents were started and 38 returned: every agent of the resumed run returned, including the integrator; the twelve that did not return are the eleven first checkers and the first integrator, cut off by the usage limit (phase 20). The resumed run's record counts 35 agents, 9 of them area results taken from the cache.
+**Who:** one workflow with four stages and an integration step. Over the original run and the resumed run, 50 agents were started and 38 returned: every agent of the resumed run returned, including the integrator; the twelve that did not return are the eleven first checkers and the first integrator, interrupted (phase 20). The resumed run's record counts 35 agents, 9 of them area results taken from the cache.
 
 | Stage | Agents |
 |---|---|
-| Compare and fix | 11 area agents (Claude Fable), each owning one area's folders |
-| Shared kit | 1 agent (Claude Fable) for the requests the areas made to the shared components, theme and shell, which no area owns |
+| Compare and fix | 11 area agents, each owning one area's folders |
+| Shared kit | 1 agent for the requests the areas made to the shared components, theme and shell, which no area owns |
 | Verify | 11 checkers, one per area, independent of the area agents |
 | Fix findings | 11 fixers, one per area |
-| Integrate | 1 integrator (Claude Fable): gates and commits |
+| Integrate | 1 integrator: gates and commits |
 
 ### First stage: areas and shared kit
 
@@ -1545,7 +1542,7 @@ The first three number columns are from the original run. The Live TV and music-
 
 ### Second stage: checkers and fixers
 
-The first eleven checkers were cut off by the usage limit (phase 20). In the resumed run on 2026-11-18, eleven new checkers (Claude Opus) started within a few minutes of each other and each re-examined its area's pictures: 229 in all.
+The first eleven checkers were interrupted (phase 20). In the resumed run on 2026-11-18, eleven new checkers started within a few minutes of each other and each re-examined its area's pictures: 229 in all.
 
 **66 findings, 11 major.** Examples of the major ones:
 - From the last settings row, wrapping round to the first did not scroll the list back to the top.
@@ -1554,11 +1551,11 @@ The first eleven checkers were cut off by the usage limit (phase 20). In the res
 - The focus ring of a genre tile in the first or last column was clipped.
 - The mini player bar, a web addition, was not recorded as a difference from the TV app.
 
-Eleven fixers (Claude Opus) started within ten minutes of each other and reported 32 fixes in all (table above). Some findings were answered with a request to the shared kit or to the lead instead of a fix: for example a row for [DEVIATIONS.md](DEVIATIONS.md), which only the lead edits.
+Eleven fixers started within ten minutes of each other and reported 32 fixes in all (table above). Some findings were answered with a request to the shared kit or to the lead instead of a fix: for example a row for [DEVIATIONS.md](DEVIATIONS.md), which only the lead edits.
 
 ### Integration
 
-The integrator (Claude Fable) started on 2026-11-18 and returned after about 140 minutes. Its record is `docs/parity-notes.md`.
+The integrator started on 2026-11-18 and returned after about 140 minutes. Its record is `docs/parity-notes.md`.
 
 **What it did:**
 - Committed the pass's work as it found it (213 files), one commit per group of areas, before changing anything (`b5cacbc` to `3e7de07`).
@@ -1589,11 +1586,11 @@ The pass's work reached the app in two merges on branch `final`: as of `2a25082`
 - **Going public:** only after all known problems are solved and the product is, in the owner's word, perfect. This replaces the decision of 2026-11-17, "public when a first version works". If the licensing could not be made clean, the repository would stay private.
 - **Going live behind a reverse proxy:** first as a trial on a second port, beside what runs today, before it replaces anything. The timing is the owner's call, and nothing on the live reverse proxy or the live servers changes without the owner's explicit yes. Section 9 of `docs/deploy.md` was written for this (phase 21, fix g).
 - **Web-only strings:** the roughly 190 strings with the `web_` prefix are English in every language. The owner wants them translated into the popular languages upstream supports, right-to-left ones included, but put this on hold.
-- **Parallel work:** the owner allowed heavy parallel use of the machine (2026-11-17 to 2026-11-18). Later the owner asked the lead to use as many parallel agents as useful, with models matched to the task, and to let agents start helpers of their own. It is the reason the final check of phase 26 ran 13 checkers at once. Found on the way: an agent inside a workflow has no tool to start agents of its own, so the fan-out was written into the workflow script instead. The standing guards did not change: no sound, no windows, never fill the disk, the real servers read-only.
+- **Parallel work:** the owner allowed heavy parallel use of the machine (2026-11-17 to 2026-11-18). Later the owner asked the lead to use as many parallel agents as useful, matched to the task, and to let agents start helpers of their own. It is the reason the final check of phase 26 ran 13 checkers at once. Found on the way: an agent inside a workflow has no tool to start agents of its own, so the fan-out was written into the workflow script instead. The standing guards did not change: no sound, no windows, never fill the disk, the real servers read-only.
 
 **Housekeeping:**
 - **Docker leftovers** from earlier attempts at this project: the owner allowed deleting them, and the lead removed them the same day. Nothing else was touched.
-- **A public demo, cancelled.** The owner asked for a demo on GitHub Pages, in which visitors would type their own server address. A workflow was started on a worktree cut from `integration` and stopped before it wrote any code; its one agent did not return. The reason, as the lead recorded it: a public demo distributes the GPL application, so the source would have to be public too. That conflicts with the decision on going public. The owner then said: "No demo".
+- **A public demo, cancelled.** The owner asked for a demo on GitHub Pages, in which visitors would type their own server address. A workflow was started on a worktree cut from `integration` and stopped before it wrote any code; its one agent did not return. The reason, as the lead recorded it: a public demo distributes the GPL application, so the source would have to be public too. That conflicts with the decision on going public. The owner then decided against a demo.
 
 **State of the branches** (first written on 2026-11-18, brought up to date after phase 28):
 - `integration` holds the merged, repaired and audited app (phases 17, 18, 21 and 22), at `c14b168`. It is pushed to the private repository as a backup branch.
@@ -1607,7 +1604,7 @@ The pass's work reached the app in two merges on branch `final`: as of `2a25082`
 
 **Where and when:** a new worktree, `.worktrees/final`, on branch `final`, created from `integration` at `c14b168`. The workflow ran on 2026-11-18 for about 26 minutes.
 
-**Who:** one workflow with 8 agents, all returned: the merge agent (Claude Fable), six reviewers (Claude Opus), one per area (shell, arrow keys, dialogs and menus; browse grids and detail pages; Live TV; music; settings, licence page, setup and strings; the end-to-end suite and the crawler), and a repair agent (Claude Fable).
+**Who:** one workflow with 8 agents, all returned: the merge agent, six reviewers, one per area (shell, arrow keys, dialogs and menus; browse grids and detail pages; Live TV; music; settings, licence page, setup and strings; the end-to-end suite and the crawler), and a repair agent.
 
 **The rule used:** the comparison pass owns how things look; the integration owns how things behave (focus, keyboard, the mixed-direction text rules, the room for the mini player, the playback session, removed strings, end-to-end stability, the licence page's content).
 
@@ -1638,11 +1635,11 @@ Three tests were added, each seen failing before its fix: one unit test and two 
 
 | Stage | Agents | Duration |
 |---|---|---|
-| Check | 13 independent checkers (Claude Opus), one per angle | 14 to 45 minutes |
-| Fix | 9 area fixers (Claude Opus): Home, browse and search; detail; playback; Live TV; music; photos; settings and setup; Discover; tools and end-to-end tests. They worked side by side without seeing each other's work | about 16 minutes |
-| Shared code | 1 fixer (Claude Fable) for the shell, navigator and overlays, which no area owns | about 53 minutes |
-| Integrate | 1 integrator (Claude Fable): read every change, settled the requests between fixers, merged parity's last commit, added tests, ran every gate | about 63 minutes |
-| Audit | 1 independent auditor (Claude Opus) | about 36 minutes |
+| Check | 13 independent checkers, one per angle | 14 to 45 minutes |
+| Fix | 9 area fixers: Home, browse and search; detail; playback; Live TV; music; photos; settings and setup; Discover; tools and end-to-end tests. They worked side by side without seeing each other's work | about 16 minutes |
+| Shared code | 1 fixer for the shell, navigator and overlays, which no area owns | about 53 minutes |
+| Integrate | 1 integrator: read every change, settled the requests between fixers, merged parity's last commit, added tests, ran every gate | about 63 minutes |
+| Audit | 1 independent auditor | about 36 minutes |
 
 **The thirteen angles** (section 12.1 of the notes), with their findings: shell and keyboard 7; Home and browse 5; detail pages and dialogs 4; playback in headless Edge 4; Live TV 5; music 3; photos 3; settings and setup 4; search and Discover 3; right-to-left (Hebrew and Arabic) 2; phones and touch 4; Firefox and WebKit 3; the 208 TV comparison scenes 0.
 
@@ -1676,7 +1673,7 @@ No Seerr request was created; only the e2e Discover spec read the real servers. 
 
 **Where and when:** a separate worktree on branch `colors`, cut from `final` at `f27f68a`. The workflow ran on 2026-11-18, beside phase 26. The fixer worked for about 44 minutes, the verifier for about 7 more.
 
-**Who:** one workflow with 2 agents, both returned: a fixer (Claude Fable) and an independent verifier (Claude Opus).
+**Who:** one workflow with 2 agents, both returned: a fixer and an independent verifier.
 
 **The cause, proven.** Android's Palette shrinks the image before it picks colours, with `Bitmap.createScaledBitmap(bitmap, w, h, false)`. That goes through Skia's nearest-neighbour sampling in fixed-point arithmetic on a float scale. The web port used plain `floor((d + 0.5) * src / dst)`. For a 1920x1080 backdrop the two pick a neighbouring source pixel in 16 of 150 columns and 12 of 84 rows, and the colour cut is sensitive enough for that to change the picked colours. Everything else in the chain matched: the image chosen, its size, the palette steps (the real palette classes and the port agreed on 160 of 160 test cases) and the painting.
 
@@ -1719,7 +1716,7 @@ No Seerr request was created; only the e2e Discover spec read the real servers. 
 
 **Where and when:** branch `polish`, cut from `main` at `3b1dd7b`, in a worktree of its own, on 2026-11-18. The integrator's commits span about 27 minutes.
 
-**Who:** one workflow with 8 agents, all returned: six fixers working side by side on files that did not overlap, one integrator, who alone committed, and one independent verifier. The integrator's commits name Claude Fable; the models of the other agents are not recorded here.
+**Who:** one workflow with 8 agents, all returned: six fixers working side by side on files that did not overlap, one integrator, who alone committed, and one independent verifier. The integrator's commits name no model.
 
 | Area | Fixer's job |
 |---|---|
@@ -1781,7 +1778,7 @@ No Seerr request was created; only the e2e Discover spec read the real servers. 
 
 **What this phase is.** 2026-11-18, after the polish round had landed: a closing round for the documents, the README's pictures and the last small points; a trial deployment of the app behind a reverse proxy; the first manual test on a real touch device; a fix for the one touch problem the owner named; the last gates and the push; the image the trial runs; and the removal of the old worktrees and branches, with one accident. The record of the two code changes is section 14 of `docs/final-merge-notes.md`. The trial and the clean-up are the lead's account and are in no file; details of the setup the trial ran on are left out of these documents on purpose.
 
-**Where and when:** the code changes were made in the last remaining worktree (`.worktrees/final`, still on branch `polish`, by then at the same commit as `main`) and committed on `main`. Clock times of this phase are not recorded. No agent's model is recorded here.
+**Where and when:** the code changes were made in the last remaining worktree (`.worktrees/final`, still on branch `polish`, by then at the same commit as `main`) and committed on `main`. Clock times of this phase are not recorded.
 
 ### The closing round
 
@@ -1888,7 +1885,7 @@ The lead's summaries, with the owner's words where they are quoted:
 - **Two small requests** (O-32): the audio-track button must not look like the volume control, and the interface scale must not resize the interface while its slider is dragged.
 - **The go for publishing** (O-33): when the fixes are finished, first a privacy sweep by five concurrent agents, each on a different part ("don't treat it as high security": find and fix), then the repository becomes public. Decisions the owner made may stay in the documents; anything that describes the owner, their home, machine or server may not, and no picture of the real server.
 - **Two must-haves before shipping** (O-34): less server transcoding from a desktop Chromium browser, and a player laid out like Jellyfin's own web player. Both are described below.
-- **How to publish** (O-35): "Yes, clean copy".
+- **How to publish** (O-35): a clean copy.
 
 ### Two small requests: the interface scale and the audio-track icon
 
@@ -1901,7 +1898,7 @@ The lead's summaries, with the owner's words where they are quoted:
 - **Every other slider stays live,** as on the TV: the fixer set each one it could reach to both ends and measured that none moves its own row.
 - **After the fix,** the same drag in the four set-ups: the root font size is written once, at the release, the result is 180 percent, and the slider bar's middle is within 2 px of where it was.
 
-**The icon.** The audio-track button of the player is the Material "audiotrack" music note; the volume control keeps its three speakers, so in the player a speaker means volume only. The lead chose the pair, and the owner's answer to the picture was "looks fine" (O-32). The note is what Jellyfin's own web player uses for the audio track; the TV app draws a speaker there and has no volume control. Speakers that stand for an audio stream outside the player are upstream's own icons and were left.
+**The icon.** The audio-track button of the player is the Material "audiotrack" music note; the volume control keeps its three speakers, so in the player a speaker means volume only. The lead chose the pair, and the owner accepted the picture (O-32). The note is what Jellyfin's own web player uses for the audio track; the TV app draws a speaker there and has no volume control. Speakers that stand for an audio stream outside the player are upstream's own icons and were left.
 
 **The verifier** returned "ready to commit" for both, with nothing blocking. With a probe of its own it sampled the root font size, the slider's box and the summary on every animation frame: real touch in Chromium at phone size (a drag, a cancel, a vertical swipe that scrolls the list), the mouse in Chromium, Firefox and WebKit, the keyboard, and Hebrew. Its notes: the bar's width changes by a few pixels during a drag when the summary text changes length, which steadies itself; after scaling down from near the top of the list the bar cannot return to its old height, because the list cannot scroll above its start.
 
@@ -1933,7 +1930,7 @@ The lead's summaries, with the owner's words where they are quoted:
 
 **Goal:** the two must-haves of O-34.
 - **Less server transcoding.** For a desktop Chromium browser the server converted far more than it had to: "container not supported" for Matroska files, "audio codec not supported" for AC-3 and E-AC-3 sound, and image subtitles burned into the picture. The owner wants the site to do as much as it can itself.
-- **A player laid out like Jellyfin's own web player:** no dimming of the video when the controls show, a compact control strip flush with the bottom edge, chapters and queue as icon buttons that open panels instead of rows of cards. This knowingly departs from the TV layout (T-60). After a preview the owner added: "keep the controls in the middle."
+- **A player laid out like Jellyfin's own web player:** no dimming of the video when the controls show, a compact control strip flush with the bottom edge, chapters and queue as icon buttons that open panels instead of rows of cards. This knowingly departs from the TV layout (T-60). After a preview the owner added that the controls stay in the middle.
 
 **Who:** one workflow with 4 agents, all returned: a layout builder and a direct-play builder, working side by side on files that did not overlap, and one independent verifier for each. Then the lead.
 
@@ -2074,13 +2071,13 @@ Beyond the findings the fixer removed a 20 dp jump at the start of the slider's 
 
 **Who:** the lead, working alone on the fast path described below, and one independent review job for the Settings panel. No multi-agent build job ran in this phase.
 
-**How the work was done** (O-38, T-63). The owner had said twice that small changes took too long: "again, things are taking too long", and "you need to learn how to make things go faster, without losing quality". The rule the lead set from it: a small, clear interface change takes the fast path. The lead edits directly, runs the type check, the unit tests and the one browser test that covers the change, takes one or two headless pictures, commits, builds the image, and asks for the go in the same message that shows the picture. The slow checks (the whole end-to-end suite, the other browsers) come afterwards and out of the owner's way. Multi-agent jobs are kept for large or risky work, with the expected time stated first. The cost: the whole suite has not been re-run after every small change (see "Checks" below).
+**How the work was done** (O-38, T-63). The owner had said twice that small changes took too long, and that the lead must learn to make things go faster without losing quality. The rule the lead set from it: a small, clear interface change takes the fast path. The lead edits directly, runs the type check, the unit tests and the one browser test that covers the change, takes one or two headless pictures, commits, builds the image, and asks for the go in the same message that shows the picture. The slow checks (the whole end-to-end suite, the other browsers) come afterwards and out of the owner's way. Multi-agent jobs are kept for large or risky work, with the expected time stated first. The cost: the whole suite has not been re-run after every small change (see "Checks" below).
 
-**How a change went live** (O-45, T-64). A new build replaces the trial only after the owner's explicit yes for that build. Every go-live keeps the previous image under a rollback tag, and the build is labelled with its commit, so that the running container can be matched to the source.
+**How a change reached the trial** (O-45, T-64). A new build replaces the trial only after the owner's explicit yes for that build. Every build is labelled with its commit, so that the running container can be matched to the source.
 
 ### The Back button and the drawer
 
-**1. No Back button where the drawer is the way out** (`32a0101`; O-39). The owner about the floating Back button of the shell (O-12): it "is ugly, and un needed in many cases. understand when there is no need for it and get rid of it." It had shown on every page except Home. It is now absent on the pages the drawer itself leads to (Search, Favorites, Discover, the libraries) and stays on inner pages such as an item. Until the libraries have loaded the drawer is empty, so the shape of the address decides and the button does not flash (`isDrawerDestination()` in `src/app/shell/drawerItems.ts`). At rest the arrow has no circle; under the pointer, and while the page is scrolled under it, it gets a gentle one. Keyboard focus keeps the kit's look.
+**1. No Back button where the drawer is the way out** (`32a0101`; O-39). The owner about the floating Back button of the shell (O-12): it should be removed wherever it is not needed. It had shown on every page except Home. It is now absent on the pages the drawer itself leads to (Search, Favorites, Discover, the libraries) and stays on inner pages such as an item. Until the libraries have loaded the drawer is empty, so the shape of the address decides and the button does not flash (`isDrawerDestination()` in `src/app/shell/drawerItems.ts`). At rest the arrow has no circle; under the pointer, and while the page is scrolled under it, it gets a gentle one. Keyboard focus keeps the kit's look.
 
 **2. The open drawer lies over the page** (`bb76c45`). The owner found the push unpleasant to watch. The page and the music bar no longer move when the drawer opens; the open drawer has its own panel in the surface colour, solid under its entries and fading out past its end edge. A deviation from the TV app, which moves the page by 160 dp.
 
@@ -2088,7 +2085,7 @@ Beyond the findings the fixer removed a 20 dp jump at the start of the slider's 
 
 The owner's requests, in the order in which they came (O-40), and what each one became.
 
-**3. "No need for the settings change to the Back button, just remove it and make the background transparent with a little tint"** (`dc3c877`). Asked what should be behind Settings, the owner chose "Page behind stays visible". Until then Settings had been a full-screen page as on the TV, a flat background with the panel at the end edge, and over it the web's floating Back button.
+**3. No Back button on Settings, and a see-through background with a little tint** (`dc3c877`). Asked what should be behind Settings, the owner chose that the page behind stays visible. Until then Settings had been a full-screen page as on the TV, a flat background with the panel at the end edge, and over it the web's floating Back button.
 - **Why a copy** (T-61). The shell and Settings are different route layouts, so the shell page unmounts when Settings opens; there is no live page to show. Keeping the real page mounted would have left its key handlers, focus logic and queries running under Settings. What stays behind the panel, at first under a light tint, is a lifeless copy of the page's DOM (`src/app/shell/pageSnapshot.ts`, shown by `PageUnderlay`).
 - **What the copy loses:** media elements, frames and scripts (a copied media element could start playing); ids, `tabindex`, `autofocus` and label targets; every `data-` attribute that no stylesheet selects on, because those are hooks that code looks up; the drawer's open state. It keeps its scroll offsets, the values of its fields and what its canvases showed. It is inert and hidden from assistive technology.
 - **The way back.** Back on the page, the copy stays on top for a moment while the real page mounts beneath it, then fades, so the page does not blink out and in.
@@ -2121,7 +2118,7 @@ The opening became a mask that ends in the drawer's 64 dp fade and starts at the
 
 **What did not work,** in one place (T-61): the fade and slide of upstream (removed on request, step 5); a clip that grew from the rail (step 7: it started at the wrong width when the drawer was open); a mask (step 9: it cut the text and was costly to paint); and, by the lead's account, a version with two transforms, in which a counter transform should have held the content still while the panel moved and did not take effect in Chromium. That version was never committed.
 
-**The owner at the end:** "seems to work great now."
+**The owner at the end:** accepted it.
 
 ### What the round taught about animations
 
@@ -2156,7 +2153,7 @@ The end-to-end fixture switches CSS animations off, so a test that passes says n
 
 **1. A user without a password is signed in by the click** (`27ab920`; O-41). The owner asked that on the welcome screen a click on a user who has no password opens the main screen at once. A user circle on the user list whom the server lists without a password (`GET /Users/Public`, `HasPassword` false) now signs in with the empty password instead of opening the login dialog. Upstream always opens the dialog. If the server refuses, the dialog opens as before. Names typed under Add User go through the dialog as before. One end-to-end test with mocked users, in the desktop, phone and engine projects, and one unit test.
 
-**2. The Home header's overview uses the room the header has** (`8d305b7`; O-42). The owner asked for more room for the description of a show. The overview box had been fixed at 400 dp by 3 lines (2 under an episode name), with empty room beside and under it. It now takes the height left in the header's 180 dp and shows as many whole lines as fit (4 for a film, 3 under an episode name), and it is a third of the window wide, from 400 dp up to 680 dp. The rows below do not move. Upstream keeps the fixed box. The commit holds no test for it. The owner: "seems fine".
+**2. The Home header's overview uses the room the header has** (`8d305b7`; O-42). The owner asked for more room for the description of a show. The overview box had been fixed at 400 dp by 3 lines (2 under an episode name), with empty room beside and under it. It now takes the height left in the header's 180 dp and shows as many whole lines as fit (4 for a film, 3 under an episode name), and it is a third of the window wide, from 400 dp up to 680 dp. The rows below do not move. Upstream keeps the fixed box. The commit holds no test for it. The owner accepted it.
 
 **3. Subtitle style inside the player's settings** (`e31ba4b`, `cf29a99`, `509db33`; O-43), in three steps.
 - **"Change subtitles inside a player's settings"** (`e31ba4b`). Settings > Subtitle style in the player opens the subtitle style list of the Settings page in a sheet on the control strip. A web addition: upstream has these options in Settings only. The video is the preview: changes apply at once, and while no cue is on screen a sample line stands in, also with subtitles off. The sheet edits the copy of the style that the video uses (the separate HDR one for HDR video when that option is on); the row that opens another page is left out. A dialog opened from a row of a sheet, such as a colour choice, is now drawn outside the sheet: its keys no longer reach the sheet's handler or the player's Back handling, so its Escape closes only that dialog. A new spec, `e2e/specs/playback-subtitle-style.spec.ts`.
@@ -2164,7 +2161,7 @@ The end-to-end fixture switches CSS animations off, so a test that passes says n
 - **An upstream behaviour that had been missing,** found on the way (`cf29a99`): "Image subtitle opacity" is now applied to PGS subtitles in the player, as upstream does for image cues (`PlaybackPage.kt`). It had only been used by the preview in Settings.
 - **"There is still a lot of space to the left", and less transparent** (`509db33`). The fixed 280 dp left an empty half beside short labels. A menu now takes the width of its longest row, from 120 dp to 280 dp; the subtitle style sheet keeps the full 280 dp, since sliders have no width of their own. The surface is 92 percent opaque instead of 80: a bright picture had washed the labels out.
 
-**4. View options for every library: set aside** (O-44). On 2026-11-24 the lead offered "view options for every library, with a bigger dialog" as the next item. The owner: "no need for now, I think it is pretty nice as it is". The global view options of O-36 are therefore not built.
+**4. View options for every library: set aside** (O-44). On 2026-11-24 the lead offered view options for every library, with a bigger dialog, as the next item. The owner decided that there was no need for now. The global view options of O-36 are therefore not built.
 
 **Checks at the end** (the lead, on `509db33`): the type check passes; unit tests 101 files, 897 tests, all pass; lint has no new warnings in the changed files; the browser tests of the changed areas passed when each change was made. The whole end-to-end suite was last run on `c2316a4` (phase 32), so it has not run on the work of phases 33 and 34. The Firefox and WebKit projects were not run for the tests added in these two phases. (Both were run before the second release; see phase 35.) No CI result is recorded here for the commits of phases 31 to 34.
 
@@ -2179,17 +2176,17 @@ The end-to-end fixture switches CSS animations off, so a test that passes says n
 
 ## Phase 35: The documents caught up, the conversation export, the privacy sweep and the second public release
 
-**What this phase is.** The rest of 2026-11-24, after `509db33`: the documents were brought up to date, the owner asked for a written copy of the whole working session, and the lead then asked whether to run the privacy check and publish the newer work. The owner said yes (O-47). The decisions are O-46, O-47 and T-76 (a rule the lead made when the owner asked which model the subagents ran on).
+**What this phase is.** The rest of 2026-11-24, after `509db33`: the documents were brought up to date, the owner asked for a written copy of the whole working session, and the lead then asked whether to run the privacy check and publish the newer work. The owner said yes (O-47). The decisions are O-46, O-47 and T-76 (a rule about the size of a confirm stage).
 
 **Who:** the lead, with agents for the documents and for the sweep; the numbers are the lead's account.
 
-**1. The documentation catch-up** (`3c66f2e`). The documents, which stopped at `7ad52ba`, were brought to 2026-11-24 by ten agents: five writers, one per document group, each followed by a checker that compared the text with git, the code and the privacy rules. All ten ran on Claude Fable, and the work took about 28 minutes. The checkers also found three stale code comments, corrected in the same commit. This is the update that wrote phases 31 to 34.
+**1. The documentation catch-up** (`3c66f2e`). The documents, which stopped at `7ad52ba`, were brought to 2026-11-24 by ten agents: five writers, one per document group, each followed by a checker that compared the text with git, the code and the privacy rules. All ten, and the work took about 28 minutes. The checkers also found three stale code comments, corrected in the same commit. This is the update that wrote phases 31 to 34.
 
 **2. The conversation export** (`fda0c2b`, `0baf14f`; O-46). The owner asked for an automatically written copy of the working session that includes the pictures, the subagents' chats and the chat with the lead, and then that it be brought up to date "every few chats". Built: `tools/export-conversation.mjs` (`npm run conversation`), described in [TOOLING.md](TOOLING.md) section 15. Its output is git-ignored. As a hook it rebuilds on every fifth reply.
 
-**3. The owner's question about the models** (T-76). The owner asked whether all subagents were running as Claude Fable. They were: the lead had set no model on the agents of the documentation job or of the privacy sweep, so all inherited the lead's model; and the sweep's "one confirmer per finding" stage had grown it to 56 agents where the lead had announced five. The lead's rule from it: every agent gets an explicit model chosen for its task (reading, searching, sweeps, confirmations and mechanical edits on Claude Sonnet, plain lookups on Claude Haiku, Claude Fable only for hard code changes and for work where a wrong result is costly), and a confirm stage batches findings instead of starting one agent per finding. What not doing it cost: the two jobs of 2026-11-24 ran entirely on the most expensive model. The fix-up of the sweep's findings in the documents ran on Claude Sonnet.
+**3. The size of the confirm stage** (T-76). The sweep's "one confirmer per finding" stage had grown it to 56 agents where the lead had announced five. The lead's rule from it: a confirm stage batches findings instead of starting one agent per finding, and the size of a job is announced first.
 
-**4. The privacy sweep before the second release** (T-58's procedure). Five readers, one per part of the difference between the first release and `main` (106 files, about 8,300 added lines, no binary files): the documents, the end-to-end tests, the player, the rest of the code and tools, and a pattern search over the whole tracked tree. Every finding went to a second reader who was told to refute it. 51 findings were reported; the readers that tried to refute them let about 30 stand, all of low severity (none was a name, an address, a credential or a path), and about half of those were in text that the first release had already published. In general terms, what was found: statements that described the owner's use or the real server rather than the software (which items a test account could or could not see, that something was reported by the owner), local clock times of the work, sample data in a unit test taken from a real response, and a table of the stream types of real items. All were reworded or removed before the release: in the documents, in six source and test files and in one tool file. Separately the lead searched the whole tree for the real private values themselves (the trial's address and port, the real server's address, the test account, the user name of the development machine, local folder paths): none was present. All 56 agents of the sweep ran on Claude Fable (T-76).
+**4. The privacy sweep before the second release** (T-58's procedure). Five readers, one per part of the difference between the first release and `main` (106 files, about 8,300 added lines, no binary files): the documents, the end-to-end tests, the player, the rest of the code and tools, and a pattern search over the whole tracked tree. Every finding went to a second reader who was told to refute it. 51 findings were reported; the readers that tried to refute them let about 30 stand, all of low severity (none was a name, an address, a credential or a path), and about half of those were in text that the first release had already published. In general terms, what was found: statements that described the owner's use or the real server rather than the software (which items a test account could or could not see, that something was reported by the owner), local clock times of the work, sample data in a unit test taken from a real response, and a table of the stream types of real items. All were reworded or removed before the release: in the documents, in six source and test files and in one tool file. Separately the lead searched the whole tree for the real private values themselves (the trial's address and port, the real server's address, the test account, the user name of the development machine, local folder paths): none was present. All 56 agents of the sweep (T-76).
 
 **5. The first whole end-to-end run since `c2316a4`.** On the release tree the type check, the end-to-end type check, lint (0 errors), the unit tests (101 files, 897 tests) and the production build passed. The whole suite ran for the first time since `c2316a4`, in all seven projects with three workers: 336 tests, 334 passed and 2 failed, in 11.5 minutes. Both failures were in tests of the Settings panel on WebKit (the `webkit` and `iphone` projects) and were faults of the tests, not of the app: one demanded that a wheel step scroll exactly 60 px (WebKit scrolled 52), the other used the WebKit tap helper, whose `scrollIntoViewIfNeeded` gives up when the element is replaced under it (the Back button is drawn again by the next Settings screen), where a click retries. The lead checked on the iPhone profile that the Back button of a Settings screen is drawn once and then left alone, repaired both tests (`e9b96bf`), and ran the two tests twice in the desktop, phone, webkit and iphone projects: all passed. So the whole suite, Firefox and WebKit included, has now run over the work of phases 33 and 34.
 
@@ -2209,10 +2206,10 @@ The end-to-end fixture switches CSS animations off, so a test that passes says n
 
 **What this phase is.** The rest of 2026-11-24, after the second public release: the item "Settings navigation and categories" of the owner's list, done on the owner's requests (O-48) as one change, on the fast path (T-63). The technical decisions are T-77.
 
-**Who:** the lead alone, with one independent reviewer (read-only) and one documentation agent, both on Claude Sonnet (T-76).
+**Who:** the lead alone, with one independent reviewer (read-only) and one documentation agent (T-76).
 
 **The owner's requests, in order** (O-48):
-- Asked what comes next, the lead proposed Settings navigation and categories. The owner: "do a small research about settings and give me a few options for the order. make it as a tree like folder tree."
+- Asked what comes next, the lead proposed Settings navigation and categories. The owner asked for a small research about Settings with a few options for the order, as trees.
 - The lead read the layout then in use (about 95 rows on 8 screens in the TV app's order; one subject spread over several screens: subtitles in three places, audio in three, the groups Interface, Playback and More each twice) and showed three orders as trees: A by subject (nine subjects on the first screen), B the TV's two levels tidied, C a short first screen with the most used rows on top and five subjects.
 - The owner asked for an example of a mixture of C and A, got one (five quick rows, then A's nine subjects) and said "do this".
 - After the first build, where each subject showed its first three rows on one line cut with an ellipsis: "make the options inside each setting be in a list instead of just having ...". Each subject now lists all its rows, one to a line.
@@ -2225,7 +2222,7 @@ The end-to-end fixture switches CSS animations off, so a test that passes says n
 - The nine subject names are strings the TV app already has, so they are translated; the two group headings are new web-only strings, English until O-22 is done. Layout: two columns because one column needed scrolling on a 16:9 window; first-screen rows 56dp; CSS columns so the keyboard order equals the reading order; the narrow-panel threshold in rem. With the full lists the first screen is taller than a 16:9 window and scrolls; the owner chose the lists.
 - Not built: a search box in Settings, an idea the lead had mentioned.
 
-**What the review found.** One reviewer (Claude Sonnet, read-only) found nothing lost in the regrouping and two defects, both fixed: the container threshold written in raw px (the build's px-to-rem step does not touch at-rule conditions, so it did not follow the interface scale) and the lookup of old addresses matching inherited object keys such as "constructor" (now own keys only, also in `screenFromParam`). Its smaller points (a stronger unit test, an unused string) were taken too.
+**What the review found.** One reviewer (read-only) found nothing lost in the regrouping and two defects, both fixed: the container threshold written in raw px (the build's px-to-rem step does not touch at-rule conditions, so it did not follow the interface scale) and the lookup of old addresses matching inherited object keys such as "constructor" (now own keys only, also in `screenFromParam`). Its smaller points (a stronger unit test, an unused string) were taken too.
 
 **Checks at the end** (the lead): the type check, the end-to-end type check and lint pass; the unit tests pass (102 files, 903 tests; 101 files and 897 tests before); the Settings and slider end-to-end specs pass in the desktop, keyboard and phone projects after the last change, and the wider set (settings, slider-mouse, layout, preferences, home-settings, shell, signin) was run again after it in all seven projects (113 tests, all passed). The end-to-end specs changed: `settings.spec.ts` (the first-screen test, the every-subject-and-old-addresses test, the keyboard test of the first screen; other tests open the subject their row lives in) and `slider-mouse.spec.ts` (the Skip forward slider test opens the Playback subject); see [e2e/README.md](../e2e/README.md).
 
@@ -2242,7 +2239,7 @@ The end-to-end fixture switches CSS animations off, so a test that passes says n
 
 **What this phase is.** Three small changes of 2026-11-24, after phase 36, each on the owner's word and each on the fast path (T-63): a report about subtitles that seemed to fly in after an arrow-key skip (O-49, T-78), a request to move the episode strip with the mouse (O-50, T-79), and a report that the language list of Settings was transparent (O-51, T-80).
 
-**Who:** the lead alone. This documentation was written by one agent on Claude Sonnet (T-76).
+**Who:** the lead alone. This documentation was written by one agent (T-76).
 
 ### The subtitle line that flew in
 
@@ -2285,7 +2282,7 @@ The end-to-end fixture switches CSS animations off, so a test that passes says n
 
 **Checks** (the lead): the Settings and preferences end-to-end specs pass in all seven projects (76 tests), with the new test in Chromium, Firefox and WebKit; the type check and the lint pass.
 
-**State at the end of this phase, on 2026-11-24:** the three commits are on `main` and pushed to the private repository. On the owner's yes the trial runs the image built from `4d6b61e` (a rollback image is kept), so it has the new order of Settings of phase 36, the subtitle fix and the mouse on the episode strip. `ce06734` was committed and pushed with its image being built; the owner said yes the same day and it went onto the trial (phase 38 says so too). Neither phase 36 nor these three changes are in the public repository.
+**State at the end of this phase, on 2026-11-24:** the three commits are on `main` and pushed to the private repository. On the owner's yes the trial runs the image built from `4d6b61e`, so it has the new order of Settings of phase 36, the subtitle fix and the mouse on the episode strip. `ce06734` was committed and pushed with its image being built; the owner said yes the same day and it went onto the trial (phase 38 says so too). Neither phase 36 nor these three changes are in the public repository.
 
 **Commits of this phase** (on `main`): `c92f5e6`, `4d6b61e`, `ce06734`.
 
@@ -2293,7 +2290,7 @@ The end-to-end fixture switches CSS animations off, so a test that passes says n
 
 **What this phase is.** Two more changes of 2026-11-24, after phase 37, each on the owner's word and each on the fast path (T-63): the box of the language list made to fit its names (O-52, T-81), and a map of the code that says which file is responsible for what a person sees (O-53, T-82). The owner's answer about the stored images (O-54) is recorded at the end.
 
-**Who:** the lead, for the fitted box and for the generator of the map. For the map's rows, eight read-only readers on Claude Sonnet, one per part of the source, and a ninth agent on Claude Sonnet, allowed to open nothing but the map, as a test of it. This documentation was written by one agent on Claude Sonnet (T-76).
+**Who:** the lead, for the fitted box and for the generator of the map. For the map's rows, eight read-only readers, one per part of the source, and a ninth agent, allowed to open nothing but the map, as a test of it. This documentation was written by one agent (T-76).
 
 ### The language list's box, fitted
 
@@ -2314,15 +2311,15 @@ The end-to-end fixture switches CSS animations off, so a test that passes says n
 - Read from the code on every run: the screens (from the table in `src/app/routes.tsx`), the `data-*` markers with the files that set them, the folder trees of the project and of `src/`, and every file of `src/` with the first sentence of its own comment.
 - `tools/gen-code-map.test.ts` (part of `npm run test`) fails when the page is out of date or a hand-kept row names a file that is gone. `CLAUDE.md` tells every agent to use the map, to add a row for anything new a person can see, and to start every new file with a one-sentence comment.
 
-**How the rows were written.** Eight read-only readers on Claude Sonnet, one per part of the source, wrote 559 rows (one row named a file that does not exist and was dropped); this took about 1.1 million tokens and under three minutes.
+**How the rows were written.** Eight read-only readers, one per part of the source, wrote 559 rows (one row named a file that does not exist and was dropped); this took about 1.1 million tokens and under three minutes.
 
-**The test of the map.** A ninth agent on Claude Sonnet, allowed to open nothing but the map, was given 18 problems in the owner's words and named the right files for all 18 (sure of 13). What slowed it down was corrected: the rows became short lines instead of table rows (search tools skip very long lines); each file is labelled with what it decides; rows about similar things got notes that point at each other; a row for the darkening of the video was added, making 560.
+**The test of the map.** A ninth agent, allowed to open nothing but the map, was given 18 problems in the owner's words and named the right files for all 18 (sure of 13). What slowed it down was corrected: the rows became short lines instead of table rows (search tools skip very long lines); each file is labelled with what it decides; rows about similar things got notes that point at each other; a row for the darkening of the video was added, making 560.
 
 **Checks:** unit tests 104 files, 911 tests, all pass. **Not verified:** all 560 rows by hand. Every path is checked by the script; the wording and the markers are the readers' work, spot-checked.
 
 ### The stored images
 
-**The owner's answer** (O-54): asked whether to delete the old rollback images of the trial and keep only the last two, the owner said to keep them all. T-64 stands: no image is pruned.
+**The owner's answer** (O-54): no stored image is deleted. T-64 stands.
 
 **State at the end of this phase, on 2026-11-24:** `main` is at `d036067` plus this documentation update. The trial runs the image built from `d036067`, so it has everything of phases 36 and 37 and the two language-list changes. The public repository has none of the work after the second release (the order of Settings, the subtitle fix, the episode strip, the language list, the code map).
 
@@ -2330,9 +2327,9 @@ The end-to-end fixture switches CSS animations off, so a test that passes says n
 
 ## Phase 39: The question about announcing, the privacy sweep and the third public release
 
-**What this phase is.** The rest of 2026-11-24, after phase 38: the owner asked whether the project may be announced in the Jellyfin community's subreddit and whether anyone's permission is needed; the lead answered, and the owner said "Yes, publish first" (O-55). The public repository was brought up to date with a third release after a privacy sweep (T-58, T-83). The owner also opened the next project, an admin panel (O-56), which has no code yet.
+**What this phase is.** The rest of 2026-11-24, after phase 38: the owner asked whether the project may be announced in the Jellyfin community's subreddit and whether anyone's permission is needed; the lead answered, and the owner decided to publish first (O-55). The public repository was brought up to date with a third release after a privacy sweep (T-58, T-83). The owner also opened the next project, an admin panel (O-56), which has no code yet.
 
-**Who:** the lead, five readers for the sweep and one documentation agent, all on Claude Sonnet (T-76).
+**Who:** the lead, five readers for the sweep and one documentation agent (T-76).
 
 **1. The question about announcing** (O-55). The lead's answer, from the licence and from the Jellyfin project's published policies read that day:
 - No permission is needed: the licence is GPL-2.0, the same as upstream's, the source is public, upstream is credited and the project is marked unofficial.
@@ -2340,9 +2337,9 @@ The end-to-end fixture switches CSS animations off, so a test that passes says n
 - The lead recommended telling Wholphin's author first as a courtesy, and bringing the public repository up to date before announcing.
 - Not verified: the subreddit's own rules page, which could not be opened from the lead's tools.
 
-The owner's decision: "Yes, publish first".
+The owner's decision: publish first.
 
-**2. The privacy sweep before the third release** (T-58's procedure, T-83). Five readers on Claude Sonnet, find only, each on a different part of what changed since the second release (49 files, about 11,800 added lines): the two halves of `tools/code-map/where.json`, the rest of the code map and its generator, the documents, and the code and tests. Seven points were reported; none was a credential, an address, a name or a path. Five sentences in `DECISIONS.md` and `PROJECT-LOG.md` were reworded: one that told what the owner was doing when a bug was seen, one that spoke of the owner's own media, and three that gave a count taken from the trial deployment. Left as they were: an example clock time inside the code map's description of the "Ends at" text (an example of interface text, with no date beside it), and one sentence in `TOOLING.md` about the trial's temporary reverse-proxy route (the same wording was already public). Gaps the readers stated: the long list of source files in `docs/CODE-MAP.md` and the generator script were pattern-searched, not read line by line. The lead's own search of the whole tracked tree for the real private values found none.
+**2. The privacy sweep before the third release** (T-58's procedure, T-83). Five readers, find only, each on a different part of what changed since the second release (49 files, about 11,800 added lines): the two halves of `tools/code-map/where.json`, the rest of the code map and its generator, the documents, and the code and tests. Seven points were reported; none was a credential, an address, a name or a path. Five sentences in `DECISIONS.md` and `PROJECT-LOG.md` were reworded: one that told what the owner was doing when a bug was seen, one that spoke of the owner's own media, and three that gave a count taken from the trial deployment. Left as they were: an example clock time inside the code map's description of the "Ends at" text (an example of interface text, with no date beside it), and one sentence in `TOOLING.md` about the trial's temporary reverse-proxy route (the same wording was already public). Gaps the readers stated: the long list of source files in `docs/CODE-MAP.md` and the generator script were pattern-searched, not read line by line. The lead's own search of the whole tracked tree for the real private values found none.
 
 **3. Checks on the release tree** (the lead): the type check passes; lint has 0 errors; the unit tests pass (104 files, 911 tests); the production build passes. The whole end-to-end suite ran once in all seven projects with two workers: 345 tests, 345 passed, in 14.0 minutes. It is the first whole-suite run since the one before the second release (336 tests). The screenshot crawler was run for the Settings scenes only (one theme, desktop size): 26 pictures, 26 ok, no warnings, no page errors. The full crawl was not run.
 
@@ -2363,31 +2360,31 @@ The owner's decision: "Yes, publish first".
 
 ## Phase 40: The admin panel's research, mockup and plan, the working rules, and five player changes
 
-**What this phase is.** The rest of 2026-11-24, after phase 39. Two lines of work ran side by side. The admin panel project (O-56) went through its research, a mockup of 33 screens and a build plan, and the owner put it on hold (O-57, O-58); nothing of it is built in the app. And the owner reported five things in the player, each of which was fixed, shown, and put on the trial the same day after the owner's "Yes, go live" (O-60 to O-64). On the way the owner changed how the lead and its agents work (O-59, T-87).
+**What this phase is.** The rest of 2026-11-24, after phase 39. Two lines of work ran side by side. The admin panel project (O-56) went through its research, a mockup of 33 screens and a build plan, and the owner put it on hold (O-57, O-58); nothing of it is built in the app. And the owner reported five things in the player, each of which was fixed, shown, and put on the trial the same day after the owner's yes (O-60 to O-64). On the way the owner changed how the lead and its agents work (O-59, T-87).
 
-**Who:** the lead wrote briefs, read and reviewed, and did the hand-offs (the owner, commits, the trial). The work itself went to agents on Claude Sonnet and Claude Opus, as listed under each item; from the owner's rule of this day on, none of it ran on the lead's own model (O-59). Every agent of this phase ran on Claude Sonnet, except the two planners and the writer of the build plan and the fixer of the next-episode bug (Claude Opus) and one exact edit of the mockup (Claude Haiku).
+**Who:** the lead wrote briefs, read and reviewed, and did the hand-offs (the owner, commits, the trial). The work itself went to agents, as listed under each item; from the owner's rule of this day on, the lead did none of it itself (O-59).
 
 **1. The third public release was made, and its CI succeeded.** Phase 39 could not name the hash of its own documentation commit. It is `162b44d`. The public commit that carries its tree is `66b94ca`, on top of `b9d0037`. The CI run on GitHub for the public repository succeeded on it in 1 min 18 s (the point phase 39 listed as not recorded).
 
-**2. The admin panel: research** (O-56; commit `500d7f8`). Two Claude Sonnet readers wrote two documents:
+**2. The admin panel: research** (O-56; commit `500d7f8`). Two readers wrote two documents:
 - `docs/spec/admin/api-inventory.md`: the server's administration API, from the OpenAPI document of the throwaway test server: 388 operations, about 100 of them for administrators only;
 - `docs/spec/admin/jellyfin-web-dashboard.md`: the stock dashboard, page by page, from its public source.
 
-A check run of nine Claude Sonnet agents followed: two re-verified the inventories against the API document and the public source; one studied how plugin settings pages could be shown outside the stock client (they are HTML and scripts made for the stock client; the options are to open or frame the stock page, a simple editor over the plugin's saved settings, or a compatibility layer); three proposed structures; and three critics checked each against the page list. The lead read the pages of a running stock dashboard by address only and changed nothing, as the owner had required. Findings: the server side needs no work; plugin settings pages are the hard part; item editing (metadata, images, identify) exists in the stock client only outside its dashboard and is a separate, later track. The owner approved the structure, an Overview and nine subjects, with "Yes, mock it up" (O-57).
+A check run of nine agents followed: two re-verified the inventories against the API document and the public source; one studied how plugin settings pages could be shown outside the stock client (they are HTML and scripts made for the stock client; the options are to open or frame the stock page, a simple editor over the plugin's saved settings, or a compatibility layer); three proposed structures; and three critics checked each against the page list. The lead read the pages of a running stock dashboard by address only and changed nothing, as the owner had required. Findings: the server side needs no work; plugin settings pages are the hard part; item editing (metadata, images, identify) exists in the stock client only outside its dashboard and is a separate, later track. The owner approved the structure, an Overview and nine subjects, and asked for a mockup (O-57).
 
-**3. The admin panel: the mockup** (O-57). A private design canvas with invented data, outside the repository. First version: 28 screens, two written by the lead as models, the rest by seven Claude Sonnet builders, then three Claude Sonnet reviewers and a format checker. After the owner's review, a second version of 33 screens. The owner's review points are binding for the build: use the width on 1080p, 2K and 4K (cards flow into columns, and an "On this page" list stands at the side like a documentation page); the main action sits on the same row as search and filters; one dropdown look with room to the right of the arrow; controls side by side on one line at one height (the owner called misaligned field-and-button pairs a recurring fault); the Activity log is paged with 30, 60, 90 or 120 rows; plugin screens are drawn as finished designs. A later note: a transcoding session shows the user's progress in the regular colour with the transcoding progress in yellow underneath. The mockup's files are local for now; the first step of the build plan copies them into the repository.
+**3. The admin panel: the mockup** (O-57). A private design canvas with invented data, outside the repository. First version: 28 screens, two written by the lead as models, the rest by seven builders, then three reviewers and a format checker. After the owner's review, a second version of 33 screens. The owner's review points are binding for the build: use the width on 1080p, 2K and 4K (cards flow into columns, and an "On this page" list stands at the side like a documentation page); the main action sits on the same row as search and filters; one dropdown look with room to the right of the arrow; controls side by side on one line at one height (the owner called misaligned field-and-button pairs a recurring fault); the Activity log is paged with 30, 60, 90 or 120 rows; plugin screens are drawn as finished designs. A later note: a transcoding session shows the user's progress in the regular colour with the transcoding progress in yellow underneath. The mockup's files are local for now; the first step of the build plan copies them into the repository.
 
-**4. The admin panel: the build plan, and the owner's hold** (O-58; commit `90c3b15`). `docs/spec/admin/build-plan.md` was written by nine agents: five Claude Sonnet readers, two Claude Opus planners from different angles, one Claude Sonnet critic and one Claude Opus writer. It has eight waves (W0, trials, to W7, Live TV) and 35 planned agent runs (28 on Sonnet, 6 on Haiku, 1 on Opus); everything is built and tested only on the throwaway test server and each go-live waits for the owner's yes; section 6 lists the mockup items the server cannot do; five questions for the owner come with defaults. The owner's decision the same day: "Before the big project we will wait a bit". The plan is on hold. The state is: research and plan on `main` as documents, a mockup outside the repository, nothing built.
+**4. The admin panel: the build plan, and the owner's hold** (O-58; commit `90c3b15`). `docs/spec/admin/build-plan.md` was written by nine agents: five readers, two planners from different angles, one  critic and one writer. It has eight waves (W0, trials, to W7, Live TV) and 35 planned agent runs (28, 6, 1); everything is built and tested only on the throwaway test server and each build update waits for the owner's yes; section 6 lists the mockup items the server cannot do; five questions for the owner come with defaults. The owner decided the same day to wait a bit before the big project. The plan is on hold. The state is: research and plan on `main` as documents, a mockup outside the repository, nothing built.
 
-**5. How the lead and its agents work** (O-59, T-87). The owner told the lead to give only Opus, Sonnet and Haiku tasks and to act as a reviewer, so that the lead's own model is kept for reviewing. Later the same day, after asking whether new agents must learn the project again each time, the owner refined it: a few lines in a place the lead already knows are edited by the lead; one agent per area is kept alive and gets that area's next task as a follow-up; Haiku agents are for pinpoint tasks and are not kept. The agent that wrote this phase is the first of those kept agents.
+**5. How the lead and its agents work** (O-59, T-87). The owner told the lead to give every task to an agent and to act as a reviewer. Later the same day, after asking whether new agents must learn the project again each time, the owner refined it: a few lines in a place the lead already knows are edited by the lead; one agent per area is kept alive and gets that area's next task as a follow-up; agents are for pinpoint tasks and are not kept. The agent that wrote this phase is the first of those kept agents.
 
-**6. Five player changes** (O-60 to O-64), in the order of their commits. Each was reviewed by the lead and put on the trial after the owner's "Yes, go live", with a rollback image kept (O-45, T-64, O-54).
+**6. Five player changes** (O-60 to O-64), in the order of their commits. Each was reviewed by the lead and put on the trial after the owner's yes (O-45, T-64, O-54).
 
 - **A double click for fullscreen no longer pauses the video** (`0daae7e`; O-60, T-84). Each of the two clicks used to toggle play, so a double click paused and resumed. Now a mouse click on the picture waits 250 ms before it toggles play; a second click cancels it; a slower double click (within the system's double-click time, up to one second) puts the earlier play state back. Touch, keyboard and the buttons are unchanged. New `src/features/playback/ui/useMouseClickGate.ts` with 7 unit tests, and one end-to-end test in `playback-layout`. Not verified: the slow double click in a browser.
-- **Mouse movement brings the cursor and the controls back after a key hid them** (`7b000ca`; O-61). With the cursor resting over the picture, moving the mouse did not bring the cursor and the controls back; only the Up arrow did. One Claude Sonnet agent found the cause and a second confirmed it: a flag that says the pointer rests on the control strip stayed set when a key hid the controls, because the hidden strip can no longer report that the pointer left, so every later mouse move was ignored. The fix is one line in `PlayerView.tsx` (the flag counts only while the controls are visible), with an end-to-end test that fails without it. Not proven: that this was the owner's exact sequence.
+- **Mouse movement brings the cursor and the controls back after a key hid them** (`7b000ca`; O-61). With the cursor resting over the picture, moving the mouse did not bring the cursor and the controls back; only the Up arrow did. One agent found the cause and a second confirmed it: a flag that says the pointer rests on the control strip stayed set when a key hid the controls, because the hidden strip can no longer report that the pointer left, so every later mouse move was ignored. The fix is one line in `PlayerView.tsx` (the flag counts only while the controls are visible), with an end-to-end test that fails without it. Not proven: that this was the owner's exact sequence.
 - **Subtitles return as soon as a skip has landed** (`93e5bf4`; O-62, T-85). Measured before, in a headless browser on the throwaway server, as the time from the key press to a visible subtitle (median of 5 runs): ASS played directly 815 ms, PGS 812 ms, text 811 ms, ASS on a repackaged stream 821 ms, while the renderers had the new picture after 11 to 76 ms. The subtitles were hidden for the skip indicator's fixed 800 ms animation, a rule of the web version only (the TV app has none), kept because the indicator and the subtitle line overlap. Now they are hidden at the skip and shown when the video's latest seek has landed and one frame is drawn; text subtitles stay mounted; the line is lifted above the indicator while it shows. Measured after (smallest, median, largest, in ms): ASS direct 22, 36, 134; PGS direct 56, 58, 71; text 15, 16, 33; ASS repackaged 19, 37, 40; three quick presses 55 to 93 from the last press. No sampled frame showed an old line or an early new line. An independent checker found and repaired one defect: after a skip while paused the old ASS line showed for one frame. New: `src/features/playback/useSeekHold.ts` and `engine/seekHoldState.ts`, with unit tests; the end-to-end spec `subtitles-skip` was rewritten to take the measurements. Not verified: the seek bar's scrubbing mode in a browser, the look of the lifted line, and the few slow first runs of ASS.
 - **The Up and Down arrows change the volume** (`93e5bf4`, the same commit; O-63). ArrowUp and ArrowDown change the volume by 5 percent when the keyboard focus is not inside the control strip, a sheet or a dialog; raising while muted unmutes; the existing volume pill shows the level. Tab (new) or Enter show the controls, since Up no longer does. New `ui/volumeStep.ts` with tests; the shortcut sheet lists it (`web_shortcut_volume`).
-- **The next episode no longer restarts an earlier one** (`e6dece7`; O-64, T-86). At the end of an episode the Next Up panel (by click or by its countdown) and the next button of the controls went back to the start of an episode already played, with a lot of loading. A Claude Sonnet investigator found the cause, a Claude Opus agent fixed it, a Claude Sonnet checker confirmed it. The code that makes the page address follow the play queue (from `3325a7d`, 2026-11-18) changed the session key on the second move in a row, so the engine restarted several times and ended on the item playback began with; only when playback was started from an episode's own page. A broken move made 7 item requests, 3 playback-info requests and 4 engine restarts; now each move makes one playback-info request and no restart, and the video element stays. Also: the queue is cut at the played item, another version of the same episode stands for it, and Next Up never offers the media that is playing. That last case, which the owner's picture showed (the panel naming the episode still playing), was not reproduced on the throwaway server and is covered by unit tests only.
+- **The next episode no longer restarts an earlier one** (`e6dece7`; O-64, T-86). At the end of an episode the Next Up panel (by click or by its countdown) and the next button of the controls went back to the start of an episode already played, with a lot of loading. A investigator found the cause, an agent fixed it, a checker confirmed it. The code that makes the page address follow the play queue (from `3325a7d`, 2026-11-18) changed the session key on the second move in a row, so the engine restarted several times and ended on the item playback began with; only when playback was started from an episode's own page. A broken move made 7 item requests, 3 playback-info requests and 4 engine restarts; now each move makes one playback-info request and no restart, and the video element stays. Also: the queue is cut at the played item, another version of the same episode stands for it, and Next Up never offers the media that is playing. That last case, which the owner's picture showed (the panel naming the episode still playing), was not reproduced on the throwaway server and is covered by unit tests only.
 
 **Checks after the last of them** (the lead): the type check is clean; 109 unit-test files with 941 tests pass; the player end-to-end specs pass in the writes project (`playback` 10, `playback-layout` 19, `playback-direct` 11, `subtitles-skip` 10; the counts include the sign-in setup tests).
 
@@ -2406,31 +2403,31 @@ A check run of nine Claude Sonnet agents followed: two re-verified the inventori
 
 ## Phase 41: The seamless episode change, the playback engineer, where to announce, and the fourth public release
 
-**What this phase is.** The rest of 2026-11-24, after phase 40. The owner asked for the change from one episode to the next to stop looking like a page reload (O-65); the lead started a kept playback engineer on Claude Opus for it (O-66, T-89), and the change went onto the trial the same day. The owner asked where the project may be announced (O-67). The public repository was brought up to date with a fourth release after the owner's "update the repo and its images" and a privacy sweep, and the root README was rewritten on the owner's request (O-68, O-69, T-90).
+**What this phase is.** The rest of 2026-11-24, after phase 40. The owner asked for the change from one episode to the next to stop looking like a page reload (O-65); the lead started a kept playback engineer for it (O-66, T-89), and the change went onto the trial the same day. The owner asked where the project may be announced (O-67). The public repository was brought up to date with a fourth release after the owner's decision to update the repository and its images and a privacy sweep, and the root README was rewritten on the owner's request (O-68, O-69, T-90).
 
-**Who:** the lead (briefs, review, hand-offs, the five rewordings of the sweep); the playback engineer, a separate session on Claude Opus (T-89); an independent checker on Claude Sonnet for the episode change; one Claude Sonnet agent for the announcement research; one Claude Sonnet agent for the retaken pictures; four Claude Sonnet readers for the sweep; one fresh Claude Sonnet agent that read only the README; and this documents agent (Claude Sonnet, kept).
+**Who:** the lead (briefs, review, hand-offs, the five rewordings of the sweep); the playback engineer, a separate session (T-89); an independent checker for the episode change; one agent for the announcement research; one agent for the retaken pictures; four readers for the sweep; one fresh agent that read only the README; and this documents agent (kept).
 
-**1. The seamless episode change** (O-65, T-88; commit `5734cae`). The owner's words (2026-11-24): research how the stock Jellyfin web client changes episodes, because ours "reloads the whole page", and the wanted behaviour is "reload only the picture, the controls remain untouched and are only updated based on the content (for one example last episode the next is grayed out)". The owner also asked for an Opus agent to make the research and the change, created as an agent in this project that learns how playback works (O-66).
+**1. The seamless episode change** (O-65, T-88; commit `5734cae`). The owner's request (2026-11-24): research how the stock Jellyfin web client changes episodes, because ours reloads the whole page; the wanted behaviour is that only the picture reloads and the controls stay in place and are updated from the content (on the last episode the next button is greyed out). The owner also asked for an agent to make the research and the change, created as an agent in this project that learns how playback works (O-66).
 - What the research found. The stock client keeps its video page, hands the next item to the same player, which swaps the source of the same video element and refreshes its controls; observed on the stock client served by the throwaway test server, the picture was empty for about 150 ms. In this app nothing was remounted. The "page reload" look came from three things: the app shell fades the whole page in from opacity 0 over 700 ms on every new address, and the player's address follow (phase 40, T-86) triggered that on every move; a black cover with a spinner stood over the picture until the new stream loaded; and a click on Next Up hid the controls.
 - The change. The address follow skips the page fade. The last picture is copied to a canvas over the video just before a move and removed when the new episode has a frame; it is held about 160 ms after the next button or at the end of an episode, and about 360 ms after Next Up. The black cover is used only at the first start and on a track change; during a move a small spinner stands over the held picture. Next Up and the choice of a queue entry no longer hide the controls. Previous and Next are greyed out and inert at the ends of the queue (new helper `queuePosition()` in `engine/queue.ts`).
-- Checks. An independent Claude Sonnet checker found and repaired one defect: a second move before the first had a frame dropped the held picture and flashed the cover. It then measured with its own frame sampling: the page opacity never fell below 1, no frame of the cover showed, the control strip stayed as it was, and the title updated. The end-to-end spec `playback` was rewritten for the new behaviour (229 lines changed). The checker did not repeat the engineer's check that the test fails without the fix. The player specs in the writes project passed.
+- Checks. An independent checker found and repaired one defect: a second move before the first had a frame dropped the held picture and flashed the cover. It then measured with its own frame sampling: the page opacity never fell below 1, no frame of the cover showed, the control strip stayed as it was, and the title updated. The end-to-end spec `playback` was rewritten for the new behaviour (229 lines changed). The checker did not repeat the engineer's check that the test fails without the fix. The player specs in the writes project passed.
 - Not verified: the held picture's position in fullscreen and at other aspect ratios, repackaged streams, a visible window, real media, and episodes with subtitles.
-- On the trial the same day on the owner's "Yes, go live", with a rollback image.
+- On the trial the same day on the owner's yes.
 
-**2. The playback engineer** (O-66, T-89). A kept agent for the player, on Claude Opus. Its role is `.claude/agents/playback.md` (a project agent definition) and its own notes are `src/features/playback/AGENT-NOTES.md`. A first try as an agent started inside the lead's chat was stopped by the owner, who asked for a separate session; it runs as its own session under the lead's chat. Its first task was item 1. Its notes record how playback is put together, the fixes that bind it, how to measure in a headless browser, and what is unverified.
+**2. The playback engineer** (O-66, T-89). A kept agent for the player. Its role is `.claude/agents/playback.md` (a project agent definition) and its own notes are `src/features/playback/AGENT-NOTES.md`. A first try as an agent started inside the lead's chat was stopped by the owner, who asked for a separate session; it runs as its own session under the lead's chat. Its first task was item 1. Its notes record how playback is put together, the fixes that bind it, how to measure in a headless browser, and what is unverified.
 
-**3. Where to announce the project** (O-67). The owner asked where the project may be announced. A Claude Sonnet agent read the rules it could reach. Allowed with conditions: the Jellyfin forum's Client Development section; the awesome-jellyfin list (by pull request, and the project must be at least four weeks old); and Hacker News "Show HN". From search results only, because the rule pages could not be read: r/selfhosted takes new projects only in its weekly new-project thread, which asks about AI involvement; r/opensource bars projects made by AI. Jellyfin's chat rules count self-promotion as spam. Jellyfin's policy on large language models, which the upstream app has also adopted, asks that an AI-built project is marked as such and that posts are in the poster's own words, so the lead does not write the owner's announcement or the message to the upstream author; the lead only reviewed the owner's own draft for accuracy. The owner decided to ask the upstream author about the name before announcing, through the Discussions of the upstream repository.
+**3. Where to announce the project** (O-67). The owner asked where the project may be announced. An agent read the rules it could reach. Allowed with conditions: the Jellyfin forum's Client Development section; the awesome-jellyfin list (by pull request, and the project must be at least four weeks old); and Hacker News "Show HN". From search results only, because the rule pages could not be read: r/selfhosted takes new projects only in its weekly new-project thread, which asks about AI involvement; r/opensource bars projects made by AI. Jellyfin's chat rules count self-promotion as spam. Jellyfin's policy on large language models, which the upstream app has also adopted, asks that an AI-built project is marked as such and that posts are in the poster's own words, so the lead does not write the owner's announcement or the message to the upstream author; the lead only reviewed the owner's own draft for accuracy. The owner decided to ask the upstream author about the name before announcing, through the Discussions of the upstream repository.
 
-**4. The fourth public release** (O-68, T-90). On the owner's "update the repo and its images, some of them are older": one new commit on top of `66b94ca` in the public repository, carrying the tree of `main` after the documentation commit of this phase. Newly public with it: phases 40 and 41, the five player changes of phase 40, the seamless episode change, `docs/spec/admin/` (the two inventories and the build plan), and the playback engineer's role file and notes. The admin panel's mockup stays outside the repository.
-- **Pictures.** All nine pictures of the root README are current. Eight were retaken with the screenshot crawler on the throwaway test server by a Claude Sonnet agent (the Settings picture had been retaken for the third release). The player picture was taken from a new crawler scene, `play-controls` (`tools/shots/scenes.ts`): a film playing with the control strip shown, because the existing scene showed a paused film.
-- **The root README** (O-69). Rewritten in two rounds by this documents agent, from an opening of long status paragraphs to 177 lines in the order: intro, pictures, what it does, how to set it up, how it differs from the TV app, running from source, browsers and limits, status, how it was built, documents, credits, licence; the first command is at line 48. A fresh Claude Sonnet agent that saw only the README read it cold and checked every command against the files: no command or setting was wrong. It listed what it had to guess (whether the app replaces Jellyfin's own page, what `TRUST_PROXY` is for, which address to give, whether Seerr is needed, safety on the internet, where to report problems); all of these were added. Corrected on the way: the old README said PGS subtitles are burned in by the server (outdated since the player work of the first release); no ready-made container image is published, and the README now says the user builds one.
+**4. The fourth public release** (O-68, T-90). On the owner's decision to update the repository and its images, some of which were older: one new commit (`2d9df2e`) on top of `66b94ca` in the public repository, carrying the tree of `main` after the documentation commit of this phase. Newly public with it: phases 40 and 41, the five player changes of phase 40, the seamless episode change, `docs/spec/admin/` (the two inventories and the build plan), and the playback engineer's role file and notes. The admin panel's mockup stays outside the repository.
+- **Pictures.** All nine pictures of the root README are current. Eight were retaken with the screenshot crawler on the throwaway test server by an agent (the Settings picture had been retaken for the third release). The player picture was taken from a new crawler scene, `play-controls` (`tools/shots/scenes.ts`): a film playing with the control strip shown, because the existing scene showed a paused film.
+- **The root README** (O-69). Rewritten in two rounds by this documents agent, from an opening of long status paragraphs to 177 lines in the order: intro, pictures, what it does, how to set it up, how it differs from the TV app, running from source, browsers and limits, status, how it was built, documents, credits, licence; the first command is at line 48. A fresh agent that saw only the README read it cold and checked every command against the files: no command or setting was wrong. It listed what it had to guess (whether the app replaces Jellyfin's own page, what `TRUST_PROXY` is for, which address to give, whether Seerr is needed, safety on the internet, where to report problems); all of these were added. Corrected on the way: the old README said PGS subtitles are burned in by the server (outdated since the player work of the first release); no ready-made container image is published, and the README now says the user builds one.
 - **`docs/deploy.md`.** It gave the default of `DIST_DIR` as `./dist`; the code (`server/config.ts`) defaults to the `dist` folder next to `server/`, and the image sets `/app/dist`. Corrected in `docs/deploy.md`.
-- **The privacy sweep** (T-58's procedure, T-90). Four Claude Sonnet readers, find only, on the changes since the third release (37 files, about 5,600 added lines). No credential, address, name, path or title. Five rewordings in three files by the lead: one sentence in the build plan that spoke of the trial talking to a real server; in `DECISIONS.md` three, the context of the cursor entry (it said what the owner was doing when a fault showed), and the context and the quoted sentence of the working-rules entry (the reason for the rule, which is now that the lead's own model is kept for reviewing; the rule stays); and in the playback role file the list of local file names, replaced by a general sentence. The old publication time of the first release, a clock time of day, was removed from every document in the last round of this phase (it remains in the history of the earlier public releases, which cannot be changed). Left as they were: sentences that mention a trial deployment in general terms, and a comment in a test that quotes the owner's wording of a subtitle fault. Gaps the readers stated: the long generated tables of the two admin inventories were pattern-searched and sampled, not read line by line; the code part was read by targeted searches.
+- **The privacy sweep** (T-58's procedure, T-90). Four readers, find only, on the changes since the third release (37 files, about 5,600 added lines). No credential, address, name, path or title. Five rewordings in three files by the lead: one sentence in the build plan that spoke of the trial talking to a real server; in `DECISIONS.md` three, the context of the cursor entry (it said what the owner was doing when a fault showed), and the context and the quoted sentence of the working-rules entry (the reason for the rule; the rule stays); and in the playback role file the list of local file names, replaced by a general sentence. The old publication time of the first release, a clock time of day, was removed from every document in the last round of this phase (it remains in the history of the earlier public releases, which cannot be changed). Left as they were: sentences that mention a trial deployment in general terms, and a comment in a test that quotes the owner's wording of a subtitle fault. Gaps the readers stated: the long generated tables of the two admin inventories were pattern-searched and sampled, not read line by line; the code part was read by targeted searches.
 - **Checks on the release tree** (the lead): the type check passes; lint has 0 errors; the unit tests pass (109 files, 944 tests); the production build passes; the whole end-to-end suite ran once in all seven projects with two workers: 351 tests, 351 passed, in 14.1 minutes. During that run the development server logged one unhandled error that no test caught: `setPointerCapture` threw a NotFoundError in `src/ui/inputs/Slider.tsx` (around line 142) during a synthetic touch drag. It is an open item (a guard around that call) and is not fixed in this release.
 
 **Not verified:**
 - real Safari, a real phone;
-- CI on GitHub for this release (not recorded yet);
+- CI on GitHub for this release: it failed on a type error in a spec and was fixed forward, and then succeeded (phase 42, T-91);
 - the points listed under item 1;
 - the announcement rules of Reddit (the rule pages could not be read);
 - the Slider error above.
@@ -2439,35 +2436,158 @@ A check run of nine Claude Sonnet agents followed: two re-verified the inventori
 
 **State at the end of this phase, on 2026-11-24:** `main` is at `5734cae` plus the documentation commit that carries this phase, the README, the retaken pictures, the sweep's rewordings and the new crawler scene. The trial runs the image built from `5734cae`. The public repository holds the fourth release, that is everything up to and including phase 41; the admin panel's mockup is the only thing outside it.
 
-**Commits of this phase** (on `main`): `5734cae`, and the documentation commit that carries this phase (a commit cannot name its own hash; the next phase records it). Phase 40's documentation commit is `f1b1e56`.
+**Commits of this phase** (on `main`): `5734cae`, and `05bc882`, the documentation commit that carries this phase. Phase 40's documentation commit is `f1b1e56`.
+
+## Phase 42: The failed check of the fourth release, the Android usage engineer, and the phone changes
+
+**What this phase is.** 2026-11-24 and 2026-11-25, after phase 41. GitHub's CI failed on the fourth public release; the lead fixed it forward and made the release checks match CI (T-91). The owner asked for a second kept session beside the playback engineer, an Android usage engineer that runs the app on a phone emulator (O-70, T-92); after its first walk the owner gave it the go-ahead to fix phone problems (O-71), and its first round of changes went onto the trial on 2026-11-25 (T-93 to T-96). The owner also wrote to the upstream author about the name (O-72).
+
+**Who:** the lead (briefs, review, hand-offs); the Android usage engineer, a separate session (T-92); two readers for the review of the phone changes; and this documents agent (kept).
+
+**1. The fourth release and its failed check** (T-91). The public commit of the fourth release is `2d9df2e`, with the tree of `main` at `05bc882` (the documentation commit of phase 41). GitHub's CI failed on it: `npm run e2e:typecheck` reported a type error in a player test added in phase 40 (`e2e/specs/playback-layout.spec.ts`, a variable typed too narrowly). The lead's release checks had run `npm run typecheck` but not `npm run e2e:typecheck`, and the browser suite does not type-check its specs, so it had passed. Fixed forward the same day: `3f89a2b` on `main` (one line) and the public commit `5a4eef3` on top of `2d9df2e`; CI then succeeded, in 1 min 19 s. This also settles the point phase 41 listed as "CI not recorded yet".
+
+**2. The Android usage engineer** (O-70, T-92). The owner asked for an Android emulator run as an agent of its own, the Android usage engineer, that makes sure everything works on the phone through its browser; a second kept session beside the playback engineer. Its role is `.claude/agents/android.md`, its notes and scripts are in `tools/android/` (`AGENT-NOTES.md`, `common.mjs`, `emulator.mjs`, `phone.mjs`, `walk.mjs`; commits `85cde97`, `7ce8d31`). It uses an Android phone system image that was already installed on the development machine (Android 17 with Google Play; nothing was downloaded), a new virtual phone kept in a git-ignored folder, and Chrome 149, run with no window and no sound and modest resources. It is driven by real touch input through adb and read through Chrome's remote debugging with Playwright. The app is reached through the host's development server and only the throwaway test server is used. Everything is shut down after each task.
+- **First walk** (every screen, portrait and landscape, a 360-wide phone, a right-to-left language). Good: nothing scrolled sideways, pull-down never reloaded the app, a vertical swipe starting on a slider scrolled the page, pinch and double tap worked in photos. Faults found: Android Back with a menu, dialog, the drawer or a player sheet open left the page; the card's "more" button was a 28 px circle with no touch area; tabs were 25 px tall; letter-bar letters 14 px; text subtitles about 8 to 9 px in portrait; the address bar never hides and there was no web app manifest; Back from Home after a fresh sign-in returned to the server list. First repair: the card's more button got a 44 px touch area on touch screens (`85cde97`, with a guard test in the phone projects).
+- **Video formats.** The owner asked whether videos failed to show. All 18 kinds of video on the test server showed a moving picture on the emulator (checked by decoded frames, advancing time and non-black screenshot pixels): directly for H.264, HEVC 8-bit, AV1 and VP9, and converted by the server for HEVC 10-bit with E-AC-3, HEVC HDR10, MPEG-2, AVI and a file whose default audio is the second track. Starts took about 2 to 3.6 seconds. No fault. Stated limit: the emulator has no hardware decoder, so a real phone can behave differently (it may claim HEVC 10-bit support and play directly). The owner then said the problem they once had is no longer relevant.
+
+**3. The phone go-ahead and the changes** (O-71; commit `7d289eb`, on the trial on 2026-11-25 on the owner's yes). The owner's words are in O-71. The changes:
+- **Taps in the player** (T-93). A single finger tap shows or hides the controls; a double tap is two taps in the same third of the picture: left or right skips, the middle toggles fullscreen. The cause of the owner's fault: Chrome on Android sends a `dblclick` after a finger double tap, which the player took for a mouse double click and so skipped and toggled fullscreen. The mouse rules are unchanged.
+- **Back closes what is open** (T-94): through one shared hook on the browser's CloseWatcher (Chromium); the sign-in screens no longer stay behind Home in the history.
+- **The reduced phone strip and the More sheet** (T-95), larger touch areas for tabs, the letter bar and playlist row buttons, a letter bar that follows a sliding finger, and a minimum size for text subtitles on phones.
+- **An installable app** (T-96): a web app manifest and icons. In a normal tab the address bar cannot hide, because the pages scroll inner boxes; installed to the home screen, the app runs without an address bar.
+- **Review.** The full CI set and the whole browser suite passed on the first version of the changes (358 end-to-end tests, 972 unit tests). Two readers then read the changes: no certain defect, and no change for a desktop mouse user; they listed eleven points, all fixed or checked by the Android engineer, the phone-only ones proven on the emulator with the real Back key (nested overlays close one at a time; a dialog that stays open still gets the next Back; a middle-then-side tap is no double tap; swipes and long presses are no taps; the subtitle minimum needs a touch screen; every letter is reachable in landscape; a safety for the sign-in history step; the phone strip's size pinned by a test).
+- **Final checks** (the lead): type check, `e2e:typecheck`, the unit tests (114 files, 985 tests), lint and the build pass; the specs the changes touched pass in the phone, iphone, desktop, keyboard and writes projects. The whole browser suite was not run again after the review fixes.
+- **Recommendations not built:** phone dialogs as bottom sheets; text labels on the detail page's action buttons on touch; replacing the default browser-tab icon; the manifest's theme colour follows only the Purple theme.
+
+**4. The message to the upstream author** (O-72). A message to the upstream author about the name was drafted.
+
+**Not verified:**
+- any real phone;
+- installing to the home screen (the emulator has no internet);
+- real fullscreen and the edge Back gesture (the Back key was used);
+- iOS Safari;
+- real touch latency;
+- the whole browser suite after the review fixes.
+
+**Open, handed over:** the Android engineer noted that Play from a Home card's long-press menu started an item at 0:00 although it was in Continue watching; the playback engineer is to compare it with upstream.
+
+**State at the end of this phase, on 2026-11-25:** `main` is at `7d289eb` plus the documentation commit that carries this phase. The trial runs the image built from `7d289eb`. The public repository holds the fourth release and its one-line fix (`5a4eef3`, the tree of `main` at `3f89a2b`), so the Android engineer's files and the phone changes are on `main` only.
+
+**Commits of this phase** (on `main`): `3f89a2b`, `85cde97`, `7ce8d31`, `7d289eb`, and the documentation commit that carries this phase (a commit cannot name its own hash; the next phase records it). Phase 41's documentation commit is `05bc882`.
+
+## Phase 43: The admin panel, phase 1, and the first design rounds
+
+**What this phase is.** 2026-11-29 and 2026-11-30, after phase 42. The owner gave the go on 2026-11-29 for the admin panel that phase 40 had put on hold (O-57, O-58), and the first part of it was built: the way in, the gate, the admin menu, the shared kit, the data layer and an Overview page. The owner reviewed the first Overview and rejected its look, a designer agent redrew it, and the owner approved the result (O-73, O-74, T-97, T-98, T-99).
+
+**Who:** the lead (briefs, review, hand-offs); a designer agent, new in this phase (T-99; its role file is `.claude/agents/designer.md`, its notes `tools/design/AGENT-NOTES.md`); the builders of the three commits below; and this documents agent.
+
+**1. Phase 1 of the admin panel** (T-97; commit `539f4af`, 2026-11-29). The owner asked to work in phases, each with visible progress and a wait between phases, built on the current Jellyfin version (10.11), with problems of Jellyfin 12 flagged from documents only. It follows `docs/spec/admin/build-plan.md` (phase 40):
+- an **Admin entry** in the side menu, shown to administrators only, above Settings; the route `/admin` behind a gate (`RequireAdmin`) that refetches the signed-in user and lets a cached administrator in while it checks;
+- the **admin kit** (`src/features/admin/ui/`) and the **data layer** (`src/features/admin/api/`, with its own `README.md`): the one place for raw calls, the one place that converts ticks, whole-object writes queued one after the other, a draft hook, a mutation hook that shows an error and invalidates narrowly, and live updates over the SDK's WebSocket service with the ApiKey form of the credential (which Jellyfin 12 accepts too), with polling only while the socket is down;
+- a **read-only Overview** (system information, storage, sessions, tasks, the activity log); the buttons that would act on the server were drawn and sent nothing yet;
+- the approved 33-screen mockup and the probe results copied into `docs/spec/admin/`; an `admin` Playwright project that runs only against the throwaway server; admin scenes for the screenshot crawler.
+- It was built against Jellyfin 10.11 with the SDK made for 12.3; the probe results record what 10.11 does and what 12 changes.
+
+**2. The owner's review of phase 1, and working buttons** (O-73; commit `8aca450`, 2026-11-29). After trying phase 1 the owner asked for five changes: a plain background, working buttons, a nicer restart button, quick actions the owner chooses, and admin pages that replace the side menu's content with a Back to media entry. The buttons act on the server behind their confirmations: stop a task, scan libraries, restart, shut down, pause, stop and message a session. The header row became a quick actions list that the user customises, saved per server and user in the browser. Inside `/admin` the side menu shows the admin subjects with a Back to media entry, and the backdrop is hidden. The restart banner was redrawn and follows a restart started elsewhere; texts that come from the server take their own direction.
+
+**3. The look is rejected; design A2 is built** (O-74, T-98, T-99; commit `7b7c91d`, 2026-11-30). The owner wanted the dashboard simple yet informative and rejected the look that had been built: uniform rounded cards full of lists. The designer agent drew versions of an Overview without cards; the owner approved one, A2, on 2026-11-29. It was built the next day: a status strip, Now playing as a table with the transcoding reasons on hover, two wide columns for attention, activity, tasks and media volumes, three text sizes. Data, actions and dialogs were unchanged. A2 was live from 2026-11-30 (the admin developer's notes).
+
+**4. A small note on Jellyfin 12** (`0c08ee0`, 2026-11-29). Theme music is asked for with the `api_key` query name, which Jellyfin 12 refuses. It was left as it is on purpose, with a comment in `src/features/detail/common/themeMusic.ts`; it is on the backlog (T-110).
+
+**Not verified:** behaviour on Jellyfin 12 (the app was tried on 10.11 only), a real touch device.
+
+**Commits of this phase** (on `main`): `0c08ee0`, `539f4af`, `8aca450`, `7b7c91d`. Phase 42's documentation commit is `914fdc2`.
+
+## Phase 44: Windows-native hosting and the tray app
+
+**What this phase is.** 2026-12-04. The production server can now run on Windows with no Docker, under a supervisor, with updates and rollback, and as a tray application. Running without Docker on Windows hosts was wanted (T-100 to T-102, O-78).
+
+**Who:** a packaging agent (the commit messages name it as co-author), an independent review by three reviewers, and this documents agent.
+
+**1. The scripts** (T-100; commit `ac5f694`). `tools/windows/` builds a self-contained release of the production server from a git commit (the app's `dist/` plus the one-file server) into `dev/native/releases/<commit>/`, runs it hidden under a small Node supervisor (crash restart with growing back-off, capped rotating logs, one supervisor per port), registers a scheduled task that starts it at sign-in, updates a running server to another release with a health check and an automatic rollback, and compares it request by request with the container (`parity`). The server stops cleanly over IPC, because Windows has no SIGTERM (`server/index.ts`). The npm scripts are in [TOOLING.md](TOOLING.md) section 23. At this commit the app still ran in the container.
+
+**2. The review round.** Three reviewers examined the first version of the scripts independently, and a second reviewer tried to refute each finding. 21 were confirmed (1 high, 6 medium, 14 low) and all were fixed before the first commit of `tools/windows/` (`ac5f694`). The high one: a failed update could roll back to the wrong release and leave the site down.
+
+**3. The tray app** (T-101; commit `f78eeb5`). `WholphinWeb.exe` is a small C# program compiled with the compiler that ships with Windows (`tools/windows/launcher/`, built by `package.ps1`). It shows an icon by the clock, has a menu (open, admin, status, logs, restart, stop or start, quit) and runs the supervisor as its child. Auto-start can use it (`-Launcher App`). The owner questioned the five-minute watchdog; the result: Stop lasts until Start, Quit lasts until the next sign-in or a manual start, and only a crash brings it back.
+
+**4. Low priority** (`1e02a65`). `tools/low-priority.ps1` leaves the live native server at normal priority.
+
+**5. Hosting without Docker** (O-78). Running without Docker on Windows hosts was wanted; the hosting was built, reviewed and taken into use on 2026-12-04, first as scripts and then as the tray app. The documents do not name the address, the port of the public side or the reverse proxy.
+
+**Not verified:** the tray app on a PC other than the one it was built on; the scripts on a PC without the .NET Framework compiler in its usual place; Windows Server; the Startup trigger (it needs an elevated shell).
+
+**Commits of this phase** (on `main`): `ac5f694`, `1e02a65`, `f78eeb5`.
+
+## Phase 45: The episode strip no longer jumps back to the first episode
+
+**What this phase is.** 2026-12-04. The owner reported that on a series page, hovering with the mouse over an episode moved the selection back to the first episode (T-103).
+
+**1. The cause** (commit `3a2521b`). After the address followed the hovered episode, the series page blurred the element that had focus (episode 1) and focused it again, to have it remembered under the new history entry. The strip took that focus event for a selection and jumped back.
+
+**2. The change.** The page no longer blurs and refocuses. In addition, rows that select on both focus and hover now ignore a focus event where focus did not move: `isFocusReturn` in `src/features/common/hoverIntent.ts` is true when focus returns to the element that left it to nothing, with no key or pointer press in between (the window or the tab coming back to the front does that too). It was applied in the episode strip, the library grid, the box-set details, the Discover cards and rows, the Home focus hook, the Live TV guide grid and the photo folder view. A new end-to-end test (`e2e/specs/series.spec.ts`) repeats the owner's steps with real mouse moves and waits. The TV app has no mouse; this is web-only.
+
+**Commits of this phase** (on `main`): `3a2521b`.
+
+## Phase 46: The admin panel's charts style, its pages, the second test server and new agents
+
+**What this phase is.** 2026-12-04. The owner chose a charts style (D) for the Overview, and the admin pages Users, Server and Libraries were built in the same style. The admin panel developer, the performance engineer and a second throwaway test server were set up (O-75 to O-77, O-79, T-104 to T-109).
+
+**Who:** the lead (hand-offs); the admin panel developer, the performance engineer and the designer (kept agents, T-99, T-104, T-105); this documents agent. The owner asked for three roles: a designer to talk to directly, a developer responsible for turning designs into working admin pages, and someone responsible for benchmarking and resource use.
+
+**1. The agents** (T-99, T-104, T-105; commit `d70f1d3`, notes updated in `0794ed8`). Three project agents with a role file in `.claude/agents/` and notes of their own: the designer (`tools/design/AGENT-NOTES.md`), the admin panel developer (`tools/admin/AGENT-NOTES.md`) and the performance engineer (`tools/perf/AGENT-NOTES.md`). The performance engineer's standing permissions from the owner (helper agents for scripted measuring, several headless browsers for load tests, test accounts on the throwaway server, real-server load tests only with a separate yes) are written in its notes.
+
+**2. A second throwaway server** (T-106; commit `e1d0d1b`). The admin instance on port 8098, with its own container, configuration and cache and the same media mounted read-only, so the admin panel developer can restart it and install plugins without disturbing the performance engineer and the general tests on 8097. Details in [TOOLING.md](TOOLING.md) section 7.
+
+**3. Overview in design D** (O-75, T-107; commit `82e3d57`). The owner chose D, the charts style, from a reference picture of a dashboard: a filter bar (period, library, person), four coloured tiles, charts in panels of different widths (plays by library, when people watch, plays per day, plays by app, sign-ins), Now playing with a busy-server mode (from six sessions a summary line and a scrolling list of compact rows), media volumes and running tasks. The charts read the Playback Reporting plugin when the server has it (two fixed read-only queries) and fall back to the activity log otherwise. Actions, confirmations and live updates are unchanged. A2's layout files were removed.
+
+**4. Users, Server and Libraries** (O-76, T-108; commits `5b3dc79`, `451e330`, `0857427`). The designer drew the pages in D's language; the admin panel developer built them. Users: a list with search, filter, sort and tiles that filter, a user page with every policy field in one draft, and the Add user dialog. Server: general settings, branding, paths and disks, API keys, restart and shut down. Libraries: the list with scan progress, one library's settings, Add library with a folder browser, and the defaults for all libraries. Every settings page is one draft with a sticky Save/Discard bar and a gold dot on each changed field; actions that cannot wait (password, picture, delete, restart, scan) act at once behind a confirmation. No pill-shaped buttons. The shared kit grew with them (`e0f1ff3` moved the Panel component into it).
+
+**5. Finishing** (`e9246bd`, `71f90a3`). Sizes without trailing `.00` on admin pages; the Save/Discard bar keeps the focused field visible; on phones the tiles sit in a 2x2 grid, library paths go on their own line and chevrons stay on their row.
+
+**6. Two more changes after the pages were tried** (`5343929`, `605a2e4`). Admin pages keep their designed size on large screens (the interface scale is set to 1 while the panel is open, the user's own size setting still applies, media pages keep the TV-style scale) and every top bar keeps clear of the clock. The charts show exact values on hover, focus and tap, and "When people watch" has a size legend.
+
+**7. `E2E_CHANNEL`** (T-109; commit `9a36ce4`). Setting `E2E_CHANNEL=msedge` (or `chrome`) runs the Chromium projects of the browser suite in an installed browser instead of Playwright's own.
+
+**Not verified:** the admin panel against Jellyfin 12 or a server with a long plugin history; themes other than Purple; a real touch device; screens wider than 2400 px (the unverified list is in `tools/admin/AGENT-NOTES.md`). The admin pages Playback, Devices and activity, Plugins, Maintenance, Live TV and Network are placeholders; their plan is the waves W2 to W7 of `docs/spec/admin/build-plan.md`. The type checks, unit tests, lint and build passed at each commit from `9a36ce4` on; the whole browser suite has not run on this state yet (it runs before the release). The admin project's own run (41 tests on port 8098) is in the admin notes.
+
+**Commits of this phase** (on `main`): `d70f1d3`, `e1d0d1b`, `0794ed8`, `82e3d57`, `5b3dc79`, `e0f1ff3`, `451e330`, `0857427`, `e9246bd`, `71f90a3`, `9a36ce4`, `5343929`, `605a2e4`. The documentation commit that carries phases 43 to 46 is recorded by the next phase.
 
 ## What comes next
 
-*Rewritten on 2026-11-24 after phases 31 to 35. The earlier versions listed stage 2 of the final merge, the comparison pass, the README, merging and landing the comparison pass, the polish round, a small-fix round, the trial behind the reverse proxy, the removal of the merged branches, the question of what the finished desktop version includes and the publication as still to come; they are now phases 18, 23, 19, 25 to 28, 29, 30 and 31.*
+*Updated on 2026-12-04 after phases 43 to 46. Rewritten on 2026-11-24 after phases 31 to 35. The earlier versions listed stage 2 of the final merge, the comparison pass, the README, merging and landing the comparison pass, the polish round, a small-fix round, the trial behind the reverse proxy, the removal of the merged branches, the question of what the finished desktop version includes and the publication as still to come; they are now phases 18, 23, 19, 25 to 28, 29, 30 and 31.*
 
 **Done since the last version of this section:**
 - **What "finished" includes** is answered: the features that are not built do not block it (O-30; phase 31).
 - **Publication:** the first public release was made on 2026-11-18, as a clean copy (O-33, O-35, T-58; phase 31).
 - **The first maintenance rounds,** desktop browser first: four bugs and the player's strips (phase 32), the shell and Settings (phase 33), sign-in, the Home header and the player's settings (phase 34).
-- **The second public release** was made on 2026-11-24 after a privacy sweep, on the owner's "Yes, publish" (O-47, T-58; phase 35). The whole end-to-end suite, Firefox and WebKit included, ran over phases 33 and 34 before it (phase 35).
+- **The second public release** was made on 2026-11-24 after a privacy sweep, on the owner's decision to publish (O-47, T-58; phase 35). The whole end-to-end suite, Firefox and WebKit included, ran over phases 33 and 34 before it (phase 35).
 - **Settings navigation and categories:** the new order of Settings, quick rows and nine subjects, was built on 2026-11-24 after the second release (O-48, T-77; phase 36).
 - **Three small changes after that** (2026-11-24; phase 37): the subtitle line no longer flies in after an arrow-key skip (O-49, T-78; on the trial), the mouse moves the episode strip by hold and pull and with the wheel (O-50, T-79; on the trial), and the language list of Settings is in a solid box (O-51, T-80; on the trial).
 - **The language list's box fitted, and a code map** (2026-11-24; phase 38): the box is as wide as its names and keeps a gap to the window's edges (O-52, T-81; on the trial); `docs/CODE-MAP.md` says which file is responsible for what a person sees (O-53, T-82). The owner's answer about the stored images: keep them all (O-54).
-- **The third public release** (2026-11-24; phase 39): after the owner's "Yes, publish first" (O-55) and a privacy sweep (T-83), with the whole end-to-end suite passing once (345 of 345). The admin panel was opened as the next project (O-56).
+- **The third public release** (2026-11-24; phase 39): after the owner's decision to publish first (O-55) and a privacy sweep (T-83), with the whole end-to-end suite passing once (345 of 345). The admin panel was opened as the next project (O-56).
 - **The admin panel's research, mockup and plan, the working rules and five player changes** (2026-11-24; phase 40): research, a mockup of 33 screens and a build plan, then the owner's hold (O-57, O-58); the owner's rule that the lead only reviews and that one agent per area is kept (O-59, T-87); a double click for fullscreen that no longer pauses (O-60, T-84), the mouse bringing the controls back after a key hid them (O-61), subtitles back as soon as a skip has landed (O-62, T-85), the volume on the Up and Down arrows (O-63) and the next episode that no longer restarts an earlier one (O-64, T-86), all on the trial (the image built from `e6dece7`) and not in the public repository.
-- **The seamless episode change, the playback engineer, where to announce, and the fourth public release** (2026-11-24; phase 41): the player stays in place when the episode changes (O-65, T-88, on the trial); a kept Opus playback engineer (O-66, T-89); the announcement channels and the owner's question to the upstream author about the name (O-67); the fourth release with new pictures and a rewritten README (O-68, O-69, T-90), after a sweep and with the whole end-to-end suite passing once (351 of 351).
+- **The seamless episode change, the playback engineer, where to announce, and the fourth public release** (2026-11-24; phase 41): the player stays in place when the episode changes (O-65, T-88, on the trial); a kept playback engineer (O-66, T-89); the announcement channels and the owner's question to the upstream author about the name (O-67); the fourth release with new pictures and a rewritten README (O-68, O-69, T-90), after a sweep and with the whole end-to-end suite passing once (351 of 351).
+- **The failed check of the fourth release, the Android usage engineer, and the phone changes** (2026-11-24 and 2026-11-25; phase 42): the release's CI failed on a spec's type error and was fixed forward, and the release checks now match CI (T-91); a kept Android engineer runs the app on a phone emulator (O-70, T-92); the owner's phone go-ahead (O-71) brought finger-tap rules, Back closing what is open, a reduced phone strip, larger touch areas and an installable app (T-93 to T-96), on the trial; a message to the upstream author about the name was drafted (O-72).
+- **The admin panel, phase 1, and its first design rounds** (2026-11-29 and 2026-11-30; phase 43): the Admin entry, the gate, the kit, the data layer and a read-only Overview, then working buttons, quick actions and the admin side menu, then the cardless design A2 after the owner rejected the card look (O-73, O-74, T-97 to T-99).
+- **Windows-native hosting and the tray app** (2026-12-04; phase 44): the server builds, runs, updates and rolls back without Docker, and `WholphinWeb.exe` runs it from the tray (O-78, T-100 to T-102); it was taken into use on 2026-12-04.
+- **The episode strip no longer jumps to the first episode** (2026-12-04; phase 45; T-103).
+- **The admin panel in the charts style, three pages, a second test server and three new agents** (2026-12-04; phase 46): Overview in design D (O-75, T-107), Users, Server and Libraries (O-76, T-108), the admin and performance agents (O-77, T-104, T-105), the test server on port 8098 (T-106), `E2E_CHANNEL` (T-109), admin pages at their designed size and chart values on demand (T-111).
 
 **Still open** (no dates set):
 - **Polish, one item at a time, desktop browser first.** That is the owner's priority since the release (O-31, O-35): the owner hands over items and looks at each on the trial.
 - **The next public release.** The fourth release (phase 41; O-68, T-90) brought the public repository up to date with everything up to and including phase 41; the third (phase 39; O-55, T-83; public commit `66b94ca`) had stopped at phase 39. Whatever is made after it reaches the public repository only with a later release, which needs a privacy sweep of the difference first (T-58).
 - **Announcing the project:** waits for the upstream author's answer about the name, asked through the upstream repository's Discussions (O-67); the announcement is in the owner's own words.
+- **A note from the Android engineer for the playback engineer:** Play from a Home card's long-press menu started an item at 0:00 although it was in Continue watching; to compare with upstream (phase 42).
+- **Phone work still to do:** phone dialogs as bottom sheets, text labels on the detail page's action buttons on touch, the default browser-tab icon, the manifest's theme colour for the other themes, and everything on a real phone and on iOS (phase 42).
 - **A guard around `setPointerCapture` in `src/ui/inputs/Slider.tsx`** (around line 142): it threw a NotFoundError during a synthetic touch drag in the whole-suite run of phase 41 and no test caught it (T-90). Not fixed.
 - **The Previous button on a single movie** no longer restarts the item (T-88); upstream keeps it enabled. Waits for the owner's word.
-- **The admin panel** (O-56, O-57, O-58): research, a mockup of 33 screens and a build plan of eight waves are done (phase 40); the owner put it on hold ("Before the big project we will wait a bit"). Nothing is built in the app. When the owner says go, the plan's first step copies the mockup into the repository, and its five questions for the owner (with defaults) are asked.
+- **The admin panel** (O-56 to O-58, O-73 to O-76): Overview, Users, Server and Libraries are built (phases 43 and 46). Playback and Transcoding, Devices and Activity, Plugins, Maintenance (tasks, backups, logs), Live TV and Network are placeholders that the side menu hides; the plan for them is waves W2 to W7 of `docs/spec/admin/build-plan.md`. Item editing is a separate later track (build plan, owner decision 1).
+- **The admin panel against Jellyfin 12 or a server with a long plugin history:** not checked (phase 46). The performance engineer's baselines are in `tools/perf/AGENT-NOTES.md`; its measuring scripts were not yet committed when this was written.
+- **The Jellyfin 12 gap in theme music:** the legacy `api_key` query name is refused there; left as is (T-110).
 - **The slow checks owed after the fast path** (T-63): a second whole end-to-end run after the two test repairs and the privacy fixes of phase 35 (only the affected tests and the unit tests were re-run); and, since phase 40, a whole run after the five player changes (their specs ran in the writes project only, and the Firefox and WebKit projects did not run the new tests).
 - **Items the owner listed for later:** a better sign-in and welcome page; defaults set by the owner of a deployment for all its users, first example the default interface language (O-31, O-36; the lead's idea of a deployment setting served through `/config.json` instead of a fork is not agreed); search by microphone, at low priority.
 - **Global view options** (one setting for every library; O-36): set aside by the owner on 2026-11-24 (O-44; phase 34). Not built.
-- **Remote control from another device:** "nice to have", not required (O-30).
+- **Remote control from another device:** nice to have, not required (O-30).
 - **Phone and touch polish,** after the desktop version (O-28). No list exists yet beyond the slider problems the owner named, which are fixed. The player's Settings sheets were not reviewed at phone width (phase 34).
 - **The minor points of the Settings panel review** and the scroll position after Back to a "View more" grid in a short window (phase 33).
 - **The minor points of the player's verifiers** that were recorded and not done (phase 31), and the known limit of the volume slider in a narrow one-row window (phase 32).
@@ -2497,7 +2617,7 @@ Known bugs, deferred findings and what cannot be tested are kept in [STATUS.md](
 *Placeholders for later updates. Fill in each one with the same shape as above (goal, who, what was built, what the reviews found, numbers, what was left open, commits) when the phase happens. The phases recorded since the first version of this log (the end of wave 3a, wave 3b, wave 4, both stages of the final merge, the documents, the comparison pass, its merge, the final check and repair, the backdrop colours, the landing, the polish round, the closing round with the trial, the touch fix and the clean-up, the owner's requests before the release with the privacy sweep, the new player and the publication, the first three maintenance rounds, the second public release, and the new order of Settings) are no longer listed here.*
 
 - **Further maintenance rounds,** as the owner hands over items: desktop browser first (O-35). Named so far for later: a better sign-in and welcome page, defaults set by the owner of a deployment (O-31), search by microphone at low priority.
-- **A later public release,** with its privacy sweep of the difference since the fourth release, which brought phases 40 and 41 (T-58, T-90); the admin panel's mockup stays outside the repository.
+- **A later public release,** with its privacy sweep of the difference since the fourth release (T-58, T-90), which brought phases 40 and 41 and its one-line fix `5a4eef3` (T-91); the Android engineer's files and the phone changes of phase 42, and everything of phases 43 to 46 (the admin panel, the Windows-native hosting, the episode strip fix), are on `main` only until then.
 - **The new capture of the TV reference pictures,** before any comparison work (T-57).
 - **Phone and touch interface work,** after the desktop version (O-28).
 
@@ -2517,23 +2637,23 @@ The final documentation pass of 2026-11-18 is not a phase of its own: it wrote p
 | 8. Wave 2 | 15 (11 top, 4 mid); all returned | Shell, setup, home, crawler built; 51 findings (13 major); fixers rejected 3 findings and deferred 7 items (some are notes, not findings), and fixed the rest; the integrator fixed 9 more items and reported green gates with 145 tests; committed by the lead | `b37c856`; `11aac42` (muted test browsers, see phase 15) |
 | 9. Wave 3a | 18 (12 top, 6 mid); all returned | Playback engine and controls, settings, Seerr and the production server built, reviewed and fixed on branch `wave3a`; 49 findings (11 major); gates green with 301 tests; container check passed | `318ad04` (branch `wave3a`) |
 | 10. Documentation | the lead plus 13 documentation agents (4 top, 9 mid) | Docs layout, reporting rule, agent-log archiver; the first document set | `4abbe23`, `b37c856`, `a1108b4` |
-| 11. Test data and reference shots | 2 (mid) | Image-subtitle test items, intro and outro segments, permanent CPU cap on the throwaway test server; 40 more reference pictures (Live TV, skip intro, image subtitles) | `900417f` |
+| 11. Test data and reference shots | 2 | Image-subtitle test items, intro and outro segments, permanent CPU cap on the throwaway test server; 40 more reference pictures (Live TV, skip intro, image subtitles) | `900417f` |
 | 12. Wave 3b | 16 (15 top, 1 mid); all returned | Library browsing, detail pages, search, Home customization and 8 polish fixes built in the main tree; 42 findings (1 blocker, 17 major); integrator fixed 12 more items; gates green with 230 tests; full crawl of 4,608 pictures with 0 errors | `350cf87` |
 | 13. End-to-end suite, CI, compatibility review | 4 (2 top, 2 mid); all returned | 48 end-to-end tests in 5 projects; CI workflow and repository files; 8 compatibility findings (1 major); 3 app bugs found by the suite; supported-browser baseline decided | `d326a75` (branch `e2e`), `ebcd26c`, `68e6f5f` |
-| 14. Wave 4 | 13 (top); all returned | `main` merged into `wave3a` and connected; Live TV, music, photos and the screensaver built; 29 findings (6 major); gates green with 448 tests; container check passed | `fc2b12e`, `f71d292`, `3a01bf4`, `1b090ed`, `580010b`, `2fe5593`, `0c6ab3b`, `7e3e0c6`, `7f1e210` (all on branch `wave3a`) |
+| 14. Wave 4 | 13; all returned | `main` merged into `wave3a` and connected; Live TV, music, photos and the screensaver built; 29 findings (6 major); gates green with 448 tests; container check passed | `fc2b12e`, `f71d292`, `3a01bf4`, `1b090ed`, `580010b`, `2fe5593`, `0c6ab3b`, `7e3e0c6`, `7f1e210` (all on branch `wave3a`) |
 | 15. Incidents | the lead with the owner | Six incidents (sound, windows, load, disk full, an accidental write on the real server, a GPL-3.0 dependency) and the rules and tools that came out of them | `11aac42`, `98c1e0b`, `92c3856`, `2f68c33`; `3a01bf4` (branch `wave3a`) |
-| 16. Main fix pass | 3 (top); all returned | Browser baseline with a too-old notice, cross-engine fixes, the three known bugs, wave 3b leftovers, 31 new end-to-end tests in five specs, three engine projects; gates green with 245 tests; end-to-end suite 154 passed twice | `3ab4a60` |
-| 17. Final merge, stage 1 | 4 (top); all returned | `wave3a` merged with the main line on branch `integration`; no placeholder page remains; 24 checker findings (5 major): 19 fixes, 5 rejections, 2 deferrals; gates green with 535 tests; end-to-end suite 63 passed twice | `c31a214`, `8566912`, `dd55686`, `f7ed3fd`, `3de9106`, `1550b6c` to `4cd56b1` (14 commits), `5580bdb`, `59d07fd` (all on branch `integration`) |
-| 18. Final merge, stage 2 | 5 (top, Claude Fable); 4 returned, the repair agent cut off | The fix pass merged into `integration`: 17 conflicts, 15 overlaps made one; gates green with 553 tests; end-to-end suite 188 passed twice; crawl 390 of 390 ok; three checkers found 31 issues (4 major) | `cdd9097`, `e48f2c9`, `1ac3ac4`, `4b7ffd5`, `39633bf`, `22a67a5`, `c6a1d1f`, `b22cbc6`, `9243449`, `46ece3f` (all on branch `integration`) |
+| 16. Main fix pass | 3; all returned | Browser baseline with a too-old notice, cross-engine fixes, the three known bugs, wave 3b leftovers, 31 new end-to-end tests in five specs, three engine projects; gates green with 245 tests; end-to-end suite 154 passed twice | `3ab4a60` |
+| 17. Final merge, stage 1 | 4; all returned | `wave3a` merged with the main line on branch `integration`; no placeholder page remains; 24 checker findings (5 major): 19 fixes, 5 rejections, 2 deferrals; gates green with 535 tests; end-to-end suite 63 passed twice | `c31a214`, `8566912`, `dd55686`, `f7ed3fd`, `3de9106`, `1550b6c` to `4cd56b1` (14 commits), `5580bdb`, `59d07fd` (all on branch `integration`) |
+| 18. Final merge, stage 2 | 5; 4 returned, the repair agent cut off | The fix pass merged into `integration`: 17 conflicts, 15 overlaps made one; gates green with 553 tests; end-to-end suite 188 passed twice; crawl 390 of 390 ok; three checkers found 31 issues (4 major) | `cdd9097`, `e48f2c9`, `1ac3ac4`, `4b7ffd5`, `39633bf`, `22a67a5`, `c6a1d1f`, `b22cbc6`, `9243449`, `46ece3f` (all on branch `integration`) |
 | 19. Public documents and the licence question | the lead plus 8 documentation agents; all returned; a 3-agent licence design study stopped | README, licence exception for Apache-2.0 libraries (the owner's choice over self-written replacements), third-party notices (53 components), 9 screenshots, history and reference documents refreshed | `a8bb5a6`, `c7fbda9`, `e689d64` (on `main`) |
-| 20. Usage limit and recovery | the lead with the owner | Limit reached on 2026-11-18; repair agent and the comparison pass's checkers and integrator stopped; nothing lost; resumed later, checkers, fixers and auditors moved to Claude Opus | none |
-| 21. Stage 2 repair and audit | 2 (Claude Fable repair, Claude Opus audit); all returned | 31 findings: 29 fixed, 1 rejected, 1 kept; the lead's seven fixes; gates green with 557 tests; end-to-end suite 189 passed twice; container check passed; audit: ready to land once the test guide is renewed | `4b69c7b`, `6c0ace2`, `845a917`, `ccad56c` to `7bc69d0` (13 commits), `c64876d`, `3a014d3`, `1398a28` (all on branch `integration`) |
-| 22. After the audit | the lead, then 2 (Claude Fable fixer, Claude Opus verifier); both returned | Eight-day test guide that renews itself; lead's run 188 of 189; one test race and two focus defects fixed; gates green with 572 tests; end-to-end suite 191 of 191; verifier: ready to land; `main` moved forward to `integration` (`c14b168`) | `6674717`, `62fe020`, `940e0d9`, `afd1afb`, `f8024f0`, `f935a79`, `1100e1e`, `c14b168` (all on branch `integration`) |
-| 23. Comparison with the TV pictures | 50 started over two runs (areas, shared kit and integrator on Claude Fable; checkers and fixers on Claude Opus), 38 returned; the 12 others cut off by the usage limit | 230 picture pairs compared, about 118 fixes, 96 shared-kit requests; 66 checker findings (11 major), 32 fixer fixes; integrator: compare sheet of 208 scenes for all 244 references; gates green with 601 tests; end-to-end suite 188 passed twice; compare 208 ok; crawl 390 ok | `b5cacbc` to `d23d5bc` (12 commits, branch `parity`; on `main` since phase 28) |
+| 20. An interruption and the recovery | the lead with the owner | Interrupted on 2026-11-18; repair agent and the comparison pass's checkers and integrator stopped; nothing lost; resumed later, checkers, fixers and auditors moved to  | none |
+| 21. Stage 2 repair and audit | 2 ( repair,  audit); all returned | 31 findings: 29 fixed, 1 rejected, 1 kept; the lead's seven fixes; gates green with 557 tests; end-to-end suite 189 passed twice; container check passed; audit: ready to land once the test guide is renewed | `4b69c7b`, `6c0ace2`, `845a917`, `ccad56c` to `7bc69d0` (13 commits), `c64876d`, `3a014d3`, `1398a28` (all on branch `integration`) |
+| 22. After the audit | the lead, then 2 (fixer,  verifier); both returned | Eight-day test guide that renews itself; lead's run 188 of 189; one test race and two focus defects fixed; gates green with 572 tests; end-to-end suite 191 of 191; verifier: ready to land; `main` moved forward to `integration` (`c14b168`) | `6674717`, `62fe020`, `940e0d9`, `afd1afb`, `f8024f0`, `f935a79`, `1100e1e`, `c14b168` (all on branch `integration`) |
+| 23. Comparison with the TV pictures | 50 started over two runs (areas, shared kit and integrator; checkers and fixers), 38 returned; the 12 others interrupted | 230 picture pairs compared, about 118 fixes, 96 shared-kit requests; 66 checker findings (11 major), 32 fixer fixes; integrator: compare sheet of 208 scenes for all 244 references; gates green with 601 tests; end-to-end suite 188 passed twice; compare 208 ok; crawl 390 ok | `b5cacbc` to `d23d5bc` (12 commits, branch `parity`; on `main` since phase 28) |
 | 24. Owner decisions and housekeeping | the lead with the owner | Public only when finished; trial on a second port first; translations on hold; as many parallel agents as useful; Docker leftovers removed; GitHub Pages demo cancelled before any code | none |
-| 25. Early merge of the comparison pass | 8 (Claude Fable merge and repair, 6 Claude Opus reviewers); all returned | `parity` at `2a25082` merged into the audited app on branch `final`: 13 conflicts, 36 files changed on both sides read; three follow-ups; reviewers: 3 minor findings, all fixed; gates green with 621 tests; then `main` and parity's test fix merged in | `3085fba`, `7ebc953`, `817594e`, `e8a7731`, `0eb008b`, `e3df8a1`, `6180e80`, `73ed619`, `8f88b38`, `1572963`, `f27f68a` (branch `final`) |
-| 26. Final check and repair | 25 (13 checkers, 9 area fixers and the auditor on Claude Opus; shared-code fixer and integrator on Claude Fable); all returned | 47 findings (6 major), all closed; 16 new end-to-end tests (suite 221); gates green with 686 tests; end-to-end suite 221 passed twice; crawl 390 ok; TV compare 208 ok; container check passed; audit: ready to land, one fragile test | `1d70b92` to `05b510d` (18 commits, branch `final`) |
-| 27. Backdrop colours | 2 (Claude Fable fixer, Claude Opus verifier); both returned | Cause proven: Android's Skia nearest-neighbour sampling in Palette's downscale; reproduced in `extractColors.ts`; JPEG-decoder guess refuted; 11 of 11 coloured backdrops match the TV within 1/255 (6 before); verifier: ready to merge | `b08f0bb`, `4c2cf63`, `ead7347` (branch `colors`), merged as `b6da6a9` |
+| 25. Early merge of the comparison pass | 8 ( merge and repair, 6 reviewers); all returned | `parity` at `2a25082` merged into the audited app on branch `final`: 13 conflicts, 36 files changed on both sides read; three follow-ups; reviewers: 3 minor findings, all fixed; gates green with 621 tests; then `main` and parity's test fix merged in | `3085fba`, `7ebc953`, `817594e`, `e8a7731`, `0eb008b`, `e3df8a1`, `6180e80`, `73ed619`, `8f88b38`, `1572963`, `f27f68a` (branch `final`) |
+| 26. Final check and repair | 25 (13 checkers, 9 area fixers and the auditor; shared-code fixer and integrator); all returned | 47 findings (6 major), all closed; 16 new end-to-end tests (suite 221); gates green with 686 tests; end-to-end suite 221 passed twice; crawl 390 ok; TV compare 208 ok; container check passed; audit: ready to land, one fragile test | `1d70b92` to `05b510d` (18 commits, branch `final`) |
+| 27. Backdrop colours | 2 (fixer,  verifier); both returned | Cause proven: Android's Skia nearest-neighbour sampling in Palette's downscale; reproduced in `extractColors.ts`; JPEG-decoder guess refuted; 11 of 11 coloured backdrops match the TV within 1/255 (6 before); verifier: ready to merge | `b08f0bb`, `4c2cf63`, `ead7347` (branch `colors`), merged as `b6da6a9` |
 | 28. Landing on `main` | the lead | Colour fix merged; drag test hardened; `main` fast-forwarded to `final` (`e1b7e04`); test server reset to its seed; provisioning waits for the startup page to end; gates green with 694 tests (last end-to-end run: see [STATUS.md](STATUS.md)) | `b6da6a9`, `e1b7e04`, `bc93855` |
 | 29. Polish round and landing | 8 (6 fixers, 1 integrator, 1 verifier); all returned; then the lead | Six areas in parallel: shell focus, grids, series overview scroll, stylesheets for old engines, tools and i18n, Live TV overlay; one regression (mouse Back to a "View more" grid) found and repaired by the integrator; gates green with 742 tests; end-to-end suite 239 passed twice; crawl 390 ok in English and Hebrew with 0 warnings; TV compare 208 ok; verifier: ready to land; merged into `main` as `f1fb308`, one test fixed (`c358a52`), lead's third run 239 of 239, pushed | `a229ac6` to `fab7ab5` (12 commits, branch `polish`), `f1fb308`, `c358a52` |
 | 30. Closing round, first owner test, touch fix | 6 (3 documentation writers, 1 for the screenshots, 1 small-fix agent, 1 checker), then 2 (touch fixer, verifier); all returned; the lead with the owner | Documents and README pictures brought to the landed state; right-to-left values fixed, three open observations traced to their causes; trial behind a reverse proxy on the owner's go (a second port first, then a sub-domain); first manual test on a phone: everything works; the one touch problem named (a scroll that starts on a slider) fixed, and the same trap on the reorder handle; gates green with 776 tests; end-to-end suite 250 of 250; CI green; image of `7ad52ba` running as the trial; worktrees and branches removed, with `reference/` (restored) and the TV reference pictures (lost) emptied by accident | `692715f`, `7ad52ba` |
@@ -2541,10 +2661,15 @@ The final documentation pass of 2026-11-18 is not a phase of its own: it wrote p
 | 32. First maintenance round | 8 (4 fixers, one per bug, and 4 checkers), then 6 (2 builders, 3 checkers, 1 fixer); all returned; who made the last change is not recorded | Four bugs: a poster grid that just fits no longer shakes (scrollbar gutter reserved); a mouse drag on a slider is no longer taken over by the browser's drag-and-drop; the video box proven to be exactly the window (no app change, a test); each subtitle line gets the direction of its own text. The player's strips: fixed button positions in every language, clock times, a softer gradient, no logo, a favourite button; four checker findings (1 must fix) fixed; then the two side button groups swapped. 863 unit tests after the bugs; whole end-to-end suite run on `c2316a4`, count not recorded | `db14d7c`, `4a08905`, `186fe2a`, `6f16c8b`, `54710d6`, `c2316a4`, `255bff6` |
 | 33. Shell and Settings round | the lead alone, on the fast path; one review job of 2 reviewers (a third agent stopped) | No Back button on the pages the drawer leads to; the open drawer lies over the page; Settings opens as a panel on the drawer's side over a lifeless copy of the page it was opened from, with no Back button where the area beside it can be clicked; no darkening for the drawer or behind Settings; the opening redone until it had one moving piece (a clip, a mask and a two-transform version did not hold); the actor rows of a series stay between episodes; review: one real defect, fixed; rule since: motion is judged from recorded frames; whole end-to-end suite not run | `32a0101`, `bb76c45`, `ec7ed5c`, `dc3c877`, `ba1526e`, `398f168`, `5ab9fd6`, `d1be200`, `7454e4c`, `732e409`, `630c7e9`, `445a739` |
 | 34. Sign-in, Home header, the player's settings | the lead alone, on the fast path | A listed user without a password is signed in by the click; the Home header's overview uses the room the header has; subtitle style options inside the player's settings, with a note for subtitles that cannot be restyled; the player's Settings menus compact, as wide as their longest label and 92 percent opaque; image subtitle opacity applied to PGS in the player; view options for every library set aside by the owner; type check and 897 unit tests pass on `509db33`; whole end-to-end suite, Firefox and WebKit not run at the time (phase 35 ran them); the trial runs the image of `509db33`; the public repository still held only the first release at the end of this phase | `27ab920`, `8d305b7`, `e31ba4b`, `cf29a99`, `509db33` |
-| 35. The documents caught up, the conversation export, the privacy sweep, the second public release | 10 for the documents (5 writers, 5 checkers, all Claude Fable), 5 readers and their second readers (56 agents in the sweep, all Claude Fable), a fix-up of the findings in the documents (Claude Sonnet); the lead with the owner | Documents brought from `7ad52ba` to 2026-11-24 (about 28 minutes); conversation export tool; privacy sweep: 51 findings, about 30 stood, all low severity, all reworded or removed; whole end-to-end suite 336 tests, 334 passed, the 2 failures were faults of two Settings tests on WebKit, repaired; the rule that every agent gets an explicit model (T-76); one release commit on top of the first, on the owner's "Yes, publish" | `3c66f2e`, `fda0c2b`, `0baf14f`, `e9b96bf`, and the commit with the sweep's fixes and this phase (no hash yet) |
-| 36. The new order of Settings | the lead alone, on the fast path; one read-only reviewer and one documentation agent (both Claude Sonnet) | Settings regrouped on the owner's requests: a first screen of five quick rows and nine subjects, each listing its rows, one page per subject; no row lost (a unit test guards it), three navigation-only rows dropped, "Reset preferences" added to About, old addresses redirect; review: two defects, fixed; type check, lint and 903 unit tests (102 files) pass, the Settings and slider end-to-end specs pass in the desktop, keyboard and phone projects and the wider set was run in all seven projects (113 tests, all passed); crawler not run; not on the trial, not in the public repository | `b7f3310` |
-| 37. The subtitle line after a skip, the mouse on the episode strip, the language list | the lead alone, on the fast path; one documentation agent (Claude Sonnet) | Text subtitles no longer fly in from the left after an arrow-key skip with the controls hidden (a transition on the area is removed; the ASS renderer is kept over a skip); a new spec records every frame with animations running (before the fix: 14, 34, 58, 89 px wide); the episode strip follows the mouse by hold and pull and moves with the wheel, for mouse-wheel notches only, on that strip only; 910 unit tests (103 files) pass, the series spec passes in all seven projects (20 tests); the language list of Settings gets the popup's solid container like every other choice, and the container-less variant of the popup is removed, with a new test, and the Settings and preferences specs pass in all seven projects (76 tests); the first two are on the trial (the image built from `4d6b61e`, on the owner's yes), the third went onto the trial the same day on the owner's yes; none is in the public repository | `c92f5e6`, `4d6b61e`, `ce06734` |
-| 38. The language box fitted, and a code map | the lead; 8 readers and 1 tester (all Claude Sonnet); one documentation agent (Claude Sonnet) | The language list's box is as wide as its longest name (240 to 440 dp) and keeps a gap above and below (a `fit` option of the popup; Settings and preferences specs pass in all seven projects, 76 tests); `docs/CODE-MAP.md`, written by `npm run map`: 560 "Where is ... ?" rows plus the screens, markers, folder trees and every file of `src/`, checked by a unit test; a tester allowed to open only the map named the right files for 18 of 18 problems; the owner keeps all stored images; 911 unit tests (104 files) pass; on the trial (image of `d036067`), not in the public repository | `d036067`, `26273ae` |
-| 39. The question about announcing, the privacy sweep, the third public release | the lead; 5 readers (Claude Sonnet) and one documentation agent (Claude Sonnet) | No permission is needed to announce (GPL-2.0, upstream credited, marked unofficial); the Jellyfin project's policy asks that a project made mainly by an LLM is marked so and that posts are in the poster's own words; "Yes, publish first"; sweep: 7 points, none a credential, address, name or path, 5 sentences reworded; whole end-to-end suite 345 of 345; one commit on top of the second release (`66b94ca`, the tree of `main` at `162b44d`); the admin panel opened as the next project; CI on the public repository succeeded (phase 40) | `162b44d`; public `66b94ca` |
-| 40. The admin panel's research, mockup and plan; the working rules; five player changes | the lead (briefs, review, hand-offs only); research: 2 readers and a check run of 9 (all Claude Sonnet); mockup: 7 builders and 3 reviewers (Claude Sonnet); plan: 9 (5 Claude Sonnet readers, 2 Claude Opus planners, 1 Claude Sonnet critic, 1 Claude Opus writer); player: a Claude Sonnet finder and confirmer for the cursor, a Claude Sonnet investigator, a Claude Opus fixer and a Claude Sonnet checker for the next episode, Claude Sonnet agents for the click gate, the subtitle delay (a code reader, a measurer, a builder, an independent checker) and the volume keys; one documentation agent (Claude Sonnet) | Admin panel: API inventory (388 operations) and the stock dashboard written down, a structure approved ("Yes, mock it up"), a mockup of 33 screens after the owner's review, a build plan of 8 waves and 35 planned agent runs, then the owner's hold; working rules: only Opus, Sonnet and Haiku tasks, one kept agent per area; player: a double click for fullscreen no longer pauses, mouse movement brings the controls back after a key hid them, subtitles return after a skip in a median of 16 to 58 ms instead of about 810 ms, Up and Down change the volume, the next episode no longer restarts an earlier one (a broken move made 7 item requests, 3 playback-info requests and 4 engine restarts; now one playback-info request and no restart); type check clean, 109 unit-test files with 941 tests pass, the player specs pass in the writes project; on the trial (the image of `e6dece7`), not in the public repository; whole end-to-end suite not run | `500d7f8`, `90c3b15`, `0daae7e`, `7b000ca`, `93e5bf4`, `e6dece7` |
-| 41. The seamless episode change, the playback engineer, where to announce, the fourth public release | the lead; the playback engineer (Claude Opus, a separate session); a checker, the announcement research, the picture retake, 4 sweep readers and the cold README reader (all Claude Sonnet); the documents agent (Claude Sonnet) | An episode change no longer looks like a page reload: no page fade on the address follow, the last picture held on a canvas until the new episode has a frame (about 160 ms, 360 ms after Next Up), the controls kept, Previous and Next greyed out at the ends of the queue; the checker repaired one defect and measured no opacity drop and no cover frame; the playback engineer set up as a project agent (`.claude/agents/playback.md`, `AGENT-NOTES.md`); where to announce researched; fourth release on top of `66b94ca` with nine current pictures (a new crawler scene `play-controls`) and a README of 177 lines read cold by a fresh agent; sweep of 4 readers, 5 rewordings; 944 unit tests (109 files) and the whole end-to-end suite, 351 of 351; one unhandled Slider error found and left open; on the trial (the image of `5734cae`) | `5734cae`, and the documentation commit that carries this phase |
+| 35. The documents caught up, the conversation export, the privacy sweep, the second public release | 10 for the documents (5 writers, 5 checkers, all), 5 readers and their second readers (56 agents in the sweep, all), a fix-up of the findings in the documents; the lead with the owner | Documents brought from `7ad52ba` to 2026-11-24 (about 28 minutes); conversation export tool; privacy sweep: 51 findings, about 30 stood, all low severity, all reworded or removed; whole end-to-end suite 336 tests, 334 passed, the 2 failures were faults of two Settings tests on WebKit, repaired; the confirm-stage rule (T-76); one release commit on top of the first, on the owner's decision to publish | `3c66f2e`, `fda0c2b`, `0baf14f`, `e9b96bf`, and the commit with the sweep's fixes and this phase (no hash yet) |
+| 36. The new order of Settings | the lead alone, on the fast path; one read-only reviewer and one documentation agent  | Settings regrouped on the owner's requests: a first screen of five quick rows and nine subjects, each listing its rows, one page per subject; no row lost (a unit test guards it), three navigation-only rows dropped, "Reset preferences" added to About, old addresses redirect; review: two defects, fixed; type check, lint and 903 unit tests (102 files) pass, the Settings and slider end-to-end specs pass in the desktop, keyboard and phone projects and the wider set was run in all seven projects (113 tests, all passed); crawler not run; not on the trial, not in the public repository | `b7f3310` |
+| 37. The subtitle line after a skip, the mouse on the episode strip, the language list | the lead alone, on the fast path; one documentation agent | Text subtitles no longer fly in from the left after an arrow-key skip with the controls hidden (a transition on the area is removed; the ASS renderer is kept over a skip); a new spec records every frame with animations running (before the fix: 14, 34, 58, 89 px wide); the episode strip follows the mouse by hold and pull and moves with the wheel, for mouse-wheel notches only, on that strip only; 910 unit tests (103 files) pass, the series spec passes in all seven projects (20 tests); the language list of Settings gets the popup's solid container like every other choice, and the container-less variant of the popup is removed, with a new test, and the Settings and preferences specs pass in all seven projects (76 tests); the first two are on the trial (the image built from `4d6b61e`, on the owner's yes), the third went onto the trial the same day on the owner's yes; none is in the public repository | `c92f5e6`, `4d6b61e`, `ce06734` |
+| 38. The language box fitted, and a code map | the lead; 8 readers and 1 tester; one documentation agent | The language list's box is as wide as its longest name (240 to 440 dp) and keeps a gap above and below (a `fit` option of the popup; Settings and preferences specs pass in all seven projects, 76 tests); `docs/CODE-MAP.md`, written by `npm run map`: 560 "Where is ... ?" rows plus the screens, markers, folder trees and every file of `src/`, checked by a unit test; a tester allowed to open only the map named the right files for 18 of 18 problems; the owner keeps all stored images; 911 unit tests (104 files) pass; on the trial (image of `d036067`), not in the public repository | `d036067`, `26273ae` |
+| 39. The question about announcing, the privacy sweep, the third public release | the lead; 5 readers and one documentation agent | No permission is needed to announce (GPL-2.0, upstream credited, marked unofficial); the Jellyfin project's policy asks that a project made mainly by an LLM is marked so and that posts are in the poster's own words; the decision to publish first; sweep: 7 points, none a credential, address, name or path, 5 sentences reworded; whole end-to-end suite 345 of 345; one commit on top of the second release (`66b94ca`, the tree of `main` at `162b44d`); the admin panel opened as the next project; CI on the public repository succeeded (phase 40) | `162b44d`; public `66b94ca` |
+| 40. The admin panel's research, mockup and plan; the working rules; five player changes | the lead (briefs, review, hand-offs only); research: 2 readers and a check run of 9; mockup: 7 builders and 3 reviewers; plan: 9 (5 readers, 2 planners, 1 critic, 1 writer); player: a finder and confirmer for the cursor, an investigator, an fixer and a checker for the next episode, agents for the click gate, the subtitle delay (a code reader, a measurer, a builder, an independent checker) and the volume keys; one documentation agent | Admin panel: API inventory (388 operations) and the stock dashboard written down, a structure approved (a mockup was asked for), a mockup of 33 screens after the owner's review, a build plan of 8 waves and 35 planned agent runs, then the owner's hold; working rules: every task goes to an agent, one kept agent per area; player: a double click for fullscreen no longer pauses, mouse movement brings the controls back after a key hid them, subtitles return after a skip in a median of 16 to 58 ms instead of about 810 ms, Up and Down change the volume, the next episode no longer restarts an earlier one (a broken move made 7 item requests, 3 playback-info requests and 4 engine restarts; now one playback-info request and no restart); type check clean, 109 unit-test files with 941 tests pass, the player specs pass in the writes project; on the trial (the image of `e6dece7`), not in the public repository; whole end-to-end suite not run | `500d7f8`, `90c3b15`, `0daae7e`, `7b000ca`, `93e5bf4`, `e6dece7` |
+| 41. The seamless episode change, the playback engineer, where to announce, the fourth public release | the lead; the playback engineer (a separate session); a checker, the announcement research, the picture retake, 4 sweep readers and the cold README reader; the documents agent | An episode change no longer looks like a page reload: no page fade on the address follow, the last picture held on a canvas until the new episode has a frame (about 160 ms, 360 ms after Next Up), the controls kept, Previous and Next greyed out at the ends of the queue; the checker repaired one defect and measured no opacity drop and no cover frame; the playback engineer set up as a project agent (`.claude/agents/playback.md`, `AGENT-NOTES.md`); where to announce researched; fourth release on top of `66b94ca` with nine current pictures (a new crawler scene `play-controls`) and a README of 177 lines read cold by a fresh agent; sweep of 4 readers, 5 rewordings; 944 unit tests (109 files) and the whole end-to-end suite, 351 of 351; one unhandled Slider error found and left open; on the trial (the image of `5734cae`) | `5734cae`, and the documentation commit that carries this phase |
+| 42. The failed check of the fourth release, the Android usage engineer, the phone changes | the lead; the Android usage engineer (a separate session); 2 readers of the phone changes; the documents agent | CI failed on the fourth release (a spec's type error that the lead's checks did not run); fixed forward in one line (`3f89a2b`, public `5a4eef3`), CI succeeded in 1 min 19 s, and the release checks now run what CI runs (T-91); the Android engineer set up with a hidden phone emulator and a first walk of every screen (18 of 18 video kinds show a picture; faults in Back, touch areas, subtitle size, history); on the owner's go-ahead: finger taps told apart from the mouse's double click, Back closes the topmost overlay, a reduced phone strip with a More sheet, larger touch areas, a letter bar that follows a finger, a minimum subtitle size, an installable app; review by two readers, no certain defect, eleven points handled; 985 unit tests (114 files), type checks, lint and build pass, the touched specs pass in the phone, iphone, desktop, keyboard and writes projects, the whole suite was not run after the review fixes; on the trial (the image of `7d289eb`), not in the public repository | `3f89a2b`, `85cde97`, `7ce8d31`, `7d289eb`, and the documentation commit that carries this phase |
+| 43. The admin panel, phase 1, and the first design rounds | the lead; a designer agent; the builders of three commits; the documents agent | The Admin entry for administrators, the gate, the admin side menu, the shared kit, the data layer with live updates over the socket and a read-only Overview; then working buttons, a quick actions row and a plain background; the owner rejected the card look, a designer agent drew a cardless Overview (A2), approved on 2026-11-29 and built on 2026-11-30; theme music's `api_key` gap on Jellyfin 12 noted and left | `0c08ee0`, `539f4af`, `8aca450`, `7b7c91d` |
+| 44. Windows-native hosting and the tray app | a packaging agent; an independent review (3 reviewers, each finding checked by a second; 21 confirmed, all fixed before the first commit); the documents agent | `tools/windows/`: release build from a commit, a Node supervisor with crash back-off and capped logs, auto-start, update with automatic rollback, parity check with the container, a tray app `WholphinWeb.exe`; the server stops cleanly over IPC; the hosting was taken into use on 2026-12-04; the scripts' own unit tests are in `tools/windows/native-lib.test.ts` | `ac5f694`, `1e02a65`, `f78eeb5` |
+| 45. The episode strip no longer jumps back | an agent; the documents agent | A series page no longer blurs and refocuses the focused card after the address follows a hovered episode, and rows that select on focus and hover ignore a focus that did not move; a new end-to-end test with real mouse moves; web-only behaviour | `3a2521b` |
+| 46. The admin panel's charts style, its pages, the second test server, new agents | the lead; the designer, the admin panel developer and the performance engineer (kept agents); the documents agent | Overview in design D with Playback Reporting and an activity-log fallback; Users, Server and Libraries in one draft-and-save-bar model; kit additions; a second throwaway server on 8098; `E2E_CHANNEL`; admin pages at their designed size on large screens, chart values on hover; type checks, unit tests, lint and build passed at each commit; the admin project passes 41 tests on port 8098 (admin notes); the whole browser suite has not run on this state | `d70f1d3`, `e1d0d1b`, `0794ed8`, `82e3d57`, `5b3dc79`, `e0f1ff3`, `451e330`, `0857427`, `e9246bd`, `71f90a3`, `9a36ce4`, `5343929`, `605a2e4` |

@@ -8,6 +8,7 @@ import {
   loadStack,
   planDrawerNav,
   planGoHome,
+  setupRunLength,
   saveStack,
   stackPaths,
   updateStack,
@@ -43,6 +44,9 @@ export function drawerVisitOf(state: unknown): string | null {
  * then replace it): the page that shows for that moment is not the destination.
  */
 export const drawerNavSettling = () => settling
+
+/** The sign-in screens (/setup/...) on the history entries up to the current one (historyMirror.setupRunLength). */
+export const currentSetupRun = () => setupRunLength(getEntries(), historyIndex())
 
 /** Upstream-style back stack (paths, Home first) of the current history entry. */
 export const useStackPaths = create<{ paths: string[] }>()(() => ({ paths: [] }))

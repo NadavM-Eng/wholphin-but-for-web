@@ -54,6 +54,9 @@ test.describe('signed out', () => {
     await submitPassword(app, env.user, env.password)
     await app.expectHome()
     await expect(app.shell).toBeVisible()
+    // no sign-in screen stays behind Home (upstream clears the back stack): Home took the first entry's place
+    // (found on a phone: Back from Home went to the server list)
+    await expect.poll(() => page.evaluate(() => (history.state as { idx?: number } | null)?.idx)).toBe(0)
   })
 
   test('a user the server lists without a password is signed in by the click, with no dialog; one with a password gets the dialog (users mocked)', { tag: [TAG.desktop, TAG.phone, TAG.engines] }, async ({ page, app, api }) => {

@@ -29,7 +29,7 @@ import {
 import { leaveLetterColumn } from '../browse/components/letterFocus'
 import { webColumns } from '../browse/model/gridColumns'
 import { gridCardProps, itemHref, useCardContext } from '../common/cardAdapters'
-import { isHoverPointer, useHoverIntent } from '../common/hoverIntent'
+import { isFocusReturn, isHoverPointer, useHoverIntent } from '../common/hoverIntent'
 import { useLinkClick } from '../common/links'
 import { itemSubtitle, itemTitle } from '../common/itemText'
 import { useItemContextMenu } from '../common/useItemContextMenu'
@@ -253,7 +253,10 @@ export function PhotoFolderView({ itemId, recursive = false }: PhotoFolderViewPr
   }
 
   /** `positionOfLetter`: the number of items whose name sorts before the letter. */
+  // a finger sliding along the letters asks for several in a row: only the last one's answer moves the grid
+  const jumpSeq = useRef(0)
   const jumpToLetter = async (letter: string) => {
+    const seq = ++jumpSeq.current
     try {
       const res = await getLibraryApi(api).getItems({
         ...gridRequest({ userId, folderId: itemId, recursive, sort, filter }),
@@ -265,6 +268,7 @@ export function PhotoFolderView({ itemId, recursive = false }: PhotoFolderViewPr
         enableUserData: false,
       })
       const index = res.data.TotalRecordCount ?? -1
+      if (seq !== jumpSeq.current) return
       if (index >= 0 && total > 0) grid.current?.scrollToIndex(Math.min(index, total - 1))
     } catch {
       // no-op like a failed upstream lookup
@@ -352,7 +356,9 @@ export function PhotoFolderView({ itemId, recursive = false }: PhotoFolderViewPr
       className={styles.page}
       data-photo-folder={itemId}
       onKeyDown={onKeyDown}
-      onFocus={(e) => trackPosition(e.target)}
+      onFocus={(e) => {
+        if (!isFocusReturn(e)) trackPosition(e.target)
+      }}
       onPointerOver={(e) => {
         if (!isHoverPointer(e)) return
         const i = gridIndexOf(e.target)

@@ -1,0 +1,58 @@
+/* The folder picker panel: an outlined box with shortcut buttons, then the path fields and the add button on one line. */
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--c-surface-variant);
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.heading {
+  composes: t-labelLarge from global;
+  font-weight: 500;
+  color: var(--c-primary);
+}
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.status {
+  composes: t-bodySmall from global;
+  min-height: 16px;
+  color: var(--c-on-surface-variant);
+}
+
+.error {
+  color: var(--c-error);
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.fieldLabel,
+.help {
+  composes: t-bodySmall from global;
+  color: var(--c-on-surface-variant);
+}
+
+.mono {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+}

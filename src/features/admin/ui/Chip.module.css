@@ -1,0 +1,35 @@
+/* The chip: a 36px outlined pill, filled when chosen; hover and keyboard focus look the same. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--c-surface-variant);
+  border-radius: 18px;
+  background: transparent;
+  color: var(--c-on-surface);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.on {
+  background: var(--c-secondary-container);
+  border-color: var(--c-secondary-container);
+  color: var(--c-on-primary-container);
+}
+
+.chip:hover,
+.chip:focus-visible {
+  border-color: var(--c-border);
+  box-shadow: 0 0 0 1px var(--c-border);
+}
+
+.chip[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}

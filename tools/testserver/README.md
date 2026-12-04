@@ -2,7 +2,8 @@
 
 A disposable Jellyfin 10.11.11 in Docker for developing and screenshot-testing the web client. It is completely separate
 from any real Jellyfin you use (default port 8096). Port **8097**, container `wholphin-web-test-jellyfin`, data under
-`dev/testserver/data/` (git-ignored: `config`, `cache`, `media`, `avatars`).
+`dev/testserver/data/` (git-ignored: `config`, `cache`, `media`, `avatars`). A second instance for the admin panel work runs on
+port **8098** with the same media: see "Two instances" below.
 
 ## Commands
 
@@ -23,6 +24,54 @@ node tools/testserver/setup.mjs reset         # wipe data/config + data/cache, r
 
 Compose file: `dev/testserver/docker-compose.yml`
 (`docker compose -f dev/testserver/docker-compose.yml up -d` / `down` work too).
+
+## Two instances: default (8097) and admin (8098)
+
+There are two independent throwaway servers, so two agents can test at the same time without disturbing each other.
+
+| Instance | Port | Who uses it | Container / compose project | Config and cache |
+|---|---|---|---|---|
+| `default` | 8097 | the performance engineer, the general e2e suite, the crawler, everyone else | `wholphin-web-test-jellyfin` / `wholphin-web-test` (`dev/testserver/docker-compose.yml`) | `dev/testserver/data/config`, `data/cache` |
+| `admin` | 8098 | the admin panel developer (plugins, restarts, admin settings) | `wholphin-web-test-jellyfin-admin` / `wholphin-web-test-admin` (`dev/testserver/docker-compose.admin.yml`) | `dev/testserver/data/admin/config`, `data/admin/cache` |
+
+Both run the pinned `jellyfin/jellyfin:10.11.11` image (the admin compose file says `pull_policy: never`), with
+`restart: unless-stopped`; the CPU cap is 3 on `default` and 2 on `admin`. The admin instance has no media of its own: it mounts
+the default instance's `dev/testserver/data/media` **read-only** (and reads the avatar from `data/avatars`), so the media is
+generated and downloaded once, for `default`. Its Live TV M3U and XMLTV guide live in its own config (`/config/livetv/`), because
+the M3U carries the server's own API key and `/media` cannot be written from there. Provisioning is the same on both: wizard, users,
+libraries, scan, seeded state, collections, playlists, Chapter Segments Provider and the media segment scan, guide, pre-made
+recordings and the no-timers guard; `verify` prints the same PASS lines on both.
+
+Every `setup.mjs` mode takes `--instance admin` (or the environment variable `TESTSRV_INSTANCE=admin`); without it, the
+default instance on 8097, exactly as before. The two never touch each other: `--instance admin` starts, stops, resets and
+provisions only the admin container, config and cache.
+
+```bash
+node tools/testserver/setup.mjs --instance admin           # first time: compose up + provisioning (about 10 minutes, scans and trickplay at 2 CPUs)
+node tools/testserver/setup.mjs up --instance admin        # start and wait for readiness
+node tools/testserver/setup.mjs down --instance admin      # stop and remove the container (its config and cache stay)
+node tools/testserver/setup.mjs status --instance admin
+node tools/testserver/setup.mjs verify --instance admin    # same PASS lines as on 8097
+node tools/testserver/setup.mjs guide --instance admin
+node tools/testserver/setup.mjs reset --instance admin     # wipe data/admin/config + data/admin/cache, re-provision (shared media untouched)
+npm run ts:verify -- --instance admin                       # the npm scripts pass the flag through
+```
+
+`.env.local` keys: the users and passwords (`TESTSRV_ADMIN_USER`, `TESTSRV_USER`, `TESTSRV_PASSWORD`, ...) are the same on both.
+Each server has its own address and API key: `TESTSRV_URL` / `TESTSRV_API_KEY` for `default`, `TESTSRV_ADMIN_INSTANCE_URL`
+(`http://localhost:8098`) / `TESTSRV_ADMIN_INSTANCE_API_KEY` for `admin`. Provisioning writes them.
+
+Pointing the app and the tests at the admin instance:
+
+- Dev session: `/dev/login?server=test-admin` (test user) or `/dev/login?server=test-admin&admin=1` (administrator);
+  `server=test` stays the 8097 server. The middleware (`tools/vite-dev-session.ts`) accepts only loopback ports 8097 and 8098
+  for the administrator and for `test-admin`.
+- Playwright: `TESTSRV_INSTANCE=admin npx playwright test --project=admin --workers=1`. The fixtures then read
+  `TESTSRV_ADMIN_INSTANCE_URL` (and refuse anything but loopback port 8098), the setup project signs in with `server=test-admin`, and
+  the dev server defaults to port 5602 (`E2E_PORT`), so its output folder, storage states and admin lock are its own.
+- Admin probe: `node tools/admin-probe/probe.mjs --instance admin`.
+
+Never port 8096 (the real Jellyfin) and never another host: every guard accepts only loopback 8097 and 8098.
 
 After `reset`, the first end-to-end run (`npm run e2e`) can fail on the page guard: while Jellyfin fills its image cache
 for the first time it answers some image requests with 500, and its log shows "Response Content-Length mismatch". The
@@ -99,6 +148,7 @@ and re-runs the scan). Segments only appear for the library's own refresh: a cha
 
 `docker-compose.yml` sets `cpus: 3`, so a recreated container keeps the cap (same as `docker update --cpus 3`). Check with
 `docker inspect wholphin-web-test-jellyfin --format '{{.HostConfig.NanoCpus}}'`, which should print `3000000000`.
+`docker-compose.admin.yml` sets `cpus: 2` (`wholphin-web-test-jellyfin-admin` prints `2000000000`).
 
 ## Never record Live TV
 

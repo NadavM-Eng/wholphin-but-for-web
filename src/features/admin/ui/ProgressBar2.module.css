@@ -1,0 +1,33 @@
+/* ProgressBar2: the bar of the admin mockup A2; the user layer sits over the transcoding layer. */
+.bar {
+  position: relative;
+  block-size: 6px;
+  border-radius: 3px;
+  background: var(--c-surface-variant);
+  overflow: hidden;
+  min-inline-size: 0;
+}
+
+.thin {
+  block-size: 4px;
+  border-radius: 2px;
+}
+
+.bar i {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: inherit;
+}
+
+.user {
+  background: var(--c-tertiary);
+}
+
+.error .user {
+  background: var(--c-error);
+}
+
+.transcode {
+  background: var(--fx-golden-yellow);
+}

@@ -117,10 +117,13 @@ function outStorage(theme: ThemeName, extra: Record<string, unknown> = {}): Loca
 }
 
 /** Signs in through /dev/login once and returns the profile plus a Jellyfin client for scene resolution. */
-export async function obtainSession(browser: Browser, origin: string, server: 'real' | 'test'): Promise<Session> {
+export async function obtainSession(browser: Browser, origin: string, server: 'real' | 'test', as: 'user' | 'admin' = 'user'): Promise<Session> {
+  if (as === 'admin' && server !== 'test') throw new Error('--as admin works only with --server test (the throwaway server)')
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } })
   const page = await ctx.newPage()
-  const q = server === 'test' ? '?server=test&next=/' : '?next=/'
+  // TESTSRV_INSTANCE=admin: the admin panel's own throwaway server (port 8098) instead of the shared one
+  const testServer = process.env.TESTSRV_INSTANCE === 'admin' ? 'test-admin' : 'test'
+  const q = server === 'test' ? (as === 'admin' ? `?server=${testServer}&admin=1&next=/` : `?server=${testServer}&next=/`) : '?next=/'
   await page.goto(`${origin}/dev/login${q}`, { waitUntil: 'domcontentloaded' })
   try {
     await page.waitForFunction(() => !location.pathname.startsWith('/dev/login') && !!localStorage.getItem('wholphin.session.v1'), undefined, {

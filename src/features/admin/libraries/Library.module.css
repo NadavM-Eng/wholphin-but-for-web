@@ -1,0 +1,76 @@
+/* One library (board P-Library): the folders table with network paths, subtitle languages, the head actions. */
+.headAction {
+  min-height: 32px;
+  margin-block: -4px;
+  margin-inline-end: -12px;
+}
+
+.folders {
+  display: flex;
+  flex-direction: column;
+}
+
+.folderHead,
+.folderRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+.folderHead {
+  composes: label from '../ui/AdminType.module.css';
+  padding-bottom: 8px;
+  border-bottom: 1PX solid var(--admin-grid);
+  color: var(--c-on-surface-variant);
+}
+
+.folderRow {
+  composes: secondary from '../ui/AdminType.module.css';
+  min-height: 58px;
+}
+
+.folderEnd {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.mono {
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+  color: var(--c-error);
+}
+
+.langs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding-bottom: 8px;
+}
+
+@container (max-width: 40rem) {
+  .folderHead {
+    display: none;
+  }
+
+  .folderRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 8px;
+  }
+
+  .folderRow > :nth-child(2):not(.folderEnd) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .folderEnd {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}

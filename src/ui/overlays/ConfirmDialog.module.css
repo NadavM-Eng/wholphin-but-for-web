@@ -31,6 +31,15 @@
   justify-content: space-evenly;
 }
 
+/* Web-only: the typed-confirmation field and the danger tone (admin panel). */
+.typed {
+  width: 100%;
+}
+
+.danger {
+  color: var(--c-error);
+}
+
 .deleteColumn {
   display: flex;
   flex-direction: column;

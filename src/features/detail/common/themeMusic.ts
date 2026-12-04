@@ -64,6 +64,8 @@ export async function playThemeSongFor(itemId: string, volume: number) {
     container: 'opus,mp3,aac,flac',
     userId: s.user.id,
     deviceId: getDeviceId(),
+    // Known gap, left on purpose (backlog): Jellyfin 12 refuses `api_key` (legacy sign-in is off there), so theme
+    // music does not play on a 12.x server. The fix is the name `ApiKey`, which 10.11 accepts too.
     api_key: s.api.accessToken,
   })
   audio ??= new Audio()

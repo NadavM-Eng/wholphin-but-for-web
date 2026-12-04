@@ -159,6 +159,25 @@ test('touch: the card "More" button opens the menu dialog', { tag: [TAG.phone, T
   await expect(page).toHaveURL((u) => u.pathname === '/')
 })
 
+test('touch: the card "More" button takes a finger-sized (44px) press around its 28px circle', { tag: [TAG.phone, TAG.iphone] }, async ({ page, app }) => {
+  // found on a phone emulator: the bare 28px circle was hard to hit and a near miss opened the item instead
+  await app.goto('/')
+  await app.expectHome()
+  const { card } = await movieCard(app)
+  await card.scrollIntoViewIfNeeded()
+  const more = card.locator('xpath=..').locator('[data-card-more]')
+  const box = await more.boundingBox()
+  expect(box).not.toBeNull()
+  const cx = box!.x + box!.width / 2
+  const cy = box!.y + box!.height / 2
+  // what a finger landing at (dx, dy) from the circle's centre presses
+  const hit = (dx: number, dy: number) =>
+    page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('[data-card-more]'), [cx + dx, cy + dy])
+  for (const [dx, dy] of [[-20, -20], [20, -20], [-20, 20], [20, 20], [-21, 0], [0, -21]]) expect(await hit(dx, dy), `${dx},${dy}`).toBe(true)
+  // further in, the card itself still takes the press
+  expect(await hit(-30, -30)).toBe(false)
+})
+
 test('touch: a long-press on a card opens the menu dialog and does not open the card', { tag: [TAG.phone, TAG.iphone] }, async ({ page, app, browserName }) => {
   // iOS Safari sends no contextmenu for a touch long-press: drop the browser's own so only the app's pointer
   // timer (src/ui/lib/useLongPress.ts) can open the menu

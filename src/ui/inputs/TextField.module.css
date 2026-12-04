@@ -101,3 +101,37 @@
   appearance: none;
   display: none;
 }
+
+/* variant="box" (web-only, admin panel): the admin kit's field, a 44px outlined box with 8px corners; no
+   focus indicator line, the border takes the accent instead. Written last so it wins over the TV states above. */
+.box.boxVariant,
+:where(:root[data-pointer]) .box.boxVariant:hover,
+.box.boxVariant:focus-within {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--c-surface-variant);
+  border-radius: 8px;
+  background: var(--c-surface-3);
+  background-image: none;
+  color: var(--c-on-surface);
+}
+
+.box.boxVariant:hover,
+.box.boxVariant:focus-within {
+  border-color: var(--c-border);
+}
+
+.box.boxVariant.invalid:not(:focus-within) {
+  border-color: var(--c-error);
+}
+
+.box.boxVariant.disabled {
+  opacity: 0.5;
+}
+
+.box.boxVariant:not(.multiline, .disabled) .input {
+  color: var(--c-on-surface);
+}

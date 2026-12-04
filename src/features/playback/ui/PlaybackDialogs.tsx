@@ -5,6 +5,7 @@ import { formatMaxBitrate } from '../../../lib/format'
 import { ListItem, SelectedDot } from '../../../ui'
 import { BITRATE_VALUES, getPlaybackEngine, PLAYBACK_SPEEDS, TrackIndex, usePlaybackStore } from '../engine'
 import styles from './PlaybackDialogs.module.css'
+import { MoreSheet } from './MoreSheet'
 import { PlayerSheet } from './PlayerSheet'
 import { SubtitleDelayDialog } from './SubtitleDelayDialog'
 import { SubtitleStyleSheet } from './SubtitleStyleSheet'
@@ -20,6 +21,8 @@ export interface PlaybackDialogsProps {
   onScale: (s: ContentScale) => void
   /** Captions -> "Search & Download" */
   onSearchSubtitles: () => void
+  /** picture in picture, offered by the phone strip's More sheet */
+  pip?: { supported: boolean; active: boolean; toggle: () => void }
 }
 
 /** Float.toString of the speed ("1.0", "0.25") for the Settings row. */
@@ -38,13 +41,16 @@ function canDownloadSubtitles(): boolean {
  * controller, and the track lists bottom-end; in the web strip the settings, subtitles and audio buttons are at the
  * physical left in every language, so every sheet opens at the left, above them.
  */
-export function PlaybackDialogs({ dialog, setDialog, showDebug, onToggleDebug, scale, onScale, onSearchSubtitles }: PlaybackDialogsProps) {
+export function PlaybackDialogs({ dialog, setDialog, showDebug, onToggleDebug, scale, onScale, onSearchSubtitles, pip }: PlaybackDialogsProps) {
   const t = plainT(useTranslation().t)
   const engine = getPlaybackEngine()
   const st = usePlaybackStore()
   const close = () => setDialog(null)
 
   switch (dialog) {
+    case 'more':
+      return <MoreSheet setDialog={setDialog} pip={pip} />
+
     case 'settings': {
       const rows: Array<{ key: PlayerDialog | 'debug' | 'help'; headline: string; supporting?: string | null }> = [
         { key: 'speed', headline: t('playback_speed'), supporting: floatString(st.playbackRate) },

@@ -44,6 +44,25 @@
   }
 }
 
+/*
+ * Phones (a touch screen that is narrow or low: PHONE_STRIP_QUERY in ui/usePhoneStrip.ts, keep equal): the phone
+ * strip has finger-sized buttons (Controller.module.css `.phone`), so it is taller than the letterbox share above:
+ * one line in landscape, two in portrait. Touch wins over the letterbox rule while the controls show.
+ */
+@media (pointer: coarse) and (max-height: 500px) {
+  .root,
+  .root.root {
+    --player-strip-h: 84px;
+  }
+}
+
+@media (pointer: coarse) and (max-width: 699px) and (min-height: 500.02px) {
+  .root,
+  .root.root {
+    --player-strip-h: 124px;
+  }
+}
+
 /* Next Up: the theme background shows around the shrunken video */
 .withNextUp {
   background: var(--c-background);

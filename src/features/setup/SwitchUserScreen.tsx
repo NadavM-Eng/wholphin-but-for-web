@@ -20,6 +20,8 @@ import {
 } from '../../api/session'
 import { LoadingScreen } from '../../app/LoadingScreen'
 import { nav } from '../../app/nav'
+import { backThenReplace } from '../../app/shell/historyMirror'
+import { currentSetupRun } from '../../app/shell/useAppStack'
 import { toast } from '../../app/toast'
 import { normalizeId } from '../../lib/ids'
 import { useSessionStore } from '../../stores/session'
@@ -166,15 +168,23 @@ export function SwitchUserScreen({ login }: { login: LoginRequest | null }) {
   }
   if (!server) return <Navigate to={nav.servers(next)} replace />
 
-  // Upstream clears the back stack at Home after a sign-in. A login dialog opened from the list sits on its own
-  // entry above the list's: step back onto the list entry first, then replace it, so Back from Home does not
-  // return to the user list.
+  // Upstream clears the back stack at Home after a sign-in. The sign-in screens of this visit (server list, user
+  // list, the login dialog's own entry) sit on entries of their own: step back onto the first of them, then replace
+  // it, so Back from Home returns to none of them (web: the server list stayed behind Home).
   const finish = () => {
     const target = next ?? nav.home()
-    if (login && (location.state as FromListState | null)?.fromList) {
-      window.addEventListener('popstate', () => void navigate(target, { replace: true }), { once: true })
-      void navigate(-1)
-    } else void navigate(target, { replace: true })
+    backThenReplace(currentSetupRun() - 1, {
+      go: (delta) => void navigate(delta),
+      replace: () => void navigate(target, { replace: true }),
+      onPop: (cb) => {
+        window.addEventListener('popstate', cb, { once: true })
+        return () => window.removeEventListener('popstate', cb)
+      },
+      later: (cb, ms) => {
+        const id = setTimeout(cb, ms)
+        return () => clearTimeout(id)
+      },
+    })
   }
 
   const openLogin = (username: string, password = false) => {

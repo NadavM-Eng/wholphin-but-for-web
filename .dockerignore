@@ -9,6 +9,8 @@ shots
 test-results
 playwright-report
 dev/testserver/data
+dev/native
+dev/local
 .env
 .env.*
 *.log

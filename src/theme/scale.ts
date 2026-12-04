@@ -8,6 +8,8 @@ import { useSyncExternalStore } from 'react'
 const BASE_ROOT_PX = 16
 
 let userScale = 1
+/** A page group drawn for one size asks for it here (the admin panel: 1, as its boards at 1440); null = automatic. */
+let fixedAutoScale: number | null = null
 let current = computeScale()
 const listeners = new Set<() => void>()
 
@@ -21,7 +23,7 @@ function autoScale(width: number): number {
 
 function computeScale(): number {
   const width = typeof window === 'undefined' ? 1280 : window.innerWidth
-  return autoScale(width) * userScale
+  return (fixedAutoScale ?? autoScale(width)) * userScale
 }
 
 function apply() {
@@ -39,6 +41,16 @@ function apply() {
 export function initScale() {
   apply()
   window.addEventListener('resize', apply)
+}
+
+/**
+ * Replaces the automatic width-based scale while a page group is open (the user's own multiplier still applies);
+ * null hands it back. The admin panel uses 1: it was designed and approved at 1440 CSS px with this size of text, and
+ * on a wider screen it uses the room for more content, not bigger type.
+ */
+export function setAutoScaleOverride(scale: number | null) {
+  fixedAutoScale = scale
+  apply()
 }
 
 /** User preference multiplier (e.g. 0.8 … 1.5). */

@@ -187,6 +187,94 @@ test('hovering another episode keeps the Cast & Crew row and the actors both epi
   await expect(page.locator('[data-e2e-kept]').first()).toContainText('Person 1')
 })
 
+test('the mouse resting on an episode selects it and the selection stays there: it never jumps back to the episode that had focus on arrival', { tag: [TAG.desktop] }, async ({ page, app, api }) => {
+  // A person's steps, with real mouse moves and real waits (no click, no key). The page writes the selection into
+  // the URL 300 ms after it rests (SeriesOverview's URL_SYNC_MS) and the hover selects after 250 ms
+  // (HOVER_INTENT_MS); the jump came after that write, so every step waits well past both.
+  const series = await api.findSeries('Orbital Drift')
+  const s1 = (await seasonsOf(api, series.Id)).find((s) => s.Name === 'Season 1')!
+  const eps = await episodesOf(api, series.Id, s1.Id)
+  expect(eps.length).toBeGreaterThan(4)
+  // As a person gets there: a click on the season's card on the series page (a mouse press before the overview
+  // opens is what made the jump show: the arrival focus then has no keyboard focus look).
+  await app.goto(`/item/${series.Id}`)
+  await page.locator(`[data-page-root] a[data-card-surface][href*="${s1.Id}"]`).click()
+  await expect(page).toHaveURL(/\/series\//)
+  await app.settle()
+  // the first episode is selected and holds real focus (the arrival focus)
+  await expect(episodeCard(page, eps[0].Id)).toBeFocused()
+  const title = page.locator('[data-page-root] h2').first()
+  await expect(title).toHaveText(eps[0].Name!)
+
+  const moveOnto = async (id: string) => {
+    const box = (await episodeCard(page, id).boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 })
+  }
+  /** The selection is `ep`, in the header and the URL, and still is a while later. */
+  const staysOn = async (ep: Item) => {
+    await expect(title).toHaveText(ep.Name!)
+    await expect.poll(() => query(page, 'episode')).toBe(ep.Id)
+    const seen = new Set<string>()
+    for (let i = 0; i < 12; i++) {
+      // a fixed wait on purpose: the bug was a change that came by itself after the selection had settled
+      await page.waitForTimeout(100)
+      seen.add(`${await title.textContent()} / ${query(page, 'episode')}`)
+    }
+    expect([...seen]).toEqual([`${ep.Name} / ${ep.Id}`])
+  }
+
+  await test.step('resting on the first episode, then on the third', async () => {
+    await moveOnto(eps[0].Id)
+    await page.waitForTimeout(800)
+    await staysOn(eps[0])
+    await moveOnto(eps[2].Id)
+    await staysOn(eps[2])
+  })
+
+  await test.step('a quick sweep over several cards selects only the one it rests on', async () => {
+    await moveOnto(eps[3].Id)
+    await moveOnto(eps[4].Id)
+    await moveOnto(eps[1].Id)
+    await staysOn(eps[1])
+  })
+
+  await test.step('the mouse leaving the strip keeps the last episode it rested on', async () => {
+    const box = (await episodeCard(page, eps[1].Id).boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 160, { steps: 4 })
+    await staysOn(eps[1])
+  })
+
+  await test.step('another tab in front and this one back again: the browser re-fires focus on the card that kept it, and the selection stays', async () => {
+    // Playwright tells every page it has focus; with that off, the tab switch blurs and re-focuses as a browser does
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: false })
+    await page.evaluate(() => {
+      const w = window as unknown as { __refocused: number }
+      w.__refocused = 0
+      document.addEventListener('focusin', () => w.__refocused++)
+    })
+    const other = await page.context().newPage()
+    await other.bringToFront()
+    await other.close()
+    await page.bringToFront()
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __refocused: number }).__refocused)).toBeGreaterThan(0)
+    await expect(episodeCard(page, eps[0].Id)).toBeFocused()
+    await staysOn(eps[1])
+    await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true })
+    await cdp.detach()
+  })
+
+  await test.step('the keyboard continues from the card that had focus', async () => {
+    // (the arrival focus never moved: Right goes on from the first episode, as before)
+    await app.press('ArrowRight')
+    await expect(episodeCard(page, eps[1].Id)).toBeFocused()
+    await staysOn(eps[1])
+    await app.press('ArrowRight')
+    await expect(episodeCard(page, eps[2].Id)).toBeFocused()
+    await staysOn(eps[2])
+  })
+})
+
 test('"Mark entire series played / unplayed" asks first and sends the request (mocked)', { tag: [TAG.desktop] }, async ({ page, app, api }) => {
   const series = await api.findSeries(SERIES)
   const sent: string[] = []

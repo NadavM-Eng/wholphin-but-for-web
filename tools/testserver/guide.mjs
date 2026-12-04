@@ -8,7 +8,7 @@ const PROGRAMS = { News: ['Morning Report', 'Market Watch', 'Headline Hour', 'Wo
 
 /** Jellyfin loads at most its configured guide days (7 by default); one more keeps the last loaded day full. */
 export const GUIDE_DAYS = 8;
-/** Path of the guide inside the container (dev/testserver/data/media on the host). */
+/** Path of the guide inside the default instance's container (dev/testserver/data/media on the host); each instance's own is `guide` in instances.mjs. */
 export const GUIDE_CONTAINER_PATH = '/media/LiveTV/guide.xml';
 
 export function buildGuideXml(now = new Date()) {

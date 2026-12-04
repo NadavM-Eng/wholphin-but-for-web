@@ -27,6 +27,11 @@ export type TextFieldProps = {
   /** false also turns autocorrect off (upstream autoCorrectEnabled = false). */
   spellCheck?: boolean
   name?: string
+  /**
+   * Web-only (admin panel): `box` is a plain 8px-corner field with an outline, 44px high, as the admin kit draws
+   * it. The default is the TV look above.
+   */
+  variant?: 'pill' | 'box'
   className?: string
   style?: CSSProperties
   ref?: Ref<HTMLInputElement | HTMLTextAreaElement>
@@ -58,6 +63,7 @@ export function TextField({
   autoCapitalize,
   spellCheck,
   name,
+  variant = 'pill',
   className,
   style,
   ref,
@@ -89,6 +95,7 @@ export function TextField({
       className={clsx(
         styles.box,
         multiline && styles.multiline,
+        variant === 'box' && styles.boxVariant,
         invalid && styles.invalid,
         disabled && styles.disabled,
         className,

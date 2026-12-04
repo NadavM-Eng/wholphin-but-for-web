@@ -4,7 +4,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { nav } from '../../app/nav'
-import { PAGE_ROOT_ATTR } from '../../app/shell'
 import { ErrorMessage, LoadingPage } from '../../ui'
 import { useTranslate } from '../common/useTranslate'
 import { useDetailItem } from './common/detailQueries'
@@ -53,15 +52,11 @@ export default function SeriesOverviewPage() {
         window.history.replaceState(window.history.state, '', path)
         return
       }
+      // Focus stays as it is: the shell remembers it under this new entry at its next move, and an entry with
+      // nothing remembered opens on the URL's episode (the arrival focus). Blurring and re-focusing the element
+      // here, to have it remembered at once, made the episode strip select the card that kept focus again: the
+      // episode the mouse had chosen jumped back to it.
       void navigate(path, { replace: true, preventScrollReset: true, state: loc.state })
-      // Focus is remembered per history entry: record it again under the new entry for Back.
-      requestAnimationFrame(() => {
-        const a = document.activeElement
-        if (a instanceof HTMLElement && a !== document.body && a.closest(`[${PAGE_ROOT_ATTR}]`)) {
-          a.blur()
-          a.focus({ preventScroll: true })
-        }
-      })
     },
     [itemId, navigate],
   )

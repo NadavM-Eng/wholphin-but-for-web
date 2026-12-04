@@ -1,0 +1,35 @@
+/* The toolbar: controls side by side at one height, bottoms aligned; the action pushed to the inline end. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.search {
+  flex: 1 1 240px;
+  max-width: 360px;
+  min-width: 0;
+}
+
+.action {
+  margin-inline-start: auto;
+}
+
+/* the wrap point is in rem on purpose: at-rule widths are not converted from px (720px at the base scale) */
+@media (max-width: 45rem) {
+  .action {
+    order: -1;
+    margin-inline-start: 0;
+    width: 100%;
+  }
+
+  .action > * {
+    width: 100%;
+  }
+
+  .search {
+    max-width: none;
+    flex-basis: 100%;
+  }
+}

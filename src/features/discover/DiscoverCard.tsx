@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { cardAvailability, yearOfDate, type DiscoverItem } from '../../api/seerr'
 import { DiscoverItemCard } from '../../ui'
-import { isHoverPointer, useHoverIntent } from '../common/hoverIntent'
+import { isFocusReturn, isHoverPointer, useHoverIntent } from '../common/hoverIntent'
 import { availabilityLabel, plainT } from './seerrText'
 import { useSpaLink } from './useSpaLink'
 
@@ -35,7 +35,7 @@ export function DiscoverCard({ item, href, onActive, width, showOverlay = true, 
   return (
     <div
       dir="auto"
-      onFocus={onActive ? () => onActive(item) : undefined}
+      onFocus={onActive ? (e) => !isFocusReturn(e) && onActive(item) : undefined}
       onPointerEnter={onActive ? (e) => isHoverPointer(e) && hover.over('card', () => onActive(item)) : undefined}
       onPointerLeave={onActive ? hover.leave : undefined}
       style={width === 'fill' ? { width: '100%' } : undefined}

@@ -32,6 +32,7 @@
  * | /slideshow/:parentId [?index&id&start&recursive&sort&order&filter] | photos/SlideshowPage | Slideshow             | fullscreen |
  * | /license                          | settings/LicensePage                  | License                                 | fullscreen |
  * | /debug                            | settings/DebugPage                    | Debug (no session needed: reachable from login failures) | fullscreen |
+ * | /admin ...                       | admin/* (RequireAdmin > AdminLayout; table in docs/spec/admin/build-plan.md 3.2) | - | shell |
  * | /dev/login [?next&server=test]    | app/dev/DevLoginPage (DEV only)       | -                                       | -          |
  * | /dev/gallery                      | ui/gallery/GalleryPage (DEV only)     | -                                       | -          |
  * | *                                 | app/NotFoundPage                      | -                                       | -          |
@@ -42,11 +43,26 @@ import type { ComponentType } from 'react'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { AppShell } from './AppShell'
 import { FullScreenLayout, RequireSession, RootLayout, SetupLayout } from './layouts'
+import { nav } from './nav'
 import { NotFoundPage } from './NotFoundPage'
 import { RouteError } from './RouteError'
+import { isShipped, type SubjectId } from '../features/admin/shell/subjects'
 
 function page(load: () => Promise<{ default: ComponentType }>): Pick<RouteObject, 'lazy'> {
   return { lazy: { Component: async () => (await load()).default } }
+}
+
+/**
+ * Admin route: the page of its subject once the subject is `shipped` (features/admin/shell/subjects.ts), Overview before.
+ * The admin pages load as one lazy group, so none of them is in the main chunk.
+ */
+function adminPage(subject: SubjectId, load: () => Promise<{ default: ComponentType }>): Pick<RouteObject, 'lazy'> {
+  return {
+    lazy: {
+      Component: async () =>
+        (await (isShipped(subject) ? load() : import('../features/admin/overview/OverviewPage'))).default,
+    },
+  }
 }
 
 const devRoutes: RouteObject[] = import.meta.env.DEV
@@ -96,6 +112,37 @@ export const routes: RouteObject[] = [
                   { path: 'discover', ...page(() => import('../features/discover/DiscoverPage')) },
                   { path: 'discover/more/:type', ...page(() => import('../features/discover/DiscoverMorePage')) },
                   { path: 'discover/:mediaType/:tmdbId', ...page(() => import('../features/discover/DiscoveredItemPage')) },
+                  {
+                    path: 'admin',
+                    lazy: { Component: async () => (await import('../features/admin/shell/RequireAdmin')).RequireAdmin },
+                    children: [
+                      { index: true, ...adminPage('overview', () => import('../features/admin/overview/OverviewPage')) },
+                      { path: 'server', ...adminPage('server', () => import('../features/admin/server/ServerPage')) },
+                      { path: 'users', ...adminPage('users', () => import('../features/admin/users/UsersPage')) },
+                      { path: 'users/:userId', ...adminPage('users', () => import('../features/admin/users/UserPage')) },
+                      { path: 'libraries', ...adminPage('libraries', () => import('../features/admin/libraries/LibrariesPage')) },
+                      { path: 'libraries/defaults', ...adminPage('libraries', () => import('../features/admin/libraries/LibraryDefaultsPage')) },
+                      { path: 'libraries/:itemId', ...adminPage('libraries', () => import('../features/admin/libraries/LibraryPage')) },
+                      { path: 'playback', ...adminPage('playback', () => import('../features/admin/playback/PlaybackPage')) },
+                      { path: 'playback/transcoding', ...adminPage('playback', () => import('../features/admin/playback/TranscodingPage')) },
+                      { path: 'devices', ...adminPage('devices', () => import('../features/admin/devices/DevicesPage')) },
+                      { path: 'activity', ...adminPage('devices', () => import('../features/admin/devices/ActivityPage')) },
+                      { path: 'plugins', ...adminPage('plugins', () => import('../features/admin/plugins/PluginsPage')) },
+                      { path: 'plugins/catalog', ...adminPage('plugins', () => import('../features/admin/plugins/PluginCatalogPage')) },
+                      { path: 'plugins/catalog/:packageGuid', ...adminPage('plugins', () => import('../features/admin/plugins/PluginInstallPage')) },
+                      { path: 'plugins/repositories', ...adminPage('plugins', () => import('../features/admin/plugins/PluginRepositoriesPage')) },
+                      { path: 'plugins/:pluginId', ...adminPage('plugins', () => import('../features/admin/plugins/PluginPage')) },
+                      { path: 'plugins/:pluginId/settings', ...adminPage('plugins', () => import('../features/admin/plugins/PluginSettingsPage')) },
+                      { path: 'maintenance', element: <Navigate to={nav.admin.tasks()} replace /> },
+                      { path: 'maintenance/tasks', ...adminPage('maintenance', () => import('../features/admin/maintenance/TasksPage')) },
+                      { path: 'maintenance/tasks/:taskId', ...adminPage('maintenance', () => import('../features/admin/maintenance/TaskPage')) },
+                      { path: 'maintenance/backups', ...adminPage('maintenance', () => import('../features/admin/maintenance/BackupsPage')) },
+                      { path: 'maintenance/logs', ...adminPage('maintenance', () => import('../features/admin/maintenance/LogsPage')) },
+                      { path: 'maintenance/logs/:name', ...adminPage('maintenance', () => import('../features/admin/maintenance/LogViewerPage')) },
+                      { path: 'network', ...adminPage('network', () => import('../features/admin/network/NetworkPage')) },
+                      { path: 'livetv', ...adminPage('livetv', () => import('../features/admin/livetv/LiveTvAdminPage')) },
+                    ],
+                  },
                 ],
               },
               {

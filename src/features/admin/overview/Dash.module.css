@@ -1,0 +1,759 @@
+/* The admin Overview in design D (charts): a top bar with filters, four solid tiles, then filled panels on a 12-column grid (3/4/5, 4/5/3, 6/6); container queries make it two columns, then one. */
+.page {
+  container: overview / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding-bottom: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* server-provided lines take their own direction (dir="auto") but stay aligned to the page's start side */
+.page [dir='auto'] {
+  text-align: match-parent;
+}
+
+.strong {
+  font-weight: 500;
+}
+
+.muted {
+  color: var(--c-on-surface-variant);
+}
+
+.okText {
+  color: var(--fx-admin-ok);
+}
+
+/* ---------- top bar ---------- */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  min-height: 64px;
+  padding-block: 12px;
+  /* the app's overlay clock sits over the top end of the page (AppShell: --shell-clock-reserve) */
+  /* the app's clock (fixed at the window's top end, AppShell --shell-clock-reserve from the edge) keeps its own column:
+     the page sits 40px in (shell 16 + admin layout 24), so the bar stops 144px earlier, plus a 24px gap */
+  padding-inline-end: max(0rem, calc(var(--shell-clock-reserve, 0rem) - 16px));
+  border-bottom: 1PX solid var(--admin-grid);
+}
+
+.title {
+  composes: big from '../ui/AdminType.module.css';
+  margin: 0;
+  margin-inline-end: 12px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  min-width: 0;
+}
+
+.filters .select {
+  inline-size: auto;
+  width: auto;
+  min-height: 40px;
+  padding-block: 0;
+  border-radius: 4px;
+  background-color: var(--admin-panel);
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 40px;
+  block-size: 40px;
+  padding: 0;
+  border: 1px solid var(--c-surface-variant);
+  border-radius: 4px;
+  background: var(--admin-panel);
+  color: var(--c-on-surface);
+  cursor: pointer;
+  outline: none;
+}
+
+.refresh:hover,
+.refresh:focus-visible {
+  border-color: var(--c-border);
+  box-shadow: 0 0 0 1px var(--c-border);
+}
+
+.refresh[aria-busy='true'] svg {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.barEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 20px;
+  margin-inline-start: auto;
+  min-width: 0;
+}
+
+/* ---------- panels (the panel itself is ui/Panel) ---------- */
+
+.headLink {
+  min-height: 26px;
+  margin-block: -9px;
+  margin-inline-end: -12px;
+}
+
+.sourceNotes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.legend {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--c-on-surface-variant);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.legendDot,
+.legendSquare {
+  flex: none;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+}
+
+.legendSquare {
+  border-radius: 2px;
+}
+
+.legendDot[data-tone='direct'] {
+  background: var(--c-tertiary);
+}
+
+.legendDot[data-tone='transcode'] {
+  background: var(--fx-golden-yellow);
+}
+
+.legendSquare[data-tone='ok'] {
+  background: var(--admin-quiet);
+}
+
+.legendSquare[data-tone='bad'] {
+  background: var(--c-error);
+}
+
+.moreLink {
+  composes: label from '../ui/AdminType.module.css';
+  align-self: flex-start;
+  min-height: 32px;
+  margin-inline-start: -6px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--c-primary);
+  cursor: pointer;
+  outline: none;
+}
+
+.moreLink:hover,
+.moreLink:focus-visible {
+  background: color-mix(in srgb, var(--c-primary) 12%, transparent);
+}
+
+.moreLink:focus-visible {
+  box-shadow: 0 0 0 2px var(--c-border);
+}
+
+/* ---------- plays by library ---------- */
+
+.libChart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.libRows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.libRow {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 32px;
+}
+
+.libName {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.libTrack {
+  display: flex;
+  gap: 2px;
+  block-size: 14px;
+  min-width: 0;
+}
+
+.libDirect,
+.libTranscode {
+  block-size: 100%;
+  border-radius: 2px;
+  background: var(--c-tertiary);
+}
+
+.libTranscode {
+  min-inline-size: 2px;
+  background: var(--fx-golden-yellow);
+}
+
+.libCount {
+  min-width: 3ch;
+  text-align: end;
+}
+
+/* ---------- SVG charts ---------- */
+
+.chartBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chartCaption {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.svg {
+  display: block;
+  overflow: visible;
+  /* time runs left to right in every language */
+  direction: ltr;
+}
+
+.axisText {
+  font-size: 16px;
+  fill: var(--c-on-surface-variant);
+}
+
+.bubble {
+  fill: var(--c-tertiary);
+  fill-opacity: 0.8;
+}
+
+.gridLine {
+  stroke: var(--admin-grid);
+  stroke-width: 1;
+}
+
+.areaTop {
+  stop-color: var(--c-tertiary);
+  stop-opacity: 0.45;
+}
+
+.areaBottom {
+  stop-color: var(--c-tertiary);
+  stop-opacity: 0.04;
+}
+
+.areaLine {
+  fill: none;
+  stroke: var(--c-tertiary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.hitArea {
+  fill: transparent;
+}
+
+.lastDot {
+  fill: var(--c-tertiary);
+  stroke: var(--admin-panel);
+  stroke-width: 2;
+}
+
+.okBar {
+  fill: var(--admin-quiet);
+}
+
+.badBar {
+  fill: var(--c-error);
+}
+
+/* ---------- plays by app ---------- */
+
+.donutBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+}
+
+.donut {
+  flex: none;
+}
+
+.donutNumber {
+  font-size: 18px;
+  font-weight: 500;
+  fill: var(--c-on-surface);
+}
+
+.slice[data-app='1'],
+.appSwatch[data-app='1'] {
+  fill: var(--fx-admin-app-1);
+  background: var(--fx-admin-app-1);
+}
+
+.slice[data-app='2'],
+.appSwatch[data-app='2'] {
+  fill: var(--fx-admin-app-2);
+  background: var(--fx-admin-app-2);
+}
+
+.slice[data-app='3'],
+.appSwatch[data-app='3'] {
+  fill: var(--fx-admin-app-3);
+  background: var(--fx-admin-app-3);
+}
+
+.slice[data-app='4'],
+.appSwatch[data-app='4'] {
+  fill: var(--fx-admin-app-4);
+  background: var(--fx-admin-app-4);
+}
+
+.slice[data-app='other'],
+.appSwatch[data-app='other'] {
+  fill: var(--admin-quiet);
+  background: var(--admin-quiet);
+}
+
+.appLegend {
+  flex: 1 1 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.appRow {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.appSwatch {
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 2px;
+}
+
+.appName {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.appPercent {
+  color: var(--c-on-surface-variant);
+}
+
+/* ---------- now playing ---------- */
+
+.streams {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.stream {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.streamHead {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.streamWho {
+  composes: heading from '../ui/AdminType.module.css';
+  flex: none;
+  max-inline-size: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.streamTitle {
+  composes: primary from '../ui/AdminType.module.css';
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--c-on-surface);
+  text-decoration: none;
+  outline: none;
+  border-radius: 2px;
+}
+
+a.streamTitle:hover,
+a.streamTitle:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+a.streamTitle:focus-visible {
+  box-shadow: 0 0 0 2px var(--c-border);
+}
+
+.streamDetail {
+  composes: secondary from '../ui/AdminType.module.css';
+  flex: none;
+  max-inline-size: 30%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--c-on-surface-variant);
+}
+
+.streamLine {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  block-size: 22px;
+}
+
+.streamTimes {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.idleLine {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.idleText {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nowSummary {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  color: var(--c-on-surface-variant);
+}
+
+.nowSummary > .strong {
+  color: var(--c-on-surface);
+}
+
+.kindDot {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+}
+
+.kindDot[data-kind='transcode'] {
+  background: var(--fx-golden-yellow);
+}
+
+.kindDot[data-kind='direct'] {
+  background: var(--fx-admin-ok);
+}
+
+.kindDot[data-kind='paused'] {
+  border: 1.5px solid var(--c-on-surface-variant);
+}
+
+.compactList {
+  block-size: 262px;
+  margin-top: -4px;
+  overflow-y: auto;
+  border-top: 1PX solid var(--admin-grid);
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-surface-variant) transparent;
+  outline: none;
+}
+
+.compact {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: grid;
+  grid-template-columns: 10px minmax(0, 0.7fr) minmax(0, 1.6fr) 104px;
+  gap: 12px;
+  align-items: center;
+  min-height: 34px;
+  padding-inline-end: 6px;
+  border-radius: 4px;
+}
+
+.compact:hover,
+.compact:focus-within,
+.compact[data-open] {
+  background: color-mix(in srgb, var(--c-on-surface) 6%, transparent);
+}
+
+.compactWho {
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.compactWhat {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--c-on-surface-variant);
+  text-decoration: none;
+  outline: none;
+}
+
+a.compactWhat:hover,
+a.compactWhat:focus-visible {
+  color: var(--c-on-surface);
+  text-decoration: underline;
+}
+
+.compactEnd {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+}
+
+.compactTrack,
+.compactActions {
+  grid-area: 1 / 1;
+}
+
+.compactTrack {
+  position: relative;
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--admin-track);
+}
+
+.compactFill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: 2px;
+  background: var(--c-tertiary);
+}
+
+.compactFill[data-kind='transcode'] {
+  background: var(--fx-golden-yellow);
+}
+
+/* the buttons stay in the tab order (so keyboard focus reveals them) but are invisible until then */
+.compactActions {
+  display: flex;
+  justify-content: flex-end;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.compact:hover .compactActions,
+.compact:focus-within .compactActions,
+.compact[data-open] .compactActions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.compact:hover .compactTrack,
+.compact:focus-within .compactTrack,
+.compact[data-open] .compactTrack {
+  visibility: hidden;
+}
+
+/* ---------- attention dialog ---------- */
+
+.attentionDialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  inline-size: 640px;
+  max-inline-size: 100%;
+  padding: 20px;
+  color: var(--c-on-surface);
+}
+
+.dialogButtons {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ---------- narrower pages ---------- */
+
+@container overview (max-width: 26rem) {
+  .compact {
+    grid-template-columns: 10px minmax(0, 0.8fr) minmax(0, 1.2fr) 72px;
+    gap: 8px;
+  }
+
+  .barEnd {
+    margin-inline-start: 0;
+    justify-content: flex-start;
+  }
+
+  /* the time line may take two lines on a phone, so "Transcoding" (and its reasons) stays reachable */
+  .streamLine {
+    block-size: auto;
+    min-height: 22px;
+  }
+
+  .streamTimes {
+    flex: 1 1 0;
+    white-space: normal;
+  }
+}
+
+/* ---------- chart values on hover, focus or tap ---------- */
+
+.tipArea {
+  position: relative;
+  outline: none;
+  border-radius: 4px;
+  touch-action: manipulation;
+}
+
+.tipArea:focus-visible {
+  box-shadow: 0 0 0 2px var(--c-border);
+}
+
+.tip {
+  composes: secondary from '../ui/AdminType.module.css';
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  inline-size: max-content;
+  max-inline-size: min(380px, 100%);
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border: 1PX solid var(--admin-line);
+  border-radius: 4px;
+  background: var(--c-surface-3);
+  color: var(--c-on-surface);
+  box-shadow: 0 4px 16px var(--fx-black-50);
+  white-space: normal;
+  pointer-events: none;
+}
+
+.tipStrong {
+  font-weight: 500;
+}
+
+.tipMuted {
+  color: var(--c-on-surface-variant);
+}
+
+.focusMark {
+  fill: none;
+  stroke: var(--c-on-surface);
+  stroke-width: 1.5;
+}
+
+.guide {
+  stroke: var(--c-on-surface-variant);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.sizeLegend {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--c-on-surface-variant);
+}
+
+.sizeDot {
+  flex: none;
+  border-radius: 50%;
+  background: var(--c-tertiary);
+  opacity: 0.8;
+}
+
+.guideBand {
+  fill: color-mix(in srgb, var(--c-on-surface) 10%, transparent);
+}
+
+.tipBad {
+  color: var(--c-error);
+}
+
+.slice[data-active] {
+  stroke: var(--c-on-surface);
+  stroke-width: 2;
+}
+
+.appRow[data-active],
+.libRow[data-active] {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--c-on-surface) 8%, transparent);
+}

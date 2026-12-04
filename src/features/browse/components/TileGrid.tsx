@@ -101,11 +101,15 @@ export function TileGrid({ kind, parent, includeItemTypes, collectionType }: Pro
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [list.isSuccess])
 
+  // a finger sliding along the letters asks for several in a row: only the last one's answer moves the grid
+  const jumpSeq = useRef(0)
   const jumpToLetter = useCallback(
     async (letter: string) => {
+      const seq = ++jumpSeq.current
       const req = { userId: kind === 'Studio' ? userId : undefined, parentId, nameLessThan: letter, limit: 0, enableTotalRecordCount: true, includeItemTypes: includeItemTypes ?? undefined }
       const res = kind === 'Genre' ? await getGenreApi(api).getGenres(req) : await getStudioApi(api).getStudios(req)
       const index = res.data.TotalRecordCount ?? -1
+      if (seq !== jumpSeq.current) return
       if (index >= 0 && items.length > 0) {
         const i = Math.min(index, items.length - 1)
         setPosition(i)

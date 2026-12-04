@@ -1,0 +1,58 @@
+/* Admin layout: fluid, up to 2400px wide, so a 4K window uses its width; the restart line starts at the top edge, the page 32px under it (mockup A2). */
+.layout {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 2400px;
+  min-width: 0;
+  margin-inline: auto;
+  padding: 0 40px 56px;
+  color: var(--c-on-surface);
+}
+
+.row {
+  padding-top: 32px;
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+  min-width: 0;
+}
+
+.page {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+@media (max-width: 73.75rem) {
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 45rem) {
+  .layout {
+    padding: 0 16px 40px;
+  }
+
+  .row {
+    padding-top: 20px;
+  }
+}
+
+/* design D: every page's own top bar starts at the top edge, 24px from the sides */
+.layout {
+  padding-inline: 24px;
+}
+
+.row {
+  padding-top: 0;
+}
+
+@media (max-width: 45rem) {
+  .layout {
+    padding-inline: 16px;
+  }
+}

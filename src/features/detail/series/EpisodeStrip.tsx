@@ -8,7 +8,7 @@ import { BannerCard, MaterialIcon, lastInputWasTouch, observeResize } from '../.
 import { installDragScroll } from '../../../ui/lib/dragScroll'
 import { installWheelScroll } from '../../../ui/lib/wheelScroll'
 import { useCardContext } from '../../common/cardAdapters'
-import { isHoverPointer, useHoverIntent } from '../../common/hoverIntent'
+import { isFocusReturn, isHoverPointer, useHoverIntent } from '../../common/hoverIntent'
 import { episodeCornerText } from '../../common/itemText'
 import { resumeMs } from '../../common/itemMenu'
 import type { ItemContextMenu } from '../../common/useItemContextMenu'
@@ -211,6 +211,8 @@ export function EpisodeStrip({ list, total, selected, onSelect, onPlay, menu, ch
         }}
         onFocus={(e) => {
           setFocusInside(true)
+          // the window coming back to the front re-fires focus on the card that kept it: not a move onto it
+          if (isFocusReturn(e)) return
           const card = (e.target as HTMLElement).closest<HTMLElement>('[data-ep-index]')
           if (!card) return
           const index = Number(card.dataset.epIndex)

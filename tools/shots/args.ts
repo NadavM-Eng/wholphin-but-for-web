@@ -10,6 +10,8 @@ export interface Options {
   /** installed Chromium-family browser to drive instead of the bundled one (msedge, chrome): real codecs for the player */
   channel: string | null
   server: 'real' | 'test'
+  /** who /dev/login signs in as: the seeded user (default) or the throwaway server's administrator (admin panel scenes) */
+  as: 'user' | 'admin'
   run: string | null
   strict: boolean
   strictWarnings: boolean
@@ -51,7 +53,7 @@ export function matchesAny(patterns: string[], name: string): boolean {
   return patterns.length === 0 || patterns.some((p) => globMatch(p, name) || (!p.includes('*') && name.startsWith(p + '-')))
 }
 
-const VALUE_FLAGS = new Set(['scene', 'viewport', 'theme', 'engine', 'channel', 'server', 'run', 'workers', 'port', 'url', 'dpr', 'settle-ms'])
+const VALUE_FLAGS = new Set(['scene', 'viewport', 'theme', 'engine', 'channel', 'server', 'as', 'run', 'workers', 'port', 'url', 'dpr', 'settle-ms'])
 
 export function parseArgs(argv: string[]): Options {
   const o: Options = {
@@ -62,6 +64,7 @@ export function parseArgs(argv: string[]): Options {
     engine: 'chromium',
     channel: null,
     server: 'test',
+    as: 'user',
     run: null,
     strict: false,
     strictWarnings: false,
@@ -129,6 +132,10 @@ export function parseArgs(argv: string[]): Options {
         if (val !== 'real' && val !== 'test') throw new Error('--server is real or test')
         o.server = val
         break
+      case 'as':
+        if (val !== 'user' && val !== 'admin') throw new Error('--as is user or admin')
+        o.as = val
+        break
       case 'run':
         o.run = val!
         break
@@ -177,12 +184,14 @@ export const HELP = `Wholphin Web screenshot crawler
   npm run shots -- [flags]
   --scene a,b*       scene names or * globs (a bare name also matches "name-*")
   --viewport v,..    desktop | laptop | tablet | phone (default all four) | wide (1440x900, only when named)
+                     admin (1536, 1707 and 2194 wide) | narrow (360 wide): only when named
   --engine e         chromium (default) | firefox | webkit (phone/tablet: iPhone/iPad profile in webkit)
   --channel c        msedge | chrome: an installed browser (headless, muted) with real codecs; none = bundled Chromium
                      (compare mode uses msedge by default, the player references need H.264)
   --theme t,..       PURPLE BLUE GREEN ORANGE BOLD_BLUE OLED_BLACK RED BROWN | all (default all eight)
   --rtl              Hebrew locale (default run name gets an -rtl suffix)
   --server real|test which Jellyfin /dev/login signs in to (default test)
+  --as user|admin    who /dev/login signs in as: the seeded user (default) or the test server's administrator (admin panel scenes; needs --server test)
   --run <name>       output folder name under shots/out (default timestamp)
   --strict           exit 1 when any picture has an error-level issue
   --strict-warnings  also fail on warnings

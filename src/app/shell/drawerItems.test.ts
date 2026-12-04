@@ -114,3 +114,20 @@ describe('selection', () => {
     expect(selectionForStack(['/item/abc'], state)).toBeNull()
   })
 })
+
+describe('admin paths', () => {
+  const empty = { items: [], moreItems: [] }
+  it('every /admin page selects the Admin entry', () => {
+    for (const p of ['/admin', '/admin/', '/admin/users/abc', '/admin/maintenance/logs/a.log?x=1']) {
+      expect(selectionForPath(p, empty)).toBe('admin')
+    }
+    expect(selectionForPath('/administrator', empty)).toBeNull()
+  })
+  it('the Overview and each subject page are destinations; the pages under them are not', () => {
+    expect(isDrawerDestination('/admin', empty)).toBe(true)
+    expect(isDrawerDestination('/admin/server', empty)).toBe(true)
+    expect(isDrawerDestination('/admin/users/', empty)).toBe(true)
+    expect(isDrawerDestination('/admin/users/abc', empty)).toBe(false)
+    expect(isDrawerDestination('/admin/libraries/defaults', empty)).toBe(false)
+  })
+})

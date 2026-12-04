@@ -1,0 +1,65 @@
+/* The quick-action row (mockup A2): quiet text buttons divided by 20px rules, "Customise" last; wraps, and on a phone starts at the page's start edge. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-inline-end: -14px;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.sep {
+  display: inline-block;
+  inline-size: 1PX;
+  block-size: 20px;
+  background: var(--admin-line);
+}
+
+.action {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 45rem) {
+  .row {
+    margin-inline: -14px;
+  }
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  padding: 24px;
+  inline-size: min(560px, 100%);
+  max-block-size: 90vh;
+  overflow-y: auto;
+  color: var(--c-on-surface);
+}
+
+.dialogTitle {
+  composes: t-titleLarge from global;
+  margin: 0;
+}
+
+.dialogHelp {
+  composes: t-bodyMedium from global;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.sectionTitle {
+  composes: t-labelLarge from global;
+  margin: 0;
+  color: var(--c-primary);
+}
+
+.dialogButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}

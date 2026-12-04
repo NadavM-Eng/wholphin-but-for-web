@@ -123,6 +123,34 @@ export const nav = {
   license: () => '/license',
   debug: () => '/debug',
 
+  /** Admin panel (src/features/admin). Ids are encoded; routes are declared in routes.tsx. */
+  admin: {
+    overview: () => '/admin',
+    server: () => '/admin/server',
+    users: () => '/admin/users',
+    user: (userId: string) => `/admin/users/${seg(userId)}`,
+    libraries: () => '/admin/libraries',
+    libraryDefaults: () => '/admin/libraries/defaults',
+    library: (itemId: string) => `/admin/libraries/${seg(itemId)}`,
+    playback: () => '/admin/playback',
+    transcoding: () => '/admin/playback/transcoding',
+    devices: () => '/admin/devices',
+    activity: () => '/admin/activity',
+    plugins: () => '/admin/plugins',
+    pluginCatalog: () => '/admin/plugins/catalog',
+    pluginInstall: (packageGuid: string) => `/admin/plugins/catalog/${seg(packageGuid)}`,
+    pluginRepositories: () => '/admin/plugins/repositories',
+    plugin: (pluginId: string) => `/admin/plugins/${seg(pluginId)}`,
+    pluginSettings: (pluginId: string) => `/admin/plugins/${seg(pluginId)}/settings`,
+    tasks: () => '/admin/maintenance/tasks',
+    task: (taskId: string) => `/admin/maintenance/tasks/${seg(taskId)}`,
+    backups: () => '/admin/maintenance/backups',
+    logs: () => '/admin/maintenance/logs',
+    logViewer: (name: string) => `/admin/maintenance/logs/${seg(name)}`,
+    network: () => '/admin/network',
+    liveTv: () => '/admin/livetv',
+  },
+
   // dev
   devGallery: () => '/dev/gallery',
   devLogin: (opts: { next?: string; server?: 'test' } = {}) => withQuery('/dev/login', { next: opts.next, server: opts.server }),
@@ -161,11 +189,12 @@ export function itemDestination(
   }
 }
 
+// `admin` is a group of builders, not one builder: it is used as `nav.admin.user(id)` with `useNavigate()` or `go.to()`.
 type Navigating<T> = {
   [K in keyof T]: T[K] extends (...args: infer A) => string ? (...args: A) => void : never
 }
 
-export type NavActions = Navigating<Nav> & {
+export type NavActions = Navigating<Omit<Nav, 'admin'>> & {
   /** navigate to a path built with nav.* */
   to: (path: string, options?: NavigateOptions) => void
   /** replace the current entry */
@@ -183,11 +212,13 @@ export function useNav(): NavActions {
   const navigate = useNavigate()
   return useMemo(() => {
     const bound = Object.fromEntries(
-      Object.entries(nav).map(([k, fn]) => [
+      Object.entries(nav)
+        .filter(([, fn]) => typeof fn === 'function')
+        .map(([k, fn]) => [
         k,
         (...args: unknown[]) => void navigate((fn as (...a: unknown[]) => string)(...args)),
       ]),
-    ) as Navigating<Nav>
+    ) as Navigating<Omit<Nav, 'admin'>>
     return {
       ...bound,
       to: (path: string, options?: NavigateOptions) => void navigate(path, options),

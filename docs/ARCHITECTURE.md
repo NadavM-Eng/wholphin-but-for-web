@@ -2,12 +2,13 @@
 
 How Wholphin Web is put together, for whoever maintains it: the moving parts, where each one lives, and the conventions the code follows.
 
-Last updated: 2026-11-24. Describes the code on `main` at `509db33`: the merged app with the TV-comparison pass, the final check and repair, the backdrop colour fix ([final-merge-notes.md](final-merge-notes.md) sections 11 and 12, [parity-notes.md](parity-notes.md)), the polish round that followed (merge commit `f1fb308`, [final-merge-notes.md](final-merge-notes.md) section 13), the two commits after it: values in right-to-left languages (`692715f`, section 12 below) and touch on sliders and the reorder handle (`7ad52ba`, section 10 below; both in [final-merge-notes.md](final-merge-notes.md) section 14), and the work since, which [PROJECT-LOG.md](PROJECT-LOG.md) records as phases 31 to 34:
+Last updated: 2026-12-04. Sections 23 and 24 (the admin panel and the Windows-native hosting) describe `main` at `605a2e4`; the rest is as of the dates below. Describes the code on `main` at `509db33`: the merged app with the TV-comparison pass, the final check and repair, the backdrop colour fix ([final-merge-notes.md](final-merge-notes.md) sections 11 and 12, [parity-notes.md](parity-notes.md)), the polish round that followed (merge commit `f1fb308`, [final-merge-notes.md](final-merge-notes.md) section 13), the two commits after it: values in right-to-left languages (`692715f`, section 12 below) and touch on sliders and the reorder handle (`7ad52ba`, section 10 below; both in [final-merge-notes.md](final-merge-notes.md) section 14), and the work since, which [PROJECT-LOG.md](PROJECT-LOG.md) records as phases 31 to 34:
 
 - the release round of 2026-11-18: a slider that applies its value at the release (`93fe59c`, section 10), the audio-track icon (`6c14670`), and the compact player layout with the probes and profile rules that let the browser play more by itself (`bf31148`, section 14.4);
 - the maintenance round of 2026-11-22: the scrollbar gutter of card grids (`db14d7c`) and the press that stays with its control (`4a08905`, both section 10), the direction of subtitle lines (`6f16c8b`), and the player's fixed button positions, clock times and favourite button (`c2316a4`, `255bff6`, all three section 14.4);
 - the shell and Settings round of 2026-11-23: the Back button's rules (`32a0101`, section 6), the drawer over the page (`bb76c45`), Settings as a panel over a copy of the page it was opened from (`dc3c877` to `445a739`, both section 13), and the series page's people rows (`ba1526e`, section 14.2);
 - 2026-11-24, after the second release: the new order of Settings (`b7f3310`, section 14.5), which `main` has and the public repository does not yet;
+- 2026-11-25 (phase 42; section 14.4 is brought to `7d289eb`): the finger-tap rules and the reduced phone strip of the player (section 14.4), Back that closes the topmost overlay (section 11.10), and the web app manifest (section 15);
 - 2026-11-24, after the third release (phases 40 and 41; section 14.4 is brought to `5734cae`, which adds the episode change that keeps the player in place): the mouse click gate (`0daae7e`), the subtitle hold during a skip and the volume on the Up and Down arrows (`93e5bf4`), the pointer rule for showing the controls (`7b000ca`), and the queue rules and the address that follows the queue (`e6dece7`);
 - 2026-11-23 and 24: sign-in for a user without a password (`27ab920`) and the Home header's overview (`8d305b7`, both section 13), and the subtitle style options and compact Settings sheets of the player (`e31ba4b`, `cf29a99`, `509db33`, section 14.4).
 
@@ -109,8 +110,10 @@ To find the file that is responsible for something a person sees or does, use [C
 | `src/features/livetv/` | TV guide, DVR schedule, recordings |
 | `src/features/music/` | music library, album, artist and song pages, the music player service, the mini player, Now Playing |
 | `src/features/photos/` | photo grids, the photo viewer and slideshow, and the in-app screensaver |
+| `src/features/admin/` | the admin panel for server administrators (section 23): the shell and gate (`shell/`), the kit (`ui/`), the data layer (`api/`, with its `README.md`), one folder per subject (`overview/`, `server/`, `users/`, `libraries/`, and placeholders for the rest) |
 | `src/lib/` | pure helpers: formatting (`format.ts`), ids (`ids.ts`), safe `localStorage` access (`storage.ts`) |
 | `server/` | the production server: static files, `/config.json`, security headers, the Seerr proxy, health endpoint (section 15) |
+| `tools/windows/` | hosting the production server natively on Windows: build, supervisor, auto-start, update and rollback, parity check, and the tray app `WholphinWeb.exe` (section 24); its working folder `dev/native/` is git-ignored |
 | `vendor/rvfc-polyfill/` | the project's own stand-in for jassub's `rvfc-polyfill` dependency, wired in through `overrides` in `package.json` |
 | `e2e/` | the end-to-end regression suite (Playwright Test); `e2e/README.md` is its guide |
 | `tools/` | Node and TypeScript scripts: the four generators, the screenshot crawler (`shots/`, with the TV-canvas scenes `tvScenes.ts`, the reference map `refmap.ts` and the interface-text lookup `uiText.ts`), the stylesheet guard for the oldest supported engines (`css-engine-baseline.test.ts`, section 16), the Android TV reference capture (`refshots/`), the throwaway test server (`testserver/`, with its self-renewing Live TV guide `guide.mjs`), the dev sign-in plugin (`vite-dev-session.ts`), `quiet-playwright.mjs` (forces test browsers headless and muted), `low-priority.ps1`, the agent-log archiver |
@@ -257,6 +260,7 @@ The route table lives only in `src/app/routes.tsx`. Its header comment maps ever
 | `/grid` (location state: `ItemGridState`) | `browse/ItemGridPage` | ItemGrid | shell |
 | `/recordings/:itemId` | `livetv/RecordingsPage` | Recordings | shell |
 | `/livetv` | `livetv/LiveTvPage` | Live TV collection (drawer entry) | shell |
+| `/admin`, `/admin/server`, `/admin/users`, `/admin/users/:userId`, `/admin/libraries`, `/admin/libraries/defaults`, `/admin/libraries/:itemId` and the placeholder subjects (`playback`, `devices`, `activity`, `plugins`, `maintenance`, `livetv`, `network`) | `admin/*` (lazy, one chunk) | none: the web-only admin panel | shell, behind `RequireAdmin` |
 | `/discover [?tab]` | `discover/DiscoverPage` | Discover | shell |
 | `/discover/more/:type` | `discover/DiscoverMorePage` | DiscoverMoreResult | shell |
 | `/discover/:mediaType/:tmdbId` | `discover/DiscoveredItemPage` | DiscoveredItem | shell |
@@ -755,9 +759,13 @@ Upstream opens an item menu on long press of the remote's center button. On the 
 
 ### 11.9 Hover intent
 
-Where the hovered item drives something expensive (Home's header and backdrop, a library grid's details pane, the episode strip), the mouse must rest on a card for 250 ms before it takes over (`useHoverIntent` in `src/features/common/hoverIntent.ts`). Sweeping the mouse across a row therefore does not flicker the header. Keyboard focus and touch taps stay immediate. A hover counts only while the pointer owns the highlight, because browsers also send hover events when content scrolls under a resting cursor. The nav drawer has its own, shorter timers (150 ms to open on hover, 80 ms to close).
+Where the hovered item drives something expensive (Home's header and backdrop, a library grid's details pane, the episode strip), the mouse must rest on a card for 250 ms before it takes over (`useHoverIntent` in `src/features/common/hoverIntent.ts`). Sweeping the mouse across a row therefore does not flicker the header. Keyboard focus and touch taps stay immediate. A hover counts only while the pointer owns the highlight, because browsers also send hover events when content scrolls under a resting cursor. The nav drawer has its own, shorter timers (150 ms to open on hover, 80 ms to close). Rows that select on both focus and hover also ignore a focus event that is only the return of focus to the element that left it to nothing (`isFocusReturn` in the same file: the window or tab coming back to the front, or a script calling `focus()`, with no key or pointer press since), so the item the mouse chose does not jump back to the one that kept focus (DECISIONS T-103).
 
 ---
+
+### 11.10 Back closes the topmost overlay (`src/ui/lib/useCloseOnBack.ts`)
+
+`7d289eb`; [DECISIONS.md](DECISIONS.md) T-94. An open menu, dialog, drawer, player sheet or photo panel calls `useCloseOnBack(open, close)`. The hook registers a watcher with the browser's CloseWatcher, available in Chromium; the browser's Back, including Android's, then closes the topmost registered overlay first, one at a time, and a dialog that stays open still receives the next Back. It does not touch the history, so Forward, the app's own Back buttons, Escape and scroll restoration behave as before. Where there is no CloseWatcher (Safari, Firefox) the hook does nothing. After a sign-in, `historyMirror.ts` has a helper, `backThenReplace`, that removes the sign-in screens from behind Home, with a fallback when the step back does not happen.
 
 ## 12. Internationalization and right-to-left
 
@@ -1021,6 +1029,10 @@ The subtitle delay works for every form. All three client renderers mount in one
 
 **The volume control** (`ui/VolumeControl.tsx`, a web addition) is the last button of the left group: a mute button and a slider that opens on mouse hover only. Since `255bff6` the slider opens at the physical right of its button, laid over the free part of the left side, where "Ends at" stands (not drawn meanwhile); it takes no room in the row, so nothing moves, and it is cut where the left side ends. In the two-row strip it stands over the buttons at the left of volume instead. A Tab or arrow key pressed outside the open slider closes it first, so focus never lands on a control it hides. Where a finger is the main pointer there is only the mute button.
 
+**Finger taps** (`ui/touchTaps.ts`; `7d289eb`; T-93). The player's click catcher tells fingers from the mouse by pointer type. A release counts as a tap only after at most 10 px of movement and at most 500 ms, so a swipe or a long press is none. A single tap shows or hides the controls; a double tap is two taps in the same third of the picture: left or right skips, the middle toggles fullscreen; a middle tap followed by a side tap is no double tap. Chrome on Android also sends a `dblclick` after a finger double tap; the finger rules decide, and the mouse rules of `useMouseClickGate` stay as they were.
+
+**The reduced phone strip** (`ui/usePhoneStrip.ts`, `ui/Controller.tsx`, `ui/MoreSheet.tsx`; `7d289eb`; T-95). On a touch screen that is narrow or short, `usePhoneStrip()` says so and the controller draws one row of 44 px buttons: mute, previous, skip back, play, skip forward, next, fullscreen and More, with a larger seek handle and no volume slider. More opens `MoreSheet`, which lists subtitles, audio, chapters, queue, settings, favourite and picture in picture; the favourite target is shared with the strip's favourite button (`ui/favoriteTarget.ts`). A desktop with a mouse never gets this strip. Text subtitles have a minimum size on a touch screen (`subtitles/style.ts`).
+
 **Sheets and panels.** Every dialog of the player is drawn by `ui/PlayerSheet.tsx`, inside the player. The dialog that is open is one value, `PlayerDialog` in `ui/types.ts`; `STRIP_SHEETS` in the same file names those that stand on the control strip (settings, speed, scale, bitrate, subtitle style, subtitles, audio, chapters, queue). A sheet's `placement` is `bottom-left`, `bottom-right` or `center`: the bottom ones stand 8 dp above the strip at that physical side in every language, above the button group that opens them (settings and its sub-sheets at the left; subtitles, audio, chapters and queue at the right). While a strip sheet is open, `PlayerView` keeps the controls up and restarts the hide timer when it closes. Chapters and queue are panels: `ui/PlayerPanel.tsx` is a `PlayerSheet` with a header and a Close button, half the player's width and at most 520 dp (the whole width under 600 px), scrolling inside; `ui/ChaptersPanel.tsx` and `ui/QueuePanel.tsx` fill it with rows. A panel takes focus on its current row, closes with Escape, Backspace, a press outside it, its Close button and the key that opened it (H for chapters, Q for the queue), and tells `PlayerView` when a row was chosen, which hides the controls as the TV does.
 
 **The compact Settings sheets** (`cf29a99`, `509db33`; O-43). The sheets of the left side (Settings, speed, scale, bitrate, subtitle style) carry the class `compactSheet` of `ui/PlaybackDialogs.module.css`: as wide as their longest row, between 120 dp and 280 dp, where the TV's list is 424 dp; at most 72 percent of the player's height; rows of 44 dp; and a surface that is 92 percent opaque, so the video shows through a little. A sheet of sliders has no width of its own and takes the full 280 dp (`sliderSheet`). The track, chapter and queue sheets at the right keep the TV's size.
@@ -1165,6 +1177,10 @@ Every response gets the security headers. Responses are compressed. An optional 
 
 The app must be served at the root of its own address or port. A sub-path such as `/wholphin/` is not supported.
 
+### The web app manifest
+
+`public/manifest.webmanifest` and the icons in `public/icons/` (192 and 512 px, a maskable 512 px and an Apple touch icon) are copied into `dist/` by the build and served like any file; `index.html` links them (`7d289eb`; T-96). They make the app installable to the home screen, where it runs without an address bar. The theme colour is the Purple theme's only. `server/server.test.ts` and `tools/web-manifest.test.ts` check that they exist and are served.
+
 ### `/config.json`
 
 The app's three runtime settings are `serverUrl`, `serverName` and `seerrProxyPath` (`src/api/config.ts`). The server builds the answer from `dist/config.json` as the base, with environment variables taking precedence: `JELLYFIN_URL` becomes `serverUrl`, `SERVER_NAME` becomes `serverName`, and `seerrProxyPath` is `/seerr-proxy` when `SEERR_URL` is set and absent otherwise. Settings therefore change by restarting the server, not by rebuilding the app.
@@ -1231,7 +1247,7 @@ A two-stage build on `node:24-alpine`:
 
 `docker-compose.example.yml` shows a read-only container bound to the local machine, for use behind a reverse proxy.
 
-**Checked** (per [final-merge-notes.md](final-merge-notes.md) section 12.6): the image was built from the tree of the final check and repair (`wholphin-web:latest`, 258 MB; the `npm ci` layer came from the build cache) and run against the throwaway test server: `/healthz` answered 200, `/config.json` carried the server address, a deep link answered with the app's page, the headers above were present with the policy narrowed to the configured Jellyfin, sign-in reached Home, and an H.264 item played 4 s with no policy violation. The image was later rebuilt from `main` at `7ad52ba` (258 MB) and runs since 2026-11-18 as a trial behind a real reverse proxy over HTTPS, where a check in headless Edge loaded the app, read `/config.json`, reached the Seerr proxy, signed in, opened Home and an item page and saw no policy violation, without playing a video ([final-merge-notes.md](final-merge-notes.md) section 14.6; [STATUS.md](STATUS.md)). The trial's image has been rebuilt at each go-live since, each time only after the owner's yes for that build ([DECISIONS.md](DECISIONS.md) O-45); on 2026-11-24 the trial ran the image built from `509db33` and later that day, on the owner's yes, the image built from `4d6b61e`; the previous image is kept under a rollback tag, and the image is labelled with its commit ([TOOLING.md](TOOLING.md) section 16; T-64). For the changes of 2026-11-23 and 24 the lead did not look at the live trial; the owner looked at each change there. **Not checked:** video playback in the image by the project's own tests since the tree of the final check, the example Caddy and nginx snippets in [deploy.md](deploy.md) as written (the trial's route was added to a running Caddy by hand), and `npm ci` from a completely clean checkout. Whether the app should reload itself after a redeploy removed a code chunk it needs is open (Q-10); today it shows the error screen.
+**Checked** (per [final-merge-notes.md](final-merge-notes.md) section 12.6): the image was built from the tree of the final check and repair (`wholphin-web:latest`, 258 MB; the `npm ci` layer came from the build cache) and run against the throwaway test server: `/healthz` answered 200, `/config.json` carried the server address, a deep link answered with the app's page, the headers above were present with the policy narrowed to the configured Jellyfin, sign-in reached Home, and an H.264 item played 4 s with no policy violation. The image was later rebuilt from `main` at `7ad52ba` (258 MB) and runs since 2026-11-18 as a trial behind a real reverse proxy over HTTPS, where a check in headless Edge loaded the app, read `/config.json`, reached the Seerr proxy, signed in, opened Home and an item page and saw no policy violation, without playing a video ([final-merge-notes.md](final-merge-notes.md) section 14.6; [STATUS.md](STATUS.md)). The trial's image has been rebuilt at each build update since, each time only after the owner's yes for that build ([DECISIONS.md](DECISIONS.md) O-45); on 2026-11-24 the trial ran the image built from `509db33` and later that day, on the owner's yes, the image built from `4d6b61e`; the image is labelled with its commit ([TOOLING.md](TOOLING.md) section 16; T-64). For the changes of 2026-11-23 and 24 the lead did not look at the live trial; the owner looked at each change there. **Not checked:** video playback in the image by the project's own tests since the tree of the final check, the example Caddy and nginx snippets in [deploy.md](deploy.md) as written (the trial's route was added to a running Caddy by hand), and `npm ci` from a completely clean checkout. Whether the app should reload itself after a redeploy removed a code chunk it needs is open (Q-10); today it shows the error screen.
 
 ---
 
@@ -1454,3 +1470,58 @@ Places where the code has two ways of doing one thing, or a known gap. Each is a
 - The stylesheets were checked for `:dir()` and `text-box` by reading and by the guard test, not in a real Chrome 119 or Firefox 128 (section 16).
 - The queued Back key in a production build was checked with `vite preview` in Chromium (20 of 20), not behind the Hono server or in the Docker image ([final-merge-notes.md](final-merge-notes.md) 13.1, 13.7).
 - Resize recovery with a card that the shrink drops from the rendered range while the keyboard is in charge, and in Hebrew: unit-tested only (merge notes 13.7).
+
+## 23. The admin panel (`src/features/admin/`)
+
+A web-only feature (no upstream counterpart; DEVIATIONS section 20) for administrators of the Jellyfin server. Decisions: DECISIONS T-97, T-98, T-107, T-108. The plan for what is not built yet: `docs/spec/admin/build-plan.md`; what the server's API does: `docs/spec/admin/probe-results.md` and `api-inventory.md`.
+
+**Entry and gate.** The side menu shows an Admin entry to administrators only (`drawerItems.ts`); inside `/admin` the drawer shows the admin subjects with a Back to media entry, and the backdrop is hidden. `/admin` is a route group (`routes.tsx`) loaded as one lazy chunk, behind `RequireAdmin`, which refetches `/Users/Me`, lets a cached administrator in while it checks and sends anyone else to Home (the logic is in `shell/gate.ts`). `AdminLayout` mounts the live-update hook once and sets the interface scale to 1 while the admin area is open (`setAutoScaleOverride`, `src/theme/scale.ts`; the user's own size setting still applies, media pages keep the automatic scale). Every top bar stops before the clock's column. The charts show exact values on hover, focus and tap (`useChartTip`, `useDayTip`, `useListTip`). `shell/subjects.ts` lists the subjects with a `shipped` flag: a subject that is not shipped is hidden from the menu and its routes show the Overview.
+
+**Folders.**
+
+| Folder | What is in it |
+|---|---|
+| `shell/` | layout, gate, subject list, side-menu icons, the quick actions row, its Customise dialog and store (per server and user, in the browser), the restart line |
+| `ui/` | the admin kit: page bar and page, stat tiles, panels, form rows and switches, text and number inputs, select, tag rows and inputs, bar lists, provider list, folder browser and picker, data table and pager, danger strip, Save/Discard bar, buttons, badges, chips, avatar, breadcrumb, `bytes.ts` for sizes. All CSS Modules, all text sizes from the admin type classes |
+| `api/` | the data layer, below |
+| `overview/` | the Overview in design D: filter bar, tiles, five charts (HTML bars for libraries, SVG for the others, drawn at the measured width), Now playing (full rows and the busy-server compact rows), volumes, tasks, the Needs attention dialog, session actions and the message dialog |
+| `server/`, `users/`, `libraries/` | the pages of those subjects, each with a pure model file (`serverModel`, `usersModel`, `librariesModel`) that has unit tests |
+| `playback/`, `devices/`, `plugins/`, `maintenance/`, `livetv/`, `network/` | placeholder pages |
+
+**Data layer (`api/`).**
+- Keys: every query key is `adminKey(area, ...)`, i.e. `qk('admin', area, ...)`, so the usual `[serverId, userId, ...]` prefix holds.
+- Reads: `queries.ts` (system, storage, sessions, tasks, activity), `users.ts`, `libraries.ts`, `server.ts`; the Overview's chart data: `playStats.ts` (two fixed read-only SELECTs for the Playback Reporting plugin, each guarded by `isReadOnlySelect`, and the activity-log fallback) and `statsQueries.ts` (hooks, five minutes stale, Refresh invalidates).
+- Writes: configuration objects go through `configQueue.ts` and its `resources.ts` (user policy, server configuration, named configurations such as branding and metadata, library options): the queue GETs the fresh object, applies only the changed paths and POSTs, one write after the other. Raw calls the SDK cannot make (plugin configuration, splash and user image uploads) are only in `raw.ts`. `useDraft.ts` keeps edits on top of a server value (changed paths, count, summary, a router blocker); `useAdminMutation.ts` shows an error and invalidates narrowly.
+- Live: `adminSocket.ts` subscribes through the SDK's WebSocket service with the `ApiKey` credential form; `liveReducer.ts` (pure) and `liveStore.ts` keep the sessions, tasks and restart state; the queries poll only while the socket is down. `serverActions.ts` and a power state machine run restart and shut down; `nowPlaying.ts` and `useAttention.ts` build the Overview's lists.
+- Ticks (100 ns units) are converted only in `ticks.ts`.
+
+**Texts.** English only, as `web_admin_*` keys in `src/i18n/extra/admin/en/*.json` (not translated; DECISIONS O-22).
+
+**Colours.** Panel, grid and quiet-grey colours are `color-mix` of theme roles in `overview/Dash.module.css`; tiles and app colours are the fixed tokens `--fx-admin-tile-*` and `--fx-admin-app-1..4` (from `docs/spec/design-tokens.json`).
+
+**Tests.** Unit tests next to the pure files (gate, quick actions, live reducer, play statistics, models, `bytes`, `listOps`, `pagerMath` ...); the `admin` Playwright project (`e2e/specs/admin-*.spec.ts`, TOOLING sections 12 and 24) runs only against a throwaway server (port 8097 or 8098).
+
+**Limits.** Built against Jellyfin 10.11 with the SDK made for 12.3. Jellyfin 12 was not tried.
+
+## 24. The Windows-native hosting (`tools/windows/`)
+
+The production server (section 15) can run on Windows without Docker. It is the same server, bundled to one file (`server.js` next to the app's `dist/` in each release); what differs is who starts and watches it. Decisions: DECISIONS T-100 to T-102. Commands and options: [TOOLING.md](TOOLING.md) section 23.
+
+```
+ scheduled task (sign-in, + 5-minute watchdog)  or  tray app WholphinWeb.exe  or  start.ps1
+        |
+        v
+ supervise.mjs  (a copy in dev/native/bin/, one per port)
+   - reads the KEY=VALUE configuration (native-lib.mjs, one parser for the PowerShell scripts and the supervisor)
+   - runs server.js of the current release (next to its dist/) as a child with an IPC channel, hidden, bound to 127.0.0.1
+   - crash: restart with back-off (1 s, doubling to 60 s; a run of 60 s resets it)
+   - writes size-capped rotating logs to dev/native/logs/<port>/ and a state file to dev/native/run/<port>/
+   - stop: a request file from stop.ps1 -> 'shutdown' over IPC -> waits 8 s -> exits
+```
+
+- **Releases** are folders in `dev/native/releases/<commit>/` built from `git archive` of a commit; `current` and `previous` are pointer files. A release never depends on the working tree afterwards, and the supervisor and its helpers run from copies in `dev/native/bin/`, so a branch switch cannot change them.
+- **The server** (`server/index.ts`) stops when the supervisor sends `shutdown` over IPC and when the channel is lost (no orphan holds the port).
+- **Update and rollback.** `update.ps1` moves the pointers (live port only), restarts, polls the health endpoint and returns to the previous release when it does not answer.
+- **Hold and quit markers** in `run/<port>/` tell the task's watchdog and the tray app not to start the server again after Stop (until `start.ps1`) or Quit (until the next sign-in).
+- **The tray app** (`launcher/*.cs`: `Program.cs` entry and command client, `TrayApp.cs` icon and menu, `Supervision.cs` the child supervisor and the hold rules, `StatusForm.cs` the status window) is compiled by `package.ps1` with the .NET Framework's `csc.exe`. It reads the port from the configuration through `native-cli.mjs`.
+- **Separation from the repository.** `dev/native/` is in `.gitignore` and `.dockerignore`; the configuration is not committed (example: `server.example.env`); scripts print which keys are set, never values.

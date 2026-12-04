@@ -71,3 +71,24 @@
     background: var(--c-border);
   }
 }
+
+/*
+ * Fingers: a tab is 25dp tall (TV size), too low to hit. Its touch area reaches 8dp above and below the label,
+ * into the row's own padding (the row scrolls sideways, which cuts off anything outside its box). The padding is
+ * zero-specificity, so a page that pads its tab row itself (Discover, Live TV: 16dp) keeps its own.
+ */
+@media (pointer: coarse) {
+  :where(.row) {
+    padding-block: 8px;
+  }
+
+  .tab {
+    position: relative;
+  }
+
+  .tab::after {
+    content: '';
+    position: absolute;
+    inset: -8px 0;
+  }
+}

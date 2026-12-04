@@ -15,6 +15,7 @@ import { AUDIO_TRACK_ICON, CHAPTERS_ICON, QUEUE_ICON } from './playerIcons'
 import { PlayerTopBar } from './PlayerTopBar'
 import { QueuePanel } from './QueuePanel'
 import { STRIP_SHEETS, type PlayerDialog } from './types'
+import { PHONE_STRIP_QUERY } from './usePhoneStrip'
 
 const engine = vi.hoisted(() => ({
   video: { readyState: 0, seeking: false, currentTime: 0 },
@@ -349,5 +350,44 @@ describe('shortcuts and sheets', () => {
     expect(placement(<ChaptersPanel onClose={() => {}} onPicked={() => {}} />)).toBe('bottom-right')
     expect(placement(<QueuePanel onClose={() => {}} onPicked={() => {}} />)).toBe('bottom-right')
     expect(placement(dialog('delay'))).toBe('center')
+  })
+})
+
+describe('the phone strip (touch screens that are narrow or low)', () => {
+  const asPhone = () => vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === PHONE_STRIP_QUERY, addEventListener() {}, removeEventListener() {} }))
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('keeps mute | the transport | fullscreen and More; the rest is behind More', () => {
+    asPhone()
+    usePlaybackStore.setState({ ...playing, chapters, queue, hasNext: true })
+    const s = strip(null, () => {}, on)
+    expect(s.names()).toEqual(['volume', ...TRANSPORT, 'fullscreen', 'more'])
+    expect(s.container.querySelector('[data-phone-strip]')).not.toBeNull()
+  })
+
+  it('More opens the More sheet and shows itself pressed while one of its sheets is open', () => {
+    asPhone()
+    const onDialog = vi.fn()
+    const s = strip(null, onDialog)
+    fireEvent.click(s.button('more')!)
+    expect(onDialog).toHaveBeenCalledWith('more')
+    cleanup()
+    expect(strip('captions').button('more')!.getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('the More sheet lists subtitles, audio, chapters, queue, settings, favourite and picture in picture, and opens them', () => {
+    usePlaybackStore.setState({ ...playing, chapters, queue })
+    const setDialog = vi.fn()
+    const { container } = render(<PlaybackDialogs dialog="more" setDialog={setDialog} showDebug={false} onToggleDebug={() => {}} scale="FIT" onScale={() => {}} onSearchSubtitles={() => {}} pip={on} />)
+    const rows = Array.from(container.querySelectorAll('[data-more-row]'), (r) => r.getAttribute('data-more-row'))
+    expect(rows).toEqual(['captions', 'audio', 'chapters', 'queue', 'settings', 'favorite', 'pip'])
+    fireEvent.click(container.querySelector('[data-more-row="captions"] button, [data-more-row="captions"] a, [data-more-row="captions"] [role]')!)
+    expect(setDialog).toHaveBeenCalledWith('captions')
+  })
+
+  it('a desktop or a tablet keeps the full strip', () => {
+    const s = strip(null, () => {}, on)
+    expect(s.names()).toContain('settings')
+    expect(s.names()).not.toContain('more')
   })
 })

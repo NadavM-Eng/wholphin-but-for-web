@@ -5,6 +5,7 @@
 import type { Page } from '@playwright/test'
 import { TAG, expect, test } from '../fixtures'
 import type { JellyfinApi } from '../fixtures/api'
+import { testServerEnv } from '../fixtures/env'
 
 /**
  * `app.setPreference`, but through the preferences module instance the app really runs: after an HMR update Vite
@@ -277,8 +278,9 @@ test('box set: focusing an item swaps the collection header for the item header,
 
 /** Makes the item (and grid copies of it) deletable for the test user and answers DELETE without deleting. */
 async function mockDeletable(page: Page, itemId: string, deletes: string[]) {
+  const serverPort = new URL(testServerEnv().url).port
   await page.route(
-    (u) => u.port === '8097' && (u.pathname.endsWith(`/Items/${itemId}`) || u.pathname.endsWith('/Items')),
+    (u) => u.port === serverPort && (u.pathname.endsWith(`/Items/${itemId}`) || u.pathname.endsWith('/Items')),
     async (route) => {
       const req = route.request()
       if (req.method() === 'DELETE') {

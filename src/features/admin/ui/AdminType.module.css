@@ -1,0 +1,54 @@
+/* The admin pages' own three text sizes (approved mockup A2: 30/38, 18/26, 16/22; the Material scale has no 30 or 18 step) and the line colour. */
+
+/*
+ * Written in rem (16px = 1rem), not px: other modules use these classes through `composes: x from '...'`, and
+ * postcss-modules loads a composed file without the px-to-rem plugin, so px here would not follow the interface scale.
+ */
+
+/* The thin rule between sections: a mid grey derived from the theme (PURPLE: about #7A7485, at least 3.5:1 on the surface). */
+:global(:root) {
+  --admin-line: color-mix(in srgb, var(--c-on-surface-variant) 55%, var(--c-surface));
+  /* design D: the filled panel, the chart grid and top bar rule, a bar's empty track, the quiet grey of bars and legends */
+  --admin-panel: color-mix(in srgb, var(--c-surface-1) 50%, var(--c-surface-3));
+  --admin-grid: color-mix(in srgb, var(--c-on-surface-variant) 20%, var(--c-surface));
+  --admin-track: var(--c-surface-variant);
+  --admin-quiet: color-mix(in srgb, var(--c-on-surface-variant) 64%, var(--c-surface));
+}
+
+/* page title and the status figures: 30/38 */
+.big {
+  font-size: 1.875rem;
+  line-height: 2.375rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* primary text of a row: 18/26 */
+.primary {
+  font-size: 1.125rem;
+  line-height: 1.625rem;
+  font-weight: 400;
+  letter-spacing: 0.0125rem;
+}
+
+/* headings: the primary size at weight 500 */
+.heading {
+  composes: primary;
+  font-weight: 500;
+}
+
+/* secondary text: 16/22 */
+.secondary {
+  font-size: 1rem;
+  line-height: 1.375rem;
+  font-weight: 400;
+  letter-spacing: 0.0125rem;
+}
+
+/* buttons and column labels: the secondary size at weight 500 */
+.label {
+  font-size: 1rem;
+  line-height: 1.375rem;
+  font-weight: 500;
+  letter-spacing: 0.00625rem;
+}

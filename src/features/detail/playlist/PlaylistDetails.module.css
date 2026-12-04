@@ -73,6 +73,12 @@
    then wrap over two or three lines). The pill keeps its TV size and an invisible hit area grows instead:
    48dp high, and across half of the 4dp gap on each side. */
 @media (pointer: coarse) {
+  /* buttons a touch bigger on phones: the pills are at least 28dp wide (the carets were 17dp and
+     the ellipsis 12dp), which the titles can spare; the touch areas grow with them */
+  .smallButton.smallButton {
+    min-width: 28px !important;
+  }
+
   .smallButton::after {
     content: '';
     position: absolute;

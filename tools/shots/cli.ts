@@ -38,7 +38,8 @@ async function main(): Promise<number> {
 
   // the reference-picture states (compareOnly) run in compare mode or when --scene names them, never in a plain crawl
   const selected = SCENES.filter(
-    (s) => matchesAny(o.scene, s.name) && (!s.servers || s.servers.includes(o.server)) && (!s.compareOnly || compareMode || o.scene.length > 0),
+    (s) => matchesAny(o.scene, s.name) && (!s.servers || s.servers.includes(o.server)) && (!s.compareOnly || compareMode || o.scene.length > 0) &&
+      (o.as === 'admin' || !s.adminOnly),
   )
   if (selected.length === 0) throw new Error(`No scene matches --scene ${o.scene.join(',')}. Try --list.`)
   const names = new Set(SCENES.map((s) => s.name))
@@ -62,7 +63,7 @@ async function main(): Promise<number> {
     browser = await launch(o.engine, o.channel)
     if (o.engine !== 'chromium') console.log(`[shots] engine: ${o.engine}`)
     console.log(`[shots] signing in to the ${o.server} server through /dev/login`)
-    const session = await obtainSession(browser, server.origin, o.server)
+    const session = await obtainSession(browser, server.origin, o.server, o.as)
     const scenes = await resolveScenes(selected, session.jf)
     if (o.list) {
       for (const s of scenes) console.log(`${s.url ? 'ok  ' : 'skip'} ${s.scene.name.padEnd(34)} ${s.url ?? s.skipReason}`)

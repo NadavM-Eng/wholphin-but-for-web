@@ -1,0 +1,20 @@
+{
+  "web_admin_kit_rows_per_page": "Rows per page",
+  "web_admin_kit_page_of": "Page {{page}} of {{pages}}",
+  "web_admin_kit_previous": "Previous",
+  "web_admin_kit_next": "Next",
+  "web_admin_kit_unsaved_label": "Unsaved changes",
+  "web_admin_kit_unsaved_generic": "Some changes are not saved yet",
+  "web_admin_kit_unsaved_count_one": "{{count}} change is not saved yet",
+  "web_admin_kit_unsaved_count_other": "{{count}} changes are not saved yet",
+  "web_admin_kit_discard": "Discard",
+  "web_admin_kit_save": "Save",
+  "web_admin_kit_breadcrumb": "Where you are",
+  "web_admin_kit_leave_title": "Leave without saving?",
+  "web_admin_kit_leave_body": "Your changes on this page are not saved. They are lost if you leave.",
+  "web_admin_kit_leave_confirm": "Leave",
+  "web_admin_kit_stay": "Stay",
+  "web_admin_kit_save_failed": "The changes could not be saved: {{p1}}",
+  "web_admin_kit_saved_toast": "Saved.",
+  "web_admin_kit_add": "Add"
+}

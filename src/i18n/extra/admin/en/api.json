@@ -1,0 +1,18 @@
+{
+  "web_admin_api_error_forbidden": "You do not have permission to do that.",
+  "web_admin_api_error_status": "The server answered with an error ({{p1}}).",
+  "web_admin_api_error_generic": "Something went wrong.",
+  "web_admin_api_restart_needed": "The server needs a restart to finish a change.",
+  "web_admin_api_restarting": "The server is restarting...",
+  "web_admin_api_restart": "Restart",
+  "web_admin_api_cancel": "Cancel",
+  "web_admin_api_restart_confirm_title": "Restart the server?",
+  "web_admin_api_restart_confirm_body": "Everyone who is watching will be disconnected until the server is back.",
+  "web_admin_api_attention_restart": "The server needs a restart.",
+  "web_admin_api_attention_task_failed": "The last run of \"{{p1}}\" failed.",
+  "web_admin_api_attention_disk_full": "{{p1}} is {{p2}}% full.",
+  "web_admin_api_attention_plugin_restart": "{{p1}} needs a server restart.",
+  "web_admin_api_attention_plugin_broken": "{{p1}} is not working.",
+  "web_admin_api_attention_update": "A newer server version is available.",
+  "web_admin_api_shutting_down": "The server is shutting down."
+}

@@ -1,0 +1,58 @@
+/* An admin card: the surface of the mockup's .card and the outlined .zone. */
+.card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--c-surface-1);
+  color: var(--c-on-surface);
+  /* inside CardFlow (CSS columns) a card is never split between two columns */
+  break-inside: avoid;
+}
+
+.danger {
+  background: transparent;
+  border: 1PX solid var(--c-error-container);
+}
+
+.wide {
+  column-span: all;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.title {
+  composes: t-titleMedium from global;
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.description {
+  composes: t-bodySmall from global;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.headerEnd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}

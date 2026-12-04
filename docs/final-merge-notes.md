@@ -234,7 +234,7 @@ oldest first: `1550b6c` to `4cd56b1` (14 commits), then this section.
 - Sign-in from the user list: a browser cannot clear its history, so the list's entry is replaced by Home; Back from
   Home goes to whatever preceded the user list.
 - "Send media info log" uploads the preferences of the playback and player-backend groups (upstream: the playback
-  and experimental protos) and the device profile the web player would send; the toast stays upstream's English.
+ and experimental protos) and the device profile the web player would send; the toast stays upstream's English.
 
 ### 7.5 Verification
 
@@ -247,7 +247,7 @@ oldest first: `1550b6c` to `4cd56b1` (14 commits), then this section.
   hidden on Settings and moves with the open drawer; sign out, sign in from the list, then Back stays on Home and
   Add to playlist opens its dialog; Choose Audio closes the More menu with focus back on More, a cancel returns to
   the menu; grid Down reaches the last item; the drawer marks Live TV at `/library/<id>`; series overview, Live TV
-  and photo album arrival focus; Home refocuses 0:2 after a forced refresh dropped the focused item (old code:
+ and photo album arrival focus; Home refocuses 0:2 after a forced refresh dropped the focused item (old code:
   BODY); a multi-word Seerr search answers 200 (real server, read-only, every Seerr write mocked, no request
   created); Send media info log uploads and toasts the file name (test server).
 - Crawler run `repair-check` (PURPLE, desktop and phone; slideshow, photos, Live TV, music, settings and player
@@ -318,7 +318,7 @@ Generated files were regenerated, not merged by hand. `package.json` and the loc
    `:where(:root:not([data-pointer]))` read the same attribute main's tracker sets (first real pointer movement
    sets it, any key removes it). A grep over every CSS module for `:hover` / `:focus-visible` outside that gating
    found two stragglers, both fixed: the DVR schedule rows (resting background was tied to `:not(:focus-visible)`)
-   and the player's seek bar (a JS `focused` class kept it thick while the pointer owned the highlight). Left as
+  and the player's seek bar (a JS `focused` class kept it thick while the pointer owned the highlight). Left as
    they are: text-entry rings (`TextField`, PIN entry), `:focus-within` rules that reveal controls (slideshow top
    bar, tab row, alphabet picker). Checked in a browser on the album page and the guide: exactly one element looks
    focused after a key press, after a mouse move, and after the next key press.
@@ -603,7 +603,7 @@ duplicated-helpers table) and `docs/DEVIATIONS.md` (setup table) name `setup/ser
   viewer, License, Live TV, album, audio playlist, movie pages, settings, Discover gate): 128 pictures, 0 errors,
   18 warnings, all of them scene `prepare` steps that look for English button names (9.6). Hebrew pictures looked
   at: Now Playing (desktop, phone, view options), the paused player and its shortcuts sheet, photo overlay, guide
-  and program dialog, album, audio playlist, License, HDR formats, movie page with tracks, Settings.
+ and program dialog, album, audio playlist, License, HDR formats, movie page with tracks, Settings.
 - Other engines, the scenes of finding 24: WebKit 30 pictures and Firefox 6, 0 warnings, 0 errors.
 - Production image: `npm run docker:build` passes (258 MB; the `npm ci` layer came from the cache, see 9.6; about
   0.3 GB of new disk for images and build cache together). Container with `--rm` on 127.0.0.1 against the test
@@ -745,7 +745,7 @@ remembered, so those cases still go to the first element.
 ### 10.6 Other failures while looking
 
 - Keyboard project, every test six times (counts include the seven sign-in setups): 103 of 103 after 10.3, 10.5
-  and the first half of 10.4; 109 of 109 on the final shell code with the Favorites test added. The arrow-key
+ and the first half of 10.4; 109 of 109 on the final shell code with the Favorites test added. The arrow-key
   test, added last, passed 6 of 6 on its own.
 - The whole suite without the writing project, every test twice (359 runs with the setups): 358 passed. The one failure was
   WebKit's browser process ending in the middle of `browse.spec.ts` "sort, filter and view options" with
@@ -823,7 +823,7 @@ the 23 was read against both sides' changes. Changed afterwards:
 
 - `src/features/detail/playlist/PlaylistDetails.module.css` (`7ebc953`): integration's phone rule narrowed the
   row's small buttons (padding 4dp 6dp, gap 2dp) to leave room for titles. Parity made the buttons 4dp all round
-  and built touch hit areas on the 4dp gap; the older phone rule then made them wider than parity's again. The
+ and built touch hit areas on the 4dp gap; the older phone rule then made them wider than parity's again. The
   phone rule keeps its row gap and item padding only.
 - `src/features/music/components/MusicHeader.module.css` (`817594e`): the phone rule set `width: 100%` on the
   artist and name lines, which overrode the fit-content block there and left the 75% cap in place (this was so
@@ -921,7 +921,7 @@ Tests added, each seen failing on the tree before its fix and passing after:
   of an album is focused, the page is scrolled until the song is just under the window, focus is dropped, and
   an arrow key brings the song back above the bar (before: its bottom edge at 480, the bar's top at 416).
 - `e2e/specs/detail.spec.ts`, phone: a tap just inside the end of a playlist row's list item hits the item,
-  and a tap in the gap next to the first button hits the button (before: the button on both).
+ and a tap in the gap next to the first button hits the button (before: the button on both).
 
 Gates on the tree with these fixes: `typecheck` and `e2e:typecheck` clean; `test` 68 files, 621 tests; `lint`
 0 errors, 25 warnings; `build` passes. e2e, own port, the specs that cover the changes (`signin`, `music`,
@@ -1263,7 +1263,7 @@ change** with the reason. "Seen" is how the outcome was checked; the e2e tests n
 - **Requests between areas.** The Add to playlist dialog imports the shared field rule and the re-export file
   is gone. The TV compare scenes of the series overview wait as the reference run did (900 ms after Right, 500 ms
   between Downs: the second episode's people have to be there before Down, or the page is too short to scroll),
-  and the two notes in `tools/shots/refmap.ts` that recorded the old offsets are gone. The note of the letter
+ and the two notes in `tools/shots/refmap.ts` that recorded the old offsets are gone. The note of the letter
   jump pair names the upstream bug.
 - **Source hygiene.** Five files had Windows line endings; the left-to-right isolate characters in the crawler's
   new `uiText.ts` were literal invisible characters (escapes now, as in 12.3). One comment in the crawler said
@@ -1553,7 +1553,7 @@ Unit (the suite went from 84 files and 742 tests to 87 files and 776 tests):
 
 - `src/features/playback/ui/rtlValues.test.tsx` (6): the speed list labels, the Settings sheet values, the
   bitrate list, the delay dialog's value and buttons, the slider summary, `ltrValue`. They assert the `<bdi>`
-  and `dir="ltr"` markup, which is absent without the fix.
+ and `dir="ltr"` markup, which is absent without the fix.
 - `src/ui/lib/touchIntent.test.ts` (5): undecided inside the slop; sideways past it; up, down and slightly
   diagonal are scroll (the exact diagonal too); the slop is the caller's; touch and pen pan, the mouse does
   not.
@@ -1573,7 +1573,7 @@ e2e (5 tests, 11 runs across projects; the suite went from 239 to 250): see the 
 - `playback-engines`, in the group "Hebrew interface": "values in the player sheets read left to right"
   (desktop, Firefox, WebKit): the speed list, the bitrate row, and a translated value still right to left. It
   plays for about a second without `@writes`: each engine pauses an item of its own that no other test plays
-  and stops below 5% of the runtime. One test-local `guard.allow`: Firefox ends the download of a paused
+ and stops below 5% of the runtime. One test-local `guard.allow`: Firefox ends the download of a paused
   direct-play file itself.
 - `settings`: "a finger that starts on a slider scrolls the settings list; only a sideways drag or a tap
   changes the slider" (phone, real touch).
@@ -1601,14 +1601,14 @@ old source. None of the new tests is tagged `@writes`.
   `settings`, `home-settings`, `preferences` and `layout` specs in desktop, phone and keyboard: 25 passed. The
   five new runs with `--repeat-each=3`: all passed.
 - Touch fix, the verifier: the four gates pass (`test`: 87 files, 776 tests). The `settings`, `home-settings`
-  and `layout` specs in desktop, keyboard, phone, firefox, webkit and iphone: 32 passed, 7 of them sign-in
+ and `layout` specs in desktop, keyboard, phone, firefox, webkit and iphone: 32 passed, 7 of them sign-in
   setup.
 - The lead, on `7ad52ba`: `typecheck` and `e2e:typecheck` pass; `lint` 0 errors; `test` 87 files, 776 tests;
   `build` passes; `npm run e2e`, alone: 250 of 250 in 4.4 minutes. Pushed (`c358a52..7ad52ba`). The CI
   workflow on GitHub succeeded on `c358a52` and on `7ad52ba`.
 - The image `wholphin-web:latest` built from `7ad52ba` (258 MB), tried behind a reverse proxy, headless
   Edge: the page 200 with a valid certificate, `/config.json` with the preset server
-  and the Seerr proxy path, a missing asset 404, the Seerr proxy 200, sign-in with the limited test account,
+ and the Seerr proxy path, a missing asset 404, the Seerr proxy 200, sign-in with the limited test account,
   Home, an item page, 0 Content-Security-Policy violations; the only failed request is the plugin
   probe of 14.1. No video was played (a real server).
 - No crawl and no TV compare run was made in this section. The reference pictures of the TV compare were lost

@@ -1,0 +1,66 @@
+/* The restart notice as one line over the page (mockup A2): warning icon, "Restart needed · why" and the page's only filled button, a rule under it; it leaves room for the app's clock at the top end. */
+.banner {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 60px;
+  padding-block: 8px;
+  /* the overlay clock sits over the top end of the page (AppShell: --shell-clock-reserve); the page already pads 56px of it */
+  padding-inline-end: max(0rem, calc(var(--shell-clock-reserve, 0rem) - 80px));
+  border-bottom: 1PX solid var(--admin-line);
+  color: var(--c-on-surface);
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--fx-admin-warn);
+}
+
+.text {
+  composes: primary from '../ui/AdminType.module.css';
+  flex: 1 1 360px;
+  min-width: 0;
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+
+.title {
+  font-weight: 500;
+  color: var(--fx-admin-warn);
+}
+
+.detail {
+  color: var(--c-on-surface-variant);
+}
+
+.action {
+  flex: none;
+  padding: 0 20px;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+@media (max-width: 45rem) {
+  .text {
+    flex-basis: 200px;
+  }
+}
+
+/* inline (the Overview's top bar, design D): "Restart needed" in the warning colour and the filled button */
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.inlineText {
+  composes: label from '../ui/AdminType.module.css';
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--fx-admin-warn);
+}

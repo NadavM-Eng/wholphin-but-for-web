@@ -11,7 +11,7 @@ import { CardGrid, CircularProgress, ExpandableButton, FaIcon, GridCard, ItemRow
 import { gridCardProps, useCardContext } from '../../common/cardAdapters'
 import { itemQueryMeta } from '../../common/itemCache'
 import { SLIM_ITEM_FIELDS } from '../../common/itemFields'
-import { isHoverPointer, useHoverIntent } from '../../common/hoverIntent'
+import { isFocusReturn, isHoverPointer, useHoverIntent } from '../../common/hoverIntent'
 import { useLinkClick } from '../../common/links'
 import { useItemActions } from '../../common/useItemActions'
 import { useItemContextMenu } from '../../common/useItemContextMenu'
@@ -323,7 +323,7 @@ function SeparateRows({
               const it = items[i]
               const href = itemDestination(it)
               return (
-                <div onFocus={() => onFocusItem(it)} onPointerEnter={(e) => onHoverItem(e, it, `${type}:${i}`)}>
+                <div onFocus={(e) => !isFocusReturn(e) && onFocusItem(it)} onPointerEnter={(e) => onHoverItem(e, it, `${type}:${i}`)}>
                   <HomeCard item={it} pos={`${type}:${i}`} viewOptions={o} ctx={ctx} href={href} onClick={linkClick(href)} menu={menu.cardActions(it, { showGoTo: true })} tabStop />
                 </div>
               )
@@ -375,7 +375,7 @@ function MixedGrid({
         if (!it) return <GridCard title=" " aspectRatio={aspect} showTitle={o.showTitles} label="" />
         const p = gridCardProps(it, ctx, { widthCss: w, aspectRatio: aspect, fit: contentScaleFit(o.contentScale), imageType: o.imageType, useSeries: true, showTitle: o.showTitles })
         return (
-          <div onFocus={() => onFocusItem(it)} onPointerEnter={(e) => onHoverItem(e, it, `grid:${i}`)} data-focus-key={`collection-grid:${i}`}>
+          <div onFocus={(e) => !isFocusReturn(e) && onFocusItem(it)} onPointerEnter={(e) => onHoverItem(e, it, `grid:${i}`)} data-focus-key={`collection-grid:${i}`}>
             <GridCard {...p} onClick={linkClick(p.href)} {...menu.cardActions(it, { showGoTo: true })} />
           </div>
         )

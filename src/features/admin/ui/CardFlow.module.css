@@ -1,0 +1,26 @@
+/* Cards flow into columns by the width; the minimum column width is one variable so it can be tuned in one place. */
+.flow {
+  columns: var(--admin-col-min, 380px) 3;
+  column-gap: 16px;
+  min-width: 0;
+}
+
+.flow > * {
+  break-inside: avoid;
+  margin: 0 0 16px;
+}
+
+/* A spanning card follows the columns above it; the margin of their last card is cut at the column end, so the gap is its own. */
+.flow > [data-wide]:not(:first-child) {
+  margin-block-start: 16px;
+}
+
+.flow > :last-child {
+  margin-block-end: 0;
+}
+
+@media (max-width: 45rem) {
+  .flow {
+    columns: auto 1;
+  }
+}

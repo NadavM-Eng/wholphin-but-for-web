@@ -19,6 +19,8 @@ while ((Get-Date) -lt $until) {
     if ($p.Name -match $always) { $mine = $true }
     elseif ($p.Name -eq 'node.exe' -and $p.CommandLine -and ($p.CommandLine -match $needle -or $p.CommandLine -match 'playwright|vite|vitest|tsc|oxlint')) { $mine = $true }
     elseif ($p.Name -match $browsers -and $p.CommandLine -match 'playwright') { $mine = $true }
+    # The live site (tools/windows/ supervisor and server, run from dev\native) keeps its normal priority.
+    if ($p.CommandLine -and $p.CommandLine -match 'dev[\\/]native[\\/]') { $mine = $false }
     if (-not $mine) { continue }
     try {
       $proc = Get-Process -Id $p.ProcessId -ErrorAction Stop

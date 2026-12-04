@@ -15,9 +15,11 @@ export type PlayerDialog =
   | 'help'
   | 'chapters'
   | 'queue'
+  /** web, phones: the strip's "More" sheet with the buttons that the phone strip leaves out (MoreSheet) */
+  | 'more'
 
 /** The sheets that stand on the control strip: the controls stay up while one of them is open. */
-export const STRIP_SHEETS: ReadonlySet<PlayerDialog> = new Set(['settings', 'captions', 'audio', 'speed', 'scale', 'bitrate', 'subtitleStyle', 'chapters', 'queue'])
+export const STRIP_SHEETS: ReadonlySet<PlayerDialog> = new Set(['settings', 'captions', 'audio', 'speed', 'scale', 'bitrate', 'subtitleStyle', 'chapters', 'queue', 'more'])
 
 /** `PrefContentScale` values (PlaybackConstants.playbackScaleOptions order). */
 export const CONTENT_SCALES = ['FIT', 'NONE', 'CROP', 'FILL', 'Fill_WIDTH', 'FILL_HEIGHT'] as const

@@ -2,7 +2,7 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type { DiscoverGenre } from '../../api/seerr'
 import { ErrorMessage, GenreCard, ItemRow } from '../../ui'
-import { isHoverPointer, useHoverIntent } from '../common/hoverIntent'
+import { isFocusReturn, isHoverPointer, useHoverIntent } from '../common/hoverIntent'
 import styles from './DiscoverRow.module.css'
 import { useSpaLink } from './useSpaLink'
 
@@ -48,7 +48,7 @@ export function DiscoverGenreRow({ title, query, hrefOf, onActive, restoreKey }:
       renderItem={(i) => (
         <div
           dir="auto"
-          onFocus={onActive ? () => onActive(genres[i], i) : undefined}
+          onFocus={onActive ? (e) => !isFocusReturn(e) && onActive(genres[i], i) : undefined}
           onPointerEnter={onActive ? (e) => isHoverPointer(e) && hover.over(i, () => onActive(genres[i], i)) : undefined}
           onPointerLeave={onActive ? hover.leave : undefined}
         >

@@ -34,6 +34,8 @@ Sign-in (password or Quick Connect, several servers and users), Home rows, libra
 
 Playback plays a file directly when the browser can, and otherwise lets Jellyfin repackage or re-encode it. It has audio and subtitle selection (ASS and PGS drawn in the browser), intro and outro skipping, Next up, chapters and seek thumbnails. The player keeps its place when the next episode starts, and the Up and Down arrow keys change the volume.
 
+Administrators of the Jellyfin server also get an Admin entry in the side menu: a dashboard with charts and live sessions, and pages for users, server settings and libraries. The other administration subjects are not built yet.
+
 [Seerr](https://github.com/seerr-team/seerr), a separate program for requesting titles that are not in the library, is optional: when one is configured, the app shows the Discover pages. You do not need Seerr.
 
 ## Set it up
@@ -75,6 +77,21 @@ The app is a static web app plus a small server that hands it out, tells it whic
 2. `docker rm -f wholphin-web`, then the `docker run` command again.
 
 **Remove everything:** `docker rm -f wholphin-web`, then `docker rmi wholphin-web`. Nothing else is stored on the machine; each browser keeps its own sign-in and settings.
+
+### On Windows, without Docker
+
+The same server can run natively on Windows, hidden and restarted after a crash. You need Node 24, git and PowerShell 5.1. In PowerShell, in the repository:
+
+```powershell
+npm ci
+npm run native:build      # builds the checked-out commit into dev\native\releases
+New-Item -ItemType Directory -Force dev\native | Out-Null
+copy tools\windows\server.example.env dev\native\server.env   # edit it: PORT, JELLYFIN_URL, and TRUST_PROXY=false for direct use
+npm run native:start
+npm run native:status
+```
+
+The settings are the table below, written as `KEY=VALUE` lines. `npm run native:stop` stops it; to update, `git pull`, `npm run native:build`, then `npm run native:update` (it rolls back by itself if the new release does not answer). `powershell -NoProfile -ExecutionPolicy Bypass -File tools\windows\install-autostart.ps1 -StartNow` starts it at every sign-in. Details: [docs/TOOLING.md](docs/TOOLING.md), section 23.
 
 ### Settings
 

@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { focusableIn, handleListArrowKeys } from '../lib/focus'
 import { captureOpeners, focusFromScript, holdFocusLook, keepFocusThroughPress, liveOpener, registerOverlay, restoreFocusToOpeners } from '../lib/inputModality'
 import { MENU_EDGE_MARGIN, menuPositionBelow } from '../lib/menuPosition'
+import { useCloseOnBack } from '../lib/useCloseOnBack'
 import styles from './DropdownMenu.module.css'
 
 export type MenuAnchor = HTMLElement | { x: number; y: number }
@@ -41,6 +42,8 @@ export function DropdownMenu({ open, anchor, onClose, children, label, header, c
   useEffect(() => {
     onCloseRef.current = onClose
   })
+  // the phone's Back closes the menu instead of leaving the page under it
+  useCloseOnBack(open, () => onCloseRef.current())
   const returnFocusRef = useRef(returnFocus)
   // Point anchors are often fresh objects; key effects on their value, not identity.
   const anchorRef = useRef(anchor)

@@ -12,11 +12,14 @@ const CI = !!process.env.CI
 const ENGINES_ALL = !!process.env.E2E_ENGINES_ALL
 const ENGINE_GREP = ENGINES_ALL ? /@desktop|@engines/ : /@engines/
 const IPHONE_GREP = ENGINES_ALL ? /@phone|@iphone/ : /@iphone/
+/** E2E_CHANNEL=msedge (or chrome): run the Chromium projects in an installed browser instead of Playwright's own Chromium. */
+const CH = process.env.E2E_CHANNEL ? { channel: process.env.E2E_CHANNEL } : {}
 
 export default defineConfig<SuiteOptions>({
   testDir: './e2e',
   outputDir: path.join(OUTPUT_DIR, 'test-results'),
   globalSetup: './e2e/global-setup.ts',
+  globalTeardown: './e2e/global-teardown.ts',
   fullyParallel: true,
   forbidOnly: CI,
   retries: CI ? 1 : 0,
@@ -49,24 +52,24 @@ export default defineConfig<SuiteOptions>({
     stderr: 'pipe',
   },
   projects: [
-    { name: 'setup', testMatch: /auth\.setup\.ts$/, use: { ...DESKTOP } },
+    { name: 'setup', testMatch: /auth\.setup\.ts$/, use: { ...CH, ...DESKTOP } },
     {
       name: 'desktop',
       grep: /@desktop/,
       dependencies: ['setup'],
-      use: { ...DESKTOP, storageState: storageStatePath('desktop') },
+      use: { ...CH, ...DESKTOP, storageState: storageStatePath('desktop') },
     },
     {
       name: 'keyboard',
       grep: /@keyboard/,
       dependencies: ['setup'],
-      use: { ...DESKTOP, storageState: storageStatePath('keyboard'), keyboardOnly: true },
+      use: { ...CH, ...DESKTOP, storageState: storageStatePath('keyboard'), keyboardOnly: true },
     },
     {
       name: 'phone',
       grep: /@phone/,
       dependencies: ['setup'],
-      use: { ...PHONE, storageState: storageStatePath('phone') },
+      use: { ...CH, ...PHONE, storageState: storageStatePath('phone') },
     },
     {
       // Tests that change server state (favourites, watched). They restore what they change, but run in their
@@ -74,7 +77,16 @@ export default defineConfig<SuiteOptions>({
       name: 'writes',
       grep: /@writes/,
       dependencies: ['setup'],
-      use: { ...DESKTOP, storageState: storageStatePath('writes') },
+      use: { ...CH, ...DESKTOP, storageState: storageStatePath('writes') },
+    },
+    {
+      // Admin panel tests: the signed-in user is the throwaway server's administrator. They change server state, so
+      // they run one at a time even when the run has several workers (the adminApi fixture holds a lock; run the
+      // project alone with: playwright test --project=admin --workers=1).
+      name: 'admin',
+      grep: /@admin/,
+      dependencies: ['setup'],
+      use: { ...CH, ...DESKTOP, storageState: storageStatePath('admin') },
     },
     // Other engines: a smoke subset (sign-in, Home, a library, a detail page, search, menus) so the default run
     // stays fast. Headless and muted there too (Firefox has no --mute-audio: its volume pref instead).

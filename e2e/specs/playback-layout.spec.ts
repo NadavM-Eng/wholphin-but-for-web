@@ -1777,7 +1777,36 @@ test.describe('player layout: phone', () => {
   // the writes project's desktop Chromium as a touch phone (the phone project is read-only)
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
-  test('touch: a tap shows the two-row strip (390 and 360 wide); sheets fit the screen; the chapters panel is as wide as the screen and a tap chooses; landscape is one row', { tag: [TAG.writes] }, async ({ page, app, api }) => {
+  /** The phone strip (owner request, 2026-11-25): finger-sized buttons a hand needs while watching, the rest behind More. */
+  const PHONE_STRIP = ['volume', ...TRANSPORT, 'fullscreen', 'more']
+
+  /**
+   * The phone strip's own size (it replaced the letterbox share on phones): the strip is 124dp tall in portrait (the
+   * Skip / "Ends at" line, the buttons, the seek line) and 84dp in landscape; every button is 44dp, or an eighth of a
+   * window narrower than 376px (42px at 360). A later change cannot grow or shrink it unnoticed.
+   */
+  const PHONE_STRIP_H = { portrait: 124, landscape: 84 }
+
+  /** Every button whole, in the window and the strip, none over another, in one row, at least `minButton` px. */
+  function expectPhoneStrip(l: StripLayout, label: string, stripDp: number, minButton: number) {
+    expect(Math.abs(l.strip.height - stripDp * l.dp), `${label}: strip height ${l.strip.height} (${stripDp}dp)`).toBeLessThanOrEqual(1)
+    expect(l.buttons.map((b) => b.name), `${label}: buttons`).toEqual(PHONE_STRIP)
+    for (const b of l.buttons) {
+      expect(b.left, `${label}: ${b.name}, left edge`).toBeGreaterThanOrEqual(-0.5)
+      expect(b.right, `${label}: ${b.name}, right edge`).toBeLessThanOrEqual(l.window.width + 0.5)
+      expect(b.top, `${label}: ${b.name}, top edge`).toBeGreaterThanOrEqual(l.strip.top - 0.5)
+      expect(b.bottom, `${label}: ${b.name}, bottom edge`).toBeLessThanOrEqual(l.strip.bottom + 0.5)
+      expect(b.width, `${label}: width of ${b.name}`).toBeGreaterThanOrEqual(minButton - 0.5)
+      expect(b.height, `${label}: height of ${b.name}`).toBeGreaterThanOrEqual(minButton - 0.5)
+    }
+    const rows = buttonRows(l)
+    expect(rows.length, `${label}: one row of buttons`).toBe(1)
+    for (let i = 1; i < rows[0].length; i++) {
+      expect(rows[0][i].left, `${label}: ${rows[0][i].name} after ${rows[0][i - 1].name}`).toBeGreaterThanOrEqual(rows[0][i - 1].right - 0.5)
+    }
+  }
+
+  test('touch: a tap shows the phone strip (390 and 360 wide); More opens the other buttons as a sheet; sheets fit the screen; the chapters panel is as wide as the screen and a tap chooses; landscape is one row', { tag: [TAG.writes] }, async ({ page, app, api }) => {
     const item = await api.findMovie('Chapter Marathon')
     await api.snapshot(item.Id)
     await app.goto('/')
@@ -1794,12 +1823,17 @@ test.describe('player layout: phone', () => {
       await expect(page.locator(strip)).toBeVisible()
     }
     const dialog = page.locator('[data-player-sheet] [role="dialog"]')
+    const openFromMore = async (row: string) => {
+      await showStrip()
+      await button(page, 'more').tap()
+      await expect(dialog).toBeVisible()
+      await dialog.locator(`[data-more-row="${row}"] > *`).tap()
+    }
     await expectPlayerIsWindow(page, 'phone, portrait, bare video')
     await showStrip()
+    await expect(page.locator('[data-phone-strip]')).toBeVisible()
     await expectPlayerIsWindow(page, 'phone, portrait, controls shown')
 
-    // portrait, 390 and 360 wide: two rows (the transport; the left group at the left and the right group at the
-    // right), every button present and whole, none smaller than the strip's share that was its size before
     let portrait = await stripShare(page)
     for (const size of [
       { w: 390, h: 844 },
@@ -1808,53 +1842,44 @@ test.describe('player layout: phone', () => {
       const label = `phone ${size.w}x${size.h}`
       await page.setViewportSize({ width: size.w, height: size.h })
       await showStrip()
-      // every button the strip can have: chapters (the film's own), a queue, and the Skip button of a segment
       await patchStore(page, { queue: 'three', segment: 'intro' })
       portrait = await stripShare(page)
-      expect(portrait.share, label).toBeLessThanOrEqual(LETTERBOX_BAR + 0.0005)
-      const p = await stripLayout(page)
-      const there = (name: string) => p.buttons.some((b) => b.name === name)
-      expect(p.buttons.map((b) => b.name), label).toEqual([...LEFT_GROUP.filter(there), ...TRANSPORT, ...RIGHT_GROUP.filter(there)])
-      expect(p.buttons.map((b) => b.name), label).toEqual(expect.arrayContaining(['settings', 'favorite', 'volume', 'subtitles', 'audio', 'chapters', 'queue']))
-      expectStripRules(p, label, { rows: 2 })
-      for (const b of p.buttons) {
-        // 36dp of the 100dp strip
-        expect(b.width, `${label}: width of ${b.name}`).toBeGreaterThanOrEqual(p.strip.height * 0.36 - 0.5)
-        expect(b.height, `${label}: height of ${b.name}`).toBeGreaterThanOrEqual(p.strip.height * 0.36 - 0.5)
-      }
-      // the two groups of the second row stand apart
-      const row = buttonRows(p)[1]
-      const lastLeft = row.filter((b) => b.group === 'left').pop()!
-      const firstRight = row.find((b) => b.group === 'right')!
-      expect(firstRight.left - lastLeft.right, `${label}: room between the two groups`).toBeGreaterThanOrEqual(4)
+      expectPhoneStrip(await stripLayout(page), label, PHONE_STRIP_H.portrait, size.w >= 376 ? 44 : (size.w - 24) / 8)
       expect((await page.evaluate(() => document.documentElement.scrollWidth)) <= size.w, `${label}: the page does not scroll sideways`).toBe(true)
 
-      // a finger gets the mute button only: where it is the main pointer no slider opens, and no button of the
-      // row is hidden for one
+      // a finger gets the mute button only: no slider opens
       const volume = button(page, 'volume')
       const muted = await volume.getAttribute('aria-pressed')
-      expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), `${label}: a finger is the main pointer`).toBe(true)
       await volume.tap()
       await expect(volume, `${label}: a tap on volume mutes`).toHaveAttribute('aria-pressed', muted === 'true' ? 'false' : 'true')
       await expect(page.locator('[data-volume-open]'), `${label}: no slider opens under a finger`).toHaveCount(0)
-      await expect(page.locator('[data-player-volume-slider]'), `${label}: the slider's place is not there for a finger`).toHaveCSS('display', 'none')
-      for (const name of ['settings', 'favorite']) await expect(button(page, name), `${label}: ${name} stays drawn`).toHaveCSS('opacity', '1')
       await volume.tap()
       await expect(volume, `${label}: the next tap is back`).toHaveAttribute('aria-pressed', muted ?? 'false')
 
-      // a sheet fits the screen and stands on the strip: settings at the left, subtitles at the right
-      for (const [opener, placement] of [
+      // More: the buttons the phone strip leaves out, as a sheet that fits the screen and stands on the strip
+      await showStrip()
+      await button(page, 'more').tap()
+      await expect(dialog).toBeVisible()
+      await expect(button(page, 'more')).toHaveAttribute('aria-expanded', 'true')
+      const rows = await dialog.locator('[data-more-row]').evaluateAll((els) => els.map((r) => r.getAttribute('data-more-row')))
+      expect(rows, label).toEqual(expect.arrayContaining(['captions', 'audio', 'chapters', 'queue', 'settings']))
+      const moreBox = (await dialog.boundingBox())!
+      expect(moreBox.x + moreBox.width, `${label}: More sheet`).toBeLessThanOrEqual(size.w)
+      expect(moreBox.y + moreBox.height, `${label}: More sheet`).toBeLessThanOrEqual(portrait.top)
+      await page.keyboard.press('Escape')
+      await expect(dialog).toBeHidden()
+
+      // the sheets opened from it fit the screen too: settings at the left, subtitles at the right
+      for (const [row, placement] of [
         ['settings', 'bottom-left'],
-        ['subtitles', 'bottom-right'],
+        ['captions', 'bottom-right'],
       ]) {
-        await showStrip()
-        await button(page, opener).tap()
-        await expect(dialog).toBeVisible()
-        await expect(page.locator('[data-player-sheet]'), `${label}: ${opener} sheet`).toHaveAttribute('data-player-sheet', placement)
+        await openFromMore(row)
+        await expect(page.locator('[data-player-sheet]'), `${label}: ${row} sheet`).toHaveAttribute('data-player-sheet', placement)
         const sheetBox = (await dialog.boundingBox())!
-        expect(sheetBox.x, `${label}: ${opener} sheet`).toBeGreaterThanOrEqual(0)
-        expect(sheetBox.x + sheetBox.width, `${label}: ${opener} sheet`).toBeLessThanOrEqual(size.w)
-        expect(sheetBox.y + sheetBox.height, `${label}: ${opener} sheet`).toBeLessThanOrEqual(portrait.top)
+        expect(sheetBox.x, `${label}: ${row} sheet`).toBeGreaterThanOrEqual(0)
+        expect(sheetBox.x + sheetBox.width, `${label}: ${row} sheet`).toBeLessThanOrEqual(size.w)
+        expect(sheetBox.y + sheetBox.height, `${label}: ${row} sheet`).toBeLessThanOrEqual(portrait.top)
         await page.keyboard.press('Escape')
         await expect(dialog).toBeHidden()
       }
@@ -1871,9 +1896,8 @@ test.describe('player layout: phone', () => {
     await button(page, 'play').tap()
     await expect.poll(isPaused, { message: 'and the next one pauses' }).toBe(true)
 
-    // the panel: the whole width (less the 8dp margins), on the strip
-    await showStrip()
-    await button(page, 'chapters').tap()
+    // the chapters panel (from More): the whole width (less the 8dp margins), on the strip
+    await openFromMore('chapters')
     const list = panel(page, 'chapters')
     await expect(list).toBeVisible()
     const box = (await dialog.boundingBox())!
@@ -1886,19 +1910,16 @@ test.describe('player layout: phone', () => {
     await expect(list).toBeHidden()
     await expect.poll(() => page.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime)).toBeLessThan(30)
 
-    // landscape: one row, still inside the limit, every button inside the screen and as large as before
+    // landscape: one row, every button inside the screen and finger-sized
     await page.setViewportSize({ width: 844, height: 390 })
     await tapPicture()
     await expect(page.locator(strip)).toBeVisible()
     await expectPlayerIsWindow(page, 'phone, landscape, controls shown')
     const landscape = await stripShare(page)
-    expect(landscape.share).toBeLessThanOrEqual(LETTERBOX_BAR + 0.0005)
     const l = await stripLayout(page)
-    expectStripRules(l, 'phone, landscape', { rows: 1 })
-    // 38dp of the 62dp strip
-    for (const b of l.buttons) expect(b.width, `phone, landscape: width of ${b.name}`).toBeGreaterThanOrEqual(l.strip.height * 0.613 - 0.5)
+    expectPhoneStrip(l, 'phone, landscape', PHONE_STRIP_H.landscape, 44)
     // the panel there: half the screen at most, at the right, scrolling inside
-    await button(page, 'chapters').tap()
+    await openFromMore('chapters')
     await expect(list).toBeVisible()
     const wide = (await dialog.boundingBox())!
     expect(wide.width).toBeLessThanOrEqual(l.window.width / 2)

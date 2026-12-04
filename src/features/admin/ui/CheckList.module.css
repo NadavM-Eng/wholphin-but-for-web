@@ -1,0 +1,48 @@
+/* The checkbox list: 44px rows (touch size), wrapping side by side or one per line. */
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  align-items: center;
+}
+
+.column {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.box {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--c-primary-container);
+  cursor: pointer;
+  outline: none;
+}
+
+.box:hover,
+.box:focus-visible {
+  outline: 2px solid var(--c-border);
+  outline-offset: 2px;
+}
+
+.box:disabled,
+.box:disabled + .text {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.text {
+  composes: secondary from './AdminType.module.css';
+}

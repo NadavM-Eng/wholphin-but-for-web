@@ -91,6 +91,7 @@ export { nextStarRating, type StarPrecision } from './lib/starRating'
 export { useFocusedAfterDelay } from './lib/useFocusedAfterDelay'
 export { useLongPress, LONG_PRESS_MS, type LongPressHandlers } from './lib/useLongPress'
 export { observeResize } from './lib/observeResize'
+export { useCloseOnBack } from './lib/useCloseOnBack'
 export {
   lastInput,
   lastPointerType,

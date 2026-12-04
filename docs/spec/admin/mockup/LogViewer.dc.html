@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin: log viewer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#D2BCFF;text-decoration:none}a:hover{color:#EADCFF}
+.pg{min-height:100vh;background:#15121C;color:#E8DFF0;font-family:'Roboto',system-ui,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:20px;display:flex;flex-wrap:wrap}
+.rail{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px 0;color:#8E869C}
+.rail a{color:inherit;display:inline-flex;min-width:44px;min-height:44px;align-items:center;justify-content:center;border-radius:22px}
+.rail a.cur{color:#D2BCFF;background:#25202F}
+.main{flex:999 1 560px;min-width:0;max-width:2400px;padding:28px 40px 56px;display:flex;flex-direction:column;gap:24px}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:32px;align-items:start}
+.flow{columns:520px 3;column-gap:16px;min-width:0}
+.flow>*{break-inside:avoid;margin:0 0 16px}
+.flow>.wide{column-span:all}
+.toc{position:sticky;top:24px;display:flex;flex-direction:column;gap:2px;border-inline-start:1px solid #332E3A;padding-inline-start:12px}
+.toc .h3{padding:6px 10px}
+.toc a{display:flex;align-items:center;min-height:40px;padding:0 10px;border-radius:8px;color:#CCC3D9}
+.toc a:hover{background:#25202F;color:#E8DFF0}
+.toc a.cur{background:#25202F;color:#D2BCFF}
+.crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#CCC3D9}
+.h1{margin:0;font-size:28px;line-height:36px;font-weight:400}
+.h2{margin:0;font-size:18px;line-height:24px;font-weight:500}
+.h3{margin:0;font-size:14px;line-height:20px;font-weight:500;color:#D2BCFF}
+.sub{margin:0;color:#CCC3D9}
+.card{background:#1F1B28;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.zone{border:1px solid #93000A;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.line{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.sp{justify-content:space-between}
+.end{align-items:flex-end}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;min-height:48px;padding:8px 12px;border-radius:8px;color:inherit}
+a.row:hover,.row.on{background:#E8DFF0;color:#15121C}
+a.row:hover .hp,.row.on .hp{color:#4A4456}
+.tx{display:flex;flex-direction:column;gap:2px;flex:1 1 240px;min-width:0}
+.lb{font-size:14px;line-height:20px;font-weight:500}
+.hp{font-size:12px;line-height:16px;color:#CCC3D9;max-width:640px}
+.in{background:#25202F;border:1px solid #4A4456;border-radius:8px;color:#E8DFF0;font:inherit;padding:9px 12px;min-height:44px;min-width:0;width:100%;max-width:360px}
+.in.wide{max-width:none}
+select.in{appearance:none;-webkit-appearance:none;cursor:pointer;padding-inline-end:48px;background-image:linear-gradient(45deg,transparent 50%,#CCC3D9 50%),linear-gradient(135deg,#CCC3D9 50%,transparent 50%);background-position:calc(100% - 26px) 50%,calc(100% - 20px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+select.in option{background:#25202F;color:#E8DFF0}
+textarea.in{max-width:none;min-height:96px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.sw{position:relative;display:inline-flex;width:44px;height:24px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.sw span{flex:1;border-radius:12px;background:#4A4456;position:relative}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#CCC3D9}
+.sw input:checked+span{background:#7A28FE}
+.sw input:checked+span::after{left:23px;background:#FFFFFF}
+.ck{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 4px}
+.ck input{width:18px;height:18px;margin:0;accent-color:#7A28FE}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;border:0;font:inherit;font-weight:500;background:#48415B;color:#DFD3F8;cursor:pointer;white-space:nowrap}
+a.bt:hover{color:#FFFFFF}
+.bt.pri{background:#D2BCFF;color:#3D008F}
+a.bt.pri:hover{color:#15121C}
+.bt.dng{background:#93000A;color:#FFDAD6}
+.bt.out{background:transparent;border:1px solid #4A4456;color:#E8DFF0}
+.bt.ic{padding:0;min-width:44px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid #4A4456;background:transparent;color:#E8DFF0;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:#48415B;border-color:#48415B;color:#EADCFF}
+.bdg{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:6px;font-size:12px;line-height:16px;font-weight:500;background:#332E3A;color:#CCC3D9;white-space:nowrap}
+.bdg.warn{background:#5A4300;color:#FFE08A}
+.bdg.err{background:#93000A;color:#FFDAD6}
+.bdg.ok{background:#12381F;color:#9BE3AE}
+.bdg.pri{background:#3B167D;color:#EADCFF}
+.bar{height:6px;border-radius:3px;background:#332E3A;overflow:hidden;flex:1 1 120px;min-width:80px}
+.bar i{display:block;height:100%;background:#A071F8;border-radius:3px}
+.bar.y i{background:#E9B93A}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th{font-size:12px;line-height:16px;font-weight:500;color:#CCC3D9;text-align:start;padding:8px 12px;border-bottom:1px solid #332E3A;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #25202F;vertical-align:middle}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.mut{color:#CCC3D9}
+.red{color:#FFB4AB}
+.av{width:36px;height:36px;border-radius:50%;background:#48415B;color:#EADCFF;display:inline-flex;align-items:center;justify-content:center;font-weight:500;flex:none}
+.sep{height:1px;background:#332E3A}
+.ico{width:20px;height:20px;flex:none}
+.pager{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.save{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#25202F;border-radius:12px;padding:12px 16px}
+.dlgbg{min-height:100vh;background:#0B0910;color:#E8DFF0;font-family:'Roboto',system-ui,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:20px;display:flex;align-items:center;justify-content:center;padding:24px}
+.dlg{background:#25202F;border-radius:16px;padding:24px;width:100%;max-width:560px;display:flex;flex-direction:column;gap:16px}
+.dlg .in{background:#1F1B28;max-width:none}
+@media (max-width:1180px){.body{grid-template-columns:minmax(0,1fr)}.toc{position:static;order:-1;flex-direction:row;flex-wrap:wrap;gap:8px;border:0;padding:0}.toc .h3{display:none}.toc a{border:1px solid #4A4456;border-radius:18px;min-height:36px;padding:0 14px;color:#E8DFF0}}
+@media (max-width:720px){.rail{display:none}.main{padding:20px 16px 40px}.h1{font-size:24px;line-height:32px}}
+</style>
+</helmet>
+<div class="pg">
+<nav class="rail" aria-label="App">
+<span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg></span>
+<span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg></span>
+<span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></span>
+<span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></span>
+<a class="cur" href="Main.dc.html" aria-label="Admin"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"></path></svg></a>
+</nav>
+<main class="main">
+
+<nav class="crumb" aria-label="Where you are">
+<a href="Main.dc.html">Admin</a><span aria-hidden="true">›</span><span>Maintenance</span><span aria-hidden="true">›</span><a href="Logs.dc.html">Logs</a><span aria-hidden="true">›</span><span>log_20261124.log</span>
+</nav>
+
+<header class="col" style="gap:4px">
+<h1 class="h1 mono" style="font-size:24px">log_20261124.log</h1>
+<p class="sub">1.8 MB · updated a minute ago</p>
+</header>
+
+<div class="line">
+<label style="flex:1 1 240px;max-width:360px"><input class="in" type="search" value="" placeholder="Search in this file" aria-label="Search in this file"></label>
+<div class="line" role="group" aria-label="Levels">
+<button class="chip on" type="button">All</button>
+<button class="chip" type="button">Information</button>
+<button class="chip" type="button">Warning</button>
+<button class="chip" type="button">Error</button>
+</div>
+<div class="line" style="margin-inline-start:auto">
+<button class="bt out" type="button">Copy</button>
+<button class="bt out" type="button">Download</button>
+<button class="bt out" type="button">Jump to start</button>
+</div>
+</div>
+
+<section class="card" aria-label="Log lines">
+<div class="line sp"><button class="bt out" type="button">Load earlier lines</button><span class="hp">Showing the last 20 of 18,412 lines</span></div>
+<div class="col mono" style="gap:6px;overflow-wrap:anywhere">
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">10:02:11</span><span class="bdg" style="flex:none;width:44px;justify-content:center">INF</span><span>Library scan started</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">10:02:12</span><span class="bdg" style="flex:none;width:44px;justify-content:center">INF</span><span>Scheduled task "Scan media library" started</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">10:02:40</span><span class="bdg" style="flex:none;width:44px;justify-content:center">INF</span><span>Scanning library Movies at /media/movies</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">10:03:05</span><span class="bdg" style="flex:none;width:44px;justify-content:center">INF</span><span>Scanning library Shows at /media/shows</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">10:03:48</span><span class="bdg" style="flex:none;width:44px;justify-content:center">INF</span><span>Found new item: Sintel</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">10:04:02</span><span class="bdg" style="flex:none;width:44px;justify-content:center">INF</span><span>Library scan completed in 1 minute</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">10:04:03</span><span class="bdg" style="flex:none;width:44px;justify-content:center">INF</span><span>Scheduled task "Scan media library" completed</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">10:11:27</span><span class="bdg" style="flex:none;width:44px;justify-content:center">INF</span><span>User Sam signed in from 192.0.2.10 (Wholphin Web · Chrome on Windows)</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">10:11:31</span><span class="bdg" style="flex:none;width:44px;justify-content:center">INF</span><span>Playback started: Orbital Drift, user Sam</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">10:14:09</span><span class="bdg warn" style="flex:none;width:44px;justify-content:center">WRN</span><span>Slow response: GET /Items took 1204 ms (limit 500 ms)</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">10:21:44</span><span class="bdg" style="flex:none;width:44px;justify-content:center">INF</span><span>User Dana signed in from 192.0.2.10 (Wholphin · Android TV)</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">10:22:03</span><span class="bdg" style="flex:none;width:44px;justify-content:center">INF</span><span>Transcoding started: Cosmos Laundromat (HEVC to H.264, 1080p)</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">10:40:15</span><span class="bdg" style="flex:none;width:44px;justify-content:center">INF</span><span>Scheduled task "Download missing subtitles" started</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">10:40:19</span><span class="bdg warn" style="flex:none;width:44px;justify-content:center">WRN</span><span>Open Subtitles rate limit reached, waiting 30 seconds</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">10:41:02</span><span class="bdg err" style="flex:none;width:44px;justify-content:center">ERR</span><span>Error downloading subtitles for Detective Moth S01E02: the provider returned HTTP 503</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">10:41:58</span><span class="bdg err" style="flex:none;width:44px;justify-content:center">ERR</span><span>Scheduled task "Download missing subtitles" failed after 1 minute</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">11:03:20</span><span class="bdg" style="flex:none;width:44px;justify-content:center">INF</span><span>Playback stopped: Orbital Drift, user Sam</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">11:15:03</span><span class="bdg" style="flex:none;width:44px;justify-content:center">INF</span><span>Scheduled task "Clean transcode directory" started</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">11:15:07</span><span class="bdg" style="flex:none;width:44px;justify-content:center">INF</span><span>Scheduled task "Clean transcode directory" completed</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">11:32:50</span><span class="bdg" style="flex:none;width:44px;justify-content:center">INF</span><span>User Alex signed in from 192.0.2.10 (Wholphin Web · Firefox on Linux)</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">11:33:12</span><span class="bdg" style="flex:none;width:44px;justify-content:center">INF</span><span>Scheduled task "Scan media library" started</span></div>
+<div class="line" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="mut" style="flex:none">11:33:40</span><span class="bdg" style="flex:none;width:44px;justify-content:center">INF</span><span>Scanning library Anime at /media/shows</span></div>
+</div>
+</section>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1150}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

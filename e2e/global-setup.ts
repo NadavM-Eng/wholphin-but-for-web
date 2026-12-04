@@ -5,6 +5,7 @@ import path from 'node:path'
 import type { FullConfig } from '@playwright/test'
 import { JellyfinApi, authHeader } from './fixtures/api'
 import { REPO_ROOT, e2eDeviceId, testServerAdmin, testServerEnv } from './fixtures/env'
+import { sweepLeftovers } from './fixtures/sweep'
 
 const HINT =
   'Start the throwaway test server with `npm run ts:up` (first time on this machine: see tools/testserver/README.md; ' +
@@ -107,6 +108,7 @@ export default async function globalSetup(_config: FullConfig) {
     await api.dispose()
   }
   await removeStalePlaylists(env.url).catch(() => undefined)
+  await sweepLeftovers().catch(() => undefined) // wholphin-e2e-* objects an earlier admin run left behind
   try {
     const second = await JellyfinApi.signIn(e2eDeviceId('global-setup'), 'user2')
     await second.dispose()

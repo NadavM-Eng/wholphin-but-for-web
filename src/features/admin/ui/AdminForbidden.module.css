@@ -1,0 +1,23 @@
+/* The "no permission" box. */
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--c-surface-1);
+  color: var(--c-on-surface);
+}
+
+.title {
+  composes: t-titleMedium from global;
+  margin: 0;
+  color: var(--c-error);
+}
+
+.message {
+  composes: t-bodyMedium from global;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}

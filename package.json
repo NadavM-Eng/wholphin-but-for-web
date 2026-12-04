@@ -39,7 +39,16 @@
     "start": "node server/index.ts",
     "serve:build": "vite build --config server/vite.config.ts",
     "docker:build": "docker build -t wholphin-web .",
-    "docker:run": "docker run --rm -p 8080:8080 -e JELLYFIN_URL wholphin-web"
+    "docker:run": "docker run --rm -p 8080:8080 -e JELLYFIN_URL wholphin-web",
+    "native:build": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows/build-release.ps1",
+    "native:start": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows/start.ps1",
+    "native:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows/stop.ps1",
+    "native:status": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows/status.ps1",
+    "native:update": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows/update.ps1",
+    "native:rollback": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows/rollback.ps1",
+    "native:parity": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows/parity.ps1",
+    "native:package": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows/package.ps1",
+    "native:tray": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows/tray.ps1"
   },
   "dependencies": {
     "@fontsource-variable/roboto": "^5.3.0",

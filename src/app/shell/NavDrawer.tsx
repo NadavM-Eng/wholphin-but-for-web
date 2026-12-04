@@ -1,12 +1,17 @@
 import clsx from 'clsx'
 import { useEffect, useRef, type FocusEvent, type MouseEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { useUserImageUrl } from '../../api/images'
 import { useSession } from '../../api/session'
+import { isAdministrator } from '../../features/admin/shell/gate'
+import { AdminIcon } from '../../features/admin/shell/AdminIcon'
+import { AdminSubjectIcon } from '../../features/admin/shell/AdminSubjectIcon'
+import { SUBJECTS, subjectForPath } from '../../features/admin/shell/subjects'
+import { useAdminTexts } from '../../i18n/useAdminTexts'
 import { DrawableIcon, FaIcon, MaterialIcon } from '../../ui'
 import { nav } from '../nav'
-import type { DrawerIcon, DrawerItem, DrawerSelection, DrawerState } from './drawerItems'
+import { ADMIN_ID, isAdminPath, type DrawerIcon, type DrawerItem, type DrawerSelection, type DrawerState } from './drawerItems'
 import styles from './NavDrawer.module.css'
 import { NavDrawerItem } from './NavDrawerItem'
 import { pivotScrollTop } from '../../ui/lib/bringIntoView'
@@ -41,10 +46,17 @@ function ItemIcon({ icon }: { icon: DrawerIcon }) {
  * Home, pinned items, "More" (+ its items when expanded), Settings pinned to the bottom.
  */
 export function NavDrawer({ mode, open, state, selection, onNavigateFromDrawer, onGoHome, onAfterActivate }: NavDrawerProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const session = useSession()
   const flags = useShellFlags()
+  // Administrators only (web only, plan 3.3). The entry waits for the admin texts, which load on their own.
+  const showAdmin = isAdministrator(session?.userDto)
+  // Inside /admin the list is the admin navigation (web only): Back to media, Overview and the subjects.
+  const adminMode = showAdmin && isAdminPath(pathname)
+  const adminTextsReady = useAdminTexts(showAdmin)
+  const adminSelection = adminMode ? (subjectForPath(pathname)?.id ?? null) : null
   const moreExpanded = useShellStore((s) => s.moreExpanded)
   const rootRef = useRef<HTMLElement | null>(null)
   const listRef = useRef<HTMLDivElement | null>(null)
@@ -118,13 +130,13 @@ export function NavDrawer({ mode, open, state, selection, onNavigateFromDrawer, 
     }
   }
 
-  const selectedHiddenInMore = !moreExpanded && state.moreItems.some((i) => i.id === selection)
-  const focusTargetId = selectedHiddenInMore ? 'a_more' : selection
+  const selectedHiddenInMore = !adminMode && !moreExpanded && state.moreItems.some((i) => i.id === selection)
+  const focusTargetId = adminMode ? adminSelection : selectedHiddenInMore ? 'a_more' : selection
 
   // On the TV the list keeps the scroll position it had when the selected entry was focused (pivot rule), so
   // the collapsed rail shows the selected library even far down the list. A page reached without the drawer
   // (a link, a reload, Back) gets the same position here, as long as focus is not inside the list.
-  const itemCount = state.items.length + (moreExpanded ? state.moreItems.length : 0)
+  const itemCount = adminMode ? SUBJECTS.length : state.items.length + (moreExpanded ? state.moreItems.length : 0)
   useEffect(() => {
     const list = listRef.current
     const item = list?.querySelector<HTMLElement>('[data-focus-target]')
@@ -189,6 +201,40 @@ export function NavDrawer({ mode, open, state, selection, onNavigateFromDrawer, 
         />
       )}
       <div ref={listRef} className={styles.list}>
+        {adminMode ? (
+          adminTextsReady && (
+            <>
+              <NavDrawerItem
+                data-drawer-id="admin-back"
+                label={t('web_admin_shell_back_to_media')}
+                drawerOpen={open}
+                href={nav.home()}
+                leading={<MaterialIcon name="arrow_back" mirror={i18n.dir() === 'rtl'} className={styles.icon} />}
+                onActivate={() => activate(onGoHome)}
+              />
+              {SUBJECTS.map((s) => (
+                <NavDrawerItem
+                  key={s.id}
+                  data-drawer-id={`admin-${s.id}`}
+                  label={t(s.labelKey)}
+                  drawerOpen={open}
+                  selected={adminSelection === s.id}
+                  focusTarget={focusTargetId === s.id}
+                  disabled={!s.shipped}
+                  title={s.shipped ? undefined : t('web_admin_shell_not_built')}
+                  href={s.path}
+                  leading={
+                    <span className={styles.icon}>
+                      <AdminSubjectIcon id={s.id} />
+                    </span>
+                  }
+                  onActivate={() => activate(() => onNavigateFromDrawer(s.path))}
+                />
+              ))}
+            </>
+          )
+        ) : (
+          <>
         <NavDrawerItem
           label={t('search')}
           drawerOpen={open}
@@ -259,7 +305,25 @@ export function NavDrawer({ mode, open, state, selection, onNavigateFromDrawer, 
               onActivate={() => onItem(item)}
             />
           ))}
+          </>
+        )}
         <div className={styles.footer}>
+          {showAdmin && adminTextsReady && !adminMode && (
+            <NavDrawerItem
+              data-drawer-id={ADMIN_ID}
+              label={t('web_admin_shell_title')}
+              drawerOpen={open}
+              selected={selection === ADMIN_ID}
+              focusTarget={focusTargetId === ADMIN_ID}
+              href={nav.admin.overview()}
+              leading={
+                <span className={styles.icon}>
+                  <AdminIcon />
+                </span>
+              }
+              onActivate={() => activate(() => onNavigateFromDrawer(nav.admin.overview()))}
+            />
+          )}
           <NavDrawerItem
             label={t('settings')}
             drawerOpen={open}

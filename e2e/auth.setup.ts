@@ -3,7 +3,7 @@
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
-import { e2eDeviceId } from './fixtures/env'
+import { DEV_LOGIN_SERVER, e2eDeviceId } from './fixtures/env'
 import { SIGNED_IN_PROJECTS, storageStatePath, type SignedInProject } from './projects'
 
 for (const name of Object.keys(SIGNED_IN_PROJECTS) as SignedInProject[]) {
@@ -18,7 +18,8 @@ for (const name of Object.keys(SIGNED_IN_PROJECTS) as SignedInProject[]) {
       }
     }, e2eDeviceId(name))
     const page = await context.newPage()
-    await page.goto('/dev/login?server=test')
+    // server=test (port 8097) or server=test-admin (port 8098), after TESTSRV_INSTANCE
+    await page.goto(name === 'admin' ? `/dev/login?server=${DEV_LOGIN_SERVER}&admin=1` : `/dev/login?server=${DEV_LOGIN_SERVER}`)
     await page.waitForURL((u) => u.pathname === '/', { timeout: 30_000 })
     await expect(page.locator('[data-shell]')).toBeVisible()
     const file = storageStatePath(name)

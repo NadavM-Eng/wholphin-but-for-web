@@ -1,0 +1,42 @@
+/* Quiet tags at a row's end: text with a small remove button, then "Add tag". */
+.row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--c-on-surface-variant);
+}
+
+.remove {
+  inline-size: 24px;
+  block-size: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-on-surface-variant);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+}
+
+.remove:hover,
+.remove:focus-visible {
+  background: color-mix(in srgb, var(--c-error) 14%, transparent);
+  color: var(--c-error);
+}
+
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}

@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { focusableIn } from '../lib/focus'
+import { useCloseOnBack } from '../lib/useCloseOnBack'
 import { captureOpeners, focusFromScript, holdFocusLook, keepFocusThroughPress, liveOpener, registerOverlay, restoreFocusToOpeners } from '../lib/inputModality'
 import styles from './Dialog.module.css'
 
@@ -90,6 +91,9 @@ export function Dialog({
     // initialFocus, returnFocus and the opener are read once, when the dialog opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
+
+  // the phone's Back closes the dialog instead of leaving the page under it
+  useCloseOnBack(open, () => onCloseRef.current())
 
   // Focus can end up outside the open dialog (a press beside a dialog on top of it in an engine that blurs, a
   // focused element removed from it): Escape still closes the top dialog. Its own handler below needs focus inside.

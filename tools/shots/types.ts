@@ -25,6 +25,14 @@ export const VIEWPORTS: readonly ViewportDef[] = [
 /** Viewports that run only when named in --viewport (not part of the default set or of `all`). */
 export const EXTRA_VIEWPORTS: readonly ViewportDef[] = [
   { name: 'wide-1440x900', width: 1440, height: 900, touch: false, mobile: false },
+  // admin panel acceptance widths in CSS px: 1080p at 125 %, 2K at 150 %, 4K at 175 % (docs/spec/admin/build-plan.md 3.8); --viewport admin picks all three
+  { name: 'admin-1536x864', width: 1536, height: 864, touch: false, mobile: false },
+  { name: 'admin-1707x960', width: 1707, height: 960, touch: false, mobile: false },
+  { name: 'admin-2194x1234', width: 2194, height: 1234, touch: false, mobile: false },
+  // a 1440p monitor at 100 %, a common large screen
+  { name: 'qhd-2560x1440', width: 2560, height: 1440, touch: false, mobile: false },
+  // the admin panel's narrowest supported phone (nothing may scroll sideways at 360)
+  { name: 'narrow-360x780', width: 360, height: 780, touch: true, mobile: true },
 ]
 
 export const ENGINES = ['chromium', 'firefox', 'webkit'] as const
@@ -95,6 +103,8 @@ export interface Scene {
   clock?: string | ((jf: JfClient) => Promise<string | null> | string | null)
   /** only crawled in compare mode or when named in --scene: the reference-picture states (./tvScenes.ts) */
   compareOnly?: boolean
+  /** admin panel scene: crawled only with --as admin (needs --server test), and only then */
+  adminOnly?: boolean
 }
 
 export type Severity = 'error' | 'warn'

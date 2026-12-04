@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { captureOpener, focusFromScript, restoreFocus } from '../../../ui'
+import { captureOpener, focusFromScript, restoreFocus, useCloseOnBack } from '../../../ui'
 import styles from './PlayerSheet.module.css'
 
 export interface PlayerSheetProps {
@@ -46,6 +46,9 @@ export function PlayerSheet({ onClose, label, children, placement, surface = 1, 
   useEffect(() => {
     close.current = onClose
   })
+
+  // the phone's Back closes the sheet (or panel) instead of leaving the player
+  useCloseOnBack(true, () => close.current())
 
   useLayoutEffect(() => {
     // the focused control, or the one just pressed where a press does not focus it (src/ui/lib/inputModality)

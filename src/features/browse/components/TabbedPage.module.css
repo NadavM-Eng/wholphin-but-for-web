@@ -42,6 +42,14 @@
   margin-inline: var(--shell-back-reserve, 0px) var(--shell-clock-reserve, 0px);
 }
 
+/* touch: the tab row pads itself by 8dp for the tabs' touch area (TabRow.module.css); the page's gap shrinks by as
+   much, so the tabs stay where they are */
+@media (pointer: coarse) {
+  .tabs {
+    margin-block: 8px;
+  }
+}
+
 .content {
   flex: 1 1 auto;
   min-height: 0;

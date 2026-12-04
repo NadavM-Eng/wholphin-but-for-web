@@ -11,7 +11,7 @@ import { buildPlaybackInfoDto, resolvePlaybackInfo } from './playbackInfo'
 import { calculateSeekAccelerationMultiplier } from './seekAcceleration'
 import { evaluateSegments, type SegmentPrefs } from './segments'
 import { activeCues, parseAssAsText, parseJsonTrackEvents, parseVtt } from './subtitles/cues'
-import { containedVideoRect, RAISED_BY, RAISED_SHIFT, rgba, subtitleBottomMargin, subtitleStyle } from './subtitles/style'
+import { containedVideoRect, PHONE_SUBTITLE_FLOOR, RAISED_BY, RAISED_SHIFT, rgba, subtitleBottomMargin, subtitleStyle } from './subtitles/style'
 import { createTrackSelections, getPlayerIndex, sortById, type PlayerTrack } from './trackSelection'
 import { pickTrickplayInfo, trickplaySheetCount, trickplayTile } from './trickplay'
 import { FrameWatchdogState } from './watchdog'
@@ -388,5 +388,22 @@ describe('constants', () => {
     expect(BITRATE_VALUES.length).toBe(23)
     expect(BITRATE_VALUES[0]).toBe(512_000)
     expect(BITRATE_VALUES.at(-1)).toBe(200 * 1024 * 1024)
+  })
+})
+
+describe('text subtitle size on a phone (web)', () => {
+  // a 16:9 video on a 411px wide portrait phone is 231px tall
+  const portraitVideo = 231
+  it('keeps the TV scale on a TV-sized picture, with or without the phone floor', () => {
+    expect(subtitleStyle(PREFERENCE_DEFAULTS, 1080).line.fontSize).toBe('48px')
+    expect(subtitleStyle(PREFERENCE_DEFAULTS, 1080, true).line.fontSize).toBe('48px')
+  })
+  it('a phone gets at least two thirds of the size setting (16px by default); a desktop window keeps the 12px floor', () => {
+    expect(subtitleStyle(PREFERENCE_DEFAULTS, portraitVideo).line.fontSize).toBe('12px')
+    expect(subtitleStyle(PREFERENCE_DEFAULTS, portraitVideo, true).line.fontSize).toBe(`${24 * PHONE_SUBTITLE_FLOOR}px`)
+  })
+  it('the floor follows the user setting', () => {
+    expect(subtitleStyle({ ...PREFERENCE_DEFAULTS, subFontSize: 36 }, portraitVideo, true).line.fontSize).toBe('24px')
+    expect(subtitleStyle({ ...PREFERENCE_DEFAULTS, subFontSize: 12 }, portraitVideo, true).line.fontSize).toBe('12px')
   })
 })

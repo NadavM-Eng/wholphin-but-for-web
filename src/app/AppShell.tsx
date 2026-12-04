@@ -3,12 +3,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation } from 'react-router'
 import { usePrefs } from '../stores/preferences'
-import { IconButton, MaterialIcon } from '../ui'
+import { IconButton, MaterialIcon, useCloseOnBack } from '../ui'
 import { BackButton } from './shell/BackButton'
 import { Backdrop } from './shell/Backdrop'
 import { startBackdropService } from './shell/backdropService'
 import { Clock } from './shell/Clock'
-import { isDrawerDestination, selectionForStack, type DrawerSelection } from './shell/drawerItems'
+import { isAdminPath, isDrawerDestination, selectionForStack, type DrawerSelection } from './shell/drawerItems'
 import { NavDrawer } from './shell/NavDrawer'
 import { capturePageSnapshot, isPanelPath, pageOwner, returnFromPanel } from './shell/pageSnapshot'
 import styles from './shell/AppShell.module.css'
@@ -191,6 +191,9 @@ export function AppShell() {
     }
   }, [rtl, compact])
 
+  // the phone's Back closes the slide-over drawer instead of leaving the page under it
+  useCloseOnBack(compact && pinned, () => closeDrawer())
+
   // Back key (Escape): collapse "More", close the sheet, on Home open the drawer (NavDrawer.kt:297-310).
   useBackKey(() => {
     const s = useShellStore.getState()
@@ -233,7 +236,8 @@ export function AppShell() {
       className={clsx(styles.shell, compact && styles.compact, rtl && styles.rtl, !compact && showClock && styles.clockOn, showBack && styles.backOn)}
       data-shell
     >
-      <Backdrop rtl={rtl} />
+      {/* admin pages show the plain theme background, not the picture of the last show */}
+      {!isAdminPath(location.pathname) && <Backdrop rtl={rtl} />}
       {compact && pinned && <div className={styles.scrim} onClick={closeDrawer} aria-hidden="true" />}
       {!compact && pinned && (
         <div

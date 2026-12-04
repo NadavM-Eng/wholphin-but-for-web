@@ -1,0 +1,91 @@
+/* The admin button: 4px corners (design D: no pill buttons), 44px high, filled kinds and quiet text kinds; hover and keyboard focus look the same and never scale. */
+.button {
+  composes: label from './AdminType.module.css';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--c-secondary-container);
+  color: var(--c-on-secondary-container);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.primary {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.danger {
+  background: var(--c-error-container);
+  color: var(--c-on-error-container);
+}
+
+.outline {
+  background: transparent;
+  border-color: var(--c-surface-variant);
+  color: var(--c-on-surface);
+}
+
+.text,
+.textMuted,
+.textDanger {
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: 0.1px;
+  padding: 0 14px;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--c-primary);
+}
+
+.textMuted {
+  color: var(--c-on-surface-variant);
+}
+
+.textDanger {
+  color: var(--c-error);
+}
+
+.text:hover,
+.text:focus-visible,
+.textMuted:hover,
+.textMuted:focus-visible,
+.textDanger:hover,
+.textDanger:focus-visible {
+  filter: none;
+  background: color-mix(in srgb, var(--c-on-surface) 10%, transparent);
+}
+
+.icon {
+  padding: 0;
+  min-width: 44px;
+}
+
+.button:hover,
+.button:focus-visible {
+  box-shadow: 0 0 0 2px var(--c-border);
+  filter: brightness(1.12);
+}
+
+.button:active {
+  filter: brightness(0.95);
+}
+
+.button[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.button[aria-disabled='true']:hover,
+.button[aria-disabled='true']:focus-visible {
+  filter: none;
+}

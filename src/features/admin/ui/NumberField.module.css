@@ -1,0 +1,48 @@
+/* The number field: a 40px outlined box, same look as the dropdown, with a quiet unit after the text. */
+.wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--c-surface-variant);
+  border-radius: 4px;
+  background: var(--c-surface);
+  color: var(--c-on-surface);
+}
+
+.wrap:hover,
+.wrap:focus-within {
+  border-color: var(--c-border);
+  box-shadow: 0 0 0 1px var(--c-border);
+}
+
+.input {
+  composes: secondary from './AdminType.module.css';
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  outline: none;
+  text-align: start;
+}
+
+.input[aria-invalid='true'] {
+  color: var(--c-error);
+}
+
+.input:disabled {
+  opacity: 0.5;
+}
+
+.unit {
+  composes: secondary from './AdminType.module.css';
+  flex: none;
+  color: var(--c-on-surface-variant);
+}

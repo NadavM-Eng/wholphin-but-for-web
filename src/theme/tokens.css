@@ -274,6 +274,17 @@
   --fx-dark-cyan: #21556E;
   --fx-dark-purple: #261370;
   --fx-golden-yellow: #DAB440;
+  --fx-admin-ok: #9BE3AE;
+  --fx-admin-warn: #FFE08A;
+  --fx-admin-tile-streams: #2B5F8A;
+  --fx-admin-tile-plays: #5B3A9E;
+  --fx-admin-tile-attention: #8F2B36;
+  --fx-admin-tile-tasks: #5E5C24;
+  --fx-admin-tile-grey: #48415B;
+  --fx-admin-app-1: #338CED;
+  --fx-admin-app-2: #E76624;
+  --fx-admin-app-3: #00A888;
+  --fx-admin-app-4: #D28E05;
   --fx-discover-blue: #2563EB;
   --fx-discover-purple: #9333EA;
   --fx-discover-green: #4ADE80;

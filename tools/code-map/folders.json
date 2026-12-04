@@ -79,10 +79,12 @@
   "src/ui/rows": "Horizontal card rows with arrows, the scrolling card grid, the A-Z letter strip and the row loading placeholder",
   "src/ui/text": "Text pieces: scrolling titles, overview text, rating stars, quick-details line, stream chips, the tab strip and logo-or-title",
   "tools": "Scripts for building and checking the project (generators, the screenshot crawler, the test server setup)",
+  "tools/android": "Drives Chrome on a hidden, silent Android phone emulator to use and photograph the app the way a phone user does",
   "tools/code-map": "The hand-kept lists behind docs/CODE-MAP.md: what you see and where it is, one line per folder",
   "tools/refshots": "Takes the reference pictures of the Android TV app in an emulator",
   "tools/shots": "The screenshot crawler: photographs every screen of the web app and compares with the TV pictures",
   "tools/testserver": "Sets up the throwaway test server and generates its small test films and series",
+  "tools/windows": "Runs the production server on Windows without Docker: release builds, hidden start/stop, supervisor, auto-start task, parity check with the container",
   "types": "Type descriptions for libraries that ship none",
   "vendor": "Third-party code kept in the repository",
   "vendor/rvfc-polyfill": "A stand-in for a browser feature (video frame callbacks) that the ASS subtitle renderer needs"

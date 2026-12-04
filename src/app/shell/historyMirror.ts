@@ -99,6 +99,62 @@ export function saveStack(entries: readonly (StackEntry | null)[]) {
   }
 }
 
+/**
+ * How many entries the run of sign-in screens (/setup/...) that ends at `idx` has, counting `idx` itself; 0 when
+ * `idx` is not a sign-in screen. Upstream clears the back stack at Home after a sign-in: going back this many minus
+ * one entries and replacing that entry with Home leaves no sign-in screen behind Home.
+ */
+export function setupRunLength(entries: readonly (StackEntry | null)[], idx: number): number {
+  let n = 0
+  for (let i = idx; i >= 0; i--) {
+    const e = entries[i]
+    if (!e || !e.path.startsWith('/setup')) break
+    n++
+  }
+  return n
+}
+
+/** What `backThenReplace` needs from the page (injected, so the rule can be tested without a browser). */
+export interface BackThenReplaceDeps {
+  /** history.go(delta) through the router */
+  go: (delta: number) => void
+  /** the plain replace of the current entry with the destination (Home) */
+  replace: () => void
+  /** listen for the next popstate; returns the undo */
+  onPop: (cb: () => void) => () => void
+  /** setTimeout; returns the undo */
+  later: (cb: () => void, ms: number) => () => void
+}
+
+/** How long the step back may take before it counts as not having happened. */
+export const BACK_THEN_REPLACE_TIMEOUT_MS = 1500
+
+/**
+ * Steps back `back` entries and replaces the entry it lands on (after a sign-in: the first sign-in screen becomes
+ * Home). The popstate listener never outlives the step: when no popstate comes within the timeout (a miscount, a
+ * history that did not move), it is removed and the current entry is replaced instead, so the user's next Back is
+ * never taken over.
+ */
+export function backThenReplace(back: number, deps: BackThenReplaceDeps, timeoutMs = BACK_THEN_REPLACE_TIMEOUT_MS) {
+  if (back <= 0) {
+    deps.replace()
+    return
+  }
+  let done = false
+  let stopPop = () => {}
+  let stopTimer = () => {}
+  const finish = () => {
+    if (done) return
+    done = true
+    stopPop()
+    stopTimer()
+    deps.replace()
+  }
+  stopPop = deps.onPop(finish)
+  stopTimer = deps.later(finish, timeoutMs)
+  deps.go(-back)
+}
+
 /** React Router keeps the history index in `history.state.idx`. */
 export function historyIndex(): number {
   const s = (typeof window === 'undefined' ? null : window.history.state) as { idx?: unknown } | null

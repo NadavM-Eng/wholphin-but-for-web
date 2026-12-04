@@ -43,6 +43,8 @@ export const SIGNED_IN_PROJECTS = {
   keyboard: DESKTOP,
   phone: PHONE,
   writes: DESKTOP,
+  /** signed in as the throwaway server's administrator (/dev/login?server=test&admin=1, or server=test-admin) */
+  admin: DESKTOP,
   firefox: FIREFOX,
   webkit: WEBKIT,
   iphone: IPHONE,

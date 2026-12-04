@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin: one library</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#D2BCFF;text-decoration:none}a:hover{color:#EADCFF}
+.pg{min-height:100vh;background:#15121C;color:#E8DFF0;font-family:'Roboto',system-ui,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:20px;display:flex;flex-wrap:wrap}
+.rail{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px 0;color:#8E869C}
+.rail a{color:inherit;display:inline-flex;min-width:44px;min-height:44px;align-items:center;justify-content:center;border-radius:22px}
+.rail a.cur{color:#D2BCFF;background:#25202F}
+.main{flex:999 1 560px;min-width:0;max-width:2400px;padding:28px 40px 56px;display:flex;flex-direction:column;gap:24px}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:32px;align-items:start}
+.flow{columns:520px 3;column-gap:16px;min-width:0}
+.flow>*{break-inside:avoid;margin:0 0 16px}
+.flow>.wide{column-span:all}
+.toc{position:sticky;top:24px;display:flex;flex-direction:column;gap:2px;border-inline-start:1px solid #332E3A;padding-inline-start:12px}
+.toc .h3{padding:6px 10px}
+.toc a{display:flex;align-items:center;min-height:40px;padding:0 10px;border-radius:8px;color:#CCC3D9}
+.toc a:hover{background:#25202F;color:#E8DFF0}
+.toc a.cur{background:#25202F;color:#D2BCFF}
+.crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#CCC3D9}
+.h1{margin:0;font-size:28px;line-height:36px;font-weight:400}
+.h2{margin:0;font-size:18px;line-height:24px;font-weight:500}
+.h3{margin:0;font-size:14px;line-height:20px;font-weight:500;color:#D2BCFF}
+.sub{margin:0;color:#CCC3D9}
+.card{background:#1F1B28;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.zone{border:1px solid #93000A;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.line{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.sp{justify-content:space-between}
+.end{align-items:flex-end}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;min-height:48px;padding:8px 12px;border-radius:8px;color:inherit}
+a.row:hover,.row.on{background:#E8DFF0;color:#15121C}
+a.row:hover .hp,.row.on .hp{color:#4A4456}
+.tx{display:flex;flex-direction:column;gap:2px;flex:1 1 240px;min-width:0}
+.lb{font-size:14px;line-height:20px;font-weight:500}
+.hp{font-size:12px;line-height:16px;color:#CCC3D9;max-width:640px}
+.in{background:#25202F;border:1px solid #4A4456;border-radius:8px;color:#E8DFF0;font:inherit;padding:9px 12px;min-height:44px;min-width:0;width:100%;max-width:360px}
+.in.wide{max-width:none}
+select.in{appearance:none;-webkit-appearance:none;cursor:pointer;padding-inline-end:48px;background-image:linear-gradient(45deg,transparent 50%,#CCC3D9 50%),linear-gradient(135deg,#CCC3D9 50%,transparent 50%);background-position:calc(100% - 26px) 50%,calc(100% - 20px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+select.in option{background:#25202F;color:#E8DFF0}
+textarea.in{max-width:none;min-height:96px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.sw{position:relative;display:inline-flex;width:44px;height:24px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.sw span{flex:1;border-radius:12px;background:#4A4456;position:relative}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#CCC3D9}
+.sw input:checked+span{background:#7A28FE}
+.sw input:checked+span::after{left:23px;background:#FFFFFF}
+.ck{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 4px}
+.ck input{width:18px;height:18px;margin:0;accent-color:#7A28FE}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;border:0;font:inherit;font-weight:500;background:#48415B;color:#DFD3F8;cursor:pointer;white-space:nowrap}
+a.bt:hover{color:#FFFFFF}
+.bt.pri{background:#D2BCFF;color:#3D008F}
+a.bt.pri:hover{color:#15121C}
+.bt.dng{background:#93000A;color:#FFDAD6}
+.bt.out{background:transparent;border:1px solid #4A4456;color:#E8DFF0}
+.bt.ic{padding:0;min-width:44px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid #4A4456;background:transparent;color:#E8DFF0;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:#48415B;border-color:#48415B;color:#EADCFF}
+.bdg{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:6px;font-size:12px;line-height:16px;font-weight:500;background:#332E3A;color:#CCC3D9;white-space:nowrap}
+.bdg.warn{background:#5A4300;color:#FFE08A}
+.bdg.err{background:#93000A;color:#FFDAD6}
+.bdg.ok{background:#12381F;color:#9BE3AE}
+.bdg.pri{background:#3B167D;color:#EADCFF}
+.bar{height:6px;border-radius:3px;background:#332E3A;overflow:hidden;flex:1 1 120px;min-width:80px}
+.bar i{display:block;height:100%;background:#A071F8;border-radius:3px}
+.bar.y i{background:#E9B93A}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th{font-size:12px;line-height:16px;font-weight:500;color:#CCC3D9;text-align:start;padding:8px 12px;border-bottom:1px solid #332E3A;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #25202F;vertical-align:middle}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.mut{color:#CCC3D9}
+.red{color:#FFB4AB}
+.av{width:36px;height:36px;border-radius:50%;background:#48415B;color:#EADCFF;display:inline-flex;align-items:center;justify-content:center;font-weight:500;flex:none}
+.sep{height:1px;background:#332E3A}
+.ico{width:20px;height:20px;flex:none}
+.pager{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.save{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#25202F;border-radius:12px;padding:12px 16px}
+.dlgbg{min-height:100vh;background:#0B0910;color:#E8DFF0;font-family:'Roboto',system-ui,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:20px;display:flex;align-items:center;justify-content:center;padding:24px}
+.dlg{background:#25202F;border-radius:16px;padding:24px;width:100%;max-width:560px;display:flex;flex-direction:column;gap:16px}
+.dlg .in{background:#1F1B28;max-width:none}
+@media (max-width:1180px){.body{grid-template-columns:minmax(0,1fr)}.toc{position:static;order:-1;flex-direction:row;flex-wrap:wrap;gap:8px;border:0;padding:0}.toc .h3{display:none}.toc a{border:1px solid #4A4456;border-radius:18px;min-height:36px;padding:0 14px;color:#E8DFF0}}
+@media (max-width:720px){.rail{display:none}.main{padding:20px 16px 40px}.h1{font-size:24px;line-height:32px}}
+</style>
+</helmet>
+<div class="pg">
+<nav class="rail" aria-label="App">
+<span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg></span>
+<span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg></span>
+<span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></span>
+<span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></span>
+<a class="cur" href="Main.dc.html" aria-label="Admin"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"></path></svg></a>
+</nav>
+<main class="main">
+
+<nav class="crumb" aria-label="Where you are">
+<a href="Main.dc.html">Admin</a><span aria-hidden="true">›</span><a href="Libraries.dc.html">Libraries</a><span aria-hidden="true">›</span><span>Shows</span>
+</nav>
+
+<header class="line sp">
+<div class="col" style="gap:4px">
+<h1 class="h1">Shows</h1>
+<p class="sub">Shows · 2 folders · scanning now, 42%</p>
+</div>
+<div class="line">
+<button class="bt out" type="button">Scan this library</button>
+</div>
+</header>
+
+<div class="body">
+<div class="flow">
+
+<section class="card" id="folders">
+<h2 class="h2">Folders</h2>
+<div class="row" style="background:#25202F"><span class="mono" style="overflow-wrap:anywhere">/media/shows</span><div class="line"><button class="bt out" type="button">Network path</button><button class="bt out" type="button">Remove</button></div></div>
+<div class="row" style="background:#25202F"><span class="mono" style="overflow-wrap:anywhere">/media/shows-kids</span><div class="line"><button class="bt out" type="button">Network path</button><button class="bt out" type="button">Remove</button></div></div>
+<div class="line"><button class="bt" type="button">Add folder</button></div>
+</section>
+
+<section class="card" id="general">
+<h2 class="h2">General</h2>
+<div class="row"><div class="tx"><span class="lb">Content type</span><span class="hp">Set when the library was added. It cannot be changed.</span></div><span class="lb">Shows</span></div>
+<div class="row"><div class="tx"><span class="lb">Display name</span><span class="hp">Renaming a library loses all its metadata, so be careful.</span></div><div class="line"><span class="lb">Shows</span><button class="bt out" type="button">Rename</button></div></div>
+<div class="sep"></div>
+<label class="row"><span class="tx"><span class="lb">Enable the library</span><span class="hp">Turning it off hides the library from every user.</span></span><span class="sw"><input type="checkbox" checked="checked"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Preferred download language</span></span><select class="in" style="max-width:260px"><option>English</option><option>German</option><option>French</option><option>Spanish</option><option>Hebrew</option></select></label>
+<label class="row"><span class="tx"><span class="lb">Country/Region</span></span><select class="in" style="max-width:260px"><option>United States</option><option>United Kingdom</option><option>Germany</option><option>France</option><option>Israel</option></select></label>
+<label class="row"><span class="tx"><span class="lb">Enable real time monitoring</span><span class="hp">Changes in the folders show up at once, without waiting for a scan.</span></span><span class="sw"><input type="checkbox" checked="checked"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Automatically merge series that are spread across multiple folders</span></span><span class="sw"><input type="checkbox" checked="checked"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Prefer embedded titles over filenames</span></span><span class="sw"><input type="checkbox"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Prefer embedded titles over filenames for extras</span><span class="hp">Works only when embedded titles are preferred.</span></span><span class="sw"><input type="checkbox"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Prefer embedded episode information over filenames</span></span><span class="sw"><input type="checkbox"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Special season display name</span><span class="hp">Required. What season zero is called in lists.</span></span><input class="in" type="text" value="Specials" style="max-width:260px"></label>
+</section>
+
+<section class="card" id="metadata">
+<h2 class="h2">Metadata</h2>
+<span class="h3">Metadata downloaders: series</span>
+<div class="col" style="gap:0">
+<div class="row"><label class="ck"><input type="checkbox" checked="checked">TMDb</label><div class="line"><button class="bt out" type="button">Down</button></div></div>
+<div class="row"><label class="ck"><input type="checkbox" checked="checked">OMDb</label><div class="line"><button class="bt out" type="button">Up</button></div></div>
+</div>
+<span class="h3">Metadata downloaders: season</span>
+<div class="col" style="gap:0">
+<div class="row"><label class="ck"><input type="checkbox" checked="checked">TMDb</label><div class="line"><button class="bt out" type="button">Down</button></div></div>
+<div class="row"><label class="ck"><input type="checkbox">OMDb</label><div class="line"><button class="bt out" type="button">Up</button></div></div>
+</div>
+<span class="h3">Metadata downloaders: episode</span>
+<div class="col" style="gap:0">
+<div class="row"><label class="ck"><input type="checkbox" checked="checked">TMDb</label><div class="line"><button class="bt out" type="button">Down</button></div></div>
+<div class="row"><label class="ck"><input type="checkbox" checked="checked">OMDb</label><div class="line"><button class="bt out" type="button">Up</button></div></div>
+</div>
+<div class="sep"></div>
+<div class="col" style="gap:4px;padding:0 12px">
+<span class="lb">Metadata savers</span>
+<div class="line" style="gap:4px 16px"><label class="ck"><input type="checkbox">Nfo</label></div>
+<span class="hp">Writes an NFO file next to each item. Options for these files are in <a href="LibraryDefaults.dc.html">Defaults for all libraries</a>.</span>
+</div>
+<label class="row"><span class="tx"><span class="lb">Automatically refresh metadata from the internet</span><span class="hp">Turning this on can make library scans much longer.</span></span><select class="in" style="max-width:260px"><option>Never</option><option>Every 30 days</option><option>Every 60 days</option><option>Every 90 days</option></select></label>
+<label class="row"><span class="tx"><span class="lb">Save artwork into media folders</span><span class="hp">Puts artwork where you can edit it easily.</span></span><span class="sw"><input type="checkbox"><span></span></span></label>
+</section>
+
+<section class="card" id="images">
+<h2 class="h2">Images</h2>
+<span class="h3">Image fetchers: series</span>
+<div class="col" style="gap:0">
+<div class="row"><label class="ck"><input type="checkbox" checked="checked">TMDb</label><div class="line"><button class="bt out" type="button">Down</button></div></div>
+<div class="row"><label class="ck"><input type="checkbox" checked="checked">OMDb</label><div class="line"><button class="bt out" type="button">Up</button></div></div>
+</div>
+<span class="h3">Image fetchers: season</span>
+<div class="col" style="gap:0">
+<div class="row"><label class="ck"><input type="checkbox" checked="checked">TMDb</label></div>
+</div>
+<span class="h3">Image fetchers: episode</span>
+<div class="col" style="gap:0">
+<div class="row"><label class="ck"><input type="checkbox" checked="checked">TMDb</label><div class="line"><button class="bt out" type="button">Down</button></div></div>
+<div class="row"><label class="ck"><input type="checkbox" checked="checked">OMDb</label><div class="line"><button class="bt out" type="button">Up</button></div></div>
+</div>
+<div class="sep"></div>
+<span class="h3">Image options</span>
+<label class="row"><span class="tx"><span class="lb">Backdrops to keep for a series</span></span><input class="in" type="number" value="1" style="max-width:120px"></label>
+<label class="row"><span class="tx"><span class="lb">Smallest backdrop width (pixels)</span></span><input class="in" type="number" value="1280" style="max-width:120px"></label>
+<label class="row"><span class="tx"><span class="lb">Screenshots to keep for an episode</span></span><input class="in" type="number" value="1" style="max-width:120px"></label>
+<label class="row"><span class="tx"><span class="lb">Smallest screenshot width (pixels)</span></span><input class="in" type="number" value="1280" style="max-width:120px"></label>
+</section>
+
+<section class="card" id="subtitles">
+<h2 class="h2">Subtitles</h2>
+<div class="col" style="gap:4px;padding:0 12px">
+<span class="lb">Download languages</span>
+<div class="line" style="gap:4px 16px">
+<label class="ck"><input type="checkbox" checked="checked">English</label>
+<label class="ck"><input type="checkbox" checked="checked">German</label>
+<label class="ck"><input type="checkbox">French</label>
+<label class="ck"><input type="checkbox">Spanish</label>
+<label class="ck"><input type="checkbox">Hebrew</label>
+</div>
+</div>
+<span class="h3">Subtitle downloaders</span>
+<div class="col" style="gap:0">
+<div class="row"><label class="ck"><input type="checkbox" checked="checked">Open Subtitles</label></div>
+</div>
+<div class="sep"></div>
+<label class="row"><span class="tx"><span class="lb">Only download subtitles that are a perfect match for video files</span></span><span class="sw"><input type="checkbox" checked="checked"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Skip if the default audio track matches the download language</span></span><span class="sw"><input type="checkbox"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Skip if the video already contains embedded subtitles</span></span><span class="sw"><input type="checkbox"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Disable different types of embedded subtitles</span><span class="hp">Which embedded subtitles players may use.</span></span><select class="in" style="max-width:260px"><option>Allow all</option><option>Allow text only</option><option>Allow image only</option><option>Allow none</option></select></label>
+<div class="sep"></div>
+<label class="row"><span class="tx"><span class="lb">Save subtitles into media folders</span><span class="hp">Off keeps them in the server's metadata folder.</span></span><span class="sw"><input type="checkbox" checked="checked"><span></span></span></label>
+</section>
+
+<section class="card" id="extraction">
+<h2 class="h2">Extraction and analysis</h2>
+<label class="row"><span class="tx"><span class="lb">Enable chapter image extraction</span></span><span class="sw"><input type="checkbox" checked="checked"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Extract chapter images during the library scan</span><span class="hp">Makes scans longer.</span></span><span class="sw"><input type="checkbox"><span></span></span></label>
+<div class="sep"></div>
+<label class="row"><span class="tx"><span class="lb">Enable trickplay image extraction</span><span class="hp">Preview pictures that span the whole video and show while scrubbing.</span></span><span class="sw"><input type="checkbox" checked="checked"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Extract trickplay images during the library scan</span></span><span class="sw"><input type="checkbox"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Save trickplay images next to media</span></span><span class="sw"><input type="checkbox"><span></span></span></label>
+<div class="sep"></div>
+<span class="h3">Media segment providers</span>
+<div class="col" style="gap:0">
+<div class="row"><label class="ck"><input type="checkbox" checked="checked">Intro Skipper</label></div>
+</div>
+</section>
+
+<section class="card wide" id="actions">
+<h2 class="h2">Actions</h2>
+<div class="row"><div class="tx"><span class="lb">Library pictures</span><span class="hp">The pictures shown for this library.</span></div><button class="bt out" type="button">Edit images</button></div>
+<div class="sep"></div>
+<div class="row"><div class="tx"><span class="lb">Refresh metadata</span><span class="hp">Metadata is refreshed from the internet services that are turned on for this library.</span></div>
+<div class="line"><select class="in" style="max-width:360px" aria-label="Refresh mode"><option>Scan for new and updated files</option><option>Search for missing metadata</option><option>Replace all metadata</option></select><label class="ck"><input type="checkbox">Replace existing images</label><label class="ck"><input type="checkbox">Replace existing trickplay images</label><button class="bt" type="button">Refresh</button></div></div>
+</section>
+
+<section class="zone wide" id="remove">
+<div class="line sp">
+<div class="tx"><span class="lb">Remove this library</span><span class="hp">The files stay on disk. The library's entries and the watch states of its items are removed from the server.</span></div>
+<button class="bt dng" type="button">Remove this library</button>
+</div>
+</section>
+
+<div class="save wide">
+<span class="mut">4 changes are not saved yet: country, real time monitoring, TMDb order, German subtitles</span>
+<div class="line"><button class="bt out" type="button">Discard</button><button class="bt pri" type="button">Save</button></div>
+</div>
+
+</div>
+<nav class="toc" aria-label="On this page">
+<span class="h3">On this page</span>
+<a class="cur" href="#folders">Folders</a>
+<a href="#general">General</a>
+<a href="#metadata">Metadata</a>
+<a href="#images">Images</a>
+<a href="#subtitles">Subtitles</a>
+<a href="#extraction">Extraction and analysis</a>
+<a href="#actions">Actions</a>
+<a href="#remove">Remove this library</a>
+</nav>
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":2600}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

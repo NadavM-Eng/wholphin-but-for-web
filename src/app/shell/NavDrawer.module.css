@@ -329,3 +329,9 @@
     transition: none;
   }
 }
+
+/* web only (admin drawer): a subject that is not built yet is dimmed but stays focusable */
+.item[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}

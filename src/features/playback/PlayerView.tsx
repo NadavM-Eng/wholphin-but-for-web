@@ -35,6 +35,7 @@ import { useSeekHold } from './useSeekHold'
 import { SkipSegmentButton } from './ui/SkipSegmentButton'
 import { STRIP_SHEETS, type ContentScale, type PlayerDialog } from './ui/types'
 import { useControllerView } from './ui/useControllerView'
+import { DOUBLE_TAP_MS, NO_TAP, decideTap, isTap, tapSide } from './ui/touchTaps'
 import { isMouseClick, useMouseClickGate } from './ui/useMouseClickGate'
 import { stepVolume } from './ui/volumeStep'
 import { usePlayerKeys, type PlayerKeyContext } from './ui/usePlayerKeys'
@@ -49,7 +50,6 @@ interface SkipState {
 }
 
 const SEGMENT_NAME: Record<string, string> = { Intro: 'intro', Outro: 'outro', Recap: 'recap', Preview: 'preview', Commercial: 'commercial' }
-const DOUBLE_TAP_MS = 300
 
 /**
  * The playback screen (W/ui/playback/PlaybackPage.kt PlaybackPageContent + overlay/PlaybackOverlay.kt): the video
@@ -414,33 +414,38 @@ export function PlayerView({ onBack }: { onBack: () => void }) {
     if (!dialog && !error && !(controller.visible && overlayHovered.current) && !onPanel) controller.show()
   }
 
-  const tap = useRef<{ t: number; x: number; side: -1 | 0 | 1; timer: ReturnType<typeof setTimeout> | null }>({ t: 0, x: 0, side: 0, timer: null })
+  // Touch (web): a single tap shows / hides the controls once no second tap follows; a double tap on the left or
+  // right third skips back / forward and does nothing else; a double tap in the middle third is fullscreen (touchTaps.ts).
+  const tap = useRef({ state: NO_TAP, timer: null as ReturnType<typeof setTimeout> | null })
+  // the kind of the last press on the picture: Chrome on Android also sends a dblclick for a double tap, which carries
+  // no pointer type and must not reach the mouse's double click (fullscreen) as well
+  const lastPointer = useRef('mouse')
+  // where and when the finger came down: a release after a swipe or a long press is no tap
+  const fingerDown = useRef<{ id: number; x: number; y: number; t: number } | null>(null)
   const onCatcherPointerUp = (e: ReactPointerEvent<HTMLElement>) => {
     engine.reportInteraction()
     if (e.pointerType === 'mouse') return
+    const down = fingerDown.current
+    fingerDown.current = null
+    if (!down || down.id !== e.pointerId || !isTap(down, { x: e.clientX, y: e.clientY, t: e.timeStamp })) return
     const rect = e.currentTarget.getBoundingClientRect()
-    const third = (e.clientX - rect.left) / rect.width
-    const side: -1 | 0 | 1 = third < 1 / 3 ? -1 : third > 2 / 3 ? 1 : 0
-    const now = Date.now()
+    const side = tapSide(e.clientX, rect.left, rect.width)
     const tp = tap.current
-    const quick = now - tp.t < DOUBLE_TAP_MS
     if (tp.timer) clearTimeout(tp.timer)
     tp.timer = null
-    if (quick && side !== 0 && (tp.side === side || tp.side === 0 || tp.t === 0)) {
-      // double tap (and further quick taps) on the left / right third: skip back / forward
-      seekImmediate(side < 0 ? -skipBackMs : skipForwardMs)
-      tp.t = now
-      tp.side = side
-      return
+    const { action, next } = decideTap(tp.state, Date.now(), side)
+    tp.state = next
+    if (action === 'skip') seekImmediate(side < 0 ? -skipBackMs : skipForwardMs)
+    else if (action === 'fullscreen') {
+      if (fullscreen.supported) fullscreen.toggle()
+    } else {
+      tp.timer = setTimeout(() => {
+        tp.timer = null
+        tp.state = NO_TAP
+        if (controller.visible) controller.hide()
+        else showControls(false)
+      }, DOUBLE_TAP_MS)
     }
-    tp.t = now
-    tp.side = side
-    tp.timer = setTimeout(() => {
-      tp.timer = null
-      tp.t = 0
-      if (controller.visible) controller.hide()
-      else showControls(false)
-    }, DOUBLE_TAP_MS)
   }
   useEffect(
     () => () => {
@@ -452,11 +457,11 @@ export function PlayerView({ onBack }: { onBack: () => void }) {
   // click (fullscreen) leaves the play state as it was. Touch is handled on pointer up.
   const clickGate = useMouseClickGate({ isPaused: () => usePlaybackStore.getState().paused, togglePlay: () => engine.togglePlay() })
   const onCatcherClick = (e: ReactMouseEvent) => {
-    if (!isMouseClick((e.nativeEvent as PointerEvent).pointerType)) return
+    if (!isMouseClick((e.nativeEvent as PointerEvent).pointerType || lastPointer.current)) return
     clickGate.click()
   }
   const onCatcherDoubleClick = (e: ReactMouseEvent) => {
-    if (!isMouseClick((e.nativeEvent as PointerEvent).pointerType)) return
+    if (!isMouseClick((e.nativeEvent as PointerEvent).pointerType || lastPointer.current)) return
     clickGate.doubleClick()
     if (fullscreen.supported) fullscreen.toggle()
   }
@@ -498,6 +503,10 @@ export function PlayerView({ onBack }: { onBack: () => void }) {
             className={styles.catcher}
             onClick={onCatcherClick}
             onDoubleClick={onCatcherDoubleClick}
+            onPointerDown={(e) => {
+              lastPointer.current = e.pointerType
+              if (e.pointerType !== 'mouse') fingerDown.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }
+            }}
             onPointerUp={onCatcherPointerUp}
             onWheel={onWheel}
             aria-hidden
@@ -656,6 +665,7 @@ export function PlayerView({ onBack }: { onBack: () => void }) {
           onToggleDebug={() => setShowDebug((d) => !d)}
           scale={scale}
           onScale={setScale}
+          pip={pip}
           onSearchSubtitles={() => {
             controller.hide()
             setDialog('search')

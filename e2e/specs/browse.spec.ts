@@ -116,6 +116,33 @@ test('the letter column jumps to the first title with that letter', { tag: [TAG.
   await expect(page.getByRole('toolbar', { name: 'Jump to letter' }).locator('[data-letter="S"]')).toHaveAttribute('aria-current', 'true')
 })
 
+test('touch: sliding a finger along the letter column picks the letter it stops on; the strip is wider than the letters', { tag: [TAG.phone] }, async ({ page, app, api }) => {
+  // found on a phone: the letters are 14px circles 15px apart, too small to hit one by one
+  const lib = await moviesLibrary(api)
+  await app.goto(`/library/${lib.Id}?tab=library`)
+  const letters = page.getByRole('toolbar', { name: 'Jump to letter' })
+  const box = async (l: string) => (await letters.locator(`[data-letter="${l}"]`).boundingBox())!
+  const a = await box('A')
+  const s = await box('S')
+  // the finger lands 6px before the letters (the widened strip) and slides from A to S
+  const x = a.x - 6
+  await app.touchDrag({ x, y: a.y + a.height / 2 }, { x, y: s.y + s.height / 2 }, { steps: 16 })
+  await expect(letters.locator('[data-letter="S"]')).toHaveAttribute('aria-current', 'true')
+  // the page did not scroll under the finger
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+})
+
+test('touch: a tab takes a press 8px above and below its 25px label', { tag: [TAG.phone] }, async ({ page, app, api }) => {
+  const lib = await moviesLibrary(api)
+  await app.goto(`/library/${lib.Id}`)
+  const library = tab(page, 'Library')
+  const b = (await library.boundingBox())!
+  const owner = (dy: number) =>
+    page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[role="tab"]')?.textContent?.trim() ?? null, [b.x + b.width / 2, b.y + b.height / 2 + dy])
+  expect(await owner(-(b.height / 2 + 7))).toBe('Library')
+  expect(await owner(b.height / 2 + 7)).toBe('Library')
+})
+
 const MOCK_TOTAL = 250
 
 /** Serves the Movies library grid as 250 synthetic movies (no images), recording the pages asked for. */

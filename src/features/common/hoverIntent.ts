@@ -46,6 +46,21 @@ export function createHoverIntent<K>(delayMs = HOVER_INTENT_MS): HoverIntent<K> 
   }
 }
 
+/** The element that lost focus to nothing (the window or tab went to the background, a blur()), until the next press. */
+let leftToNothing: EventTarget | null = null
+if (typeof document !== 'undefined') {
+  document.addEventListener('focusout', (e) => (leftToNothing = e.relatedTarget == null ? e.target : null), true)
+  for (const type of ['keydown', 'pointerdown'] as const) window.addEventListener(type, () => (leftToNothing = null), { capture: true, passive: true })
+}
+
+/**
+ * Focus coming back to the element that kept it, with no key or pointer press since it left: the window or tab
+ * returning to the front (browsers then fire focus on the focused element again), or a script re-focusing it. The
+ * user did not move there, so a component that selects on focus and on hover must not take it as a selection:
+ * the item the mouse chose since then would jump back to the focused one.
+ */
+export const isFocusReturn = (e: { target: EventTarget | null; relatedTarget: EventTarget | null }) => e.relatedTarget == null && e.target != null && e.target === leftToNothing
+
 /** A hover-intent tracker for one component; pending callbacks are dropped on unmount. */
 export function useHoverIntent<K>(delayMs = HOVER_INTENT_MS): HoverIntent<K> {
   const intent = useMemo(() => createHoverIntent<K>(delayMs), [delayMs])

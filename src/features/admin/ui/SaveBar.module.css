@@ -1,0 +1,45 @@
+/* SaveBar (design D): sticky at the bottom of the page, a golden edge and dot, the count and what changed, Discard and Save. */
+.bar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 20px;
+  border: 1px solid var(--fx-golden-yellow);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--c-surface-3) 80%, var(--c-surface-variant));
+  box-shadow: 0 -8px 24px var(--fx-black-25);
+}
+
+.dot {
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--fx-golden-yellow);
+}
+
+.summary {
+  composes: secondary from './AdminType.module.css';
+  flex: 1 1 240px;
+  min-width: 0;
+  color: var(--c-on-surface);
+}
+
+.count {
+  font-weight: 500;
+}
+
+.names {
+  color: var(--c-on-surface-variant);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}

@@ -1,0 +1,73 @@
+/* The "On this page" list: 232px, sticky, with a hairline at its start; chips under the header below 1180px. */
+.toc {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-inline-start: 12px;
+  border-inline-start: 1PX solid var(--c-surface-variant);
+}
+
+.heading {
+  composes: t-labelLarge from global;
+  padding: 6px 10px;
+  color: var(--c-primary);
+}
+
+.link {
+  composes: t-bodyMedium from global;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding-inline: 10px;
+  border-radius: 8px;
+  color: var(--c-on-surface-variant);
+  text-decoration: none;
+  outline: none;
+}
+
+.link:hover,
+.link:focus-visible {
+  background: var(--c-surface-3);
+  color: var(--c-on-surface);
+}
+
+.link:focus-visible {
+  box-shadow: 0 0 0 2px var(--c-border);
+}
+
+.current {
+  background: var(--c-surface-3);
+  color: var(--c-primary);
+}
+
+@media (max-width: 73.75rem) {
+  .toc {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+  }
+
+  .heading {
+    display: none;
+  }
+
+  .link {
+    min-height: 36px;
+    padding-inline: 14px;
+    border: 1PX solid var(--c-surface-variant);
+    border-radius: 18px;
+    color: var(--c-on-surface);
+  }
+
+  .current {
+    background: var(--c-secondary-container);
+    border-color: var(--c-secondary-container);
+    color: var(--c-on-secondary-container);
+  }
+}

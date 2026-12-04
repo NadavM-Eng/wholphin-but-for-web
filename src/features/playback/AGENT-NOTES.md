@@ -39,7 +39,7 @@ upstream behaviour is `docs/spec/05-playback.md`.
 ## Decisions and deviations that bind
 
 - Previous / Next: Next greyed out (aria-disabled, still focusable and present) on the last entry, as upstream;
-  Previous greyed out on the first entry (owner request; upstream keeps it enabled because it restarts after 3 s).
+  Previous greyed out on the first entry (project owner request; upstream keeps it enabled because it restarts after 3 s).
 - A move between entries never blanks or fades the page: no page fade on the address follow, the last picture is
   held with the small spinner, the controls keep their state (Next Up click and a queue pick no longer hide them;
   a chapter pick still hides them, as upstream).
@@ -55,12 +55,12 @@ upstream behaviour is `docs/spec/05-playback.md`.
 - `93e5bf4`: subtitles hidden at a skip and shown when the seek landed; Up/Down = volume; Tab/Enter show controls.
 - Page fade (this task): `usePageFade` (`src/app/shell/useShellLayout.ts`) animates the routed page from opacity 0
   over 700 ms on every new pathname; the address follow triggered it on every move. That, plus the black cover,
-  was the owner's "reloads the whole page".
+  was the reported "page reloads" effect.
 - Held frame (found by the independent checker, same task): `holdFrame()` must check for an empty video element
   BEFORE it releases the canvas it already holds; otherwise a second move before the first has a frame drops the
   held picture and the black cover flashes.
 - Changed without being asked (same task): Previous is greyed out on the first queue entry, so on a single movie it
-  no longer restarts the item (upstream keeps it enabled). The owner was told; change it back if they ask.
+  no longer restarts the item (upstream keeps it enabled). Reported to the project owner; change it back on request.
 
 ## Measuring in a headless browser
 
@@ -86,6 +86,25 @@ upstream behaviour is `docs/spec/05-playback.md`.
   at the end); per move: Stopped, item, PlaybackInfo, Playing.
 - Stock client 10.11: same element and OSD, empty element ~150 ms during which it shows the next item's poster,
   title updates when the new item starts, Previous/Next always enabled when the queue has more than one entry.
+
+## Phone and touch (changed by the Android usage engineer, 2026-11-25)
+
+The Android usage engineer keeps `tools/android/AGENT-NOTES.md`; these parts of the player are its work and must
+stay intact:
+
+- Finger taps on the picture are decided in `ui/touchTaps.ts`: a single tap shows or hides the controls; a double tap
+  is two taps in the SAME third: left or right skips, middle toggles fullscreen. A release counts as a tap only after
+  at most 10 px of movement and 500 ms down. Chrome on Android sends a `dblclick` after a finger double tap;
+  `PlayerView.tsx` ignores it when the last press on the picture was a finger. The mouse rules of `0daae7e` are
+  unchanged.
+- On a touch screen that is narrow or short, `ui/usePhoneStrip.ts` gives a reduced strip (mute, previous, skip back,
+  play, skip forward, next, fullscreen, More; 44 px buttons, no volume slider). `ui/MoreSheet.tsx` holds the rest
+  (subtitles, audio, chapters, queue, settings, favourite, picture in picture). Markers: `data-phone-strip`,
+  `data-more-row`. A desktop with a mouse never gets it.
+- Back closes an open player sheet or panel (`src/ui/lib/useCloseOnBack.ts`, Chromium's CloseWatcher; only the
+  topmost overlay acts).
+- Text subtitles have a minimum size on that same phone query (`engine/subtitles/style.ts`); ASS and PGS are untouched.
+- `ui/favoriteTarget.ts` was moved out of `FavoriteButton.tsx`.
 
 ## Unverified
 

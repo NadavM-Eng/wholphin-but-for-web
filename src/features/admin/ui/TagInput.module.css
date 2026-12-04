@@ -1,0 +1,88 @@
+/* The tag input: removable tags above, one add field with its button on one line below. */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding-inline-start: 12px;
+  border-radius: 18px;
+  background: var(--c-secondary-container);
+  color: var(--c-on-secondary-container);
+  max-width: 100%;
+}
+
+.tagText {
+  composes: secondary from './AdminType.module.css';
+  overflow-wrap: anywhere;
+}
+
+.remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+.remove:hover,
+.remove:focus-visible {
+  background: rgb(from var(--c-on-secondary-container) r g b / 0.2);
+  box-shadow: 0 0 0 2px var(--c-border);
+}
+
+.x {
+  position: relative;
+  width: 12px;
+  height: 12px;
+}
+
+.x::before,
+.x::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 5px;
+  inset-inline: 0;
+  height: 2px;
+  background: currentColor;
+}
+
+.x::before {
+  transform: rotate(45deg);
+}
+
+.x::after {
+  transform: rotate(-45deg);
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.add > :first-child {
+  flex: 1 1 200px;
+  max-width: 360px;
+}

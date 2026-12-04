@@ -114,6 +114,16 @@
   }
 }
 
+/* A finger needs about 44dp: the 28dp circle keeps its size and an invisible hit area of 44dp grows around it
+   (8dp on each side; it reaches 4dp past the card's corner, the rest of the card still opens the item). */
+@media (pointer: coarse) {
+  .more::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+}
+
 @media (hover: hover) {
   :where(:root[data-pointer]) .scaler:hover > .more {
     display: flex;

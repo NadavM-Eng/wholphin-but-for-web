@@ -1,0 +1,97 @@
+/* Design D setting rows: 54px pitch, label 16/22 on the start side, control on the end side; quiet text actions in the primary colour. */
+.row {
+  composes: secondary from './AdminType.module.css';
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 54px;
+  padding-block: 4px;
+  color: var(--c-on-surface);
+}
+
+.indent {
+  padding-inline-start: 28px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  flex: none;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: var(--fx-golden-yellow);
+}
+
+.help {
+  color: var(--c-on-surface-variant);
+}
+
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+  min-width: 0;
+  margin-inline-start: auto;
+}
+
+.action {
+  composes: label from './AdminType.module.css';
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--c-primary);
+  cursor: pointer;
+  outline: none;
+}
+
+.action:hover,
+.action:focus-visible {
+  background: color-mix(in srgb, var(--c-primary) 12%, transparent);
+}
+
+.action:focus-visible {
+  box-shadow: 0 0 0 2px var(--c-border);
+}
+
+.action:disabled {
+  opacity: 0.45;
+  cursor: default;
+  background: transparent;
+}
+
+.danger {
+  color: var(--c-error);
+}
+
+.danger:hover,
+.danger:focus-visible {
+  background: color-mix(in srgb, var(--c-error) 12%, transparent);
+}
+
+.value {
+  color: var(--c-on-surface-variant);
+}
+
+/* design D's off switch: a grey thumb and outline (the app's own off state uses the accent) */
+.control [role='switch'][aria-checked='false']:not([aria-disabled='true']) {
+  --sw-outline: var(--c-on-surface-variant);
+  --sw-thumb: var(--c-on-surface-variant);
+}

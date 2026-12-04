@@ -1,0 +1,12 @@
+/* Avatar: .av of the admin mockup. */
+.avatar {
+  composes: t-titleSmall from global;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--c-secondary-container);
+  color: var(--c-on-primary-container);
+  font-weight: 500;
+}

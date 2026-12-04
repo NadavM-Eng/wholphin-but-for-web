@@ -1,0 +1,143 @@
+/* The Libraries dialogs (board P-AddLibrary): 640px, title with a close button, the content types as quiet outlined choices, folders and the folder browser. */
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  inline-size: 640px;
+  max-inline-size: 100%;
+  max-block-size: 90vh;
+  overflow-y: auto;
+  padding: 20px 24px 24px;
+  color: var(--c-on-surface);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  composes: heading from '../ui/AdminType.module.css';
+  margin: 0;
+}
+
+.close {
+  inline-size: 36px;
+  block-size: 36px;
+  margin-inline-end: -8px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-on-surface-variant);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+}
+
+.close:hover,
+.close:focus-visible {
+  background: color-mix(in srgb, var(--c-on-surface) 10%, transparent);
+  color: var(--c-on-surface);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  composes: label from '../ui/AdminType.module.css';
+}
+
+.help {
+  composes: secondary from '../ui/AdminType.module.css';
+  color: var(--c-on-surface-variant);
+}
+
+.error {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+  color: var(--c-error);
+}
+
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.type {
+  composes: secondary from '../ui/AdminType.module.css';
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--c-surface-variant);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--c-on-surface);
+  cursor: pointer;
+  outline: none;
+}
+
+.type:hover,
+.type:focus-visible {
+  border-color: var(--c-border);
+}
+
+.type:focus-visible {
+  box-shadow: 0 0 0 1px var(--c-border);
+}
+
+.type[aria-checked='true'] {
+  border-color: var(--c-primary);
+  background: color-mix(in srgb, var(--c-primary) 16%, transparent);
+  color: var(--c-primary);
+  font-weight: 500;
+}
+
+.paths {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pathRow {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 4px 0 12px;
+  border: 1px solid var(--admin-grid);
+  border-radius: 4px;
+}
+
+.mono {
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--c-on-surface-variant);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

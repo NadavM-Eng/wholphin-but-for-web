@@ -6,7 +6,7 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import { dp } from '../../theme/scale'
 import { lastInputWasTouch } from '../../ui'
-import { createHoverIntent, isHoverPointer } from '../common/hoverIntent'
+import { createHoverIntent, isFocusReturn, isHoverPointer } from '../common/hoverIntent'
 import { POS_ATTR } from './homeCardLayout'
 
 export type HomePos = { row: number; col: number }
@@ -70,6 +70,8 @@ export function useHomeFocus(container: RefObject<HTMLElement | null>, onPositio
     }
 
     const onFocusIn = (e: FocusEvent) => {
+      // the window coming back to the front re-fires focus on the card that kept it: not a move onto it
+      if (isFocusReturn(e)) return
       const target = e.target as HTMLElement
       const card = cardOf(target)
       if (card) emit(card)

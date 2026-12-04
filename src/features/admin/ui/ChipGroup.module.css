@@ -1,0 +1,7 @@
+/* The chip row: wraps, 8px between chips. */
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}

@@ -2,7 +2,7 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type { DiscoverItem } from '../../api/seerr'
 import { ErrorMessage, ItemRow, ViewMoreCard } from '../../ui'
-import { isHoverPointer, useHoverIntent } from '../common/hoverIntent'
+import { isFocusReturn, isHoverPointer, useHoverIntent } from '../common/hoverIntent'
 import { DiscoverCard } from './DiscoverCard'
 import styles from './DiscoverRow.module.css'
 import { useSpaLink } from './useSpaLink'
@@ -72,7 +72,7 @@ export function DiscoverRow({
           />
         ) : (
           <div
-            onFocus={onViewMoreActive}
+            onFocus={onViewMoreActive ? (e) => !isFocusReturn(e) && onViewMoreActive() : undefined}
             onPointerEnter={onViewMoreActive ? (e) => isHoverPointer(e) && hover.over('more', onViewMoreActive) : undefined}
             onPointerLeave={onViewMoreActive ? hover.leave : undefined}
           >

@@ -2,7 +2,12 @@
 // .env.local (read server-side; the password never reaches the browser bundle or any log) and returns
 // { serverUrl, serverInfo, user, accessToken }. The browser route /dev/login consumes it.
 //   (default)       TEST_JELLYFIN_URL / TEST_JELLYFIN_USER / TEST_JELLYFIN_PASSWORD
-//   ?server=test    TESTSRV_URL / TESTSRV_USER / TESTSRV_PASSWORD
+//   ?server=test    TESTSRV_URL / TESTSRV_USER / TESTSRV_PASSWORD (the throwaway test server, port 8097)
+//   ?server=test-admin   the second throwaway server, kept for the admin panel work (tools/testserver/instances.mjs):
+//                   TESTSRV_ADMIN_INSTANCE_URL (default http://localhost:8098), same users and passwords
+//   &admin=1        with either of the two: the throwaway server's administrator (TESTSRV_ADMIN_USER /
+//                   TESTSRV_ADMIN_PASSWORD); refused for any other server, for any URL that is not a throwaway's own
+//                   (loopback, port 8097 or 8098)
 // Optional ?deviceId=&deviceName= let the token belong to the browser's own device identity.
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { loadEnv, type Plugin } from 'vite'
@@ -12,6 +17,18 @@ function send(res: ServerResponse, status: number, body: unknown) {
   res.setHeader('Content-Type', 'application/json')
   res.setHeader('Cache-Control', 'no-store')
   res.end(JSON.stringify(body))
+}
+
+/** Ports of the throwaway test Jellyfins (tools/testserver/instances.mjs). The admin sign-in works against nothing else. */
+const THROWAWAY_PORTS = new Set(['8097', '8098'])
+const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]'])
+function isThrowaway(baseUrl: string): boolean {
+  try {
+    const u = new URL(baseUrl)
+    return LOOPBACK.has(u.hostname) && THROWAWAY_PORTS.has(u.port)
+  } catch {
+    return false
+  }
 }
 
 const quote = (s: string) => s.replace(/["\\\r\n]/g, '_')
@@ -30,17 +47,27 @@ export function devSession(): Plugin {
         // Re-read on every request so keys added to .env.local later are picked up without a restart.
         const env = loadEnv(server.config.mode, server.config.envDir || server.config.root, '')
         const q = new URL(req.url ?? '/', 'http://dev.local').searchParams
-        const which = q.get('server') === 'test' ? 'test' : 'default'
+        const serverParam = q.get('server')
+        const which = serverParam === 'test' || serverParam === 'test-admin' ? serverParam : 'default'
+        const admin = q.get('admin') === '1'
+        if (admin && which === 'default') return send(res, 403, { error: 'admin=1 needs server=test or server=test-admin' })
+        const testUrlKey = which === 'test-admin' ? 'TESTSRV_ADMIN_INSTANCE_URL' : 'TESTSRV_URL'
         const [urlKey, userKey, passKey] =
-          which === 'test'
-            ? ['TESTSRV_URL', 'TESTSRV_USER', 'TESTSRV_PASSWORD']
-            : ['TEST_JELLYFIN_URL', 'TEST_JELLYFIN_USER', 'TEST_JELLYFIN_PASSWORD']
-        const baseUrl = env[urlKey]?.trim().replace(/\/+$/, '')
+          which === 'default'
+            ? ['TEST_JELLYFIN_URL', 'TEST_JELLYFIN_USER', 'TEST_JELLYFIN_PASSWORD']
+            : admin
+              ? [testUrlKey, 'TESTSRV_ADMIN_USER', 'TESTSRV_ADMIN_PASSWORD']
+              : [testUrlKey, 'TESTSRV_USER', 'TESTSRV_PASSWORD']
+        const fallbackUrl = which === 'test-admin' ? 'http://localhost:8098' : undefined
+        const baseUrl = (env[urlKey] ?? fallbackUrl)?.trim().replace(/\/+$/, '')
         const username = env[userKey]
         const password = env[passKey] ?? ''
         if (!baseUrl || !username) {
           return send(res, 404, { error: `${urlKey}/${userKey} not set in .env.local` })
         }
+        if (admin && !isThrowaway(baseUrl)) return send(res, 403, { error: 'admin=1 works only against the throwaway test server' })
+        // the second test server is only ever a throwaway one (it is also signed into as the test user)
+        if (which === 'test-admin' && !isThrowaway(baseUrl)) return send(res, 403, { error: 'server=test-admin works only against a throwaway test server' })
         const deviceId = (q.get('deviceId') ?? 'wholphin-web-dev-session').slice(0, 64)
         const deviceName = (q.get('deviceName') ?? 'Vite dev server').slice(0, 64)
         const authorization = `MediaBrowser Client="Wholphin Web", Device="${quote(deviceName)}", DeviceId="${quote(deviceId)}", Version="dev"`

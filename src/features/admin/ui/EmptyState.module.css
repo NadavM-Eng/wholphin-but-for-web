@@ -1,0 +1,19 @@
+/* EmptyState: the "Nothing here yet" row of the admin mockup. */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.title {
+  composes: t-bodyLarge from global;
+  color: var(--c-on-surface);
+}
+
+.hint {
+  composes: t-bodySmall from global;
+  color: var(--c-on-surface-variant);
+}

@@ -1,0 +1,53 @@
+/* The ordered list: one raised row per item, label at the start, up and down buttons at the end. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 4px;
+  padding-inline-start: 12px;
+  border-radius: 8px;
+  background: var(--c-surface-3);
+}
+
+.text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.label {
+  composes: t-labelLarge from global;
+  font-weight: 500;
+}
+
+.detail {
+  composes: t-bodySmall from global;
+  color: var(--c-on-surface-variant);
+}
+
+.arrow {
+  width: 12px;
+  height: 8px;
+  background: currentColor;
+}
+
+.up {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.down {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}

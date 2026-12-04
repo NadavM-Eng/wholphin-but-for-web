@@ -1,0 +1,36 @@
+/* The breadcrumb row. */
+.crumb {
+  composes: t-bodySmall from global;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--c-on-surface-variant);
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding-inline: 4px;
+  border-radius: 6px;
+  color: var(--c-primary);
+  text-decoration: none;
+  outline: none;
+}
+
+.link:hover,
+.link:focus-visible {
+  background: var(--c-surface-3);
+  color: var(--c-on-surface);
+}

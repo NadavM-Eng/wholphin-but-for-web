@@ -16,7 +16,7 @@ interface DevSession {
 /**
  * DEV ONLY (registered in routes.tsx under import.meta.env.DEV): signs in through the Vite middleware
  * GET /__dev/session (tools/vite-dev-session.ts), which reads the test credentials server-side.
- * /dev/login?next=/item/123&server=test
+ * /dev/login?next=/item/123&server=test   (server=test-admin: the second throwaway server, port 8098)
  */
 export default function DevLoginPage() {
   const { t } = useTranslation()
@@ -33,7 +33,11 @@ export default function DevLoginPage() {
       deviceId: jellyfin.deviceInfo.id,
       deviceName: jellyfin.deviceInfo.name,
     })
-    if (params.get('server') === 'test') q.set('server', 'test')
+    const server = params.get('server')
+    const testServer = server === 'test' || server === 'test-admin'
+    if (testServer) q.set('server', server)
+    // test administrator; the middleware refuses it for anything but a throwaway server
+    if (testServer && params.get('admin') === '1') q.set('admin', '1')
     void (async () => {
       try {
         const res = await fetch(`/__dev/session?${q}`, { cache: 'no-store' })

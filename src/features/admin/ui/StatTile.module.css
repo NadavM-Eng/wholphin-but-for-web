@@ -1,0 +1,122 @@
+/* The solid tiles of design D: fixed fills (the same in every theme), white text, 124px high, four in a row; container queries make two per row, then smaller tiles on a phone. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 124px;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--fx-white);
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.still {
+  cursor: default;
+}
+
+.tile[data-tone='blue'] {
+  background: var(--fx-admin-tile-streams);
+}
+
+.tile[data-tone='purple'] {
+  background: var(--fx-admin-tile-plays);
+}
+
+.tile[data-tone='red'] {
+  background: var(--fx-admin-tile-attention);
+}
+
+.tile[data-tone='olive'] {
+  background: var(--fx-admin-tile-tasks);
+}
+
+.tile[data-tone='grey'] {
+  background: var(--fx-admin-tile-grey);
+}
+
+.tile:not(.still):hover,
+.tile:not(.still):focus-visible {
+  filter: brightness(1.12);
+}
+
+.tile:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--c-surface),
+    0 0 0 4px var(--c-border);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.icon {
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+}
+
+.number {
+  font-size: 30px;
+  line-height: 38px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.caption {
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 22px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: color-mix(in srgb, var(--fx-white) 90%, transparent);
+}
+
+@container (max-width: 66rem) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* a phone (below about 600px): still two per row, smaller, so the four tiles leave room for the page */
+@container (max-width: 37.5rem) {
+  .tile {
+    gap: 6px;
+    min-height: 84px;
+    padding: 12px 10px;
+  }
+
+  .top {
+    gap: 10px;
+  }
+
+  .icon {
+    inline-size: 28px;
+    block-size: 28px;
+  }
+
+  .number {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .caption {
+    font-size: 14px;
+    line-height: 20px;
+  }
+}

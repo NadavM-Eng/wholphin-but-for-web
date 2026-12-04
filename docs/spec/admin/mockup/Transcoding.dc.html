@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin: transcoding</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#D2BCFF;text-decoration:none}a:hover{color:#EADCFF}
+.pg{min-height:100vh;background:#15121C;color:#E8DFF0;font-family:'Roboto',system-ui,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:20px;display:flex;flex-wrap:wrap}
+.rail{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px 0;color:#8E869C}
+.rail a{color:inherit;display:inline-flex;min-width:44px;min-height:44px;align-items:center;justify-content:center;border-radius:22px}
+.rail a.cur{color:#D2BCFF;background:#25202F}
+.main{flex:999 1 560px;min-width:0;max-width:2400px;padding:28px 40px 56px;display:flex;flex-direction:column;gap:24px}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:32px;align-items:start}
+.flow{columns:520px 3;column-gap:16px;min-width:0}
+.flow>*{break-inside:avoid;margin:0 0 16px}
+.flow>.wide{column-span:all}
+.toc{position:sticky;top:24px;display:flex;flex-direction:column;gap:2px;border-inline-start:1px solid #332E3A;padding-inline-start:12px}
+.toc .h3{padding:6px 10px}
+.toc a{display:flex;align-items:center;min-height:40px;padding:0 10px;border-radius:8px;color:#CCC3D9}
+.toc a:hover{background:#25202F;color:#E8DFF0}
+.toc a.cur{background:#25202F;color:#D2BCFF}
+.crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#CCC3D9}
+.h1{margin:0;font-size:28px;line-height:36px;font-weight:400}
+.h2{margin:0;font-size:18px;line-height:24px;font-weight:500}
+.h3{margin:0;font-size:14px;line-height:20px;font-weight:500;color:#D2BCFF}
+.sub{margin:0;color:#CCC3D9}
+.card{background:#1F1B28;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.zone{border:1px solid #93000A;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.line{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.sp{justify-content:space-between}
+.end{align-items:flex-end}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;min-height:48px;padding:8px 12px;border-radius:8px;color:inherit}
+a.row:hover,.row.on{background:#E8DFF0;color:#15121C}
+a.row:hover .hp,.row.on .hp{color:#4A4456}
+.tx{display:flex;flex-direction:column;gap:2px;flex:1 1 240px;min-width:0}
+.lb{font-size:14px;line-height:20px;font-weight:500}
+.hp{font-size:12px;line-height:16px;color:#CCC3D9;max-width:640px}
+.in{background:#25202F;border:1px solid #4A4456;border-radius:8px;color:#E8DFF0;font:inherit;padding:9px 12px;min-height:44px;min-width:0;width:100%;max-width:360px}
+.in.wide{max-width:none}
+select.in{appearance:none;-webkit-appearance:none;cursor:pointer;padding-inline-end:48px;background-image:linear-gradient(45deg,transparent 50%,#CCC3D9 50%),linear-gradient(135deg,#CCC3D9 50%,transparent 50%);background-position:calc(100% - 26px) 50%,calc(100% - 20px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+select.in option{background:#25202F;color:#E8DFF0}
+textarea.in{max-width:none;min-height:96px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.sw{position:relative;display:inline-flex;width:44px;height:24px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.sw span{flex:1;border-radius:12px;background:#4A4456;position:relative}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#CCC3D9}
+.sw input:checked+span{background:#7A28FE}
+.sw input:checked+span::after{left:23px;background:#FFFFFF}
+.ck{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 4px}
+.ck input{width:18px;height:18px;margin:0;accent-color:#7A28FE}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;border:0;font:inherit;font-weight:500;background:#48415B;color:#DFD3F8;cursor:pointer;white-space:nowrap}
+a.bt:hover{color:#FFFFFF}
+.bt.pri{background:#D2BCFF;color:#3D008F}
+a.bt.pri:hover{color:#15121C}
+.bt.dng{background:#93000A;color:#FFDAD6}
+.bt.out{background:transparent;border:1px solid #4A4456;color:#E8DFF0}
+.bt.ic{padding:0;min-width:44px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid #4A4456;background:transparent;color:#E8DFF0;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:#48415B;border-color:#48415B;color:#EADCFF}
+.bdg{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:6px;font-size:12px;line-height:16px;font-weight:500;background:#332E3A;color:#CCC3D9;white-space:nowrap}
+.bdg.warn{background:#5A4300;color:#FFE08A}
+.bdg.err{background:#93000A;color:#FFDAD6}
+.bdg.ok{background:#12381F;color:#9BE3AE}
+.bdg.pri{background:#3B167D;color:#EADCFF}
+.bar{height:6px;border-radius:3px;background:#332E3A;overflow:hidden;flex:1 1 120px;min-width:80px}
+.bar i{display:block;height:100%;background:#A071F8;border-radius:3px}
+.bar.y i{background:#E9B93A}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th{font-size:12px;line-height:16px;font-weight:500;color:#CCC3D9;text-align:start;padding:8px 12px;border-bottom:1px solid #332E3A;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #25202F;vertical-align:middle}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.mut{color:#CCC3D9}
+.red{color:#FFB4AB}
+.av{width:36px;height:36px;border-radius:50%;background:#48415B;color:#EADCFF;display:inline-flex;align-items:center;justify-content:center;font-weight:500;flex:none}
+.sep{height:1px;background:#332E3A}
+.ico{width:20px;height:20px;flex:none}
+.pager{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.save{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#25202F;border-radius:12px;padding:12px 16px}
+.dlgbg{min-height:100vh;background:#0B0910;color:#E8DFF0;font-family:'Roboto',system-ui,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:20px;display:flex;align-items:center;justify-content:center;padding:24px}
+.dlg{background:#25202F;border-radius:16px;padding:24px;width:100%;max-width:560px;display:flex;flex-direction:column;gap:16px}
+.dlg .in{background:#1F1B28;max-width:none}
+@media (max-width:1180px){.body{grid-template-columns:minmax(0,1fr)}.toc{position:static;order:-1;flex-direction:row;flex-wrap:wrap;gap:8px;border:0;padding:0}.toc .h3{display:none}.toc a{border:1px solid #4A4456;border-radius:18px;min-height:36px;padding:0 14px;color:#E8DFF0}}
+@media (max-width:720px){.rail{display:none}.main{padding:20px 16px 40px}.h1{font-size:24px;line-height:32px}}
+</style>
+</helmet>
+<div class="pg">
+<nav class="rail" aria-label="App">
+<span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg></span>
+<span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg></span>
+<span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></span>
+<span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></span>
+<a class="cur" href="Main.dc.html" aria-label="Admin"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"></path></svg></a>
+</nav>
+<main class="main">
+
+<nav class="crumb" aria-label="Where you are">
+<a href="Main.dc.html">Admin</a><span aria-hidden="true">›</span><a href="Playback.dc.html">Playback</a><span aria-hidden="true">›</span><span>Transcoding</span>
+</nav>
+
+<header class="line sp">
+<div class="col" style="gap:4px">
+<h1 class="h1">Transcoding</h1>
+<p class="sub">Home Media · how the server converts video and sound for devices that cannot play a file as it is</p>
+</div>
+</header>
+
+<div class="body">
+<div class="flow">
+
+<section class="card" id="hwa">
+<h2 class="h2">Hardware acceleration</h2>
+<div class="row" style="background:#2B2410"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#FFE08A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"></path><path d="M12 10v4M12 17v.5"></path></svg><span class="tx"><span class="hp" style="color:#E8DFF0">Hardware acceleration needs additional configuration on the server. It can cause instability in some setups. If video stops playing after you turn it on, set it back to None.</span></span></div>
+<label class="row"><span class="tx"><span class="lb">Hardware acceleration</span><span class="hp">The options below depend on the type.</span></span><select class="in" style="max-width:260px"><option>Nvidia NVENC</option><option>None</option><option>AMD AMF</option><option>Intel Quicksync (QSV)</option><option>Video Acceleration API (VAAPI)</option><option>Rockchip MPP (RKMPP)</option><option>Apple VideoToolbox</option><option>Video4Linux2 (V4L2)</option></select></label>
+<div class="sep"></div>
+<div class="col" style="gap:4px;padding:0 12px">
+<span class="lb">Enable hardware decoding for</span>
+<div class="line" style="gap:4px 16px">
+<label class="ck"><input type="checkbox" checked="checked">H.264</label>
+<label class="ck"><input type="checkbox" checked="checked">HEVC</label>
+<label class="ck"><input type="checkbox" checked="checked">MPEG2</label>
+<label class="ck"><input type="checkbox">MPEG4</label>
+<label class="ck"><input type="checkbox">VC1</label>
+<label class="ck"><input type="checkbox">VP8</label>
+<label class="ck"><input type="checkbox" checked="checked">VP9</label>
+<label class="ck"><input type="checkbox" checked="checked">AV1</label>
+</div>
+</div>
+<label class="row"><span class="tx"><span class="lb">Enable 10-bit hardware decoding for HEVC</span></span><span class="sw"><input type="checkbox" checked="checked"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Enable 10-bit hardware decoding for VP9</span></span><span class="sw"><input type="checkbox" checked="checked"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Enable HEVC RExt 8/10-bit hardware decoding</span></span><span class="sw"><input type="checkbox"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Enable HEVC RExt 12-bit hardware decoding</span></span><span class="sw"><input type="checkbox"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Enable enhanced NVDEC decoder</span><span class="hp">Uses the newer NVIDIA decoder. Turn it off if decoding fails on your card.</span></span><span class="sw"><input type="checkbox" checked="checked"><span></span></span></label>
+<div class="sep"></div>
+<h3 class="h3">Hardware encoding options</h3>
+<label class="row"><span class="tx"><span class="lb">Enable hardware encoding</span></span><span class="sw"><input type="checkbox" checked="checked"><span></span></span></label>
+<h3 class="h3">Encoding format options</h3>
+<p class="hp" style="padding:0 12px">Choose the formats the server may transcode to. Software encoding is used when the hardware cannot do a format. H.264 is always on.</p>
+<label class="row"><span class="tx"><span class="lb">Allow encoding in HEVC format</span></span><span class="sw"><input type="checkbox" checked="checked"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Allow encoding in AV1 format</span></span><span class="sw"><input type="checkbox"><span></span></span></label>
+</section>
+
+<section class="card" id="tonemap">
+<h2 class="h2">Tone mapping</h2>
+<p class="hp">Turns HDR video into SDR for screens that cannot show HDR. Works with 10-bit HDR10, HLG and Dolby Vision. If you are unsure, keep the defaults.</p>
+<label class="row"><span class="tx"><span class="lb">Enable tone mapping</span><span class="hp">Needs the matching GPU compute runtime on the server.</span></span><span class="sw"><input type="checkbox" checked="checked"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Tone mapping algorithm</span><span class="hp">BT.2390 is the recommended value.</span></span><select class="in" style="max-width:260px"><option>BT.2390</option><option>None</option><option>Clip</option><option>Linear</option><option>Gamma</option><option>Reinhard</option><option>Hable</option><option>Mobius</option></select></label>
+<label class="row"><span class="tx"><span class="lb">Tone mapping mode</span></span><select class="in" style="max-width:260px"><option>Auto</option><option>Max</option><option>RGB</option><option>Luminance</option><option>ITP</option></select></label>
+<label class="row"><span class="tx"><span class="lb">Tone mapping range</span></span><select class="in" style="max-width:260px"><option>Auto</option><option>TV</option><option>PC</option></select></label>
+<label class="row"><span class="tx"><span class="lb">Tone mapping desat</span><span class="hp">0 or higher. How much colour is removed from very bright areas.</span></span><input class="in" type="number" value="0" step="0.00001" style="max-width:180px"></label>
+<label class="row"><span class="tx"><span class="lb">Tone mapping peak</span><span class="hp">The brightness the picture is scaled from. 0 uses the video's own value.</span></span><input class="in" type="number" value="100" style="max-width:180px"></label>
+<label class="row"><span class="tx"><span class="lb">Tone mapping param</span><span class="hp">An extra value for the chosen algorithm. Leave it empty for the default.</span></span><input class="in" type="number" value="" style="max-width:180px"></label>
+</section>
+
+<section class="card" id="encoding">
+<h2 class="h2">Encoding</h2>
+<label class="row"><span class="tx"><span class="lb">Encoding preset</span><span class="hp">Slower presets give smaller files at the same quality but need more processor time.</span></span><select class="in" style="max-width:260px"><option>Auto</option><option>Very slow</option><option>Slower</option><option>Slow</option><option>Medium</option><option>Fast</option><option>Faster</option><option>Very fast</option><option>Super fast</option><option>Ultra fast</option></select></label>
+<label class="row"><span class="tx"><span class="lb">H.265 encoding CRF</span><span class="hp">0 to 51. Lower is better quality and larger files. The default is 28.</span></span><input class="in" type="number" value="28" style="max-width:140px"></label>
+<label class="row"><span class="tx"><span class="lb">H.264 encoding CRF</span><span class="hp">0 to 51, sensible values 18 to 28. The default is 23. Hardware encoders ignore both CRF settings.</span></span><input class="in" type="number" value="23" style="max-width:140px"></label>
+<div class="sep"></div>
+<label class="row"><span class="tx"><span class="lb">Deinterlacing method</span></span><select class="in" style="max-width:260px"><option>YADIF</option><option>BWDIF</option></select></label>
+<label class="row"><span class="tx"><span class="lb">Double the frame rate when deinterlacing</span><span class="hp">Smoother motion in interlaced video, at the cost of more processing.</span></span><span class="sw"><input type="checkbox"><span></span></span></label>
+<div class="sep"></div>
+<label class="row"><span class="tx"><span class="lb">Transcoding thread count</span><span class="hp">How many processor threads one transcode may use.</span></span><select class="in" style="max-width:260px"><option>Auto</option><option>1</option><option>2</option><option>4</option><option>8</option><option>16</option><option>Max</option></select></label>
+<label class="row"><span class="tx"><span class="lb">Max muxing queue size</span><span class="hp">Raise this if a transcode stops with a muxing queue error.</span></span><input class="in" type="text" value="2048" style="max-width:180px"></label>
+</section>
+
+<section class="card" id="audio">
+<h2 class="h2">Audio</h2>
+<label class="row"><span class="tx"><span class="lb">Enable VBR audio encoding</span><span class="hp">Variable bitrate gives better quality for the same size. Some old devices cannot play it.</span></span><span class="sw"><input type="checkbox" checked="checked"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Audio boost when downmixing</span><span class="hp">0.5 to 3. Makes surround sound louder when it is mixed down to stereo.</span></span><input class="in" type="number" value="2" step="0.1" style="max-width:140px"></label>
+<label class="row"><span class="tx"><span class="lb">Stereo downmix algorithm</span><span class="hp">How surround sound is mixed down to two channels.</span></span><select class="in" style="max-width:260px"><option>None</option><option>Dave750</option><option>Night mode dialogue</option><option>RFC 7845</option><option>AC-4</option></select></label>
+</section>
+
+<section class="card" id="subs">
+<h2 class="h2">Subtitles and fonts</h2>
+<label class="row"><span class="tx"><span class="lb">Allow subtitle extraction on the fly</span><span class="hp">Pulls embedded subtitles out of a file while it plays. Turn it off if this slows playback on weak servers.</span></span><span class="sw"><input type="checkbox" checked="checked"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Enable fallback fonts</span><span class="hp">Uses the fonts from the folder below when a subtitle needs a font the device does not have.</span></span><span class="sw"><input type="checkbox" checked="checked"><span></span></span></label>
+<div class="row"><span class="tx"><span class="lb">Fallback font folder path</span><span class="hp">A folder with font files, such as TTF and OTF.</span></span><div class="line" style="flex:0 1 480px;flex-wrap:nowrap"><input class="in mono" type="text" value="/config/fonts" aria-label="Fallback font folder path" style="flex:1 1 200px"><button class="bt out" type="button">Browse</button></div></div>
+</section>
+
+<section class="card" id="throttle">
+<h2 class="h2">Throttling and segments</h2>
+<label class="row"><span class="tx"><span class="lb">Throttle transcodes</span><span class="hp">Slows a transcode down once it is far enough ahead of the player. This uses less processor time.</span></span><span class="sw"><input type="checkbox" checked="checked"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Throttle after (seconds)</span><span class="hp">10 to 3600. How far ahead the transcode runs before it slows down.</span></span><input class="in" type="number" value="180" style="max-width:140px"></label>
+<div class="sep"></div>
+<label class="row"><span class="tx"><span class="lb">Delete segments</span><span class="hp">Removes already watched pieces of a transcode from the disk to save space.</span></span><span class="sw"><input type="checkbox" checked="checked"><span></span></span></label>
+<label class="row"><span class="tx"><span class="lb">Time to keep segments (seconds)</span><span class="hp">10 to 3600. Pieces are kept this long after they have played, so a short jump back is quick.</span></span><input class="in" type="number" value="720" style="max-width:140px"></label>
+</section>
+
+<section class="card" id="paths">
+<h2 class="h2">Paths</h2>
+<div class="row"><span class="tx"><span class="lb">FFmpeg path</span><span class="hp">Set by the server. It cannot be changed here.</span></span><span class="mono mut" style="overflow-wrap:anywhere">/usr/lib/jellyfin-ffmpeg/ffmpeg</span></div>
+<div class="row"><span class="tx"><span class="lb">Transcode path</span><span class="hp">Where the files sent to devices are written. Empty uses the server's default. The server needs write access to this folder.</span></span><div class="line" style="flex:0 1 480px;flex-wrap:nowrap"><input class="in mono" type="text" value="/cache/transcodes" aria-label="Transcode path" style="flex:1 1 200px"><button class="bt out" type="button">Browse</button></div></div>
+</section>
+
+<div class="save wide">
+<span class="mut">3 changes are not saved yet: tone mapping algorithm, AV1 encoding, throttle after</span>
+<div class="line"><button class="bt out" type="button">Discard</button><button class="bt pri" type="button">Save</button></div>
+</div>
+
+</div>
+<nav class="toc" aria-label="On this page">
+<span class="h3">On this page</span>
+<a class="cur" href="#hwa">Hardware acceleration</a>
+<a href="#tonemap">Tone mapping</a>
+<a href="#encoding">Encoding</a>
+<a href="#audio">Audio</a>
+<a href="#subs">Subtitles and fonts</a>
+<a href="#throttle">Throttling and segments</a>
+<a href="#paths">Paths</a>
+</nav>
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":2700}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

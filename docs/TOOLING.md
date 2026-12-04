@@ -2,7 +2,7 @@
 
 This document lists every tool, script, command and environment key that a developer or a reviewer of Wholphin Web needs: what each one is for, how to run it, and what is known to work.
 
-Last updated: 2026-11-24
+Last updated: 2026-12-04
 
 Related documents: [README.md](README.md) (index), [PROJECT-LOG.md](PROJECT-LOG.md) (chronology), [DECISIONS.md](DECISIONS.md) (decisions), [ARCHITECTURE.md](ARCHITECTURE.md) (structure), [DEVIATIONS.md](DEVIATIONS.md) (differences from upstream), [STATUS.md](STATUS.md) (current state), [deploy.md](deploy.md) (deployment guide), [spec/](spec/) (behavior specs extracted from upstream), [CLAUDE.md](../CLAUDE.md) (working agreement). Tool-level READMEs: [e2e/README.md](../e2e/README.md), [tools/shots/README.md](../tools/shots/README.md), [tools/testserver/README.md](../tools/testserver/README.md), [tools/refshots/README.md](../tools/refshots/README.md).
 
@@ -17,14 +17,18 @@ Related documents: [README.md](README.md) (index), [PROJECT-LOG.md](PROJECT-LOG.
 - the crawler's TV-canvas player scenes, changed for the new player layout (section 9);
 - the unit tests' last recorded run (section 11);
 - the end-to-end suite: six more spec files, a development-only hook for the player tests, a spec that starts a browser with real scrollbars, and how motion is judged (section 12);
-- the production image: the commit label and the rollback tags of a go-live (section 16);
+- the production image: the commit label of a trial build (section 16);
 - two procedures that are the lead's and have no script in the repository: releases from the private to the public repository (section 20) and the fast path for small changes (section 21).
 
 Nothing was run for this update either: it was written from the commits `7ad52ba..509db33`, the source and the lead's record of the checks.
 
-**The update for phase 41** (2026-11-24, `main` at `5734cae`). The crawler has a new scene, `play-controls` (`tools/shots/scenes.ts`): a film playing with the control strip shown, which the player picture of the root README is taken from (the older player scene showed a paused film). Section 14 now names the playback engineer, a separate Opus session with a project role file (`.claude/agents/playback.md`) and its own notes, next to the documents agent. The trial runs the image of `5734cae` (section 16); the public repository holds the fourth release (section 20). No npm script and no environment key was added.
+**The update for phases 43 to 46** (2026-12-04, `main` at `9a36ce4`). New: eight `native:*` npm scripts and `tools/windows/` (section 23, the Windows-native hosting and the tray app); a second throwaway test server and the `TESTSRV_INSTANCE` switch (section 7); `E2E_CHANNEL` and the `admin` project of the browser suite (section 12); the admin panel's tools (section 24: the probe, the picture scenes, the agents' notes); the performance engineer's notes (section 25; its measuring scripts are not committed yet and are not described). Written from the commits, the script headers and the agents' notes; nothing was started: no server, no browser, no build.
 
-**The update for phase 40** (2026-11-24, `main` at `e6dece7`). Between `162b44d` and `e6dece7` no npm script, no environment key and no tool under `tools/` was added and `package.json` did not change; `docs/spec/admin/` holds three documents of the admin panel's research and plan, which no tool reads. What changed for tools: the player specs `playback`, `playback-layout` and `subtitles-skip` grew tests for the click gate, the pointer rule, the volume keys, the subtitle timing after a skip (measured with animations running, as T-62 requires) and the move to the next episode (section 12); the last recorded unit-test run is 109 files and 941 tests (section 11); the trial runs the image of `e6dece7` (section 16); and section 14 has a new part, "Agents: which model, who does what". Nothing was run for this update: it was written from the commits `162b44d..e6dece7` and the lead's record.
+**The update for phase 42** (2026-11-25, `main` at `7d289eb`). New: `tools/android/` and section 22, the Android usage engineer's emulator tools (no npm script; they are run with `node`); the release checklist of section 20 (what CI runs, plus the whole browser suite, T-91); the trial runs the image of `7d289eb` (section 16); and section 14 now names three kept agents, the documents agent, the playback engineer and the Android usage engineer.
+
+**The update for phase 41** (2026-11-24, `main` at `5734cae`). The crawler has a new scene, `play-controls` (`tools/shots/scenes.ts`): a film playing with the control strip shown, which the player picture of the root README is taken from (the older player scene showed a paused film). Section 14 now names the playback engineer, a separate session with a project role file (`.claude/agents/playback.md`) and its own notes, next to the documents agent. The trial runs the image of `5734cae` (section 16); the public repository holds the fourth release (section 20). No npm script and no environment key was added.
+
+**The update for phase 40** (2026-11-24, `main` at `e6dece7`). Between `162b44d` and `e6dece7` no npm script, no environment key and no tool under `tools/` was added and `package.json` did not change; `docs/spec/admin/` holds three documents of the admin panel's research and plan, which no tool reads. What changed for tools: the player specs `playback`, `playback-layout` and `subtitles-skip` grew tests for the click gate, the pointer rule, the volume keys, the subtitle timing after a skip (measured with animations running, as T-62 requires) and the move to the next episode (section 12); the last recorded unit-test run is 109 files and 941 tests (section 11); the trial runs the image of `e6dece7` (section 16); and section 14 has a new part, "Agents: who does what". Nothing was run for this update: it was written from the commits `162b44d..e6dece7` and the lead's record.
 
 **Shell.** Commands are written for a POSIX shell (Git Bash works on Windows). Where a command sets an environment variable inline, the PowerShell form is given as well.
 
@@ -115,6 +119,15 @@ All scripts are in `package.json`. Run them from the repository root. Flags for 
 | `npm run serve:build` | `vite build --config server/vite.config.ts` | Bundle the production server into the single file `dist-server/index.js`. |
 | `npm run docker:build` | `docker build -t wholphin-web .` | Build the production image. |
 | `npm run docker:run` | `docker run --rm -p 8080:8080 -e JELLYFIN_URL wholphin-web` | Run the image on port 8080, passing `JELLYFIN_URL` through from the shell. |
+| `npm run native:build` | `tools/windows/build-release.ps1` | Build a self-contained release of the production server from a git commit (default `HEAD`) into `dev/native/releases/`. Section 23. |
+| `npm run native:start` | `tools/windows/start.ps1` | Start the native server hidden under the supervisor and wait for its health check. |
+| `npm run native:stop` | `tools/windows/stop.ps1` | Stop it cleanly (and hold it stopped, so the auto-start watchdog does not bring it back). |
+| `npm run native:status` | `tools/windows/status.ps1` | Running or not, release, process ids, restarts, health, log size, auto-start task, releases kept. Prints no configuration values. |
+| `npm run native:update` | `tools/windows/update.ps1` | Switch the running server to a clean build of the checked-out commit (or `-Release <name>`), with a health check and an automatic rollback. |
+| `npm run native:rollback` | `tools/windows/rollback.ps1` | Go back to the previous release; running it twice toggles. |
+| `npm run native:parity` | `tools/windows/parity.ps1` | Compare the native server with the Docker container, request by request. |
+| `npm run native:package` | `tools/windows/package.ps1` | Build the tray app `WholphinWeb.exe` into `dev/native/bin/`. |
+| `npm run native:tray` | `tools/windows/tray.ps1` | Send one command (`npm run native:tray -- -Command status`; also `stop`, `quit` ...) to the running tray app and print its answer. |
 | `postinstall` (automatic) | `node tools/quiet-playwright.mjs` | Runs after every `npm install` and `npm ci`. Section 14. |
 
 Not in `package.json`: the low-priority keeper (PowerShell), the agent-log archiver and the test server's media scripts are run directly (sections 14, 15 and 7).
@@ -152,6 +165,7 @@ Details worth knowing:
 | `TESTSRV_USER`, `TESTSRV_PASSWORD` | `setup.mjs` | dev sign-in helper (and through it the crawler), end-to-end suite, reference capture, `setup.mjs` | The normal test user of the test server |
 | `TESTSRV_USER2`, `TESTSRV_PASSWORD2` | `setup.mjs` | end-to-end suite | A second test user with a PG-13 parental limit and an avatar |
 | `TESTSRV_API_KEY` | `setup.mjs` | `setup.mjs` (it writes the key into the Live TV channel list) | An API key of the test server |
+| `TESTSRV_ADMIN_INSTANCE_URL`, `TESTSRV_ADMIN_INSTANCE_API_KEY` | `setup.mjs --instance admin` | the end-to-end `admin` project, dev sign-in helper (`?server=test-admin`), `tools/admin-probe/` | Address (loopback port 8098) and API key of the second throwaway server. The users and passwords are the same as on the default one. |
 | `TEST_JELLYFIN_URL`, `TEST_JELLYFIN_USER`, `TEST_JELLYFIN_PASSWORD` | the maintainer, by hand | dev sign-in helper (default mode); the end-to-end Discover spec and the crawler's Discover scenes (user and password, also as the Seerr sign-in) | A real Jellyfin server and a limited, non-admin test account on it. Read-only use only. |
 | `DEV_SEERR_URL` | the maintainer, by hand | `vite.config.ts` | Where the dev server's `/seerr-proxy` forwards to. Without it there is no Seerr proxy in development, and Discover cannot work there. |
 | `VITE_DEV_JELLYFIN_URL` | the maintainer, by hand | nothing: it is named in [CLAUDE.md](../CLAUDE.md), but no code in `src/`, `tools/`, `e2e/`, `server/` or the configuration files reads it | Unused |
@@ -164,6 +178,9 @@ These are set in the shell for one command, not in `.env.local`.
 
 | Variable | Read by | Meaning |
 |---|---|---|
+| `TESTSRV_INSTANCE` | `tools/testserver/`, the end-to-end suite, `tools/admin-probe/`, the crawler | `admin` selects the second throwaway server (port 8098) instead of the default (8097). Same as `--instance admin` for `setup.mjs`. Section 7. |
+| `E2E_CHANNEL` | end-to-end suite | `msedge` or `chrome`: the setup, desktop, keyboard and phone projects use that installed browser instead of Playwright's own Chromium. Still headless and muted. Section 12. |
+| `WW_NATIVE_HOME` | `tools/windows/*.ps1` | A separate home (releases, pointers, bin, run, logs) for the native scripts, to test them next to the live one. Unset for the live server. Section 23. |
 | `WW_VITE_CACHE` | `vite.config.ts` | Folder for the dev server's dependency cache. Default `node_modules/.vite`. Each extra dev server needs its own (section 14). |
 | `SHOTS_PORT` | crawler | Port of the dev server the crawler starts or reuses. Default 5184. Same as `--port`. |
 | `E2E_PORT` | end-to-end suite | Port of the dev server the suite starts or reuses. Default 5601. |
@@ -257,6 +274,18 @@ npm run ts:verify
 **Waiting for the server.** `ts:up`, provisioning (and so `reset`) and the restart after the segment plugin is installed wait up to three minutes for the server. The server counts as up only when `/System/Info/Public` answers and `/Users/Public` no longer answers 503. On Jellyfin 10.11 a freshly wiped server (after `reset`) answers the first address while its start-up page still answers everything else with 503; the earlier check looked at the first address only, so provisioning began too early. This was found when the lead reset the server on 2026-11-18 and fixed in `tools/testserver/setup.mjs` (`waitForServer`).
 
 What provisioning does, in order: starts the container; completes Jellyfin's setup wizard; signs in as the administrator; creates an API key; creates the two test users; turns Quick Connect on (Quick Connect is Jellyfin's sign-in by a six-digit code approved from another device); installs the media-segment plugin; creates the libraries and scans them; configures Live TV; seeds watch state for the normal test user; creates collections and playlists; makes sure one movie and one episode are in progress; creates the mixed-content library; cancels any Live TV timer it finds; and makes sure the media segments exist.
+
+### A second instance (`admin`, port 8098)
+
+A second, independent throwaway server for the admin panel developer (DECISIONS T-106; `tools/testserver/README.md`, "Two instances"). Every `setup.mjs` mode takes `--instance admin` (or `TESTSRV_INSTANCE=admin`); the npm scripts pass it through (`npm run ts:verify -- --instance admin`). It has its own container `wholphin-web-test-jellyfin-admin` (compose file `dev/testserver/docker-compose.admin.yml`, project `wholphin-web-test-admin`), its own configuration and cache in `dev/testserver/data/admin/`, 2 CPUs, and mounts the default instance's media read-only, so media is generated once. Without the switch everything works as before on 8097.
+
+| Use | How |
+|---|---|
+| Dev sign-in | `/dev/login?server=test-admin` (test user) or `&admin=1` (administrator); `server=test` stays 8097 |
+| Browser suite | `TESTSRV_INSTANCE=admin npx playwright test --project=admin --workers=1`; the dev server for it defaults to port 5602, its output folder and admin lock are its own |
+| Probe | `node tools/admin-probe/probe.mjs --instance admin` |
+
+Every guard accepts only loopback ports 8097 and 8098, never the real server. 8097 is for the performance engineer, the general suite and the crawler; 8098 is the admin panel developer's: nobody else restarts or changes it.
 
 ### What is in it
 
@@ -635,6 +664,14 @@ What a run does:
 
 Do not use `--ui`, `--headed` or `--debug`, and do not open a trace or the HTML report with `npx playwright show-trace` or `show-report`, on a machine someone is using: they open windows.
 
+### Running in an installed browser (`E2E_CHANNEL`)
+
+`E2E_CHANNEL=msedge npm run e2e:desktop` (PowerShell: `$env:E2E_CHANNEL = "msedge"; npm run e2e:desktop`) runs the Chromium-based projects (setup, desktop, keyboard, phone) in the installed Edge, or `chrome` in the installed Chrome, instead of Playwright's own Chromium (`playwright.config.ts`, DECISIONS T-109). The quiet-launch patch still applies. Unset, nothing changes. Firefox, WebKit and iPhone projects are not affected.
+
+### The `admin` project
+
+The admin panel's specs (`e2e/specs/admin-*.spec.ts`: gate, drawer, smoke, overview, users, server, libraries) run in the `admin` project, signed in as the throwaway server's administrator. They run only against a throwaway server (loopback 8097 or 8098) and take a lock so that two runs do not change the same server. Tests that change server state create objects named `wholphin-e2e-*`, snapshot and restore the configuration they touch, and mock what cannot be undone (restart, shut down, scanning all libraries). The admin developer runs them on 8098 (section 7).
+
 ### Projects and tags
 
 A project is one browser configuration. Every test names the projects it runs in with tags; a test without a tag runs nowhere.
@@ -803,19 +840,20 @@ The crawler and the end-to-end suite set this for the servers they start.
 
 From [CLAUDE.md](../CLAUDE.md): play one video at a time and keep media tests to seconds; stop the playback session afterwards so the server stops transcoding; do codec-heavy work on the throwaway server, which is capped at three processor cores (section 7); keep transcodes on a real server to the minimum a check needs; stop the emulator whenever it is not capturing; do not run the full crawler, a Docker build or the whole test suite more often than a task needs; and never create anything that keeps writing data on its own, such as a Live TV recording.
 
-### Agents: which model, who does what
+### Agents: who does what
 
 Since 2026-11-24 the lead does not do the work itself; it reviews ([DECISIONS.md](DECISIONS.md) O-59, T-87, with T-76):
 
 | Who | Does |
 |---|---|
-| The lead | Writes each agent's brief, reviews what comes back, talks to the owner, makes the commits, publishes (the releases of section 20) and does the go-lives (section 16). Edits a few lines itself only where it already knows the exact place (the fast path, section 21). |
-| The playback engineer | A kept Claude Opus agent for the player, a separate session under the lead's chat (an agent started inside the chat was stopped by the owner). Role: `.claude/agents/playback.md`; its notes: `src/features/playback/AGENT-NOTES.md`, which it reads first and updates after each task. It owns `src/features/playback/` and the player's end-to-end specs and does not edit `docs/` (DECISIONS O-66, T-89). |
-| Claude Opus agents | In the work so far: the two planners and the writer of the admin panel's build plan, and the fix of the next-episode bug. The owner's example of a kept agent: one Opus agent for the player. |
-| Claude Sonnet agents | In the work so far: the readers and checkers of the admin panel's research, the builders and reviewers of its mockup, the critic of its plan, the investigators and checkers of the player bugs, the sweeps, and the documentation. The owner's example of a kept agent: one Sonnet agent for Settings. The documents agent is the first kept agent (the playback engineer is the second): it writes each documentation round from the facts the lead sends it and from git, and edits only `docs/` (not `docs/CODE-MAP.md`, which `npm run map` writes, and not `docs/spec/`). |
-| Claude Haiku agents | Pinpoint tasks: a lookup, a one-place edit. Not kept. The admin panel's build plan names six runs for them; none had run by the end of phase 40. |
+| The lead | Writes each agent's brief, reviews what comes back, talks to the owner, makes the commits, publishes (the releases of section 20) and does the build updates (section 16). Edits a few lines itself only where it already knows the exact place (the fast path, section 21). |
+| The playback engineer | A kept agent for the player, a separate session under the lead's chat (an agent started inside the chat was stopped by the owner). Role: `.claude/agents/playback.md`; its notes: `src/features/playback/AGENT-NOTES.md`, which it reads first and updates after each task. It owns `src/features/playback/` and the player's end-to-end specs and does not edit `docs/` (DECISIONS O-66, T-89). |
+| The Android usage engineer | A kept agent for the phone, a separate session under the lead's chat. Role: `.claude/agents/android.md`; its notes and scripts: `tools/android/` (section 22). It drives Chrome on a hidden Android emulator with real touch, repairs local phone and touch faults with tests that run without the emulator where possible, and reports player faults to the lead (DECISIONS O-70, T-92). |
+| agents | In the work so far: the two planners and the writer of the admin panel's build plan, and the fix of the next-episode bug. The owner's example of a kept agent: one agent for the player. |
+| agents | In the work so far: the readers and checkers of the admin panel's research, the builders and reviewers of its mockup, the critic of its plan, the investigators and checkers of the player bugs, the sweeps, and the documentation. The owner's example of a kept agent: one agent for Settings. The documents agent is the first kept agent (the playback engineer is the second, the Android usage engineer the third): it writes each documentation round from the facts the lead sends it and from git, and edits only `docs/` (not `docs/CODE-MAP.md`, which `npm run map` writes, and not `docs/spec/`). |
+| agents | Pinpoint tasks: a lookup, a one-place edit. Not kept. The admin panel's build plan names six runs for them; none had run by the end of phase 40. |
 
-**Kept agents.** One agent per area stays alive after its task and gets the area's next task as a follow-up, so it need not learn the project again. A follow-up carries what the agent cannot read in git or in the files it already knows (the owner's words, measurements, what was decided). Haiku agents are started fresh each time. Every agent still gets an explicit model (T-76), and the rules of this section (muted and headless test browsers, one dev server, nothing left running, the disk rule of [CLAUDE.md](../CLAUDE.md)) hold for all of them.
+**Kept agents.** One agent per area stays alive after its task and gets the area's next task as a follow-up, so it need not learn the project again. A follow-up carries what the agent cannot read in git or in the files it already knows (the owner's words, measurements, what was decided). agents are started fresh each time. The rules of this section (muted and headless test browsers, one dev server, nothing left running, the disk rule of [CLAUDE.md](../CLAUDE.md)) hold for all of them.
 
 ### Worktrees for parallel lines of work
 
@@ -997,7 +1035,7 @@ Not verified:
 - `npm start` on Windows.
 - The Docker image build job in CI, looked at by itself (section 13: the runs succeeded as a whole).
 
-Nothing in this repository changes a running reverse proxy, Jellyfin or Seerr. How the app goes live is the maintainer's decision.
+Nothing in this repository changes a running reverse proxy, Jellyfin or Seerr. How the app is deployed is the maintainer's decision.
 
 ### Rebuilding the image and checking it
 
@@ -1030,24 +1068,22 @@ A rebuild replaces the image; a running container keeps the old one until it is 
 
 No video was played in this check: the trial used a real server that other people use. For a check that plays, build the image and run it against the throwaway test server on the local address with `HSTS=false`, as the final check's integrator did ([final-merge-notes.md](final-merge-notes.md), section 12.6); remove that container afterwards.
 
-### A go-live: the owner's yes, a commit label and a rollback tag
+### A trial update: the owner's yes and a commit label
 
-Since the first public release the trial is updated one change at a time. Three rules hold for every such update ([DECISIONS.md](DECISIONS.md) O-45, T-64):
+Since the first public release the trial is updated one change at a time. Two rules hold for every such update ([DECISIONS.md](DECISIONS.md) O-45, T-64):
 
 1. **The owner's yes for that build.** A new build replaces the trial only after the owner's explicit go for it. A go for one build is not a go for the next.
-2. **The previous image is kept under a rollback tag** before the new one takes the name the container runs. Going back is then a matter of starting the container from that tag again; nothing has to be rebuilt.
-3. **The build is labelled with its commit**, so the running container can be matched to the source it was built from.
+2. **The build is labelled with its commit**, so the running container can be matched to the source it was built from.
 
-Neither the label nor the tag is written in the `Dockerfile`, in `package.json` or in a script of this repository: the lead sets them by hand at each go-live. The lead's exact commands, label key and tag names were not recorded; with standard Docker commands the steps can be written like this (a sketch from the rules, not run for this document; the names in angle brackets are placeholders):
+The label is not written in the `Dockerfile`, in `package.json` or in a script of this repository: the lead sets it by hand at each build. The lead's exact commands and label key were not recorded; with standard Docker commands the steps can be written like this (a sketch from the rules, not run for this document; the names in angle brackets are placeholders):
 
 ```bash
-docker tag wholphin-web:latest wholphin-web:<rollback tag>                       # keep the image that is running now
 docker build -t wholphin-web --label <label key>=$(git rev-parse --short HEAD) .  # npm run docker:build takes no label
 docker image inspect wholphin-web:latest --format '{{json .Config.Labels}}'       # which commit an image was built from
 docker inspect <container> --format '{{.Image}}'                                  # which image a container runs
 ```
 
-Then the container is replaced as above. State on 2026-11-24: the trial ran the image built from `509db33`, and later that day, on the owner's yes, the images built from `4d6b61e`, from `d036067` and, after the five player changes of phase 40 (each on the owner's "Yes, go live", each with the previous image kept under a rollback tag), from `e6dece7`, and, after the episode change of phase 41, from `5734cae`, which it runs at the end of that day. Its route in the reverse proxy is still the temporary one of the trial ([DECISIONS.md](DECISIONS.md) O-27, T-53). The smoke test in the table above was the one of `7ad52ba`; for the later builds the lead's record names the checks made before each go (section 21), not a new smoke test through the reverse proxy.
+Then the container is replaced as above. State on 2026-11-24: the trial ran the image built from `509db33`, and later that day, on the owner's yes, the images built from `4d6b61e`, from `d036067` and, after the five player changes of phase 40 (each on the owner's yes), from `e6dece7`, and, after the episode change of phase 41, from `5734cae`, and, after the phone changes of phase 42 and on the owner's yes of 2026-11-25, from `7d289eb`, which it runs. Its route in the reverse proxy is still the temporary one of the trial ([DECISIONS.md](DECISIONS.md) O-27, T-53). The smoke test in the table above was the one of `7ad52ba`; for the later builds the lead's record names the checks made before each go (section 21), not a new smoke test through the reverse proxy.
 
 ## 17. npm audit state
 
@@ -1086,7 +1122,7 @@ Tooling gaps:
 - `VITE_DEV_JELLYFIN_URL` is named in [CLAUDE.md](../CLAUDE.md) but nothing reads it (section 4).
 - There is no script for creating or removing a worktree, and running the test server commands from a worktree would detach the container from its data (section 14). Removing a worktree that still holds a directory link deletes the folder the link points at; the rule and the commands are in section 14.
 - The Android TV reference pictures are gone from the build machine since 2026-11-18 and have to be captured again before `npm run shots:compare` is of use (sections 8 and 9). The new capture is still owed on 2026-11-24 ([DECISIONS.md](DECISIONS.md) T-57).
-- Three procedures of the lead have no script in the repository, and their exact commands were not recorded: a release to the public repository (section 20), the labelled image build with its rollback tag (section 16), and the recording of frames to judge motion (section 12).
+- Three procedures of the lead have no script in the repository, and their exact commands were not recorded: a release to the public repository (section 20), the labelled image build (section 16), and the recording of frames to judge motion (section 12).
 - The public repository holds four releases; the second, the third and the fourth, all of 2026-11-24, came after a privacy sweep (section 20).
 - `app.touchDrag` works in Chromium only; no engine other than Chromium can be sent a moving touch (section 12).
 - The low-priority keeper is Windows only and does not match Playwright's WebKit processes (section 14).
@@ -1124,7 +1160,9 @@ The project lives in two repositories ([DECISIONS.md](DECISIONS.md) O-33, O-35, 
 | The private repository | The full history: every commit of the project, including the ones from before the privacy pass. It is the archive and the place of work. | The lead pushes `main` there after each landing. |
 | The public repository | The cleaned tree, as one commit per release. | Only a release goes there. |
 
-**Why a clean copy and not a cleaned history.** The owner chose it ("Yes, clean copy", O-35). Rewriting the existing repository's history in place would not have removed the old commits: the host keeps them reachable through the refs of pull requests. So the existing repository stays private with its history, and a new public repository holds the tree only.
+**Why a clean copy and not a cleaned history.** The owner chose it (O-35). Rewriting the existing repository's history in place would not have removed the old commits: the host keeps them reachable through the refs of pull requests. So the existing repository stays private with its history, and a new public repository holds the tree only.
+
+**The checks before a release** (T-91). The lead runs exactly what `.github/workflows/ci.yml` runs: `npm run typecheck`, `npm run e2e:typecheck`, `npm run test`, `npm run lint`, `npm run build`; and the whole browser suite (`npm run e2e`). The browser suite does not type-check its specs, so a type error in a spec is found only by `npm run e2e:typecheck`; the fourth release failed CI on one for that reason.
 
 **The procedure of a release** (T-58):
 
@@ -1144,7 +1182,7 @@ TZ=UTC git -c user.name='<no-reply name>' -c user.email='<no-reply address>' \
 git push '<public remote>' '<new commit>:refs/heads/<public branch>'
 ```
 
-**State on 2026-11-24.** The first release was published on 2026-11-18 (O-35); `1003992` is the README commit made for it. A second release was made on 2026-11-24 ([PROJECT-LOG.md](PROJECT-LOG.md) phase 35; O-47): one new commit on the public branch on top of the first release's commit, with the tree of `main` at that day, made with a no-reply identity and UTC dates, and pushed to the public repository; the private history was not pushed. The public repository then held the work of phases 32 to 35. A third release followed the same day (phase 39; O-55, T-83): one more commit on top of the second (`b9d0037`), public commit `66b94ca`, with the tree of `main` at `162b44d`; the CI run on GitHub for the public repository succeeded on it in 1 min 18 s. The public repository then held the work of phases 32 to 39. A fourth release followed the same day (phase 41; O-68, T-90): one more commit on top of `66b94ca`, with the tree of `main` after the documentation commit of phase 41, after a sweep by four readers; it holds the work up to and including phase 41, the admin panel's mockup excepted, which is outside the repository. What is made after it is in the private repository only until a later release and its sweep.
+**State on 2026-11-24.** The first release was published on 2026-11-18 (O-35); `1003992` is the README commit made for it. A second release was made on 2026-11-24 ([PROJECT-LOG.md](PROJECT-LOG.md) phase 35; O-47): one new commit on the public branch on top of the first release's commit, with the tree of `main` at that day, made with a no-reply identity and UTC dates, and pushed to the public repository; the private history was not pushed. The public repository then held the work of phases 32 to 35. A third release followed the same day (phase 39; O-55, T-83): one more commit on top of the second (`b9d0037`), public commit `66b94ca`, with the tree of `main` at `162b44d`; the CI run on GitHub for the public repository succeeded on it in 1 min 18 s. The public repository then held the work of phases 32 to 39. A fourth release followed the same day (phase 41; O-68, T-90): one more commit on top of `66b94ca`, with the tree of `main` after the documentation commit of phase 41, after a sweep by four readers; it holds the work up to and including phase 41, the admin panel's mockup excepted, which is outside the repository. Its CI failed on a type error in a spec and a one-line fix followed the same day (`3f89a2b`; public commits `2d9df2e` and `5a4eef3`; CI then succeeded in 1 min 19 s). What is made after it is in the private repository only until a later release and its sweep.
 
 Commit hashes in the documents are those of the private repository; a reader of the public repository will not find them there.
 
@@ -1171,3 +1209,62 @@ The lead then asks for the go in the same message that shows the picture. The tr
 **What it costs.** The full suite has not been run after every small change. It ran once over the work of phases 33 and 34 before the second release (section 12, "Recorded results"). At `509db33` the record is: the type check passes; the unit tests pass (101 files, 897 tests); lint shows no new warning in the changed files; the browser tests of the changed areas passed when each change was made. [STATUS.md](STATUS.md) carries this as an open check.
 
 **How the rounds of the maintenance period were run.** The four bugs of 2026-11-22 (`db14d7c`, `4a08905`, `186fe2a`, `6f16c8b`) went one agent per bug, on the owner's instruction (O-37). The work of 2026-11-23 and 24 was the lead alone on the fast path, plus one independent review of the Settings panel on 2026-11-23: two reviewers, and a third agent that tested in a browser and was stopped because it was testing the panel on its old side. The review found one real defect, through a reviewer's test: the copy of the page behind Settings was measured 10 px too wide (fixed in `398f168`). Three unfinished reviewer tests were adapted or dropped. For the other work after `7ad52ba`, agent counts were not recorded.
+
+## 22. The Android emulator (`tools/android/`)
+
+For the Android usage engineer (section 14; DECISIONS O-70, T-92). The notes `tools/android/AGENT-NOTES.md` are the full procedure; the outline:
+
+- **The device.** A virtual phone (Android 17 with Google Play, Chrome 149) made from a system image that was already installed on the machine; nothing is downloaded. It lives in a git-ignored folder under `shots/out/` and needs about 1.4 GB. It runs with no window and no sound, and the emulator's memory snapshots are not written. `ANDROID_HOME` must name the Android SDK folder.
+- **Scripts** (run with `node`, no npm script): `emulator.mjs start` and `stop` (cold boot takes about 40 to 100 seconds; `stop` removes the snapshots), `phone.mjs` (the functions the engineer uses: `tap`, `longPress`, `swipe`, `scrollBy`, `backGesture`, `back`, `type`, `pinch`, `rotate`, `shot`, `facts`; real touch through adb, the page read through Chrome's remote debugging with Playwright), `walk.mjs [label]` (photographs sign-in, Home, a library, a detail page, the player and Settings in portrait into `shots/out/android/`) and `common.mjs`.
+- **The app on the device.** The development server is started on the IPv4 loopback (`npx vite --host 127.0.0.1 --port 5173`); `adb reverse` makes `http://localhost:5173` work on the phone, a secure context like an HTTPS deployment. Only the throwaway test server is used.
+- **Ending.** The emulator and the dev server are stopped at the end of every task.
+- **Limits.** The emulator has no hardware video decoder, no internet, no real fullscreen judgment (it keeps the address bar and the status bar) and does not pass the page's font-size setting on. Installing to the home screen, the edge Back gesture, real touch latency and iOS were not tested.
+
+## 23. Windows-native hosting (`tools/windows/`)
+
+Runs the production server (`server/`) on Windows without Docker, hidden, restarted after a crash, started at sign-in, updated with an automatic rollback, optionally with a tray icon (DECISIONS O-78, T-100 to T-102; ARCHITECTURE section 24). Nothing here is started by the development tools; the scripts are run by hand through the npm scripts of section 2 or `powershell -NoProfile -ExecutionPolicy Bypass -File tools\windows\<name>.ps1`. PowerShell 5.1 and Node 24 on `PATH` are needed; the tray app needs the .NET Framework's compiler that ships with Windows.
+
+**First time**
+
+```powershell
+copy tools\windows\server.example.env dev\native\server.env   # then edit it: at least PORT and JELLYFIN_URL
+npm run native:build        # builds the checked-out commit into dev\native\releases\<commit>\ (the first release becomes current)
+npm run native:start        # starts it hidden and waits for the health check
+npm run native:status
+```
+
+`dev/native/` is git-ignored (and ignored by Docker). The configuration file is `KEY=VALUE` lines with `#` comments, saved as UTF-8 (a file written by PowerShell 5.1's `>` is UTF-16 and is refused with a message). Keys: the production server's own (`JELLYFIN_URL`, `SEERR_URL`, `SERVER_NAME`, `PORT`, `HOST`, `TRUST_PROXY`, `HSTS`, `CSP_EXTRA_ORIGINS`, `MAX_BODY_MB`, `SEERR_TIMEOUT_SECONDS`, `ACCESS_LOG`; section 16) and three of the scripts' own: `NATIVE_LOG_MAX_MB`, `NATIVE_LOG_FILES` (the supervisor's rotating log) and `NATIVE_NODE` (path of `node.exe`). The server binds to `127.0.0.1` unless `HOST` says otherwise; a reverse proxy points at its `PORT`.
+
+| Script | What it does |
+|---|---|
+| `build-release.ps1 [-Ref <commit>] [-AllowDirty] [-Activate]` | Exports the commit with `git archive` into a scratch folder and builds `dist/` and the one-file server there (below-normal priority). `-AllowDirty` builds the tracked files of the working tree as they are, named `<commit>-dirty-<time>`. Later releases become current only with `-Activate`, which does not restart the server. Needs the commit's `package-lock.json` to match `node_modules`. Never deletes a release; prints the list with sizes. |
+| `start.ps1 [-Config] [-Port] [-Release]` | Starts the supervisor hidden. When the tray app runs this port, the tray app starts it; otherwise, when the auto-start task is installed, the task does; otherwise this shell does and it ends with the sign-in session. Removes the hold of `stop.ps1` and the quit marker of the tray app. |
+| `stop.ps1 [-Config] [-Port] [-TimeoutSec 20]` | Asks the supervisor to stop (a request file; the supervisor asks the server over IPC, waits up to 8 seconds), kills only as a last resort, and leaves a hold file so the watchdog does not restart it. Exit 0 when nothing of ours listens on the port any more. |
+| `status.ps1` | State, release, process ids, restart count, health, log size, task, every release with its size. Prints which keys are set, never their values. |
+| `update.ps1 [-Release] [-NoRestart]` | Without `-Release`: a clean build of the checked-out commit (never simply the newest build; refuses when there is none). Switches the running server, checks health, and returns to the release that was running when the new one is not healthy. On the live port it also moves the `current` and `previous` pointers; with another `-Port` (a test instance) it leaves them alone. |
+| `rollback.ps1 [-Release]` | The same script aimed at `previous` (twice toggles between the two). |
+| `install-autostart.ps1 [-Trigger Logon\|Startup] [-LogonType S4U\|Interactive] [-Launcher Node\|App] [-WatchdogMinutes 5] [-StartNow]` | Registers the scheduled task `Wholphin Web (native)`. Default: at sign-in, run whether signed in or not (`S4U`, no password stored, no window can appear), node as launcher, repeating every five minutes to bring back a supervisor that died. `Startup` needs an elevated PowerShell. `-Launcher App` runs the tray app (it implies `Interactive` and `Logon`). The task points at the copies in `dev\native\bin\` and at the configuration by absolute path, so move neither. |
+| `uninstall-autostart.ps1 [-Stop]` | Removes the task; `-Stop` also stops the server and quits its tray app. |
+| `parity.ps1 [-Other http://127.0.0.1:8090] [-OnlyDifferences]` | Read-only comparison with another copy (default the Docker container on 8090): status, caching, security headers, compression, body; plus HSTS, with a short-lived second server from the same release on the next free port. Prints only "same" or "differs" for values that depend on the configuration. Exit 1 when a difference is not explained by configuration. After the live server moves to 8090, pass another `-Other`. |
+| `package.ps1` | Compiles the tray app `WholphinWeb.exe` (`launcher/*.cs`) into `dev\native\bin\` with the app icon. It is not a release: built from the working tree; a running exe is not replaced in place (the new one takes over at its next start). |
+| `tray.ps1 -Command <c>` | Sends one command to the running tray app and prints the answer: `status`, `state`, `tooltip`, `menu`, `ping`, and the menu items `open`, `admin`, `logs`, `show-status`, `restart`, `stop`, `start`, `quit`, `double-click`. Exit 1 when none runs the port. |
+
+**The tray app.** `WholphinWeb.exe [--home] [--config] [--port] [--node] [--auto]`: one icon by the clock per port; menu entries open, admin, status, logs, restart, stop or start, quit; it runs the supervisor as its child, running whichever release `dev\native\current` names when it starts it. **Stop** holds across sign-ins. **Quit** (server and icon gone) lasts until the next sign-in, `start.ps1` or a hand start. A repeat run of the task ends at once without a sign when the app runs; a crash of the app is brought back by the task's watchdog, and a supervisor still running is adopted. Started by hand it clears a hold and a quit. `--test-open <file>` writes what "Open" and "Show status" would show to a file instead of opening a browser or a window, for headless tests; a client form `WholphinWeb.exe --port <n> --command <c>` is what `tray.ps1` runs.
+
+**Update, then roll back** (the usual cycle after a commit): commit, `npm run native:build` (builds `HEAD` as a new release but leaves the running one current), `npm run native:update` (switches to the clean build of the checked-out commit, checks health, rolls back by itself when it is not healthy), and `npm run native:rollback` to return to the release that ran before. Flags go after `--`, for example `npm run native:status -- -Port 8090`.
+
+**Files.** `dev/native/releases/<commit>/` (releases), `current` and `previous` (pointers), `bin/` (copies of `supervise.mjs`, `native-lib.mjs`, `native-cli.mjs` and the exe), `run/<port>/` (state, hold and quit markers), `logs/<port>/`, `server.env`.
+
+**Tests.** `tools/windows/native-lib.test.ts` (the configuration parser, the size-capped log, the safe state writer, the release picker, the lockfile check; part of `npm run test`). **Not verified:** the scripts were tried on one Windows PC; `-Trigger Startup`; Windows Server.
+
+## 24. The admin panel's tools
+
+- `tools/admin-probe/probe.mjs [--instance admin]`: the trial that probed the throwaway server for transport and API facts (CORS, WebSocket, SDK paths, body shapes, configuration round trips) and printed a scrubbed report; results are in `docs/spec/admin/probe-results.md`. It refuses any server but the selected throwaway one, never prints credentials, reverts every write, and names what it creates `wholphin-e2e-*`.
+- Picture scenes: `tools/shots/scenes/admin*.ts` (Overview, Server, Libraries and the others), run with `TESTSRV_INSTANCE=admin npx tsx tools/shots/cli.ts --as admin --scene 'admin-overview*' --theme PURPLE --viewport admin,desktop,wide,phone,narrow --channel msedge` (add `--rtl`). Several `--scene` flags do not add up; use one glob. The filled scenes mock every chart read in the browser, and answer the key list with fake keys so no real key is in a picture.
+- The agents' notes: `tools/admin/AGENT-NOTES.md` (what exists, the data facts of Playback Reporting and the activity log, pitfalls, what is unverified) and `tools/design/AGENT-NOTES.md` (every design decision with its date, the current design rules, how a mockup is rendered).
+- The data layer's README: `src/features/admin/api/README.md` (what each file does and the confirmed SDK deep imports).
+- The mockup of the 33 card screens and its kit rules: `docs/spec/admin/mockup/` (its content inventory is valid; its look was rejected, DECISIONS O-74).
+
+## 25. Performance engineer's notes
+
+The performance engineer (DECISIONS O-77, T-105) keeps `tools/perf/AGENT-NOTES.md`: how the browser side, the production server and playback are measured, the baselines with date and commit, and what is still unmeasured. Its measuring scripts and their results (in the git-ignored `shots/out/perf/`) are not described here: they were not committed when this document was written.

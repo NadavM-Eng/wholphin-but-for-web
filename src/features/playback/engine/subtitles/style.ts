@@ -99,10 +99,20 @@ export interface SubtitleCss {
   line: CSSProperties
 }
 
-export function subtitleStyle(p: SubtitleStylePrefs, videoHeightPx: number): SubtitleCss {
+/**
+ * Web, phones: the least text size as a share of the size setting (24sp by default: 16px). A phone shows a small
+ * picture (a 16:9 video on a portrait phone is about 230px tall), where the TV's scale gave 10px text. The floor follows
+ * the setting, so a larger setting stays larger; on a TV-sized picture the scaled size is above it anyway. The phones
+ * are those of the player's phone strip (ui/usePhoneStrip.ts: a touch screen that is narrow or low), so a small desktop
+ * window with a mouse keeps the desktop size.
+ */
+export const PHONE_SUBTITLE_FLOOR = 2 / 3
+
+export function subtitleStyle(p: SubtitleStylePrefs, videoHeightPx: number, phone = false): SubtitleCss {
   const dp = (videoHeightPx > 0 ? videoHeightPx : TV_HEIGHT_DP) / TV_HEIGHT_DP
-  // scaled to the video like a TV, but never below a readable 12px (portrait phones show a ~200px tall video)
-  const fontPx = Math.max(p.subFontSize * dp, Math.min(12, p.subFontSize))
+  // scaled to the video like a TV, but never below a readable 12px, and on a phone never below two thirds of the setting
+  const floor = Math.max(Math.min(12, p.subFontSize), phone ? p.subFontSize * PHONE_SUBTITLE_FLOOR : 0)
+  const fontPx = Math.max(p.subFontSize * dp, floor)
   // edge_thickness is stored in half-dp units (4 = 2 dp)
   const edgePx = Math.max(0.5, (p.subEdgeThickness / 2) * dp)
   const edgeColor = rgba(p.subEdgeColor, p.subFontOpacity)

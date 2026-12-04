@@ -1,0 +1,113 @@
+/* Panels of design D: filled blocks with a heading row, on a 12-column grid (rows of different widths) or in two independent columns; container queries stack them on narrower pages. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px 16px 18px;
+  border-radius: 4px;
+  background: var(--admin-panel);
+  scroll-margin-top: 16px;
+}
+
+.span3 {
+  grid-column: span 3;
+}
+
+.span4 {
+  grid-column: span 4;
+}
+
+.span5 {
+  grid-column: span 5;
+}
+
+.span6 {
+  grid-column: span 6;
+}
+
+.span8 {
+  grid-column: span 8;
+}
+
+.span12 {
+  grid-column: span 12;
+}
+
+.panelHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 26px;
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.panelTitle {
+  composes: heading from './AdminType.module.css';
+  margin: 0;
+}
+
+.sub {
+  composes: secondary from './AdminType.module.css';
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.note {
+  composes: secondary from './AdminType.module.css';
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+/* the container is the page (DashPage or the Overview's page) */
+@container (max-width: 66rem) {
+  .span3,
+  .span4,
+  .span5 {
+    grid-column: span 6;
+  }
+
+  .span8 {
+    grid-column: span 12;
+  }
+}
+
+@container (max-width: 60rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 40rem) {
+  .grid > .panel {
+    grid-column: span 12;
+  }
+}

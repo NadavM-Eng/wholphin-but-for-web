@@ -60,6 +60,7 @@ runs nowhere.
 | `keyboard` | `@keyboard` | Chromium 1440x900 | signed in | keyboard only: any pointer event fails the test |
 | `phone` | `@phone` | Chromium 390x844, touch, mobile UA | signed in | `app.activate()` taps |
 | `writes` | `@writes` | Chromium 1440x900 | signed in (own session) | tests that change server state |
+| `admin` | `@admin` | Chromium 1440x900 | signed in as the throwaway server's administrator | admin panel tests; one at a time (`adminApi` lock); `adminApi` restores config snapshots and removes tracked `wholphin-e2e-*` objects; a sweep (global setup and teardown) deletes leftovers and refuses every server but port 8097 |
 | `firefox` | `@engines` | Firefox 1440x900 (Firefox UA, `media.volume_scale` 0) | signed in | smoke subset; `E2E_ENGINES_ALL=1`: every `@desktop` test |
 | `webkit` | `@engines` | WebKit 1440x900 (Safari UA) | signed in | smoke subset; `E2E_ENGINES_ALL=1`: every `@desktop` test |
 | `iphone` | `@iphone` | WebKit 390x844, touch, iPhone UA | signed in | touch smoke subset; `E2E_ENGINES_ALL=1`: every `@phone` test |

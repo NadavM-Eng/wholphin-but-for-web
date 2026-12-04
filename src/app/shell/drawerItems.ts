@@ -41,6 +41,11 @@ export interface DrawerState {
 export const FAVORITES_ID = 'a_favorites'
 export const DISCOVER_ID = 'a_discover'
 export const MORE_ID = 'a_more'
+/** Selection key of the pinned Admin entry (web only; every /admin/* page selects it). */
+export const ADMIN_ID = 'admin'
+
+/** True for /admin and everything under it. */
+export const isAdminPath = (path: string): boolean => /^\/admin(\/|$)/.test(path.split('?')[0])
 
 /** `ServerNavDrawerItem.getId`: "s_" + UUID without dashes. */
 export const libraryDrawerId = (itemId: string) => `s_${normalizeId(itemId)}`
@@ -175,6 +180,7 @@ export function selectionForPath(path: string, state: DrawerState): DrawerSelect
   if (p === '/') return 'home'
   if (p === '/search') return 'search'
   if (p === '/now-playing') return 'nowPlaying'
+  if (isAdminPath(p)) return ADMIN_ID
   const all = [...state.items, ...state.moreItems]
   for (const it of all) {
     const target = it.path.split('?')[0]
@@ -194,7 +200,22 @@ export function selectionForPath(path: string, state: DrawerState): DrawerSelect
  * Back button there, the drawer is the way out (owner request; web-only, the TV has no on-screen Back). Until the
  * libraries have loaded the drawer is empty, so the path's shape decides and the button does not flash.
  */
+const ADMIN_DESTINATIONS = new Set([
+  nav.admin.overview(),
+  nav.admin.server(),
+  nav.admin.users(),
+  nav.admin.libraries(),
+  nav.admin.playback(),
+  nav.admin.devices(),
+  nav.admin.plugins(),
+  nav.admin.tasks(),
+  nav.admin.network(),
+  nav.admin.liveTv(),
+])
+
 export function isDrawerDestination(path: string, state: DrawerState): boolean {
+  // The Overview and each subject's own page are destinations of the admin side menu; the pages below them have their breadcrumb and Back.
+  if (isAdminPath(path)) return ADMIN_DESTINATIONS.has(path.split('?')[0].replace(/\/+$/, '') || '/')
   if (selectionForPath(path, state) != null) return true
   if (state.items.length + state.moreItems.length > 0) return false
   const p = path.split('?')[0].replace(/\/+$/, '') || '/'

@@ -15,7 +15,7 @@ import { gridCardProps, useCardContext } from '../../common/cardAdapters'
 import type { ItemDep } from '../../common/itemCache'
 import { isPlayKeyType } from '../../common/itemKinds'
 import { resumeMs, type ItemMenuOptions } from '../../common/itemMenu'
-import { isHoverPointer, useHoverIntent } from '../../common/hoverIntent'
+import { isFocusReturn, isHoverPointer, useHoverIntent } from '../../common/hoverIntent'
 import { useLinkClick } from '../../common/links'
 import { useItemContextMenu } from '../../common/useItemContextMenu'
 import { useTranslate } from '../../common/useTranslate'
@@ -279,11 +279,16 @@ function GridView({
   const listJump = useRef<((i: number, focus: boolean) => void) | null>(null)
 
   const letterIndex = source.letterIndex
+  // a finger sliding along the letters asks for several in a row: only the last one's answer moves the grid
+  const jumpSeq = useRef(0)
   const jumpToLetter = useCallback(
     (letter: string) => {
       if (!letterIndex) return
+      const seq = ++jumpSeq.current
       void letterIndex(letter, total)
-        .then((i) => jumpTo(i))
+        .then((i) => {
+          if (seq === jumpSeq.current) jumpTo(i)
+        })
         .catch((err: unknown) => toast(`${t('error')}: ${err instanceof Error ? err.message : String(err)}`))
     },
     [letterIndex, total, jumpTo, t],
@@ -429,7 +434,9 @@ function GridView({
             className={styles.scroller}
             data-grid-scroller
             onKeyDown={onKeyDown}
-            onFocus={(e) => trackPosition(e.target)}
+            onFocus={(e) => {
+              if (!isFocusReturn(e)) trackPosition(e.target)
+            }}
             onPointerOver={(e) => {
               if (!isHoverPointer(e)) return
               const i = cellIndex(e.target)

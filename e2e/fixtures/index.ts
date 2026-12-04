@@ -1,6 +1,7 @@
 ﻿// The suite's `test`: Playwright's, plus
 //   app      helpers for the app's conventions (settle, landmarks, focus, preferences)        fixtures/app.ts
 //   api      the throwaway Jellyfin as the test user; user data it snapshots is restored     fixtures/api.ts
+//   adminApi the throwaway Jellyfin as its administrator: config snapshots, tracked wholphin-e2e-* objects (@admin) fixtures/adminApi.ts
 //   guard    (automatic) fails the test on console errors / failed requests                  fixtures/guard.ts
 // and, for every context: a stable per-worker device id (so the server's device list stays bounded), no CSS
 // animations (same stylesheet as the screenshot crawler), and on the keyboard-only project a check that the
@@ -9,6 +10,8 @@ import { test as base, expect } from '@playwright/test'
 import { matchCssViewport } from '../../tools/shots/capture.ts'
 import { NO_ANIMATION_CSS } from '../../tools/shots/settle.ts'
 import { JellyfinApi } from './api'
+import { AdminApi } from './adminApi'
+import { acquireAdminLock } from './adminLock'
 import { App } from './app'
 import { e2eDeviceId } from './env'
 import { PageGuard } from './guard'
@@ -24,6 +27,8 @@ export interface SuiteOptions {
 interface Fixtures {
   app: App
   api: JellyfinApi
+  /** @admin tests only: holds a cross-worker lock for the whole test, restores config snapshots and removes tracked objects at the end */
+  adminApi: AdminApi
   guard: PageGuard
   /** device id the app reports for a context that starts without one (signed-out tests) */
   deviceId: string
@@ -43,6 +48,8 @@ export const TAG = {
   keyboard: '@keyboard',
   phone: '@phone',
   writes: '@writes',
+  /** admin panel tests (project admin: signed in as the throwaway server's administrator; one at a time) */
+  admin: '@admin',
   /** smoke subset that also runs in Firefox and WebKit at 1440x900 (projects firefox, webkit) */
   engines: '@engines',
   /** touch subset that also runs in WebKit with the iPhone profile (project iphone) */
@@ -134,6 +141,23 @@ export const test = base.extend<Fixtures & SuiteOptions, WorkerFixtures>({
     },
     { scope: 'worker' },
   ],
+
+  // oxlint-disable-next-line no-empty-pattern
+  adminApi: async ({}, provide, info) => {
+    const release = await acquireAdminLock()
+    let api: AdminApi | undefined
+    try {
+      api = await AdminApi.signIn(e2eDeviceId(`admin-api-w${info.parallelIndex}`))
+      await provide(api)
+    } finally {
+      try {
+        await api?.restoreAll()
+      } finally {
+        await api?.dispose()
+        release()
+      }
+    }
+  },
 
   api: async ({ workerApi }, provide) => {
     try {

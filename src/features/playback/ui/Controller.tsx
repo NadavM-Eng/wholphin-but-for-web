@@ -1,3 +1,4 @@
+import clsx from 'clsx'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatClock, formatTimeOfDay } from '../../../lib/format'
@@ -10,6 +11,7 @@ import { AUDIO_TRACK_ICON, CHAPTERS_ICON, QUEUE_ICON } from './playerIcons'
 import { SeekBar } from './SeekBar'
 import { plainT, skipSegmentKey } from './text'
 import type { PlayerDialog } from './types'
+import { usePhoneStrip } from './usePhoneStrip'
 import { useSeekRange } from './useSeekRange'
 import { VolumeControl } from './VolumeControl'
 
@@ -27,6 +29,9 @@ export interface ControllerProps {
 /** Icon size in dp at the strip's full height; the button scales it down with the strip. */
 const ICON = 24
 
+/** The sheets the phone strip opens from its "More" button (their buttons are not in the phone strip). */
+const MORE_SHEETS: ReadonlySet<PlayerDialog> = new Set(['more', 'captions', 'audio', 'chapters', 'queue', 'settings', 'speed', 'scale', 'bitrate', 'subtitleStyle'])
+
 /**
  * The control strip of the web player. Owner request: not the TV controller (title, seek bar, three button
  * groups and the Chapters / Queue rows under them, about a quarter of the screen: overlay/PlaybackController.kt,
@@ -42,6 +47,10 @@ const ICON = 24
  * The DOM order is that order, so Tab walks the row left to right. Title, subtitle and clock are in the top strip
  * (PlayerTopBar). The buttons keep upstream's actions; chapters and queue open panels (ChaptersPanel, QueuePanel)
  * instead of the rows the TV shows under the controller; favourite is a web addition (FavoriteButton).
+ *
+ * Phones (usePhoneStrip: a touch screen that is narrow or low) get finger-sized buttons and only the ones a hand
+ * needs while watching: mute | previous, skip back, play / pause, skip forward, next | fullscreen and "More", which
+ * opens the others as a sheet (MoreSheet: subtitles, audio, chapters, queue, settings, favourite, picture in picture).
  */
 export function Controller({ dialog, onDialog, onInteract, skipBackMs, skipForwardMs, fullscreen, pip }: ControllerProps) {
   const { t: rawT, i18n } = useTranslation()
@@ -55,6 +64,7 @@ export function Controller({ dialog, onDialog, onInteract, skipBackMs, skipForwa
   const segment = usePlaybackStore((s) => s.segment?.segment ?? null)
   const rate = usePlaybackStore((s) => s.playbackRate)
   const range = useSeekRange()
+  const phone = usePhoneStrip()
 
   const remaining = Math.max(0, range.endMs - range.positionMs)
   const elapsed = formatClock(range.positionMs - range.startMs)
@@ -77,7 +87,7 @@ export function Controller({ dialog, onDialog, onInteract, skipBackMs, skipForwa
   const settingsOpen = dialog === 'settings' || dialog === 'speed' || dialog === 'scale' || dialog === 'bitrate'
 
   return (
-    <div className={styles.root} data-player-strip>
+    <div className={clsx(styles.root, phone && styles.phone)} data-player-strip data-phone-strip={phone || undefined}>
       <div className={styles.seekRow} style={{ '--time-ch': timeChars } as CSSProperties}>
         <span className={styles.time} dir="ltr" data-player-time="elapsed">
           {elapsed}
@@ -105,16 +115,18 @@ export function Controller({ dialog, onDialog, onInteract, skipBackMs, skipForwa
       <div className={styles.row}>
         <div className={styles.start}>
           <div className={`${styles.group} ${styles.left}`} data-focus-group data-player-group="left">
-            <PlaybackButton
-              flat
-              name="settings"
-              icon={<MaterialIcon name="settings" size={ICON} />}
-              label={t('settings')}
-              expanded={settingsOpen}
-              onClick={click(() => onDialog('settings'))}
-            />
-            <FavoriteButton onInteract={() => onInteract()} iconSize={ICON} />
-            {pip.supported && (
+            {!phone && (
+              <PlaybackButton
+                flat
+                name="settings"
+                icon={<MaterialIcon name="settings" size={ICON} />}
+                label={t('settings')}
+                expanded={settingsOpen}
+                onClick={click(() => onDialog('settings'))}
+              />
+            )}
+            {!phone && <FavoriteButton onInteract={() => onInteract()} iconSize={ICON} />}
+            {!phone && pip.supported && (
               <PlaybackButton
                 flat
                 name="pip"
@@ -193,25 +205,29 @@ export function Controller({ dialog, onDialog, onInteract, skipBackMs, skipForwa
             </div>
           )}
           <div className={`${styles.group} ${styles.right}`} data-focus-group data-player-group="right">
-            <PlaybackButton
-              flat
-              name="subtitles"
-              icon={<DrawableIcon name="captions" size={ICON} />}
-              label={t('subtitles')}
-              title={`${t('subtitles')} (C)`}
-              expanded={dialog === 'captions'}
-              onClick={click(() => onDialog('captions'))}
-            />
-            <PlaybackButton
-              flat
-              name="audio"
-              icon={<MaterialIcon name={AUDIO_TRACK_ICON} size={ICON} />}
-              label={t('audio')}
-              title={`${t('audio')} (A)`}
-              expanded={dialog === 'audio'}
-              onClick={click(() => onDialog('audio'))}
-            />
-            {hasChapters && (
+            {!phone && (
+              <PlaybackButton
+                flat
+                name="subtitles"
+                icon={<DrawableIcon name="captions" size={ICON} />}
+                label={t('subtitles')}
+                title={`${t('subtitles')} (C)`}
+                expanded={dialog === 'captions'}
+                onClick={click(() => onDialog('captions'))}
+              />
+            )}
+            {!phone && (
+              <PlaybackButton
+                flat
+                name="audio"
+                icon={<MaterialIcon name={AUDIO_TRACK_ICON} size={ICON} />}
+                label={t('audio')}
+                title={`${t('audio')} (A)`}
+                expanded={dialog === 'audio'}
+                onClick={click(() => onDialog('audio'))}
+              />
+            )}
+            {!phone && hasChapters && (
               <PlaybackButton
                 flat
                 name="chapters"
@@ -222,7 +238,7 @@ export function Controller({ dialog, onDialog, onInteract, skipBackMs, skipForwa
                 onClick={click(() => onDialog('chapters'))}
               />
             )}
-            {hasQueue && (
+            {!phone && hasQueue && (
               <PlaybackButton
                 flat
                 name="queue"
@@ -241,6 +257,16 @@ export function Controller({ dialog, onDialog, onInteract, skipBackMs, skipForwa
                 label={fullscreen.active ? t('web_playback_exit_fullscreen') : t('web_playback_fullscreen')}
                 title={`${fullscreen.active ? t('web_playback_exit_fullscreen') : t('web_playback_fullscreen')} (F)`}
                 onClick={click(fullscreen.toggle)}
+              />
+            )}
+            {phone && (
+              <PlaybackButton
+                flat
+                name="more"
+                icon={<MaterialIcon name="more_vert" size={ICON} />}
+                label={t('more')}
+                expanded={dialog != null && MORE_SHEETS.has(dialog)}
+                onClick={click(() => onDialog('more'))}
               />
             )}
           </div>

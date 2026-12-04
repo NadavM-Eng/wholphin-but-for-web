@@ -96,3 +96,18 @@
   background: rgb(from var(--c-on-surface) r g b / 0.1);
   color: var(--c-on-surface);
 }
+
+/* the phone strip's More sheet (MoreSheet.tsx): an icon column before the labels */
+.moreIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+}
+
+/* fingers: the rows of the player's compact sheets a little taller than the 44dp minimum */
+@media (pointer: coarse) {
+  .compactSheet.compactSheet .row {
+    min-height: 48px;
+  }
+}
