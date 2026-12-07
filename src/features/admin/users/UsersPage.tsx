@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { nav } from '../../../app/nav'
+import { useLastWatched, type Watched } from '../api/lastWatched'
 import { useSessions } from '../api/queries'
 import { useStatsEvents, useStatsLibraries } from '../api/statsQueries'
 import { useUsersList } from '../api/users'
@@ -23,6 +24,8 @@ import { Select } from '../ui/Select'
 import { StatTile, StatTiles, TileIcon } from '../ui/StatTile'
 import { TextInput } from '../ui/TextInput'
 import { AddUserDialog } from './AddUserDialog'
+import { WatchedLine } from './WatchedLine'
+import { personActivity } from '../devices/useActivityParams'
 import styles from './Users.module.css'
 import { activeUserIds, countUsers, selectUsers, toUserRow, USER_FILTERS, USER_SORTS, USERS_PAGE, type UserFilter, type UserRow, type UserSort } from './usersModel'
 
@@ -36,6 +39,7 @@ export default function UsersPage() {
   const sessions = useSessions()
   const libraries = useStatsLibraries()
   const events = useStatsEvents(30)
+  const watched = useLastWatched()
   const now = useNow()
   const [params, setParams] = useSearchParams()
   const filter = (USER_FILTERS as readonly string[]).includes(params.get('show') ?? '') ? (params.get('show') as UserFilter) : 'all'
@@ -144,10 +148,10 @@ export default function UsersPage() {
       </PageBar>
 
       <StatTiles label={t('web_admin_users_tiles')}>
-        <StatTile name="users" tone="blue" icon={<TileIcon>{ICONS.users}</TileIcon>} value={users.data ? String(counts.total) : dash} caption={t('web_admin_users_tile_users')} onClick={() => pick('all')} />
-        <StatTile name="active" tone="purple" icon={<TileIcon>{ICONS.play}</TileIcon>} value={users.data ? String(counts.active) : dash} caption={t('web_admin_users_tile_active')} onClick={() => pick('active')} />
-        <StatTile name="admins" tone="olive" icon={<TileIcon>{ICONS.shield}</TileIcon>} value={users.data ? String(counts.admins) : dash} caption={t('web_admin_users_tile_admins', { count: counts.admins })} onClick={() => pick('admins')} />
-        <StatTile name="disabled" tone="red" icon={<TileIcon>{ICONS.blocked}</TileIcon>} value={users.data ? String(counts.disabled) : dash} caption={t('web_admin_users_tile_disabled')} onClick={() => pick('disabled')} />
+        <StatTile name="users" tone="blue" icon={<TileIcon>{ICONS.users}</TileIcon>} value={users.data ? String(counts.total) : dash} caption={t('web_admin_users_tile_users')} onClick={() => pick('all')} pressed={filter === 'all'} />
+        <StatTile name="active" tone="purple" icon={<TileIcon>{ICONS.play}</TileIcon>} value={users.data ? String(counts.active) : dash} caption={t('web_admin_users_tile_active')} onClick={() => pick('active')} pressed={filter === 'active'} />
+        <StatTile name="admins" tone="olive" icon={<TileIcon>{ICONS.shield}</TileIcon>} value={users.data ? String(counts.admins) : dash} caption={t('web_admin_users_tile_admins', { count: counts.admins })} onClick={() => pick('admins')} pressed={filter === 'admins'} />
+        <StatTile name="disabled" tone="red" icon={<TileIcon>{ICONS.blocked}</TileIcon>} value={users.data ? String(counts.disabled) : dash} caption={t('web_admin_users_tile_disabled')} onClick={() => pick('disabled')} pressed={filter === 'disabled'} />
       </StatTiles>
 
       <PanelGrid>
@@ -170,10 +174,11 @@ export default function UsersPage() {
                   {t('web_admin_users_column_name')}
                 </span>
                 <span role="columnheader">{t('web_admin_users_column_access')}</span>
+                <span role="columnheader">{t('web_admin_users_column_watched')}</span>
                 <span role="columnheader">{t('web_admin_users_column_seen')}</span>
               </div>
               {list.slice(0, shown).map((row) => (
-                <UserLine key={row.id} row={row} libraryCount={libraryCount} now={now} lang={i18n.language} />
+                <UserLine key={row.id} row={row} libraryCount={libraryCount} now={now} lang={i18n.language} watched={watched.data ? (watched.data.get(row.id) ?? null) : undefined} />
               ))}
               {list.length > USERS_PAGE && (
                 <div className={styles.footer}>
@@ -233,7 +238,11 @@ export default function UsersPage() {
   )
 }
 
-function UserLine({ row, libraryCount, now, lang }: { row: UserRow; libraryCount: number; now: number; lang: string }) {
+/**
+ * One account. The row is not one link: the name is the link to the account and covers the row (its ::after), so the
+ * title in "Last watched" can be a link of its own on top.
+ */
+function UserLine({ row, libraryCount, now, lang, watched }: { row: UserRow; libraryCount: number; now: number; lang: string; watched: Watched | null | undefined }) {
   const { t } = useTranslation()
   const tag = row.admin
     ? { text: t('web_admin_users_tag_admin'), tone: 'admin' }
@@ -254,10 +263,10 @@ function UserLine({ row, libraryCount, now, lang }: { row: UserRow; libraryCount
         ? relativeTime(row.lastSeen, now, lang)
         : new Intl.DateTimeFormat(lang, { month: 'short', day: 'numeric' }).format(seenDate)
   return (
-    <Link to={nav.admin.user(row.id)} className={styles.row} role="row" aria-label={t('web_admin_users_open', { p1: row.name })} data-admin-user={row.id} data-focusable>
+    <div className={styles.row} role="row" data-admin-user={row.id} data-admin-row>
       <span role="cell" className={styles.nameCell}>
         <Avatar name={row.name} id={row.id} size={32} />
-        <span className={styles.nameText}>
+        <Link to={nav.admin.user(row.id)} className={styles.rowLink} aria-label={t('web_admin_users_open', { p1: row.name })} data-focusable>
           <span className={styles.name} dir="auto">
             {row.name}
           </span>
@@ -267,10 +276,17 @@ function UserLine({ row, libraryCount, now, lang }: { row: UserRow; libraryCount
               {tag.text}
             </span>
           )}
-        </span>
+        </Link>
       </span>
       <span role="cell" className={styles.muted}>
         {access}
+      </span>
+      <span role="cell" className={styles.watchedCell} data-admin-user-watched>
+        {watched === undefined ? null : watched === null ? (
+          <span className={styles.muted}>{t('web_admin_users_watched_none')}</span>
+        ) : (
+          <WatchedLine watched={watched} now={now} lang={lang} activity={personActivity(row.id)} />
+        )}
       </span>
       <span role="cell" className={row.active ? styles.active : styles.muted}>
         {row.active ? (
@@ -285,7 +301,7 @@ function UserLine({ row, libraryCount, now, lang }: { row: UserRow; libraryCount
       <span className={styles.chevron} aria-hidden="true">
         ›
       </span>
-    </Link>
+    </div>
   )
 }
 

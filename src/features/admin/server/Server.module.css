@@ -105,3 +105,118 @@
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* what a disk holds: small separate items that wrap, system folders first, then the libraries */
+.diskItems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diskItem {
+  padding: 1px 8px;
+  border: 1PX solid var(--admin-grid);
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--c-on-surface-variant);
+}
+
+.diskLibrary {
+  color: var(--c-on-surface);
+}
+
+/* the "Copied" bubble under a key's Copy for 2 s (S-Server-Libraries) */
+.copyWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.copied {
+  composes: surface from '../ui/Pop.module.css';
+  composes: secondary from '../ui/AdminType.module.css';
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+:global([dir='rtl']) .copied {
+  transform: translateX(50%);
+}
+
+/* the key shown once after it is made (K-Dialogs): the whole key in mono in a framed box with Copy at its end */
+.dialogText {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+}
+
+.keyBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 6px 10px 12px;
+  border: 1px solid var(--admin-pop-line);
+  border-radius: 4px;
+}
+
+.keyFull {
+  flex: 1;
+  min-width: 0;
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+/* the CSS editor (S-Server-Libraries): one framed box, the line numbers in a quiet gutter, the text beside them */
+.code {
+  display: flex;
+  max-block-size: 320px;
+  border: 1px solid var(--c-surface-variant);
+  border-radius: 4px;
+  background: var(--c-surface);
+  overflow: hidden;
+}
+
+.code:focus-within {
+  border-color: var(--admin-ring);
+  box-shadow: 0 0 0 1px var(--admin-ring);
+}
+
+.gutter {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-inline-size: 36px;
+  padding: 10px 8px;
+  overflow: hidden;
+  border-inline-end: 1px solid var(--admin-pop-line);
+  color: var(--c-on-surface-variant);
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: end;
+  user-select: none;
+}
+
+.code .textarea {
+  flex: 1;
+  min-block-size: 240px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  resize: none;
+  white-space: pre;
+  overflow: auto;
+}
+
+.code .textarea:focus-visible {
+  box-shadow: none;
+}

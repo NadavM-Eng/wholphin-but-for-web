@@ -21,9 +21,10 @@ describe('registry', () => {
     expect(new Set(QUICK_ACTIONS.map((a) => a.id)).size).toBe(QUICK_ACTIONS.length)
     for (const a of QUICK_ACTIONS) expect(a.labelKey && a.icon && a.subject).toBeTruthy()
   })
-  it('shutdown and restart are danger actions behind a confirmation, shutdown with a typed phrase', () => {
+  it('shutdown and restart are danger actions behind a confirmation (board S-Overview-Users: no typed phrase)', () => {
     expect(quickActionById('restart')).toMatchObject({ kind: 'danger', confirm: expect.anything() })
-    expect(quickActionById('shutdown')?.confirm?.typed).toBeTruthy()
+    expect(quickActionById('shutdown')).toMatchObject({ kind: 'danger', confirm: expect.anything() })
+    expect(quickActionById('shutdown')?.confirm?.typed).toBeUndefined()
   })
   it('Add user is unavailable until the Users subject ships', () => {
     const add = quickActionById('addUser')!

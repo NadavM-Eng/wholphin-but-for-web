@@ -95,3 +95,25 @@
   --sw-outline: var(--c-on-surface-variant);
   --sw-thumb: var(--c-on-surface-variant);
 }
+
+/* a wrong value (K-Controls, S-Devices-Playback): a red line with ⊗ under the control, at the row's end */
+.error {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-basis: 100%;
+  margin-block-start: -4px;
+  color: var(--c-error);
+  text-align: end;
+}
+
+.error svg {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}

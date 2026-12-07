@@ -1,9 +1,9 @@
-// The Overview's "Media volumes" panel: one line per disk the server reports (name · free space, bar, percent; the error colour from 90% full), four of them, then "+N more volumes".
+// The Overview's "Media volumes" panel: one line per disk the server reports, named by every library on it (· free space, bar, percent; the error colour from 90% full), libraries on shares the server cannot measure listed after, four lines, then "+N more volumes".
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { nav } from '../../../app/nav'
 import { useStorage } from '../api/queries'
-import { diskUsages } from '../api/useAttention'
+import { diskUsages, unmeasuredLibraries } from '../api/useAttention'
 import { AdminButton } from '../ui/AdminButton'
 import { BlockEmpty, BlockError, BlockLoading } from './BlockStates'
 import styles from './Overview.module.css'
@@ -20,10 +20,11 @@ export function VolumesSection() {
   const { t } = useTranslation()
   const query = useStorage()
   const disks = useMemo(() => diskUsages(query.data), [query.data])
+  const unmeasured = useMemo(() => unmeasuredLibraries(query.data), [query.data])
   // volumes are managed under Server (paths and storage): the link shows once that subject is built
   const manage = subjectLink('server', nav.admin.server())
   const [all, setAll] = useState(false)
-  const hidden = disks.length - VOLUME_ROWS
+  const hidden = disks.length + unmeasured.length - VOLUME_ROWS
   return (
     <Panel
       id={STORAGE_ID}
@@ -50,6 +51,15 @@ export function VolumesSection() {
             {(all ? disks : disks.slice(0, VOLUME_ROWS)).map((d) => (
               <VolumeItem key={d.path} disk={d} />
             ))}
+            {(all || disks.length < VOLUME_ROWS) &&
+              unmeasured.map((u) => (
+                <li key={u.path} className={styles.volume} data-admin-disk-unmeasured data-admin-row>
+                  <span className={`${styles.volumeName} ${styles.unmeasuredName} ${styles.wrapName}`} dir="auto">
+                    {u.name}
+                    <span className={`${styles.secondary} ${styles.muted}`}> · {t('web_admin_overview_volume_unmeasured')}</span>
+                  </span>
+                </li>
+              ))}
           </ul>
           {hidden > 0 && (
             <button type="button" className={dash.moreLink} aria-expanded={all} onClick={() => setAll((a) => !a)} data-focusable data-admin-more="volumes">

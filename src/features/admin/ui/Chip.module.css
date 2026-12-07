@@ -1,35 +1,50 @@
-/* The chip: a 36px outlined pill, filled when chosen; hover and keyboard focus look the same. */
+/* The filter chip (components sheet K-Tables): a 36px button with 4px corners and a 1px edge that stays pressed (accent edge, tint and tick when on); hover lights it, keyboard focus adds the ring. */
 .chip {
+  composes: label from './AdminType.module.css';
   display: inline-flex;
   align-items: center;
   gap: 6px;
   box-sizing: border-box;
   min-height: 36px;
-  padding: 0 14px;
+  padding: 0 12px;
   border: 1px solid var(--c-surface-variant);
-  border-radius: 18px;
+  border-radius: 4px;
   background: transparent;
   color: var(--c-on-surface);
-  font: inherit;
-  font-size: 13px;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   outline: none;
 }
 
-.on {
-  background: var(--c-secondary-container);
-  border-color: var(--c-secondary-container);
-  color: var(--c-on-primary-container);
+.chip:is(:hover, :focus-visible):not([aria-disabled='true']) {
+  background: var(--admin-pop);
 }
 
-.chip:hover,
+.on,
+.on:is(:hover, :focus-visible):not([aria-disabled='true']) {
+  border-color: var(--c-primary);
+  background: color-mix(in srgb, var(--c-primary) 14%, transparent);
+  color: var(--c-primary);
+}
+
 .chip:focus-visible {
-  border-color: var(--c-border);
-  box-shadow: 0 0 0 1px var(--c-border);
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 2px;
+}
+
+.tick {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .chip[aria-disabled='true'] {
-  opacity: 0.4;
+  opacity: 0.38;
   cursor: default;
 }

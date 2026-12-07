@@ -36,9 +36,16 @@ async function busyUsers(page: Page) {
 
 /** The first account's page (the list is sorted by last seen). */
 async function openUser(page: Page) {
-  await page.locator('[data-admin-user]').first().click()
+  await page.locator('[data-admin-user] a[aria-label]').first().click()
   await page.locator('[data-admin-page="user"] h1').waitFor()
   await page.locator('[data-admin-field="EnableMediaPlayback"]').waitFor()
+}
+
+/** The test server's ordinary account, which has plays: its "Recently watched" list. */
+async function openWatcher(page: Page) {
+  await page.locator('[data-admin-user]').first().waitFor()
+  await page.locator('[data-admin-user]', { has: page.locator('[data-admin-watched-item]') }).first().locator('a[aria-label]').click()
+  await page.locator('[data-admin-recent]').waitFor()
 }
 
 /** A user's page with three unsaved changes, so the Save bar and the gold dots show (nothing is saved). */
@@ -72,4 +79,5 @@ export const adminUsersScenes: Scene[] = [
   scene('admin-users-add', '/admin/users', openAdd, false),
   scene('admin-user', '/admin/users', openUser),
   scene('admin-user-dirty', '/admin/users', dirtyUser),
+  scene('admin-user-recent', '/admin/users', openWatcher),
 ]

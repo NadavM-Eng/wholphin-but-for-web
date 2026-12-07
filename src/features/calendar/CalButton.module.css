@@ -1,0 +1,101 @@
+/* Square buttons (spec "Header" and "States"): 1px --c-surface-variant outline, 14 side padding, labels 2px lower
+   so 14px text centres with the 28px title. */
+.button {
+  composes: t-labelLarge from global;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 40px;
+  padding-inline: 14px;
+  white-space: nowrap;
+  flex: none;
+}
+
+.label {
+  padding-top: 2px;
+}
+
+.h32 {
+  height: 32px;
+  min-width: 32px;
+  padding-inline: 10px;
+}
+
+.h36 {
+  height: 36px;
+}
+
+.h40 {
+  height: 40px;
+}
+
+.h48 {
+  height: 48px;
+}
+
+.full {
+  width: 100%;
+}
+
+.outline {
+  border: 1px solid var(--c-surface-variant);
+}
+
+.outline[aria-disabled='true'] {
+  border-color: rgb(from var(--c-surface-variant) r g b / 0.5);
+}
+
+.filled {
+  border: 1px solid var(--c-primary);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.filled[aria-disabled='true'] {
+  border-color: rgb(from var(--c-surface-variant) r g b / 0.5);
+  background: transparent;
+}
+
+.icon {
+  width: 40px;
+  padding: 0;
+  border: 1px solid var(--c-surface-variant);
+}
+
+.h32.icon,
+.h32.bare {
+  width: 32px;
+}
+
+.bare {
+  width: 40px;
+  padding: 0;
+}
+
+.link {
+  composes: t-labelLarge from global;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  color: var(--c-primary);
+}
+
+.link .label {
+  padding-top: 0;
+}
+
+@media (hover: hover) {
+  .link:hover:not([aria-disabled='true']) {
+    background: transparent;
+    color: var(--c-primary);
+    text-decoration: underline;
+  }
+}
+
+.link:focus-visible {
+  background: transparent;
+  color: var(--c-primary);
+  text-decoration: underline;
+}

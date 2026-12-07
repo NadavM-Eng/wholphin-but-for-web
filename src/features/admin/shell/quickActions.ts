@@ -78,7 +78,6 @@ export const QUICK_ACTIONS: readonly QuickAction[] = [
       titleKey: 'web_admin_shell_qa_shutdown_title',
       bodyKey: 'web_admin_shell_qa_shutdown_body',
       confirmKey: 'web_admin_shell_qa_shutdown_confirm',
-      typed: { phraseKey: 'web_admin_shell_qa_shutdown_phrase', labelKey: 'web_admin_shell_qa_shutdown_field' },
     },
   },
 ]

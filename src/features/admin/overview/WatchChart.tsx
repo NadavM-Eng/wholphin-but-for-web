@@ -129,7 +129,9 @@ export function WatchChart({ hours, seconds }: { hours: readonly (readonly numbe
           </svg>
           {tips.tip && tipCell && (
             <ChartTipBox x={tips.tip.x} y={tips.tip.y} width={width}>
-              <span className={styles.tipStrong}>{t('web_admin_overview_tip_hour', { p1: longDays[tipCell.r], p2: hh(tipCell.h), p3: hh(tipCell.h + 1) })}</span>
+              {/* the row already says the day (owner, 2026-12-05); a screen reader still hears it */}
+              <span className={styles.srOnly}>{longDays[tipCell.r]} </span>
+              <span className={styles.tipStrong}>{t('web_admin_overview_tip_hours', { p1: hh(tipCell.h), p2: hh(tipCell.h + 1) })}</span>
               {' · '}
               {t('web_admin_overview_tip_plays', { count: plays, p1: num(plays) })}
               {secs != null && secs > 0 && (

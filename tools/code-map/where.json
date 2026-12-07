@@ -5788,5 +5788,506 @@
     ],
     "find": "Inspect: drawer items with data-drawer-id=\"admin-back\" and \"admin-<subject>\"; an unbuilt subject has aria-disabled",
     "note": "the media items come back as soon as the address leaves /admin; the backdrop picture is not drawn under /admin (AppShell.tsx)"
+  },
+  {
+    "area": "Admin",
+    "see": "Why \"Restart needed\" is shown in an admin top bar (plugins installed or changed, or the server's own reason), its tooltip and the restart confirmation",
+    "files": [
+      "src/features/admin/shell/restartReasons.ts",
+      "src/features/admin/shell/RestartBanner.tsx"
+    ],
+    "find": "Inspect: data-admin-restart-reason; texts web_admin_shell_reason_*"
+  },
+  {
+    "area": "Admin",
+    "see": "The admin drop-downs (Period, Library, Person on the Overview; Show and Sort on Users; every select on the admin pages): trigger with a chevron and the pop-up list",
+    "files": [
+      "src/features/admin/ui/Select.tsx",
+      "src/features/admin/ui/Select.module.css"
+    ],
+    "find": "Inspect: data-admin-select=\"<name>\" (role combobox) and data-admin-select-list (role listbox)"
+  },
+  {
+    "area": "Admin",
+    "see": "\"Last watched\" in the admin Users list and \"Recently watched\" on a user's page, with titles that link to the item",
+    "files": [
+      "src/features/admin/api/lastWatched.ts",
+      "src/features/admin/users/WatchedLine.tsx",
+      "src/features/admin/users/UsersPage.tsx",
+      "src/features/admin/users/UserPage.tsx"
+    ],
+    "find": "Inspect: data-admin-user-watched, data-admin-recent, data-admin-watched-item; Playback Reporting SQL in lastWatched.ts (read-only SELECTs only)"
+  },
+  {
+    "area": "Admin",
+    "see": "The Display menu at the end of every admin top bar and its \"Lines between rows\" option (thin lines between list rows, saved per user)",
+    "files": [
+      "src/features/admin/shell/DisplayMenu.tsx",
+      "src/features/admin/shell/displayStore.ts",
+      "src/features/admin/shell/AdminLayout.module.css"
+    ],
+    "find": "Inspect: data-admin-action=\"display\", data-admin-display-menu; data-admin-row-lines on [data-admin-layout]; rows carry data-admin-row; saved in localStorage (wholphin.admin.display.v1)"
+  },
+  {
+    "area": "Admin",
+    "see": "Measured alignment of the admin pages (clock, title, panel headings, right edges) for checking symmetry",
+    "files": [
+      "tools/shots/scenes/admin-audit.ts"
+    ],
+    "find": "Run: npx tsx tools/shots/cli.ts --as admin --scene 'admin-audit*'; numbers in shots/out/admin-audit/<viewport>.json"
+  },
+  {
+    "area": "Admin",
+    "see": "Devices and activity › Activity: the log of a period grouped by day, with tiles and filters for period, person, device and kind (Plays, Sign-ins, Failed sign-ins, Changes, Tasks and system)",
+    "files": [
+      "src/features/admin/devices/ActivityPage.tsx",
+      "src/features/admin/devices/activityColumns.tsx",
+      "src/features/admin/devices/activityModel.ts",
+      "src/features/admin/devices/useActivityParams.ts",
+      "src/features/admin/api/activity.ts"
+    ],
+    "find": "Address: /admin/activity?days=&user=&device=&kind=&page=&per=; Inspect: data-admin-log, data-admin-log-row=<kind>, data-admin-day, data-admin-clear-filters"
+  },
+  {
+    "area": "Admin",
+    "see": "What one person watched and when (how far each play got, time watched, device), their plays per day, devices and sign-ins; reached from the Users list's Last watched, the user page and the log's people",
+    "files": [
+      "src/features/admin/devices/ActivityPage.tsx",
+      "src/features/admin/devices/PersonPanels.tsx",
+      "src/features/admin/devices/activityColumns.tsx"
+    ],
+    "find": "Address: /admin/activity?user=<id>&kind=play; Inspect: data-admin-log=\"plays\", data-admin-person-activity (the links to it), data-admin-panel=\"person-devices\""
+  },
+  {
+    "area": "Admin",
+    "see": "Devices and activity › Devices: every device sorted by last use, search, person and app filters, Rename and Remove on each row, Clean up old devices, Sign out every other device",
+    "files": [
+      "src/features/admin/devices/DevicesPage.tsx",
+      "src/features/admin/devices/DeviceDialogs.tsx",
+      "src/features/admin/devices/devicesModel.ts",
+      "src/features/admin/devices/deviceMutations.ts"
+    ],
+    "find": "Inspect: data-admin-device=<id>, data-admin-device-action=rename|remove, data-admin-action=\"clean-devices\", data-admin-clean-devices"
+  },
+  {
+    "area": "Admin",
+    "see": "One device's page: plays and time watched in 30 days, who used it, its name (Rename), recent plays, Remove device",
+    "files": [
+      "src/features/admin/devices/DevicePage.tsx"
+    ],
+    "find": "Address: /admin/devices/<deviceId>; Inspect: data-admin-page=\"device\", data-admin-device-activity"
+  },
+  {
+    "area": "Admin",
+    "see": "Playback settings: transcoding summary (leads to Transcoding), resume percentages and durations, internet streaming limit, trickplay image generation and pictures, with the Save bar",
+    "files": [
+      "src/features/admin/playback/PlaybackPage.tsx",
+      "src/features/admin/playback/playbackModel.ts",
+      "src/features/admin/api/playback.ts"
+    ],
+    "find": "Address: /admin/playback; Inspect: data-admin-transcoding-summary, data-admin-field=<ServerConfiguration or TrickplayOptions key>"
+  },
+  {
+    "area": "Admin",
+    "see": "Transcoding settings: hardware acceleration and the settings each kind supports (decoding codecs, 10-bit, NVDEC, low power, VPP), audio, subtitles and fonts, tone mapping, encoding, throttling and segments, paths; asks before saving a new acceleration",
+    "files": [
+      "src/features/admin/playback/TranscodingPage.tsx",
+      "src/features/admin/playback/playbackModel.ts",
+      "src/features/admin/api/playback.ts"
+    ],
+    "find": "Address: /admin/playback/transcoding; Inspect: data-admin-field=<EncodingOptions key>, data-admin-select=\"hardware\"; which kind shows what: shown() in playbackModel.ts"
+  },
+  {
+    "area": "Admin",
+    "see": "The admin tables used like a spreadsheet (Activity log, one person's plays, a device's plays, the Devices list): sort by a header, resize by its edge, drag a header to move it, the Columns menu (show, hide, order, Reset columns), the header row that stays in view, the first column pinned on a phone",
+    "files": [
+      "src/features/admin/ui/DataTable.tsx",
+      "src/features/admin/ui/ColumnsMenu.tsx",
+      "src/features/admin/ui/dataTableModel.ts",
+      "src/features/admin/ui/tablePrefsStore.ts",
+      "src/features/admin/ui/DataTable.module.css"
+    ],
+    "find": "Inspect: data-admin-table=<id>, th[data-admin-col=<column>] with aria-sort, data-admin-resize=<column>, data-admin-columns=<table> (the button), data-admin-columns-menu; choices saved in localStorage wholphin.admin.tables.v1"
+  },
+  {
+    "area": "Admin",
+    "see": "The people filter as a multiple choice (All people, Clear, search from nine people, one checkbox per person; \"Everyone except Test\") on the Activity log and the Overview",
+    "files": [
+      "src/features/admin/ui/PeoplePicker.tsx",
+      "src/features/admin/ui/peopleChoice.ts",
+      "src/features/admin/devices/useActivityParams.ts",
+      "src/features/admin/overview/useOverviewFilters.ts"
+    ],
+    "find": "Address: Activity ?user=a,b or ?except=a,b (user=none: nobody), Overview ?person=a,b or ?except=a,b; Inspect: data-admin-people=\"person\", data-admin-people-list, data-admin-person-toggle=<id>"
+  },
+  {
+    "area": "Admin",
+    "see": "Frame recordings of the admin panel at normal speed (chart sweeps, quick ticking in the people filter) to judge flicker, and the 30 ms settle before fast-changing text is drawn",
+    "files": [
+      "tools/shots/scenes/admin-motion.ts",
+      "src/features/admin/ui/settle.ts",
+      "src/features/admin/overview/useChartTip.ts",
+      "src/features/admin/ui/PeoplePicker.tsx"
+    ],
+    "find": "Run: MOTION_OUT=<name> npx tsx tools/shots/cli.ts --as admin --scene 'admin-motion*' (frames in shots/out/<name>/<label>/); SETTLE_MS in ui/settle.ts"
+  },
+  {
+    "area": "Admin",
+    "see": "Every admin page scrolled down (what stays in view while scrolling; the app's clock stays fixed at the top right on purpose)",
+    "files": [
+      "tools/shots/scenes/admin-scrolled.ts"
+    ],
+    "find": "Run: npx tsx tools/shots/cli.ts --as admin --scene 'admin-scrolled*'"
+  },
+  {
+    "area": "Admin",
+    "see": "A plugin's own settings page inside the admin panel (sandboxed frame: the page's fields, its messages, folder picker, confirmations, links)",
+    "files": [
+      "src/features/admin/plugins/PluginSettingsFrame.tsx",
+      "public/admin-plugin-host/host.js",
+      "public/admin-plugin-host/index.html",
+      "public/admin-plugin-host/host.css"
+    ],
+    "find": "The frame carries data-admin-plugin-frame=<plugin id>; jellyfin-web stand-ins (ApiClient, Dashboard, LibraryMenu, __plugin/ loader) are in host.js"
+  },
+  {
+    "area": "Admin",
+    "see": "What a plugin's settings page may ask the server for (its own settings, pages, listed extras); everything else refused",
+    "files": [
+      "src/features/admin/plugins/settingsBridge.ts"
+    ],
+    "find": "EXTRAS lists per-plugin named settings and API paths"
+  },
+  {
+    "area": "Admin",
+    "see": "Plugins: installed list merged with the catalogue, update available, runs on this server version, install/enable/uninstall/repositories",
+    "files": [
+      "src/features/admin/plugins/pluginsModel.ts",
+      "src/features/admin/api/plugins.ts"
+    ],
+    "find": "usePluginList(), mergePlugins(), runsOn()"
+  },
+  {
+    "area": "Admin",
+    "see": "Development page that runs one plugin's settings page, or the hostile sandbox test (/dev/plugin-host)",
+    "files": [
+      "src/features/admin/plugins/PluginHostDevPage.tsx",
+      "e2e/specs/admin-plugin-host.spec.ts"
+    ],
+    "find": "/dev/plugin-host?plugin=<id>&page=<name> or ?test=hostile (dev server only)"
+  },
+  {
+    "area": "Admin",
+    "see": "Admin tooltip on any element (hover 0.3 s, keyboard focus, tap), instead of the browser's title bubble",
+    "files": [
+      "src/features/admin/ui/TipLayer.tsx",
+      "src/features/admin/ui/tipPlacement.ts",
+      "src/features/admin/ui/HelpMark.tsx"
+    ],
+    "find": "Put data-tip (data-tip-title, data-tip-when=\"overflow\", data-tip-arrow=\"none\") on the element"
+  },
+  {
+    "area": "Admin",
+    "see": "Admin dialogs (frame, × close, icon, sizes) and confirmations (danger, typed name)",
+    "files": [
+      "src/features/admin/ui/AdminDialog.tsx",
+      "src/features/admin/ui/AdminConfirm.tsx"
+    ],
+    "find": "data-admin-dialog / data-admin-confirm-*"
+  },
+  {
+    "area": "Admin",
+    "see": "Admin notices at the bottom centre (success, info, warning, error, working, actions)",
+    "files": [
+      "src/features/admin/ui/notices.ts",
+      "src/features/admin/ui/NoticeStack.tsx"
+    ],
+    "find": "notice(text, { kind, action })"
+  },
+  {
+    "area": "Admin",
+    "see": "A row's ⋮ menu and its right-click menu with keys",
+    "files": [
+      "src/features/admin/ui/RowMenu.tsx"
+    ],
+    "find": "data-admin-row-more, data-admin-row-menu"
+  },
+  {
+    "area": "Admin",
+    "see": "Restart line states (needed, restarting, back, slow, shut down) and the Restart / Shut down dialogs",
+    "files": [
+      "src/features/admin/shell/RestartBanner.tsx",
+      "src/features/admin/shell/restartLine.ts",
+      "src/features/admin/shell/PowerDialogs.tsx"
+    ],
+    "find": "data-admin-restart-banner[data-state]"
+  },
+  {
+    "area": "Admin",
+    "see": "Our own time field, date range picker, picture drop zone, mixed checkbox, radio list, removable chip",
+    "files": [
+      "src/features/admin/ui/TimeField.tsx",
+      "src/features/admin/ui/DateRangePicker.tsx",
+      "src/features/admin/ui/PictureDrop.tsx",
+      "src/features/admin/ui/CheckBox.tsx",
+      "src/features/admin/ui/RadioList.tsx",
+      "src/features/admin/ui/RemovableChip.tsx"
+    ],
+    "find": "ui/calendar.ts and ui/timeText.ts hold their arithmetic"
+  },
+  {
+    "area": "Admin",
+    "see": "Overview custom date range (?from=&to=)",
+    "files": [
+      "src/features/admin/overview/FilterBar.tsx",
+      "src/features/admin/overview/useOverviewFilters.ts"
+    ],
+    "find": "Period drop-down → Custom range…"
+  },
+  {
+    "area": "Admin",
+    "see": "User picture with the round crop",
+    "files": [
+      "src/features/admin/users/PictureDialog.tsx",
+      "src/features/admin/users/cropMath.ts"
+    ],
+    "find": "data-admin-picture-dialog"
+  },
+  {
+    "area": "Admin",
+    "see": "Library pictures (Primary, Backdrop, Thumb, Logo)",
+    "files": [
+      "src/features/admin/libraries/LibraryPicturesDialog.tsx"
+    ],
+    "find": "Library page › Actions › Edit pictures"
+  },
+  {
+    "area": "Admin",
+    "see": "Activity log row details pop-over",
+    "files": [
+      "src/features/admin/devices/LogDetails.tsx"
+    ],
+    "find": "data-admin-log-details"
+  },
+  {
+    "area": "Admin",
+    "see": "Maintenance: scheduled tasks table, one task with its triggers, backups, logs, the log viewer",
+    "files": [
+      "src/features/admin/maintenance/TasksPage.tsx",
+      "src/features/admin/maintenance/TaskPage.tsx",
+      "src/features/admin/maintenance/TriggerDialog.tsx",
+      "src/features/admin/maintenance/BackupsPage.tsx",
+      "src/features/admin/maintenance/LogsPage.tsx",
+      "src/features/admin/maintenance/LogViewerPage.tsx",
+      "src/features/admin/api/maintenance.ts"
+    ],
+    "find": "maintenanceModel.ts (rows, triggers, next run), logModel.ts (log parsing)"
+  },
+  {
+    "area": "Admin",
+    "see": "Network settings and the review before saving",
+    "files": [
+      "src/features/admin/network/NetworkPage.tsx",
+      "src/features/admin/network/networkModel.ts",
+      "src/features/admin/api/network.ts"
+    ],
+    "find": "data-admin-network-review"
+  },
+  {
+    "area": "Admin",
+    "see": "Plugins: installed list, catalogue, repositories, a plugin's page with its settings area, the install/disable/uninstall dialogs",
+    "files": [
+      "src/features/admin/plugins/PluginsPage.tsx",
+      "src/features/admin/plugins/PluginCatalogPage.tsx",
+      "src/features/admin/plugins/PluginRepositoriesPage.tsx",
+      "src/features/admin/plugins/PluginDetail.tsx",
+      "src/features/admin/plugins/SettingsArea.tsx",
+      "src/features/admin/plugins/usePluginActions.tsx"
+    ],
+    "find": "settingsPage.ts picks a plugin's settings page"
+  },
+  {
+    "area": "Admin",
+    "see": "The plugin host page's own security policy (frame, no network, sandbox)",
+    "files": [
+      "server/security.ts"
+    ],
+    "find": "PLUGIN_HOST_CSP on /admin-plugin-host/*"
+  },
+  {
+    "area": "Admin",
+    "see": "Live TV settings: tuners, guide providers, channel mapping, recording settings",
+    "files": [
+      "src/features/admin/livetv/LiveTvAdminPage.tsx",
+      "src/features/admin/livetv/TunerDialog.tsx",
+      "src/features/admin/livetv/ProviderDialog.tsx",
+      "src/features/admin/livetv/MappingDialog.tsx",
+      "src/features/admin/api/livetv.ts"
+    ],
+    "find": "liveTvModel.ts (counts, mapping); never sends Timers or Recordings calls"
+  },
+  {
+    "area": "Calendar",
+    "see": "The Calendar entry in the sidebar (only when the Jellyfin Enhanced plugin answers and its admin turned the calendar on)",
+    "files": [
+      "src/app/shell/drawerItems.ts",
+      "src/app/shell/useDrawerItems.ts",
+      "src/features/calendar/api.ts"
+    ],
+    "find": "Inspect: the drawer item with data-drawer-id=\"a_calendar\"; useCalendarEnabled() reads GET /JellyfinEnhanced/public-config (CalendarPageEnabled)"
+  },
+  {
+    "area": "Calendar",
+    "see": "The calendar page and its header: previous/next, the title (\"December 2026\"), Today, the view button and the filter button with its count",
+    "files": [
+      "src/features/calendar/CalendarPage.tsx",
+      "src/features/calendar/CalendarHeader.tsx",
+      "src/features/calendar/CalendarHeader.module.css",
+      "src/features/calendar/useCalendarState.ts",
+      "src/features/calendar/CalendarPage.module.css"
+    ],
+    "find": "Address /calendar?view=&date= (nav.calendar); inspect data-calendar-header, data-calendar-step, data-calendar-view-button, data-calendar-filter-button",
+    "note": "design C3-A (docs/spec/design/calendar.md); the view and the day live in the address, so Back restores them"
+  },
+  {
+    "area": "Calendar",
+    "see": "The Month grid: weekday names, day cells with up to four lines and \"N more\", the today marker, faded days of the neighbouring months, the legend",
+    "files": [
+      "src/features/calendar/MonthGrid.tsx",
+      "src/features/calendar/MonthCell.tsx",
+      "src/features/calendar/MonthGrid.module.css",
+      "src/features/calendar/EntryLine.tsx",
+      "src/features/calendar/GroupChild.tsx",
+      "src/features/calendar/CalendarLegend.tsx"
+    ],
+    "find": "Inspect: data-calendar-days=\"month\", data-calendar-day, data-calendar-more, data-calendar-legend",
+    "note": "three lines per cell below 1100 wide (useCalendarLayout.ts)"
+  },
+  {
+    "area": "Calendar",
+    "see": "One calendar line or row: the type colour square, the title, the end mark (play, Late, bell, group count) and how a click, Enter, right-click or long-press acts on it",
+    "files": [
+      "src/features/calendar/TypeMark.tsx",
+      "src/features/calendar/EntryEndMark.tsx",
+      "src/features/calendar/EpisodeLine.tsx",
+      "src/features/calendar/useEntryProps.ts",
+      "src/features/calendar/calendarEntries.ts"
+    ],
+    "find": "Inspect: data-calendar-entry, data-end-mark, data-kind",
+    "note": "titles are dir=\"auto\" with the page's physical alignment (calendar.module.css .title); codes and times are dir=ltr"
+  },
+  {
+    "area": "Calendar",
+    "see": "The Week, Day and Agenda views (the Day view's \"Now\" line, Play at the end of a row)",
+    "files": [
+      "src/features/calendar/WeekView.tsx",
+      "src/features/calendar/WeekItem.tsx",
+      "src/features/calendar/DayView.tsx",
+      "src/features/calendar/DayRow.tsx",
+      "src/features/calendar/AgendaView.tsx",
+      "src/features/calendar/AgendaRow.tsx",
+      "src/features/calendar/RowPlay.tsx"
+    ],
+    "find": "Inspect: data-calendar-days=\"week|day|agenda\", data-calendar-now, data-calendar-play"
+  },
+  {
+    "area": "Calendar",
+    "see": "The phone calendar: two-row header, the compact month grid with the chosen day's rows, the day lists of Agenda, Week and Day",
+    "files": [
+      "src/features/calendar/PhoneMonth.tsx",
+      "src/features/calendar/PhoneDayList.tsx",
+      "src/features/calendar/PhoneDayHeading.tsx",
+      "src/features/calendar/PhoneRow.tsx",
+      "src/features/calendar/useCalendarLayout.ts"
+    ],
+    "find": "below 700 wide; inspect data-calendar-layout=\"phone\""
+  },
+  {
+    "area": "Calendar",
+    "see": "The calendar's pop-ups: the hover bubble, the \"N more\" day list, the view menu, the right-click menu, the filter panel (a bottom sheet on phones)",
+    "files": [
+      "src/features/calendar/HoverBubble.tsx",
+      "src/features/calendar/DayListPopup.tsx",
+      "src/features/calendar/ViewMenu.tsx",
+      "src/features/calendar/EntryMenu.tsx",
+      "src/features/calendar/EntryMenuItem.tsx",
+      "src/features/calendar/FilterPanel.tsx",
+      "src/features/calendar/CalCheckbox.tsx",
+      "src/features/calendar/filterText.ts",
+      "src/features/calendar/CalPopover.tsx",
+      "src/features/calendar/CalModal.tsx",
+      "src/features/calendar/CalendarOverlays.tsx"
+    ],
+    "find": "Inspect: data-calendar-popup=\"view|filters|menu|day-list|details\", data-calendar-bubble, data-calendar-chip",
+    "note": "the bubble shows after 400 ms and hides 100 ms after leaving (calendarUiContext.ts); changes in the filter panel apply at once"
+  },
+  {
+    "area": "Calendar",
+    "see": "The details of a release (poster, date in your time, overview, Play / Go to show or film / Request) and the notice with Undo after a request",
+    "files": [
+      "src/features/calendar/DetailsDialog.tsx",
+      "src/features/calendar/DetailsPoster.tsx",
+      "src/features/calendar/RequestNotice.tsx",
+      "src/features/calendar/useEntryActions.ts",
+      "src/features/calendar/playTarget.ts"
+    ],
+    "find": "Inspect: data-calendar-details, data-calendar-action, data-calendar-notice",
+    "note": "Request goes through our own Seerr client (src/api/seerr), never the plugin"
+  },
+  {
+    "area": "Calendar",
+    "see": "The calendar's states: loading bars, nothing scheduled, nothing matches the filters, couldn't load, some releases couldn't be loaded, add-on missing",
+    "files": [
+      "src/features/calendar/StateMessage.tsx",
+      "src/features/calendar/LoadingGrid.tsx",
+      "src/features/calendar/PartialNotice.tsx",
+      "src/features/calendar/CalendarPage.tsx"
+    ],
+    "find": "Inspect: data-calendar-state"
+  },
+  {
+    "area": "Calendar",
+    "see": "The calendar's square buttons, icons, colours (--cal-* tokens) and the shared hover / focus / pressed look",
+    "files": [
+      "src/features/calendar/calendar.module.css",
+      "src/features/calendar/CalButton.tsx",
+      "src/features/calendar/CalButton.module.css",
+      "src/features/calendar/CalIcon.tsx"
+    ],
+    "find": "--cal-line, --cal-pressed, --cal-available, --cal-mark-* are set on .cal in calendar.module.css"
+  },
+  {
+    "area": "Calendar",
+    "see": "Calendar dates and times: which local day a release falls on, the first day of the week, the range each view fetches, Hebrew and English day names and clocks, the D/W/M/A/T keys",
+    "files": [
+      "src/features/calendar/calendarDates.ts",
+      "src/features/calendar/calendarFormat.ts",
+      "src/features/calendar/useToday.ts",
+      "src/features/calendar/useNow.ts",
+      "src/features/calendar/calendarShortcuts.ts"
+    ],
+    "find": "film days (00:00 UTC) are re-anchored in eventTime(); the week start is resolveWeekStart(plugin setting, locale)"
+  },
+  {
+    "area": "Calendar",
+    "see": "Where the calendar's data comes from (the plugin's arr/calendar, public-config, items/by-providers; your Seerr requests) and its invented test data",
+    "files": [
+      "src/features/calendar/api.ts",
+      "src/features/calendar/types.ts",
+      "src/features/calendar/fixtures.ts",
+      "tools/shots/scenes/calendar.ts"
+    ],
+    "find": "calendarKeys in api.ts; npx tsx tools/shots/cli.ts --scene 'calendar*' shows every state with fixtures (add --rtl for Hebrew)",
+    "note": "never show the names of the download services to the user"
+  },
+  {
+    "area": "Calendar",
+    "see": "The calendar's Hebrew texts and how translations of web-only texts load (src/i18n/extra/<language>.json)",
+    "files": [
+      "src/i18n/extra/he.json",
+      "src/i18n/extra/en.json",
+      "src/i18n/index.ts"
+    ],
+    "find": "keys web_calendar_*; the Hebrew table is in docs/spec/design/calendar.md"
   }
 ]

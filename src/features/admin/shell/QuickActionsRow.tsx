@@ -2,11 +2,11 @@
 import { useIsMutating } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from '../../../app/toast'
-import { ConfirmDialog } from '../../../ui/overlays/ConfirmDialog'
+import { notice } from '../ui/notices'
+import { AdminConfirm } from '../ui/AdminConfirm'
+import { RestartDialog, ShutdownDialog } from './PowerDialogs'
 import { POWER_MUTATION_KEY } from '../api/serverActions'
 import { AdminButton, type AdminButtonKind } from '../ui/AdminButton'
-import { ADMIN_NOTICE_MS } from '../ui/notice'
 import { dpCss } from '../../../theme/scale'
 import { QuickActionsDialog } from './QuickActionsDialog'
 import { QuickIcon } from './QuickIcon'
@@ -63,7 +63,7 @@ export function QuickActionsRow() {
               className={styles.action}
               data-admin-action={a.id}
               disabled={powerBusy && (a.run === 'restart' || a.run === 'shutdown')}
-              onClick={() => (available ? press(a) : toast(t('web_admin_shell_qa_unavailable'), { durationMs: ADMIN_NOTICE_MS }))}
+              onClick={() => (available ? press(a) : notice(t('web_admin_shell_qa_unavailable'), { kind: 'info' }))}
             >
               {content}
             </AdminButton>
@@ -79,8 +79,24 @@ export function QuickActionsRow() {
         <CustomiseIcon />
         {t('web_admin_shell_qa_customise')}
       </AdminButton>
-      <ConfirmDialog
-        open={pending != null}
+      <RestartDialog
+        open={pending?.run === 'restart'}
+        onCancel={() => setPending(null)}
+        onConfirm={() => {
+          if (pending) run(pending)
+          setPending(null)
+        }}
+      />
+      <ShutdownDialog
+        open={pending?.run === 'shutdown'}
+        onCancel={() => setPending(null)}
+        onConfirm={() => {
+          if (pending) run(pending)
+          setPending(null)
+        }}
+      />
+      <AdminConfirm
+        open={pending != null && pending.run !== 'restart' && pending.run !== 'shutdown'}
         tone={pending?.kind === 'danger' ? 'danger' : 'default'}
         title={pending?.confirm ? t(pending.confirm.titleKey) : ''}
         body={pending?.confirm ? t(pending.confirm.bodyKey) : null}

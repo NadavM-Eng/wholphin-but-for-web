@@ -1,0 +1,23 @@
+/* Border: --cal-notice at 45%, fill at 7% (spec "Colours"). */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 7px 8px 7px 16px;
+  padding-inline: 16px 8px;
+  margin-bottom: 12px;
+  border: 1PX solid rgb(from var(--cal-notice) r g b / 0.45);
+  background: rgb(from var(--cal-notice) r g b / 0.07);
+}
+
+.icon {
+  display: inline-flex;
+  color: var(--cal-notice);
+}
+
+.text {
+  composes: t-bodyMedium from global;
+  flex: 1;
+  min-width: 0;
+}

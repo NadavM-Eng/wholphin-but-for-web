@@ -4,7 +4,7 @@ Read first in every task; update after every task. Tracked file: no private data
 
 ## What exists (as of 2026-12-04)
 
-- Phase 1 (commits `539f4af`, `8aca450`): the Admin entry in the side menu (administrators only, above Settings), the admin gate `RequireAdmin`, the admin side menu (Back to media, Overview, nine subjects; unshipped ones disabled), the restart banner, quick actions with a Customise dialog (localStorage `wholphin.admin.quickActions.v1`, per server and user), the admin kit in `src/features/admin/ui/`, the data layer in `src/features/admin/api/` (queries, server actions with confirmations, live updates over the SDK socket with an `ApiKey`, a power state machine for restart/shutdown). Read `src/features/admin/api/README.md`.
+- Phase 1 (commits `539f4af`, `8aca450`): the Admin entry in the side menu (administrators only, above Settings), the admin gate `RequireAdmin`, the admin side menu (Back to media, Overview, nine subjects; unshipped ones disabled), the restart banner, quick actions with a Customise dialog (localStorage `wholphin.admin.quickActions.v1`, per server and user), the admin kit in `src/features/admin/ui/`, the data layer in `src/features/admin/api/` (queries, server actions with confirmations, live updates over one socket per browser with an `ApiKey` (see the live socket section below), a power state machine for restart/shutdown). Read `src/features/admin/api/README.md`.
 - Overview: A2 (commit `7b7c91d`, live since 2026-11-30) was **replaced by design D, "Charts style"** (built 2026-12-04, uncommitted until the lead commits; D approved by the project owner the same day). A2's layout files are deleted (git has them).
 - Shipped: Overview, Server, Users, Libraries (see below). Playback, Devices and activity, Plugins, Maintenance, Live TV and Network are placeholders; the plan for them is `docs/spec/admin/build-plan.md` (waves W2 to W7). The card mockup of all 33 screens in `docs/spec/admin/mockup/` still lists what each page must contain; its look is rejected.
 
@@ -34,6 +34,98 @@ Read first in every task; update after every task. Tracked file: no private data
 - Sizes on admin pages use `ui/bytes.ts` `adminBytes` ("968 GiB", "156.84 GiB"), not the app's `formatBytes` (always two decimals, upstream format).
 - The Save bar keeps the focused field above itself (scrolls the window on appearing and on focus change); being the last block of the page, it never covers the last rows at the end of the scroll. e2e checks it on the user page.
 - Before every report: `npm run map`, then the full `npm run test` (the code-map check runs in it), as the lead requires.
+
+## The owner's eleven fixes (2026-12-04, after the owner's review)
+
+- Alignment is measured, not eyeballed: scenes `admin-audit-*` (compareOnly, `tools/shots/scenes/admin-audit.ts`) write `shots/out/admin-audit/<viewport>.json`; before: clock baseline 12px above the title's (10 on pages without controls), clock 16px past the panels' right edge, panel heading/link baselines off by 3-15px. After: clock baseline = title baseline (44), clock text ends on the panels' right edge, every heading/link pair 0. How: `Clock.tsx` carries `data-placement`, AdminLayout.module.css pads the overlay clock (28px top, 40px end) while an admin page is open; page and Overview titles get `padding-block: 1px` (row always 40px); `Panel` head aligns to baseline; quiet `AdminButton` kinds take their baseline from the text (icon `align-self: center`, padding 10px).
+- Volumes: disks are grouped by device or equal bytes and named after ALL their libraries ("Films, Series, Kids"); libraries whose folders report 0 bytes (network shares) are listed under the bars as "· size not reported" (`unmeasuredLibraries`). Unit test uses Windows (`D:\...`) and UNC paths (write them with `String.raw`: a plain JS string eats the backslashes).
+- No Refresh button: chart events refetch every 5 min (not in a background tab) and on socket activity (a newer activity read, at most once a minute); storage every 5 min. Not live: user list (15 s stale, no push), library counts (5 min).
+- `ui/Select` is our own combobox + portal listbox (keyboard: arrows, Home/End, PageUp/Down, typeahead 600 ms, Enter/Space, Escape, Tab; Left/Right leave through spatial nav). Tests pick with role combobox → listbox → option.
+- Restart reasons (`shell/restartReasons.ts`): installed packages, plugins with Status `Restart`, else the server's own; inline "Restart needed · reason +N" with all reasons in the title and in the confirmation.
+- Hover rows: every hoverable row extends 8px each side (negative margin + padding), content does not move.
+- Server: name in `<bdi dir="auto">` in the bar; inputs already `dir="auto"`; disk contents as small wrapped chips (system folders, then libraries).
+- Last watched (`api/lastWatched.ts`): plugin `SELECT UserId, ItemId, ItemName, MAX(DateCreated) ... GROUP BY UserId` and a per-user `... WHERE UserId = '<32 hex>' ... LIMIT 8` (id checked by regex before it goes in; plugin stores ids without dashes); else the newest 3,000 activity-log rows. Titles resolved by `getItems(ids)` ("Show · Episode"); gone items show the plugin's ItemName unlinked. User rows are no longer one link: the name link is stretched over the row (`::after`), the title link sits above it; click `[data-admin-user] a[aria-label]` to open a user.
+- Display menu (`shell/DisplayMenu.tsx`, every top bar, before the restart line): "Lines between rows", per server+user in localStorage `wholphin.admin.display.v1`; `data-admin-row-lines` on the layout, rows carry `data-admin-row`, rule `[data-admin-row] + [data-admin-row]` in AdminLayout.module.css. A new list must put `data-admin-row` on its sibling-level element.
+- Tiles: every clickable tile shows a corner arrow (down = panel on this page, right = dialog/page), lifts and brightens on hover/focus; a panel reached from a tile is outlined for 1.4 s (`data-admin-flash`). Users tiles are filters (`aria-pressed`, white ring when on). User page and Libraries tiles are plain figures (no hover).
+
+## Devices and activity (built 2026-12-04, boards P-Activity*, P-Devices, P-Device, P-CleanDevices)
+
+- Subject `devices` shipped; the side menu opens `/admin/activity` (owner's wish: what each person watched and when); tabs Activity / Devices in the top bar (`DevicesBar`); device page `/admin/devices/:deviceId` (route + `nav.admin.device` added).
+- API facts (10.11.11 on 8098): activity entries carry NO device; `SessionStarted`/`SessionEnded` are ~75% of a log (left out, as are play stops); the log filters only by date (and hasUserId), so person/device/kind are filtered client-side on the whole period read (60,000-row cap, then a note). Playback Reporting columns: DateCreated, UserId, ItemId, ItemType, ItemName, PlaybackMethod, ClientName, DeviceName, PlayDuration; a play's device is matched to `/Devices` by `Name` + `AppName` (`deviceKey`). `/Devices` returns `AccessToken` too: never shown. Rename = `POST /Devices/Options?id=` `{CustomName}` (GET 404 until set); remove = `DELETE /Devices?id=` one id per call.
+- How far = time watched / item length (finished from 90%), worded "Watched 27 of 42 min" (not "stopped at": a resumed play counts only its own minutes); "Playing now" from the live session (newest play of that person and item). Without the plugin: no device column data, no time watched, a note says so; the Watched tile becomes "People who watched".
+- Log reads live under `adminKey('log', …)`, not `'activity'` (the socket refetches that area on every event); refetch every 2 min and on new activity at most once a minute.
+- Links into one person's plays (`personActivity(userId)` → `?user=&kind=play`): Users list "Last watched" when-text, user page "Recently watched" › All plays, the log's Who names, choosing a person in the filter (sets Plays when no kind was chosen).
+- Devices: flat table sorted by in use, then last use; Rename/Remove show on row hover/focus (always on touch); this browser says "This device"; only the "Not used for 90 days" tile is clickable (opens the clean-up); clean-up never lists this browser or a device in use. Sign out every other device = remove every device but this one.
+- Panel heads now wrap (`.titles` keeps its width), so filters drop under the title on a phone.
+- Scenes `admin-activity*`, `admin-device*` (`tools/shots/scenes/admin-devices.ts`, invented household and 412-person busy mock); e2e `admin-devices.spec.ts` (device writes answered in the browser).
+
+## Spreadsheet tables (2026-12-04, the owner's choice: a spreadsheet-like table)
+
+- `ui/DataTable` is now the one admin table (it was an unused plain wrapper): `useDataTable(id, label, columns, defaultSort)` + `useSortedRows(table, rows)` (sort BEFORE paging) + `<DataTable table rows rowKey rowProps>` + `<ColumnsMenu table>` (put it in the panel head). Columns: `header`, `cell`, `width` (dp), `sortValue`, `firstDesc`, `hidden` (by default), `fixed` (row actions: always shown, not movable, after the filler column), `align`.
+- Behaviour: real `<table>` (fixed layout, colgroup widths in rem via `dpCss`, a filler column takes the spare width), header row sticky (the wrapper scrolls both ways, max 72dvh), first column pinned (sticky inline-start), click header = sort (again reverses; `aria-sort`), Enter/Space on the header button, edge handle = resize (pointer drag, or ArrowLeft/Right ±16 when focused, `role=separator`), drag a header onto another = move, Columns menu = show/hide (never the last), move earlier/later, Reset columns.
+- Choices per server+user+table in localStorage `wholphin.admin.tables.v1` (`ui/tablePrefsStore.ts`); pure rules in `ui/dataTableModel.ts` (tests).
+- Row lines (Display menu) need a cell rule for tables: `tr[data-admin-row] + tr[data-admin-row] > td` (separate borders draw nothing on `tr`).
+- Users: Activity log (`activity-log`), one person's plays (`activity-person`, no Who), a device's plays (`device-activity`), Devices (`devices`). Columns of the activity tables in `devices/activityColumns.tsx` (Date: Today / Yesterday / "Dec 3, 2026"). Item titles for the whole filtered list are looked up (cap 1,600 ids, key = count + hash) so Item and How far sort everything.
+- `/Devices` can list the same device id twice (two people): row keys are id + person.
+
+## Playback (built 2026-12-04, boards P-Playback, P-Transcoding)
+
+- Subject `playback` shipped. `/admin/playback`: transcoding summary (link row to the Transcoding page), Resume, Streaming (bits/s shown as Mbit/s, ×1,000,000 truncated), Trickplay (`TrickplayOptions`; widths typed as "320, 480", empty widths block Save). `/admin/playback/transcoding`: named configuration `encoding`.
+- Which encoding setting shows for which acceleration follows jellyfin-web's transcoding page exactly (`shown()` and `CODECS` in `playback/playbackModel.ts`, spec docs/spec/admin/jellyfin-web-dashboard.md 3.11). 10.11 drops null fields: `EncoderPreset`, `TranscodingTempPath`, `FallbackFontPath` may be absent (defaults auto / empty).
+- Upstream asks "hardware acceleration may cause instability" on EVERY save; here only when the acceleration kind changed (deviation, reported).
+- Min resume % must be below max (upstream does not check): Save is blocked with a note.
+- e2e `admin-playback.spec.ts`: real saves on 8098 restored by `snapshotConfig('system'|'encoding')`; the acceleration question is answered Cancel with the POST mocked. Scenes `admin-playback*`, `admin-transcoding*` (the Nvidia one answers the encoding read in the browser).
+
+## Group 3 and Plugins (2026-12-05, boards M-*, N-*, L-*, S-Maintenance-Network, S-LiveTv, PL-*, S-Plugins)
+- All ten subjects are shipped now (`subjects.ts`); an unshipped subject's routes show the Overview, so a page must be shipped before its e2e test can open it.
+- Maintenance: `maintenanceModel.ts` (task rows, "From plugin" = a category other than Application/Library/Maintenance/Live TV, trigger drafts and texts, next run), `logModel.ts` (log lines, levels, transcode log names). Run now / Stop / triggers real; backups and restore only mocked in tests (no delete API exists for backups). The log viewer refuses files above 20 MB (download only).
+- Network: `networkModel.ts` (fields with ↻ and risk, the stock page's checks, the review's change list). Nothing saves without the review; risky fields need the reachability tick. Tests change only `VirtualInterfaceNames` (needs a restart, never restarted) and restore by snapshot.
+- Live TV: built by a helper (see its report in the lead's notes); never Timers/Recordings calls; channel counts via ChannelMappingOptions; `livetv/md5.ts` for M3U channel ids.
+- Plugins: `usePluginActions` holds every install/disable/uninstall dialog; installs in tests are answered in the browser (8098 keeps its 7 plugins). `settingsPage.ts` picks a plugin's settings page. Raw settings edit the plugin's JSON. The plugin's own Save button stays inside the frame (the board draws Discard/Save under it: not built, see report).
+- CSS Modules: `composes` only on a single class selector (`.a > span { composes }` breaks the whole stylesheet and the page shows "Something went wrong").
+
+## Group 2 sub-screens (2026-12-05, boards S-Overview-Users, S-Server-Libraries, S-Devices-Playback)
+- Power: `shell/PowerDialogs` (Restart: why + who/what stops + tasks; Shut down: names who plays, no typed phrase any more). Used by the restart line, quick actions and the Server page.
+- Custom range: Overview filters take `?from=&to=` (`end` + `days`); `useStatsEvents(days, endDay)`; `ui/DateRangePicker` (two months, later days and days older than the log keeps are blocked). Select shows the range plus "Custom range…" (value `pick`).
+- Users: Make/Remove administrator saved at once (`useSetAdministrator`); "You cannot do this to yourself" info dialog; `PictureDialog` (round crop, `cropMath`); Add access hours dialog with `ui/TimeField`, the set hours as `RemovableChip`s; Channels/Devices chooser (mixed "All channels", search past 6, count, device app as detail).
+- Server: API key shown once after Create (`useCreateApiKey` returns the newest key of that app), "Copied" bubble 2 s; CSS editor with line numbers; Splash via `ui/PictureDrop`; path browse with Cancel and help.
+- Libraries: Rename is a dialog that says a scan follows; Refresh dialog (scan / missing / replace all + images + trickplay → `regenerateTrickplay`); Pictures dialog (`useLibraryImages`, `useSetLibraryImage`: Primary/Backdrop/Thumb/Logo); Add folder: network path with help.
+- Devices: log row click/Enter → `LogDetails` pop-over (when, server says, address via `addressIn`, type · severity, Copy details). "Show only this address" left out: the log has no address filter.
+- Playback: field errors under the control (`FormRow error`), Save bar `invalidCount` ("N fields need fixing"); hardware-acceleration question names From/To and the codecs.
+- Shared: `FolderBrowser` path on top + `onCancel`/`help`; `TextInput` password eye; `CheckBox` (mixed); `RadioList`; `PictureDrop`.
+
+## Components pass (2026-12-05, sheet K-Controls / K-Popups / K-Dialogs / K-Tables)
+- Tooltips: never `title` on a DOM element. Put `data-tip` (and `data-tip-title`, `data-tip-when="overflow"` for cut-off text, `data-tip-arrow="none"` for chart values, `data-tip-tap` for a tap on touch) and `ui/TipLayer` (mounted once in AdminLayout) shows ours. `AdminButton title=` and `NavDrawerItem title=` render `data-tip`. `HelpMark` is the ⓘ. e2e `admin-components.spec.ts` fails on any `[title]` left on the admin pages.
+- Pop surface: `ui/Pop.module.css` (`--admin-pop`, `--admin-pop-line`, `--admin-pop-shadow`, `--admin-dialog`, `--admin-scrim`, `.surface`). Every menu, tooltip and notice composes it.
+- Dialogs: `ui/AdminDialog` (frame: title + icon, × last in tab order, sizes normal 480 / form 560 / wide 640, `busy` locks it, buttons stack on phones) and `ui/AdminConfirm` (drop-in for the app's ConfirmDialog: danger icon, starts on Cancel, typed name in bold). Content components that draw their own h2 keep working: the frame strips their own width/padding (`.frame > :first-child:not(h2)`). Mark button rows `data-admin-dialog-buttons`.
+- Notices: `notice(text, { kind, action })` from `ui/notices` (never the app's `toast`); `NoticeStack` in AdminLayout; above the Save bar when one shows.
+- Row menus: `ui/RowMenu` (⋮ + `useRowContextMenu` + `rowMenuKeys` for Enter/F2/Del). Devices has them; others can follow.
+- Restart line: `shell/restartLine.ts` decides needed / restarting m:ss / slow (2 min) / shutting down / shut down / back (5 s); `liveStore.backAt` records the comeback.
+- Plugin frame gets the theme as `--h-*` variables (`hostThemeCss()` in PluginSettingsFrame) before its own CSS.
+
+## Plugins: data layer and sandboxed settings host (2026-12-05, prototype, no pages yet)
+- Write-up: `tools/admin/PLUGIN-HOST.md` (pieces, allowance, what the sandbox prevents, production headers, images).
+- Proven on 8098 by `e2e/specs/admin-plugin-host.spec.ts`: Chapter Segments, Playback Reporting, TMDb, Fanart, Webhook each load, show stored settings, save a change seen in `GET Plugins/{id}/Configuration` (Playback Reporting: `System/Configuration/playback_reporting`), put back. Fanart and Webhook are not normally installed on 8098: their tests skip; to rerun them install both (scratch install.mts), restart, run, uninstall, restart.
+- Host script is a classic script in a closure: a sandboxed (opaque-origin) frame cannot load module scripts from the app without CORS, and plugin inline scripts declare globals.
+- TMDb's image-size lists show no choice on 10.11: the server drops null `PosterSize` etc. from the plugin settings and the page sets `select.value = undefined`. Same in jellyfin-web; the options are there.
+- Production needs a host-path CSP before the pages ship (today's `frame-ancestors 'none'` blocks the frame).
+
+## The live socket and a Jellyfin crash bug (2026-12-05)
+- Jellyfin 10.11 can crash with `SynchronizationLockException` in `WebSocketController.DisposeAsync`: two sockets of one Jellyfin session closing on two threads at once (the first disposes the lock while the second still waits on it). Same code in 10.11.11, 12.4 and master; upstream issues jellyfin/jellyfin#16457 and #18053 open, fix PR #18028 open, not merged.
+- Every tab of a browser shares the device id, so to Jellyfin all tabs are ONE session. The old code (SDK `api.subscribe`) opened one socket per admin tab: two admin tabs = two sockets of one session.
+- Now: `api/liveSocket.ts` is our own socket (Start/Stop, keep-alive, one reconnect at a time, `stop()` closes with 1000 and waits for the close). `api/adminSocket.ts` takes a Web Lock `wholphin-admin-socket:<server>:<user>`: one tab holds the socket and relays messages and status over a BroadcastChannel; it hands the lock on only after its socket closed. pagehide closes at once; pageshow from the cache reopens. Without Web Locks (plain http:// on a LAN address) each tab keeps its own socket.
+- Do not go back to `api.subscribe` for the admin socket, and do not open a second socket anywhere else in the app without going through this lock.
+- Probe on 8098: e2e probe with `page.on('websocket')` misses closes of reloaded/closed pages; read the server log (WS request/closed lines) instead.
+
+## Research for the next pages
+
+- `tools/admin/RESEARCH-PLUGINS-AND-REMAINING.md` (2026-12-05): plugin lifecycle on 10.11.11, plugin settings pages and the four ways to show them (recommendation: native plugin pages + plugin settings in a sandboxed frame with a compatibility layer and a postMessage bridge; link to the server's dashboard as fallback; raw JSON only behind Advanced), Maintenance, Live TV, Network data and risks. Jellyfin 12.4 is the published stable API: verify plugin endpoints on a 12.x server before building.
+
+## Decisions to keep
+
+- The app's clock stays FIXED at the top right on admin pages while the page scrolls, even where it lies over panel content (owner's decision, 2026-12-05). Do not make it scroll away or reserve a column for it. Scenes `admin-scrolled-*` show every page scrolled.
+- Live sessions are listed by person, then device, then session id (`sessionOrder` in `api/nowPlaying.ts`), never in the server's /Sessions order (that is by last activity: every progress report moved its session to the top, 39 swaps a minute with two players). Devices and people in use now sort by name the same way. Reproduce with `admin-motion-nowplaying` (it needs the real clock: the shots run's fixed 20:00 makes every live session look stale) while two test users send Playing/Progress reports.
+- Fast-changing text waits SETTLE_MS (30 ms, `ui/settle.ts`): chart tips move once the pointer rests; the people picker reports its choice once after the last tick (owner's choice: about 30 ms). Frame recordings: `admin-motion-*` scenes.
 
 ## Pitfalls paid for (2026-12-04)
 

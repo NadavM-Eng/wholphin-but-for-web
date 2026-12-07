@@ -1,0 +1,104 @@
+/* The row menu (K-Popups): the shared pop-up surface, 40px rows, an icon or a shortcut, danger rows red after a line; the ⋮ button is a 36px round icon button. */
+.menu {
+  composes: surface from './Pop.module.css';
+  composes: secondary from './AdminType.module.css';
+  position: fixed;
+  z-index: 950;
+  box-sizing: border-box;
+  min-inline-size: 220px;
+  max-inline-size: min(360px, calc(100vw - 16px));
+  padding-block: 6px;
+}
+
+.group {
+  display: contents;
+}
+
+.line {
+  margin: 6px 8px;
+  border-block-start: 1PX solid var(--admin-pop-line);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  inline-size: calc(100% - 12px);
+  min-block-size: 40px;
+  margin-inline: 6px;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--c-on-surface);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.item:hover,
+.item:focus-visible {
+  background: color-mix(in srgb, var(--c-on-surface) 8%, transparent);
+  outline: none;
+}
+
+.item:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--c-border);
+}
+
+.item[data-danger] {
+  color: var(--c-error);
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  inline-size: 16px;
+  color: var(--c-on-surface-variant);
+}
+
+.item[data-danger] .icon {
+  color: var(--c-error);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+}
+
+.key {
+  flex: none;
+  font: inherit;
+  color: var(--c-on-surface-variant);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-on-surface-variant);
+  cursor: pointer;
+}
+
+.more:hover,
+.more[data-open] {
+  background: color-mix(in srgb, var(--c-on-surface) 8%, transparent);
+  color: var(--c-on-surface);
+}
+
+.more:focus-visible {
+  outline: 2px solid var(--c-border);
+  outline-offset: 2px;
+}
+
+.item[aria-disabled] {
+  opacity: 0.45;
+  cursor: default;
+}

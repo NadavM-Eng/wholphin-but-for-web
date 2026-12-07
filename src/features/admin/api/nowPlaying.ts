@@ -93,9 +93,28 @@ export function toNowPlaying(session: SessionInfoDto): NowPlayingRow | null {
   }
 }
 
+/**
+ * The order live sessions are listed in: by person, then device, then session id. The server lists them by their
+ * last activity, which every progress report changes, so with two people playing the rows swapped places every few
+ * seconds; this order only changes when a session starts or stops.
+ */
+export function sessionOrder(
+  a: { userName?: string | null; deviceName?: string | null; sessionId?: string | null },
+  b: { userName?: string | null; deviceName?: string | null; sessionId?: string | null },
+): number {
+  const text = (x: string | null | undefined) => x ?? ''
+  return (
+    text(a.userName).localeCompare(text(b.userName), undefined, { sensitivity: 'base', numeric: true }) ||
+    text(a.deviceName).localeCompare(text(b.deviceName), undefined, { sensitivity: 'base', numeric: true }) ||
+    (text(a.sessionId) < text(b.sessionId) ? -1 : text(a.sessionId) > text(b.sessionId) ? 1 : 0)
+  )
+}
+
 export function toNowPlayingRows(sessions: readonly SessionInfoDto[] | undefined): NowPlayingRow[] {
-  return (sessions ?? []).flatMap((s) => {
-    const row = toNowPlaying(s)
-    return row ? [row] : []
-  })
+  return (sessions ?? [])
+    .flatMap((s) => {
+      const row = toNowPlaying(s)
+      return row ? [row] : []
+    })
+    .sort(sessionOrder)
 }

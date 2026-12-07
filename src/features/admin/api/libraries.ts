@@ -18,6 +18,7 @@ import { useApi, useSession } from '../../../api/session'
 import { normaliseId } from '../overview/statsModel'
 import type { ConfigResource } from './configQueue'
 import { adminKey } from './keys'
+import { fileToBase64, rawRequest } from './raw'
 import { queueId } from './resources'
 import { useAdminMutation } from './useAdminMutation'
 
@@ -78,8 +79,8 @@ export function countKinds(type: string | null | undefined): { kind: LibraryCoun
 }
 
 /**
- * One or two count requests per library (`limit: 0`, total only): the main kind and, for shows, the episodes. Kept for
- * five minutes; fine for the ten-odd libraries a server has.
+ * One or two count requests per library (`limit: 0`, total only): the main kind and, for shows, the episodes; real
+ * items only, as `/Items/Counts` counts them. Kept for five minutes; fine for the ten-odd libraries a server has.
  */
 export function useLibraryCounts(folders: readonly VirtualFolderInfo[] | undefined): UseQueryResult<Map<string, LibraryCounts>> {
   const api = useApi()
@@ -101,6 +102,9 @@ export function useLibraryCounts(folders: readonly VirtualFolderInfo[] | undefin
             enableTotalRecordCount: true,
             enableImages: false,
             enableUserData: false,
+            // only items on disk, the rule of the server's own /Items/Counts (IsVirtualItem = false), so a row and the
+            // tiles count alike: missing episodes a metadata plugin adds as placeholders are not counted
+            excludeLocationTypes: ['Virtual'],
             ...(types.length ? { includeItemTypes: types as never } : { isFolder: false }),
           })
         ).data.TotalRecordCount ?? 0
@@ -221,22 +225,58 @@ export function useRemoveLibrary() {
   })
 }
 
-export type RefreshKind = 'scan' | 'missing' | 'replaceMetadata' | 'replaceImages'
+export type RefreshKind = 'scan' | 'missing' | 'replaceMetadata'
 
-/** Scan one library for new and changed files, or refresh its metadata (searching for missing, or replacing all). */
+/**
+ * Scan one library for new and changed files, or refresh its metadata (search for missing, or replace all), as
+ * jellyfin-web's refresh dialog does; existing images and trickplay images are replaced only when asked.
+ */
 export function useRefreshLibrary() {
   const api = useApi()
-  return useAdminMutation<{ itemId: string; kind: RefreshKind }>({
-    mutationFn: async ({ itemId, kind }) => {
+  return useAdminMutation<{ itemId: string; kind: RefreshKind; replaceImages?: boolean; replaceTrickplay?: boolean }>({
+    mutationFn: async ({ itemId, kind, replaceImages = false, replaceTrickplay = false }) => {
       const mode: MetadataRefreshMode = kind === 'scan' ? 'Default' : 'FullRefresh'
       await getLibraryApi(api).refreshItem({
         itemId,
         metadataRefreshMode: mode,
         imageRefreshMode: mode,
         replaceAllMetadata: kind === 'replaceMetadata',
-        replaceAllImages: kind === 'replaceImages',
+        replaceAllImages: kind !== 'scan' && replaceImages,
+        regenerateTrickplay: kind !== 'scan' && replaceTrickplay,
       })
     },
     invalidate: [adminKey('tasks')],
+  })
+}
+
+/** The kinds of picture a library itself can have (shown for it on the home screen). */
+export const LIBRARY_IMAGE_TYPES = ['Primary', 'Backdrop', 'Thumb', 'Logo'] as const
+export type LibraryImageType = (typeof LIBRARY_IMAGE_TYPES)[number]
+
+/** A library's own pictures: which kinds it has, with each one's tag (for the address). */
+export function useLibraryImages(itemId: string | null): UseQueryResult<Partial<Record<LibraryImageType, string>>> {
+  const api = useApi()
+  return useQuery({
+    queryKey: adminKey('libraries', 'images', itemId ?? ''),
+    enabled: !!itemId,
+    queryFn: async () => {
+      const list = (await rawRequest<{ ImageType?: string; ImageTag?: string | null }[]>(api, { method: 'GET', url: `/Items/${itemId}/Images` })).data
+      const out: Partial<Record<LibraryImageType, string>> = {}
+      for (const i of list) if (i.ImageType && (LIBRARY_IMAGE_TYPES as readonly string[]).includes(i.ImageType)) out[i.ImageType as LibraryImageType] = i.ImageTag ?? ''
+      return out
+    },
+  })
+}
+
+/** Sets or removes one of a library's pictures (`file` null removes it). */
+export function useSetLibraryImage(itemId: string | null) {
+  const api = useApi()
+  return useAdminMutation<{ type: LibraryImageType; file: Blob | null }>({
+    mutationFn: async ({ type, file }) => {
+      if (!itemId) return
+      if (file) await rawRequest(api, { method: 'POST', url: `/Items/${itemId}/Images/${type}`, data: await fileToBase64(file), contentType: file.type || 'image/png' })
+      else await rawRequest(api, { method: 'DELETE', url: `/Items/${itemId}/Images/${type}` })
+    },
+    invalidate: [adminKey('libraries', 'images', itemId ?? '')],
   })
 }

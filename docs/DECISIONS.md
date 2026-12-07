@@ -2,7 +2,7 @@
 
 This document lists every significant decision in the Wholphin Web project, who made it, why, and where it shows up in the code. It is meant for reviewing the project once it is finished.
 
-Last updated: 2026-12-04
+Last updated: 2026-12-07
 
 Related documents: [README.md](README.md) (index), [PROJECT-LOG.md](PROJECT-LOG.md) (chronology), [ARCHITECTURE.md](ARCHITECTURE.md) (structure), [DEVIATIONS.md](DEVIATIONS.md) (differences from upstream), [TOOLING.md](TOOLING.md) (tools and commands), [STATUS.md](STATUS.md) (current state), [spec/](spec/) (behavior specs extracted from upstream), [CLAUDE.md](../CLAUDE.md) (working agreement).
 
@@ -85,6 +85,11 @@ That was the state when this document was first written (2026-11-17). Since then
 - **Phase 44** (2026-12-04): Windows-native hosting and the tray app (T-100 to T-102); hosting without Docker on Windows (O-78). `ac5f694`, `1e02a65`, `f78eeb5`.
 - **Phase 45** (2026-12-04): the episode strip no longer jumps back to the first episode (O-79, T-103). `3a2521b`.
 - **Phase 46** (2026-12-04): the owner chooses design D for the Overview (O-75) and no pill buttons (O-76); Overview D (T-107), Users, Server and Libraries with one draft and a Save bar (T-108); the admin and performance agents and the owner's permissions for the latter (O-77, T-104, T-105); the second test server on port 8098 (T-106); `E2E_CHANNEL` (T-109); theme music on Jellyfin 12 left as it is (T-110, `0c08ee0`, 2026-11-29); admin pages at their designed size and chart values on demand (T-111, `5343929`, `605a2e4`). `d70f1d3` to `605a2e4`.
+- **Phase 47** (2026-12-04): the documents up to phase 46, a privacy pass, and the fifth public release (public commit `636562e`, the tree of `main` at `18980a3`; T-58).
+- **Phase 48** (2026-12-04 and 2026-12-05): the owner's eleven fixes of the admin pages (O-80); tables like a spreadsheet and a people filter with a free choice (O-81, T-112); a 30 ms settle and the fixed clock (O-82); our own tooltips, dialogs and notices (T-113); the remaining six subjects; plugin settings in a sandboxed frame, hardened after a security review (T-114); one admin socket per browser (T-115); a fixed order of live sessions (T-116). `5805eb0` to `952e451`.
+- **Phase 49** (2026-12-04): pages left behind are released from memory (T-117). `50d8f80`, `6677f9c`.
+- **Phase 50** (2026-12-05 to 2026-12-07): the release calendar over the Jellyfin Enhanced plugin's API (O-83, T-118 to T-122). `0883c17`, `0d69028`, `91b2ee5`.
+- **Phase 51** (2026-12-07): the documents up to phase 50, a privacy pass, and the sixth public release, assembled with a temporary index (T-123).
 
 > **Landing state of the comparison pass:** landed. On `main` since 2026-11-18, commit `e1b7e04` (fast-forward of `main` to `final`, which holds the merge `3085fba` of `parity` at `2a25082` and the top-up merges `f27f68a` and `b120d5f`).
 
@@ -100,7 +105,7 @@ O-19 to O-25 come from the lead's conversation with the owner on 2026-11-17 and 
 
 O-26 to O-29 come from later on 2026-11-18, around the trial deployment and the owner's first test of the app. They are recorded the same way: in no file, reported by the lead, summarized and not quoted.
 
-O-73 to O-79 come from 2026-11-29 to 2026-12-04 (the admin panel, the new agents, the native hosting, the episode strip) and are recorded the same way. O-30 to O-72 come from 2026-11-18 (after the touch fix) to 2026-11-24: the way to the first public release, the maintenance rounds after it, the second release, the order of Settings, the subtitle report after a skip, the mouse on the episode strip, the language list, the code map, the stored images, the third release, the admin panel (its mockup, its hold, and the owner's rules for how the lead works) five reports and requests about the player, the seamless episode change, where to announce, the fourth release, the Android usage engineer and the phone changes, in which the owner tried each change on the trial and answered. They are in no file either; the lead reported them for this document. Here the words in quotation marks are the owner's own, with the spelling corrected; everything else is the lead's summary.
+O-73 to O-79 come from 2026-11-29 to 2026-12-04 (the admin panel, the new agents, the native hosting, the episode strip) and are recorded the same way, as are O-80 to O-83 (2026-12-04 to 2026-12-07: the owner's review of the admin pages, its tables and filters, and the release calendar). O-30 to O-72 come from 2026-11-18 (after the touch fix) to 2026-11-24: the way to the first public release, the maintenance rounds after it, the second release, the order of Settings, the subtitle report after a skip, the mouse on the episode strip, the language list, the code map, the stored images, the third release, the admin panel (its mockup, its hold, and the owner's rules for how the lead works) five reports and requests about the player, the seamless episode change, where to announce, the fourth release, the Android usage engineer and the phone changes, in which the owner tried each change on the trial and answered. They are in no file either; the lead reported them for this document. Here the words in quotation marks are the owner's own, with the spelling corrected; everything else is the lead's summary.
 
 ### O-1. Name and license
 
@@ -744,6 +749,30 @@ O-73 to O-79 come from 2026-11-29 to 2026-12-04 (the admin panel, the new agents
 - **Context:** On a series page the mouse selects an episode by hovering (O-50).
 - **What the owner reported (2026-12-04):** hovering over an episode moved the selection back to the first episode.
 - **What it changed:** T-103 (commit `3a2521b`), with a test that repeats the owner's steps.
+
+### O-80. The owner's review of the admin pages: eleven fixes
+
+- **Context:** The pages of phase 46 were tried by the owner on 2026-12-04.
+- **What the owner asked for (2026-12-04):** alignment that holds (the clock, the titles, the tiles and the panels on common lines), every library under Media volumes, no Refresh button, the panel's own drop-downs instead of the browser's, the hour tooltip without the weekday, row highlights that reach past the text, a reason beside "Restart needed", server names in Hebrew that read correctly, disk lists that wrap, when each person last watched and what they watched recently, an option for lines between rows, and tiles that lead to their panels. Later the same day: the Overview's top bar on one line at 1920 px.
+- **What it changed:** commits `5805eb0` and `cb2d7bf` (PROJECT-LOG phase 48, item 1). Alignment is measured by compare-only picture scenes (`tools/shots/scenes/admin-audit.ts`).
+
+### O-81. Admin tables like a spreadsheet, and a people filter with a free choice
+
+- **Context:** The first Activity log was a list grouped by day, and its person filter took one person.
+- **What the owner decided (2026-12-04 and 2026-12-05):** tables in the admin panel behave like a spreadsheet: no group or day headings inside a table, a grouping becomes a sortable column, every header sorts, and columns can be chosen. The people filter is a multiple choice, so that everyone except one person, or a chosen few, can be shown. Passed on by the lead the next day: the people picker has no "Clear" and no "None"; "All people" turns everyone on and off.
+- **What it changed:** T-112; commits `c093766`, `9f6f736`, `9ffdd15`, `da075b6`, `738872f`.
+
+### O-82. Text that changes quickly waits about 30 ms, and the clock stays where it is
+
+- **Context:** A chart's value tip followed every pointer move, and the people filter repainted on every tick. On admin pages the app's clock stays at the top while the page scrolls, over the panels.
+- **What the owner decided (2026-12-04 and 2026-12-05):** fast-changing text waits about 30 ms before it is drawn. The clock stays fixed at the top of admin pages even where it lies over a panel: it is kept as it is, on purpose.
+- **What it changed:** `src/features/admin/ui/settle.ts` (`SETTLE_MS`, commit `2814fb9`); the clock's position is recorded in the admin developer's notes as a decision to keep.
+
+### O-83. A release calendar from the Jellyfin Enhanced plugin, in a quiet-text design
+
+- **Context:** The Jellyfin Enhanced plugin has a release calendar that shows what is coming from the download managers. The owner asked for the same as a Wholphin page in the main app's look (not the admin panel's), with Day, Week, Month and Agenda views.
+- **What the owner decided (2026-12-07):** after two rounds of boards, direction A, "quiet text", in its third draft (C3-A). For the Calendar only: no rounded corners, outlined rectangular buttons, and no names of the download managers anywhere a user can see. List is the only layout (the plugin's poster and backdrop modes are not built). The page must work well in Hebrew. Whether the square corners and outlined buttons spread to the rest of the app is not decided.
+- **What it changed:** T-118 to T-122; commit `0883c17` (PROJECT-LOG phase 50). The design spec is `docs/spec/design/calendar.md`.
 
 ---
 
@@ -2458,6 +2487,126 @@ T-58 to T-64 are the lead's decisions around the first public release and the ma
 - **Code:** `src/theme/scale.ts`, `src/features/admin/shell/AdminLayout.tsx`, `ui/PageBar.module.css`, `src/features/admin/overview/`.
 - **Status:** Done.
 
+### T-112. One spreadsheet-like table for the admin panel, with choices kept per user
+
+- **Context:** O-81.
+- **Decision** (`c093766`, `9f6f736`): `ui/DataTable` is the one admin table. A real `<table>` with fixed column widths in the interface's units and a filler column for the spare width; a sticky header and a pinned first column; a click on a header sorts (again reverses, with `aria-sort`); an edge handle resizes (pointer drag, or the arrow keys when focused); a header dragged onto another moves its column; the Columns menu in the panel head shows and hides columns (never the last one), moves them and resets them. Sorting happens before paging. The choices are kept per server, user and table in the browser (`wholphin.admin.tables.v1`).
+- **Why:** One component for every table keeps their behaviour the same; sorting before paging is what a spreadsheet does.
+- **Rejected:** none recorded.
+- **Consequences:** The pure rules are in `ui/dataTableModel.ts` with unit tests. Used by the Activity log, one person's plays, a device's plays, the Devices list, and the tasks, logs and backups of Maintenance.
+- **Code:** `src/features/admin/ui/DataTable.tsx`, `ColumnsMenu.tsx`, `dataTableModel.ts`, `tablePrefsStore.ts`.
+- **Status:** Done.
+
+### T-113. The admin panel draws its own tooltips, dialogs and notices
+
+- **Context:** The browser's native `title` bubble is white and slow; dialogs and notices had been made page by page. The designer drew one components sheet for all of them.
+- **Decision** (`4d5b61a`, `99a2d8f`): no `title` attribute on any admin element; elements carry `data-tip` (with options for a title line, text that is cut off, chart values and a tap on touch) and one tooltip layer mounted in the admin layout draws them (0.3 s after hover, at once on keyboard focus). One dialog frame (`AdminDialog`: title with icon, close button last in Tab order, three widths, a busy state, buttons stacked on phones) and one confirmation (`AdminConfirm`: danger icon, starts on Cancel, typed name in bold). Notices come from `ui/notices`, never the app's toast, and sit above the Save bar.
+- **Why:** The designer's components sheet, on the owner's request that the developer should not have to guess.
+- **Rejected:** none recorded.
+- **Consequences:** An end-to-end test (`e2e/specs/admin-components.spec.ts`) fails on any `title` attribute left on an admin page.
+- **Code:** `src/features/admin/ui/TipLayer.tsx`, `AdminDialog.tsx`, `AdminConfirm.tsx`, `notices.ts`, `Pop.module.css`.
+- **Status:** Done.
+
+### T-114. Plugin settings pages run in a sandboxed frame behind a checked bridge, with their own security policy
+
+- **Context:** A plugin's settings page is HTML and scripts made for Jellyfin's own web client; the admin panel has to show it without giving it the administrator's token.
+- **Decision** (`4656df4`, `b941787`, `3141976`): the page runs in an iframe with `sandbox="allow-scripts allow-forms"` (no same origin, so it has no storage and no token) from `public/admin-plugin-host/`, inside a border that names the plugin. A small compatibility layer stands in for the stock client's page API. Every server call the page makes is a message to the admin panel, which checks a session token, the message's types and the plugin's allowance (its own configuration and pages, the list of people, a few extras listed by hand), makes the path canonical and sends only the canonical form, limits the rate (8 at a time, 20 a second) and makes the call with its own session. The host's path gets its own Content-Security-Policy (`PLUGIN_HOST_CSP` in `server/security.ts`: no network, framing by the app only, the sandbox kept even in a tab of its own); every other path keeps the app's policy, with `repo.jellyfin.org` added to `img-src` for the catalogue's pictures. Repositories must use https.
+- **Why:** The research (`tools/admin/RESEARCH-PLUGINS-AND-REMAINING.md`) found that native settings pages for every plugin are not possible and that framing the stock client would need a second sign-in; a sandboxed frame with a bridge shows the plugin's own page with the least power.
+- **Rejected:** a frame of the stock client's page (a second sign-in, the full token); our own forms for each plugin (cannot cover plugins we do not know); raw JSON as the only editor (kept behind "Advanced").
+- **Consequences:** An independent security review found that control characters in a bridge path could reach any server endpoint with the administrator's token; fixed with canonical paths, each finding with a test. What the frame cannot do is tested by a hostile page (`e2e/specs/admin-plugin-host.spec.ts`); what it can still do (act on its own settings, see the people list) is written in `tools/admin/PLUGIN-HOST.md`.
+- **Code:** `src/features/admin/plugins/PluginSettingsFrame.tsx`, `settingsBridge.ts`, `bridgeGuard.ts`, `public/admin-plugin-host/`, `server/security.ts`.
+- **Status:** Done.
+
+### T-115. One admin WebSocket per browser
+
+- **Context:** Jellyfin 10.11 (and 12) can crash when two WebSockets of one session close at the same moment: `WebSocketController.DisposeAsync` disposes its lock while the other close still holds it (upstream issues jellyfin/jellyfin#16457 and #18053, a fix not merged when this was written). All tabs of one browser share the device id, so they are one session to Jellyfin, and every admin tab opened its own socket through the SDK.
+- **Decision** (`952e451`): `api/liveSocket.ts` is our own socket (start and stop messages, keep-alive, one reconnect at a time, a stop that closes with code 1000 and waits for the close). `api/adminSocket.ts` takes a Web Lock per server and user: one tab holds the socket and passes its messages and status to the other tabs over a BroadcastChannel, and hands the lock on only after its socket has closed. Where Web Locks are missing (plain http on a network address), each tab keeps its own socket.
+- **Why:** Two sockets of one session must never close together; one socket per browser removes the case.
+- **Rejected:** going back to the SDK's subscribe for the admin socket.
+- **Consequences:** No other part of the app may open a second socket without going through this lock (the admin developer's notes).
+- **Code:** `src/features/admin/api/liveSocket.ts`, `adminSocket.ts`.
+- **Status:** Done.
+
+### T-116. Live sessions are listed in a fixed order
+
+- **Context:** The server lists sessions by their last activity, which every progress report changes, so two playing sessions swapped places every few seconds.
+- **Decision** (`66bb6bb`): sessions are ordered by person, then device, then session id (`sessionOrder` in `api/nowPlaying.ts`); the order changes only when a session starts or stops. Idle sessions, devices in use and the Users list sort by name the same way.
+- **Why:** A list that moves by itself cannot be read or clicked.
+- **Rejected:** none recorded.
+- **Consequences:** A unit test feeds the same sessions in different orders and with moving activity times.
+- **Code:** `src/features/admin/api/nowPlaying.ts`.
+- **Status:** Done.
+
+### T-117. The last focused or pressed element is held weakly
+
+- **Context:** The performance engineer found pages that stayed in memory after they were left: four module-level variables kept an element of the old page, and through it the whole page.
+- **Decision** (`50d8f80`, `6677f9c`): `lastContentFocus` (`src/app/shell/shellFocus.ts`), `leftToNothing` (`src/features/common/hoverIntent.ts`), `lastFocused` (`src/features/home/HomePage.tsx`) and `origin` (`src/ui/lib/inputModality.ts`) are `WeakRef`s.
+- **Why:** These variables only need the element while it is alive; a weak reference lets the old page go.
+- **Rejected:** none recorded.
+- **Consequences:** Elements left after one visit fell from 215 to 918 to 9 to 60 (PROJECT-LOG phase 49). Unit tests switch on Node's garbage collector at run time; two end-to-end tests count the old Home cards still alive.
+- **Code:** the four files named.
+- **Status:** Done.
+
+### T-118. The release calendar only calls the plugin's API, and shows only when the plugin offers it
+
+- **Context:** O-83. The Jellyfin Enhanced plugin is GPL-3.0, which cannot be combined with this GPL-2.0-only project.
+- **Decision** (`0883c17`): Wholphin Web calls the plugin's HTTP API (`/JellyfinEnhanced/arr/calendar`, `public-config`, `items/by-providers`) and copies no code, CSS, icons or wording. The drawer shows Calendar after Discover only when the plugin is installed and `CalendarPageEnabled` is true in its `public-config` (the plugin's own endpoints do not check that switch). "My requests" comes from our own Seerr client, not from the plugin's `arr/requests`. There is no "nothing connected" state, because only the administrator-only `private-config` could tell, and it carries the download managers' keys.
+- **Why:** An API is an interface; calling it keeps the licences apart. Using our own Seerr client keeps one source for requests in the app.
+- **Rejected:** the plugin's poster and backdrop display modes (O-83); the plugin's request list.
+- **Consequences:** The page needs the plugin on the server; an old link on a server without it shows a short "not available" state.
+- **Code:** `src/features/calendar/api.ts`, `src/app/shell/drawerItems.ts`, `useDrawerItems.ts`.
+- **Status:** Done.
+
+### T-119. Calendar dates and times
+
+- **Context:** Films come from the plugin as a calendar day stamped 00:00 UTC; episodes come as real instants. The plugin has its own settings for the first day of the week and the clock format.
+- **Decision** (`0883c17`): a film's date is read as a day (its first ten characters), placed on that day in the viewer's time zone and shown as "All day"; episodes are shown at their local time. The week starts on the plugin's setting when it has one, else on the locale's first day (Sunday in Hebrew). The time format follows the locale, not the plugin's `CalendarTimeFormat`.
+- **Why:** Read as an instant, a film's date falls on the previous day west of UTC. The locale is what the rest of the app follows for times.
+- **Rejected:** none recorded.
+- **Consequences:** Unit tests in `calendarDates.test.ts` and `calendarFormat.test.ts`.
+- **Code:** `src/features/calendar/calendarDates.ts`, `calendarFormat.ts`.
+- **Status:** Done.
+
+### T-120. Translations of web-only strings, per language
+
+- **Context:** Web-only strings had English only (O-22 keeps their translation on hold); the Calendar must work well in Hebrew (O-83).
+- **Decision** (`0883c17`): `src/i18n/index.ts` loads `src/i18n/extra/<lang>.json` beside a locale's own strings when that file exists; `en.json` stays the base. `he.json` holds the Calendar's strings, with the one, two and other plural forms of Hebrew. Every title from the server gets its own direction (`dir="auto"`) and is aligned to the page's side; codes and times sit in a left-to-right `bdi`.
+- **Why:** The smallest mechanism that lets one page be translated without a general translation of the web-only strings.
+- **Rejected:** none recorded.
+- **Consequences:** Other languages can add their file the same way; the general translation stays on hold (O-22, Q-23).
+- **Code:** `src/i18n/index.ts`, `src/i18n/extra/he.json`.
+- **Status:** Done.
+
+### T-121. Every page decides its own backdrop, and a test guards it
+
+- **Context:** The Calendar did not touch the backdrop, so the picture of the previous page stayed behind it.
+- **Decision** (`0d69028`): the Calendar clears the backdrop on entry; `tools/page-backdrop.test.ts` reads `src/app/routes.tsx` and fails when a page under the app shell neither sets nor clears its backdrop (with a short list of allowed exceptions, empty now).
+- **Why:** The fault can come back with every new page; a test catches it before a person does.
+- **Rejected:** none recorded.
+- **Consequences:** A new page needs a backdrop call or an entry with a reason in the test's list.
+- **Code:** `tools/page-backdrop.test.ts`, `src/features/calendar/CalendarPage.tsx`.
+- **Status:** Done.
+
+### T-122. TheTVDB pictures are allowed by the production server
+
+- **Context:** The plugin's posters of titles that are not yet in the library are on `artworks.thetvdb.com`, which the app's `img-src` did not allow.
+- **Decision** (`91b2ee5`): `server/security.ts` adds `https://artworks.thetvdb.com` to `img-src`, beside `image.tmdb.org` and `repo.jellyfin.org`.
+- **Why:** The pictures are only pictures; one more named host is narrower than allowing every https host.
+- **Rejected:** a wildcard `https:`.
+- **Consequences:** A server test names the hosts.
+- **Code:** `server/security.ts`, `server/server.test.ts`.
+- **Status:** Done.
+
+### T-123. The sixth release's tree is assembled with a temporary index
+
+- **Context:** T-58: a release is one commit whose tree is the tree of `main`. Some files on `main` are working material that is not ready for publication, and the agents' notes keep phrasing that the agents rely on.
+- **Decision** (2026-12-07): the public tree is written with a temporary git index from `main`'s working state, without changing `main`: files not meant for publication are left out, the agents' notes and role files go in neutral wording, and `docs/CODE-MAP.md` is regenerated for that tree so that the map test passes there.
+- **Why:** The private repository keeps everything the agents need; the public one gets only what is ready.
+- **Rejected:** `git worktree` for the scratch copy (removing worktrees on this machine once followed directory links and emptied shared folders, PROJECT-LOG phase 30).
+- **Consequences:** The public tree is no longer always identical to `main`'s; TOOLING section 20 describes how it is made and checked.
+- **Code:** none (git commands only).
+- **Status:** Prepared; the release commit is the lead's.
+
 ---
 
 ## Part 3: Decisions made by agents during the build
@@ -2477,7 +2626,7 @@ These choices were made by agents, usually to resolve something the specs left o
 
 Since 2026-11-18, `main` holds everything marked (wave3a), (integration) and (stage 2), because it was fast-forwarded to `integration` (commit `c14b168`), and, since a second fast-forward the same day (commit `e1b7e04`, T-47), everything marked (parity) and (final) as well. Everything marked (polish) reached `main` with the merge commit `f1fb308` the same day (T-48), and everything marked (closing) with the commits `692715f` and `7ad52ba` later that day. The marks are kept to show where each decision was made; the branches themselves were deleted on 2026-11-18 (T-57).
 
-Part 3 ends with the touch fix (A-166). The choices made after it, by agents on 2026-11-18 and 2026-11-22 and by the lead working alone after that, are recorded in Part 2 as T-58 to T-96. Where one of them changed an entry below, the entry says so.
+Part 3 ends with the touch fix (A-166), followed by one later group: the admin panel's later subjects and the release calendar (A-167 to A-174, 2026-12-04 to 2026-12-07). The choices made between them, by agents on 2026-11-18 and 2026-11-22 and by the lead working alone after that, are recorded in Part 2 as T-58 to T-111. Where one of them changed an entry below, the entry says so.
 
 **Decisions that were made more than once.** Several things were decided by one agent and changed by a later one. Such an entry gives the decisions in order and says which one stands. In a few cases the fix pass (on `main`) and the repair (on `integration`) each changed the same thing in their own way. Those entries say so. Stage 2 of the final merge settled which version remains; A-107 lists how, and the entries concerned were updated.
 
@@ -2774,6 +2923,21 @@ Everything here is **(closing)**. A-158 to A-162 are choices of the closing roun
 | A-165 | **What the sweep left alone.** The fixer read every `touch-action` rule and every pointer or touch handler in `src`. Left unchanged, each with its reason: the player's and the music page's seek bars (their surroundings do not scroll, and a scrub commits only on release); the player's volume slider (it opens on mouse hover only); the photo viewer's stage (pan, zoom and swipe are its own gestures); the guide grid (it is the scroller); the mouse-only row drag; the long press (movement or any scroll cancels it; its 10 px tolerance is a bare number, not through `dp()`). Seen and recorded for the later touch work, not changed: a dialog's or player sheet's backdrop dismisses when a finger lands on it, so a finger beside the panel closes it; and on Home a scroll that starts on a card makes that card the highlighted one, so the header and backdrop switch. | `docs/final-merge-notes.md` sections 14.1 and 14.7 |
 | A-166 | **Tests of the touch fix.**<br>• Real touch only where the browser can be sent one: a new fixture helper, `app.touchDrag(from, to, { steps, holdMs })`, sends a one-finger gesture through Chromium's debugging protocol, so the browser itself decides between panning and handing the events to the page. WebKit and Firefox have no such channel; there the test dispatches touch pointer events on the element and asserts the computed `touch-action`, and allows one page error, because a dispatched pointer cannot be captured.<br>• Three end-to-end tests where one was asked for (five runs across projects; the suite went from 245 to 250), because the handle fix and the other engines had no cover otherwise. All five runs fail on the code before the fix.<br>• The handle test holds a fixed rest, against the suite's rule of polling, because the pick-up is a timer.<br>• 28 unit tests: 5 for the gesture reading, 23 for the slider (the touch block runs for a finger and for a pen); 16 of the 23 fail against the old slider, the other 7 are the mouse, keyboard, right-to-left and disabled cases. | `e2e/fixtures/app.ts`, `e2e/specs/settings.spec.ts`, `e2e/specs/home-settings.spec.ts`, `src/ui/inputs/Slider.test.tsx`, `src/ui/lib/touchIntent.test.ts` |
 
+### The admin panel's later subjects and the release calendar
+
+Choices of the admin panel developer (A-167 to A-171, 2026-12-04 and 2026-12-05) and of the Calendar's designer and builder (A-172 to A-174, 2026-12-07), taken from their notes and the code. All on `main`.
+
+| # | What was decided | Where it lives |
+|---|---|---|
+| A-167 | **The activity log is filtered in the browser.** Jellyfin's activity entries carry no device and the log can be filtered only by date, so person, device and kind of event are filtered on the whole period read, up to 60,000 rows, after which a note says so. Session start and end entries (about three quarters of a log) and play stops are left out. A play's device is matched to the devices list by name and app. The devices list also returns access tokens; they are never shown. "Show only this address" was left out of the log details: the log has no address filter. | `src/features/admin/devices/`, `api/activity*.ts` |
+| A-168 | **Two differences from the stock dashboard on the Transcoding page.** The stock page asks "hardware acceleration may cause instability" on every save; here the question comes only when the kind of acceleration changed, and it names the old and new kind and the codecs. A minimum resume percentage that is not below the maximum blocks Save with a note (the stock page does not check). Which setting shows for which acceleration follows the stock page exactly. | `src/features/admin/playback/TranscodingPage.tsx`, `playbackModel.ts` |
+| A-169 | **What the tests may write.** Backups and their restore are tested only with answers given in the browser (the server has no call to delete a backup); the Network test changes one field that needs a restart and puts it back from a snapshot, without restarting; plugin installs are answered in the browser; the Live TV pages never call the recordings or timers endpoints. | `e2e/specs/admin-maintenance.spec.ts` (Maintenance and Network), `admin-plugins.spec.ts`, `admin-livetv.spec.ts` |
+| A-170 | **Catalogue pictures from the official repository only.** Every package of the official repository has its picture on `repo.jellyfin.org`, which the app's `img-src` allows; pictures of other repositories are not shown. A picture proxy in `server/` is described for the case that other repositories are added, and not built. | `server/security.ts`, `tools/admin/PLUGIN-HOST.md` |
+| A-171 | **The socket without Web Locks.** On plain http at a network address the browser has no Web Locks; there each admin tab keeps its own socket, as before T-115. A page that is hidden closes its socket at once; one restored from the back-forward cache opens it again. | `src/features/admin/api/adminSocket.ts` |
+| A-172 | **Titles take their own direction, and a physical alignment.** A title from the server, in Hebrew or English, in either page language, gets `dir="auto"` with its ellipsis on the same element, and is aligned left, or right on a right-to-left page. `text-align: match-parent` was measured to compute to `start` in Chromium, which would align a Hebrew title right on an English page, so it is not used. Codes and times sit in `<bdi dir="ltr">`; the play triangle never mirrors. | `src/features/calendar/`, `docs/spec/design/calendar.md` |
+| A-173 | **The Calendar's states.** One unreachable source is a small notice above the calendar that does not block it, and does not name the source; an error of the whole request is a page state with a retry. The "not available on this server" state is reached only through an old link, because the drawer item is hidden without the plugin. Filters that hide everything say so and offer to clear them. | `src/features/calendar/PartialNotice.tsx`, `StateMessage.tsx` |
+| A-174 | **Request with Undo.** Request appears only when Seerr is set up and the title is not in the library and not requested; after a request a notice offers Undo, which withdraws it. "My requests" is disabled, with our own tooltip giving the reason, when the account is not linked to Seerr. These are web additions; the plugin's calendar has no request button. | `src/features/calendar/useEntryActions.ts`, `RequestNotice.tsx` |
+
 ---
 
 ## Part 4: Open decisions
@@ -2899,5 +3063,6 @@ The update of 2026-12-04 for phases 43 to 46 added:
 - the git log of `main` from `914fdc2` to `9a36ce4`, the commit messages and the code of those commits for T-97 to T-110;
 - the notes of the three kept agents (`tools/design/AGENT-NOTES.md`, `tools/admin/AGENT-NOTES.md`, `tools/perf/AGENT-NOTES.md`), the headers of the scripts in `tools/windows/`, `tools/testserver/README.md` and `src/features/admin/api/README.md` for the owner's decisions O-73 to O-77 and the facts behind them;
 - the lead's account of the owner's words and decisions O-73, O-77 and O-78 (the go, the three roles, hosting without Docker), of the review of the Windows scripts (T-100) and of the checks: the type checks, unit tests, lint and build passed at each commit from `9a36ce4` on, and the whole browser suite has not run on this state. None of it is in a file.
+- the git log of `main` from `18980a3` to `91b2ee5`, the commit messages and the code of those commits, the notes of the admin panel developer, the designer and the performance engineer, `tools/admin/PLUGIN-HOST.md`, `docs/spec/08-calendar-jellyfin-enhanced.md`, `docs/spec/design/calendar.md` and the lead's account of the Calendar builders' reports, for O-80 to O-83, T-112 to T-123 and A-167 to A-174.
 
 Where the logs and the notes differ, the logs were followed for numbers. Counts of tests, pictures and findings are given as the reports state them. "Verified" is used only where a report says something was run and observed; everything else is marked as reported or not verified.

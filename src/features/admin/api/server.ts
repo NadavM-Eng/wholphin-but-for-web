@@ -58,11 +58,16 @@ export async function saveServer(api: ReturnType<typeof useApi>, config: readonl
   if (branding.length > 0) await updateConfig<BrandingOptionsDto>(namedConfigResource<BrandingOptionsDto>(api, 'branding'), branding)
 }
 
+/** Creates a key and returns it (the newest key with that app name: the server's create call answers nothing). */
 export function useCreateApiKey() {
   const api = useApi()
-  return useAdminMutation<string>({
+  return useAdminMutation<string, string | null>({
     mutationFn: async (app) => {
-      await getAuthenticationApi(api).createKey({ app })
+      const auth = getAuthenticationApi(api)
+      await auth.createKey({ app })
+      const items = (await auth.getKeys()).data.Items ?? []
+      const mine = items.filter((k) => k.AppName === app).sort((a, b) => (b.DateCreated ?? '').localeCompare(a.DateCreated ?? ''))
+      return mine[0]?.AccessToken ?? null
     },
     invalidate: [serverKeys.apiKeys()],
   })

@@ -1,14 +1,14 @@
 // The admin Server page (design D, board P-Server): General, Branding and About beside Paths and storage and API keys, the restart and shut-down strips, and one draft for the configuration and branding with the Save/Discard bar.
 import type { BrandingOptionsDto, ServerConfiguration } from '@jellyfin/sdk/lib/generated-client/models'
 import { useIsMutating, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from '../../../app/toast'
+import { notice } from '../ui/notices'
 import { useApi } from '../../../api/session'
 import { adminBytes } from '../ui/bytes'
 import { Switch } from '../../../ui/inputs/Switch'
-import { ConfirmDialog } from '../../../ui/overlays/ConfirmDialog'
-import { Dialog } from '../../../ui/overlays/Dialog'
+import { RestartDialog, ShutdownDialog } from '../shell/PowerDialogs'
+import { AdminConfirm } from '../ui/AdminConfirm'
 import { toNowPlayingRows } from '../api/nowPlaying'
 import { useSessions, useStorage, useSystemInfo } from '../api/queries'
 import { saveServer, serverKeys, useBranding, useCreateApiKey, useFolderFetchers, useLanguages, useRevokeApiKey, useServerConfig, useApiKeys, useSplash } from '../api/server'
@@ -23,7 +23,7 @@ import { DangerStrip } from '../ui/DangerStrip'
 import { FolderBrowser } from '../ui/FolderBrowser'
 import { FormRow, RowAction, RowValue, SwitchRow } from '../ui/FormRow'
 import { LineIcon } from '../ui/LineIcon'
-import { ADMIN_NOTICE_MS } from '../ui/notice'
+import { PictureDrop } from '../ui/PictureDrop'
 import { NumberField } from '../ui/NumberField'
 import { DashPage, PageBar } from '../ui/PageBar'
 import { Panel, PanelColumns, PanelNote } from '../ui/Panel'
@@ -33,6 +33,7 @@ import { Select } from '../ui/Select'
 import { TextInput } from '../ui/TextInput'
 import styles from './Server.module.css'
 import { countCssRules, maskKey, serverDisks } from './serverModel'
+import { AdminDialog } from '../ui/AdminDialog'
 
 interface ServerDraft {
   config: ServerConfiguration
@@ -57,11 +58,16 @@ export default function ServerPage() {
   const shutdown = useShutdownServer()
   const powerBusy = useIsMutating({ mutationKey: POWER_MUTATION_KEY }) > 0
   const folders = useFolderFetchers()
-  const splashRef = useRef<HTMLInputElement>(null)
   const [saving, setSaving] = useState(false)
-  const [dialog, setDialog] = useState<null | 'css' | 'cache' | 'metadata' | 'newKey' | 'restart' | 'shutdown' | 'removeSplash'>(null)
+  // why the last save failed (the Save bar's "failed" state, K-Tables); cleared by the next try
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [dialog, setDialog] = useState<null | 'css' | 'cache' | 'metadata' | 'newKey' | 'restart' | 'shutdown' | 'removeSplash' | 'splash'>(null)
   const [revoking, setRevoking] = useState<{ key: string; app: string } | null>(null)
   const [revealed, setRevealed] = useState<string | null>(null)
+  // the key just copied: a small "Copied" bubble under its Copy for 2 s (board S-Server-Libraries)
+  const [copied, setCopied] = useState<string | null>(null)
+  // a key just created: shown once, with Copy (K-Dialogs "shown once")
+  const [newKey, setNewKey] = useState<{ app: string; token: string } | null>(null)
 
   const serverValue = useMemo((): ServerDraft | undefined => (config.data && branding.data ? { config: config.data, branding: branding.data } : undefined), [config.data, branding.data])
   const draft = useDraft<ServerDraft>(serverValue)
@@ -75,7 +81,18 @@ export default function ServerPage() {
     )
   }
 
-  const sub = info.data ? [info.data.ServerName, `Jellyfin ${info.data.Version ?? ''}`, [info.data.OperatingSystemDisplayName ?? info.data.OperatingSystem, info.data.SystemArchitecture].filter(Boolean).join(' ')].filter(Boolean).join(' · ') : undefined
+  // the server's name may be Hebrew or Arabic: it keeps its own direction inside the line
+  const sub = info.data ? (
+    <>
+      <bdi dir="auto">{info.data.ServerName}</bdi>
+      {' · '}
+      <bdi dir="ltr">
+        Jellyfin {info.data.Version ?? ''}
+        {[info.data.OperatingSystemDisplayName ?? info.data.OperatingSystem, info.data.SystemArchitecture].filter(Boolean).length > 0 &&
+          ` · ${[info.data.OperatingSystemDisplayName ?? info.data.OperatingSystem, info.data.SystemArchitecture].filter(Boolean).join(' ')}`}
+      </bdi>
+    </>
+  ) : undefined
   const bar = <PageBar title={t('web_admin_server_title')} sub={sub} />
 
   if (!serverValue) {
@@ -102,6 +119,7 @@ export default function ServerPage() {
 
   const save = async () => {
     setSaving(true)
+    setSaveError(null)
     try {
       const cfg = draft.changes.filter((ch) => ch.path[0] === 'config').map((ch) => ({ path: ch.path.slice(1), value: ch.value }))
       const br = draft.changes.filter((ch) => ch.path[0] === 'branding').map((ch) => ({ path: ch.path.slice(1), value: ch.value }))
@@ -113,9 +131,9 @@ export default function ServerPage() {
         info.refetch(),
       ])
       draft.reset()
-      toast(t('web_admin_server_saved'), { durationMs: ADMIN_NOTICE_MS })
+      notice(t('web_admin_server_saved'))
     } catch (e) {
-      toast(t('web_admin_kit_save_failed', { p1: describeAdminError(e) }), { long: true })
+      setSaveError(describeAdminError(e))
     } finally {
       setSaving(false)
     }
@@ -124,9 +142,10 @@ export default function ServerPage() {
   const copy = async (key: string) => {
     try {
       await navigator.clipboard.writeText(key)
-      toast(t('web_admin_server_copied'), { durationMs: ADMIN_NOTICE_MS })
+      setCopied(key)
+      window.setTimeout(() => setCopied((c) => (c === key ? null : c)), 2000)
     } catch {
-      toast(t('web_admin_server_copy_failed'), { durationMs: ADMIN_NOTICE_MS })
+      notice(t('web_admin_server_copy_failed'), { kind: 'error' })
     }
   }
 
@@ -166,23 +185,12 @@ export default function ServerPage() {
               <div>
                 <FormRow label={t('web_admin_server_splash')} changed={changed('SplashscreenEnabled')} field="SplashscreenEnabled">
                   <Switch label={t('web_admin_server_splash')} checked={b.SplashscreenEnabled === true} onChange={(x) => setB('SplashscreenEnabled', x)} />
-                  <RowAction onClick={() => splashRef.current?.click()} disabled={splash.upload.isPending} name="replace-splash">
+                  <RowAction onClick={() => setDialog('splash')} disabled={splash.upload.isPending} name="replace-splash">
                     {t('web_admin_server_replace')}
                   </RowAction>
                   <RowAction onClick={() => setDialog('removeSplash')} disabled={splash.remove.isPending} danger name="remove-splash">
                     {t('web_admin_server_remove')}
                   </RowAction>
-                  <input
-                    ref={splashRef}
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    hidden
-                    onChange={(e) => {
-                      const f = e.target.files?.[0]
-                      e.target.value = ''
-                      if (f) splash.upload.mutate(f, { onSuccess: () => toast(t('web_admin_server_splash_saved'), { durationMs: ADMIN_NOTICE_MS }) })
-                    }}
-                  />
                 </FormRow>
                 <FormRow label={t('web_admin_server_disclaimer')} changed={changed('LoginDisclaimer')} field="LoginDisclaimer">
                   <TextInput value={b.LoginDisclaimer ?? ''} onChange={(x) => setB('LoginDisclaimer', x)} label={t('web_admin_server_disclaimer')} width={300} maxLength={500} />
@@ -226,7 +234,7 @@ export default function ServerPage() {
                 ) : (
                   <ul className={styles.disks}>
                     {disks.map((d, i) => (
-                      <li key={d.key} className={styles.disk} data-admin-disk>
+                      <li key={d.key} className={styles.disk} data-admin-disk data-admin-row>
                         <span className={styles.diskHead}>
                           <span>
                             <span className={styles.diskName}>{t('web_admin_server_disk', { p1: i + 1 })}</span>
@@ -235,7 +243,18 @@ export default function ServerPage() {
                           <span className={d.percent >= 90 ? styles.full : undefined}>{Math.round(d.percent)}%</span>
                         </span>
                         <ProgressBar2 value={d.percent} tone={d.percent >= 90 ? 'error' : 'accent'} label={t('web_admin_server_disk_label', { p1: i + 1 })} />
-                        <span className={styles.muted}>{[...d.roles.map((r) => t(`web_admin_server_role_${r}`)), ...d.libraries].join(', ')}</span>
+                        <ul className={styles.diskItems} aria-label={t('web_admin_server_disk_holds')}>
+                          {d.roles.map((r) => (
+                            <li key={r} className={styles.diskItem}>
+                              {t(`web_admin_server_role_${r}`)}
+                            </li>
+                          ))}
+                          {d.libraries.map((name) => (
+                            <li key={`lib-${name}`} className={`${styles.diskItem} ${styles.diskLibrary}`} dir="auto">
+                              {name}
+                            </li>
+                          ))}
+                        </ul>
                       </li>
                     ))}
                   </ul>
@@ -272,9 +291,16 @@ export default function ServerPage() {
                         <RowAction onClick={() => setRevealed(shown ? null : token)} name="reveal">
                           {t(shown ? 'web_admin_server_hide' : 'web_admin_server_reveal')}
                         </RowAction>
-                        <RowAction onClick={() => void copy(token)} name="copy">
-                          {t('web_admin_server_copy')}
-                        </RowAction>
+                        <span className={styles.copyWrap}>
+                          <RowAction onClick={() => void copy(token)} name="copy">
+                            {t('web_admin_server_copy')}
+                          </RowAction>
+                          {copied === token && (
+                            <span className={styles.copied} role="status" data-admin-key-copied>
+                              {t('web_admin_server_copied_short')}
+                            </span>
+                          )}
+                        </span>
                         <RowAction danger onClick={() => setRevoking({ key: token, app })} name="revoke">
                           {t('web_admin_server_revoke')}
                         </RowAction>
@@ -297,7 +323,7 @@ export default function ServerPage() {
       />
       <DangerStrip name="shutdown" title={t('web_admin_server_shutdown_title')} body={t('web_admin_server_shutdown_body')} action={t('web_admin_shell_qa_shutdown_confirm')} onAction={() => setDialog('shutdown')} disabled={powerBusy} />
 
-      <SaveBar
+      <SaveBar busy={saving} error={saveError}
         dirty={draft.dirty}
         changeCount={changedKeys.size}
         names={[...changedKeys].map((k) => t(`web_admin_server_change_${k}`, { defaultValue: k }))}
@@ -307,34 +333,23 @@ export default function ServerPage() {
         blocker={draft.blocker}
       />
 
-      <ConfirmDialog
+      <RestartDialog
         open={dialog === 'restart'}
-        tone="danger"
-        title={t('web_admin_api_restart_confirm_title')}
-        body={t('web_admin_api_restart_confirm_body')}
-        cancelLabel={t('web_admin_api_cancel')}
-        confirmLabel={t('web_admin_api_restart')}
         onCancel={() => setDialog(null)}
         onConfirm={() => {
           setDialog(null)
           restart.mutate()
         }}
       />
-      <ConfirmDialog
+      <ShutdownDialog
         open={dialog === 'shutdown'}
-        tone="danger"
-        title={t('web_admin_shell_qa_shutdown_title')}
-        body={t('web_admin_shell_qa_shutdown_body')}
-        cancelLabel={t('web_admin_api_cancel')}
-        confirmLabel={t('web_admin_shell_qa_shutdown_confirm')}
-        typedConfirm={{ phrase: t('web_admin_shell_qa_shutdown_phrase'), label: t('web_admin_shell_qa_shutdown_field') }}
         onCancel={() => setDialog(null)}
         onConfirm={() => {
           setDialog(null)
           shutdown.mutate()
         }}
       />
-      <ConfirmDialog
+      <AdminConfirm
         open={dialog === 'removeSplash'}
         tone="danger"
         title={t('web_admin_server_remove_splash_title')}
@@ -344,22 +359,35 @@ export default function ServerPage() {
         onCancel={() => setDialog(null)}
         onConfirm={() => {
           setDialog(null)
-          splash.remove.mutate(undefined, { onSuccess: () => toast(t('web_admin_server_splash_removed'), { durationMs: ADMIN_NOTICE_MS }) })
+          splash.remove.mutate(undefined, { onSuccess: () => notice(t('web_admin_server_splash_removed')) })
         }}
       />
-      <ConfirmDialog
+      <AdminConfirm
         open={revoking != null}
         tone="danger"
         title={t('web_admin_server_revoke_title', { p1: revoking?.app ?? '' })}
         body={t('web_admin_server_revoke_body')}
         cancelLabel={t('web_admin_server_cancel')}
-        confirmLabel={t('web_admin_server_revoke')}
+        confirmLabel={t('web_admin_server_revoke_confirm')}
         onCancel={() => setRevoking(null)}
         onConfirm={() => {
           const key = revoking?.key
           setRevoking(null)
-          if (key) revokeKey.mutate(key, { onSuccess: () => toast(t('web_admin_server_revoked'), { durationMs: ADMIN_NOTICE_MS }) })
+          if (key) revokeKey.mutate(key, { onSuccess: () => notice(t('web_admin_server_revoked')) })
         }}
+      />
+      <SplashDialog
+        open={dialog === 'splash'}
+        busy={splash.upload.isPending}
+        onClose={() => setDialog(null)}
+        onUpload={(f) =>
+          splash.upload.mutate(f, {
+            onSuccess: () => {
+              setDialog(null)
+              notice(t('web_admin_server_splash_saved'))
+            },
+          })
+        }
       />
       <CssDialog open={dialog === 'css'} value={b.CustomCss ?? ''} onClose={() => setDialog(null)} onDone={(css) => {
           setB('CustomCss', css)
@@ -371,22 +399,53 @@ export default function ServerPage() {
         onClose={() => setDialog(null)}
         onCreate={(app) =>
           createKey.mutate(app, {
-            onSuccess: () => {
+            onSuccess: (token) => {
               setDialog(null)
-              toast(t('web_admin_server_created'), { durationMs: ADMIN_NOTICE_MS })
+              if (token) setNewKey({ app, token })
+              else notice(t('web_admin_server_created'))
             },
           })
         }
       />
-      <Dialog open={dialog === 'cache' || dialog === 'metadata'} onClose={() => setDialog(null)} variant="basic" elevation={1} label={t('web_admin_server_choose_folder')}>
+      <AdminDialog
+        open={newKey != null}
+        onClose={() => setNewKey(null)}
+        title={t('web_admin_server_key_for', { p1: newKey?.app ?? '' })}
+        icon="info"
+        marker="admin-new-key-shown"
+        buttons={
+          <AdminButton kind="primary" onClick={() => setNewKey(null)}>
+            {t('web_admin_user_done')}
+          </AdminButton>
+        }
+      >
+        <p className={styles.dialogText}>{t('web_admin_server_key_once')}</p>
+        <div className={styles.keyBox}>
+          <code className={styles.keyFull} data-admin-new-key-text>
+            {newKey?.token}
+          </code>
+          <AdminButton kind="text" onClick={() => newKey && void copy(newKey.token)} data-admin-new-key-copy>
+            <LineIcon name="copy" />
+            {t('web_admin_server_copy')}
+          </AdminButton>
+        </div>
+        {newKey && copied === newKey.token && (
+          <p className={styles.dialogText} role="status">
+            {t('web_admin_server_copied')}
+          </p>
+        )}
+      </AdminDialog>
+      <AdminDialog open={dialog === 'cache' || dialog === 'metadata'} onClose={() => setDialog(null)} label={t('web_admin_server_choose_folder')} size="wide">
         {(dialog === 'cache' || dialog === 'metadata') && (
           <div className={styles.dialog}>
-            <h2 className={styles.dialogTitle}>{t('web_admin_server_choose_folder')}</h2>
+            <h2 className={styles.dialogTitle}>{t(dialog === 'cache' ? 'web_admin_server_cache_path' : 'web_admin_server_metadata_path')}</h2>
             <FolderBrowser
               fetchDirectory={folders.fetchDirectory}
               fetchDrives={folders.fetchDrives}
               initialPath={(dialog === 'cache' ? c.CachePath : c.MetadataPath) ?? ''}
-              actionLabel={t('web_admin_server_choose_folder')}
+              actionLabel={t('web_admin_server_choose_this_folder')}
+              help={t('web_admin_server_path_help')}
+              onCancel={() => setDialog(null)}
               onPick={(path) => {
                 setC(dialog === 'cache' ? 'CachePath' : 'MetadataPath', path)
                 setDialog(null)
@@ -394,29 +453,91 @@ export default function ServerPage() {
             />
           </div>
         )}
-      </Dialog>
+      </AdminDialog>
     </DashPage>
+  )
+}
+
+/** The splash screen picture (board S-Server-Libraries): drop or choose, see it, then Upload. */
+function SplashDialog({ open, busy, onClose, onUpload }: { open: boolean; busy: boolean; onClose: () => void; onUpload: (file: File) => void }) {
+  const { t } = useTranslation()
+  return (
+    <AdminDialog open={open} onClose={onClose} label={t('web_admin_server_splash')} busy={busy} size="form">
+      {open && <SplashForm busy={busy} onClose={onClose} onUpload={onUpload} />}
+    </AdminDialog>
+  )
+}
+
+function SplashForm({ busy, onClose, onUpload }: { busy: boolean; onClose: () => void; onUpload: (file: File) => void }) {
+  const { t } = useTranslation()
+  const [file, setFile] = useState<File | null>(null)
+  const [url, setUrl] = useState<string | null>(null)
+  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url])
+  return (
+    <div className={styles.dialog} data-admin-splash-dialog>
+      <h2 className={styles.dialogTitle}>{t('web_admin_server_splash')}</h2>
+      <PictureDrop
+        preview={url}
+        onFile={(f) => {
+          setFile(f)
+          setUrl(URL.createObjectURL(f))
+        }}
+        hint={t('web_admin_server_splash_hint')}
+        marker="splash"
+      />
+      <div className={styles.buttons} data-admin-dialog-buttons>
+        <AdminButton kind="text" onClick={onClose} disabled={busy}>
+          {t('web_admin_server_cancel')}
+        </AdminButton>
+        <AdminButton kind="primary" disabled={!file} loading={busy} onClick={() => file && onUpload(file)} data-admin-splash-upload>
+          {t('web_admin_server_upload')}
+        </AdminButton>
+      </div>
+    </div>
   )
 }
 
 function CssDialog({ open, value, onClose, onDone }: { open: boolean; value: string; onClose: () => void; onDone: (css: string) => void }) {
   const { t } = useTranslation()
   return (
-    <Dialog open={open} onClose={onClose} variant="basic" elevation={1} label={t('web_admin_server_css_title')}>
+    <AdminDialog open={open} onClose={onClose} label={t('web_admin_server_css_title')} size="wide">
       {open && <CssForm value={value} onClose={onClose} onDone={onDone} />}
-    </Dialog>
+    </AdminDialog>
   )
 }
 
 function CssForm({ value, onClose, onDone }: { value: string; onClose: () => void; onDone: (css: string) => void }) {
   const { t } = useTranslation()
   const [text, setText] = useState(value)
+  const gutter = useRef<HTMLDivElement>(null)
+  const lines = text === '' ? 1 : text.split('\n').length
   return (
     <div className={styles.dialog} data-admin-css>
       <h2 className={styles.dialogTitle}>{t('web_admin_server_css_title')}</h2>
       <p className={styles.help}>{t('web_admin_server_css_help')}</p>
-      <textarea className={styles.textarea} value={text} onChange={(e) => setText(e.target.value)} rows={12} spellCheck={false} aria-label={t('web_admin_server_css_title')} dir="ltr" />
-      <div className={styles.buttons}>
+      {/* line numbers beside the text, scrolled with it (S-Server-Libraries) */}
+      <div className={styles.code} dir="ltr">
+        <div ref={gutter} className={styles.gutter} aria-hidden="true">
+          {Array.from({ length: lines }, (_, i) => (
+            <span key={i}>{i + 1}</span>
+          ))}
+        </div>
+        <textarea
+          className={styles.textarea}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onScroll={(e) => {
+            if (gutter.current) gutter.current.scrollTop = e.currentTarget.scrollTop
+          }}
+          rows={12}
+          spellCheck={false}
+          wrap="off"
+          aria-label={t('web_admin_server_css_title')}
+          autoFocus
+        />
+      </div>
+      <p className={styles.help}>{t('web_admin_server_css_lines', { count: lines })}</p>
+      <div className={styles.buttons} data-admin-dialog-buttons>
         <AdminButton kind="text" onClick={onClose}>
           {t('web_admin_server_cancel')}
         </AdminButton>
@@ -431,9 +552,9 @@ function CssForm({ value, onClose, onDone }: { value: string; onClose: () => voi
 function NewKeyDialog({ open, busy, onClose, onCreate }: { open: boolean; busy: boolean; onClose: () => void; onCreate: (app: string) => void }) {
   const { t } = useTranslation()
   return (
-    <Dialog open={open} onClose={onClose} variant="basic" elevation={1} label={t('web_admin_server_new_key_title')}>
+    <AdminDialog open={open} onClose={onClose} label={t('web_admin_server_new_key_title')} size="normal">
       {open && <NewKeyForm busy={busy} onClose={onClose} onCreate={onCreate} />}
-    </Dialog>
+    </AdminDialog>
   )
 }
 
@@ -452,10 +573,10 @@ function NewKeyForm({ busy, onClose, onCreate }: { busy: boolean; onClose: () =>
       <h2 className={styles.dialogTitle}>{t('web_admin_server_new_key_title')}</h2>
       <label className={styles.field}>
         <span className={styles.label}>{t('web_admin_server_new_key_app')}</span>
-        <TextInput value={app} onChange={setApp} label={t('web_admin_server_new_key_app')} width={480} autoFocus maxLength={64} />
+        <TextInput value={app} onChange={setApp} label={t('web_admin_server_new_key_app')} width="full" autoFocus maxLength={64} />
         <span className={styles.help}>{t('web_admin_server_new_key_help')}</span>
       </label>
-      <div className={styles.buttons}>
+      <div className={styles.buttons} data-admin-dialog-buttons>
         <AdminButton kind="text" onClick={onClose}>
           {t('web_admin_server_cancel')}
         </AdminButton>

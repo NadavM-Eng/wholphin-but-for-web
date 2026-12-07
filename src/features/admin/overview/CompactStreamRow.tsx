@@ -36,16 +36,16 @@ export function CompactStreamRow({ row, ownDeviceId }: { row: NowPlayingRow; own
       }}
       onMouseLeave={() => setOpen(false)}
     >
-      <span className={styles.kindDot} data-kind={kind} role="img" aria-label={kindLabel} title={kindLabel} />
-      <span className={styles.compactWho} dir="auto" title={t('web_admin_overview_client_device', { p1: row.client ?? '', p2: row.deviceName ?? '' })}>
+      <span className={styles.kindDot} data-kind={kind} role="img" aria-label={kindLabel} data-tip={kindLabel} />
+      <span className={styles.compactWho} dir="auto" data-tip={t('web_admin_overview_client_device', { p1: row.client ?? '', p2: row.deviceName ?? '' })}>
         {user}
       </span>
       {row.itemId ? (
-        <Link to={nav.item(row.itemId)} className={styles.compactWhat} dir="auto" title={what} aria-label={t('web_admin_overview_open_item', { p1: title })} data-focusable>
+        <Link to={nav.item(row.itemId)} className={styles.compactWhat} dir="auto" data-tip={what} data-tip-when="overflow" aria-label={t('web_admin_overview_open_item', { p1: title })} data-focusable>
           {what}
         </Link>
       ) : (
-        <span className={styles.compactWhat} dir="auto" title={what}>
+        <span className={styles.compactWhat} dir="auto" data-tip={what} data-tip-when="overflow">
           {what}
         </span>
       )}
@@ -63,6 +63,9 @@ export function CompactStreamRow({ row, ownDeviceId }: { row: NowPlayingRow; own
             own={row.deviceId != null && row.deviceId === ownDeviceId}
             title={title}
             user={user}
+            device={row.deviceName ?? ''}
+            client={row.client ?? ''}
+            transcoding={row.playMethod === 'Transcode'}
           />
         </span>
       </span>

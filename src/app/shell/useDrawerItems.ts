@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { useUserViews } from '../../api/hooks/useUserViews'
 import { qk } from '../../api/queryKeys'
 import { useApi, useSession } from '../../api/session'
+import { useCalendarEnabled } from '../../features/calendar/api'
 import { normalizeId } from '../../lib/ids'
 import { toast } from '../toast'
 import { buildDrawerState, builtinItems, librariesFromViews, type DrawerState } from './drawerItems'
@@ -41,7 +42,8 @@ export function recordingFoldersQuery(api: Api, userId: string) {
 }
 
 /**
- * NavDrawerService.updateNavDrawer: Favorites (+ Discover when Seerr is active) + supported libraries and
+ * NavDrawerService.updateNavDrawer: Favorites (+ Discover when Seerr is active, + the web's release calendar when the
+ * Jellyfin Enhanced plugin has it on) + supported libraries and
  * Live TV recording folders, ordered and split into pinned / "More" by the user's pins.
  */
 export function useDrawerItems(): DrawerState {
@@ -54,6 +56,7 @@ export function useDrawerItems(): DrawerState {
   const folders = useQuery({ ...recordingFoldersQuery(api, userId ?? ''), enabled: !!userId && tvAccess })
   const pins = useNavPins()
   const discover = useShellFlags((s) => s.discoverEnabled)
+  const calendar = useCalendarEnabled()
 
   const failed = views.isError || folders.isError
   useEffect(() => {
@@ -65,6 +68,6 @@ export function useDrawerItems(): DrawerState {
   return useMemo(() => {
     if (!viewItems) return { items: [], moreItems: [] }
     const libs = librariesFromViews(viewItems, new Set((folderItems ?? []).map((f) => normalizeId(f.Id ?? ''))))
-    return buildDrawerState([...builtinItems(discover), ...libs], pins)
-  }, [viewItems, folderItems, discover, pins])
+    return buildDrawerState([...builtinItems(discover, calendar), ...libs], pins)
+  }, [viewItems, folderItems, discover, calendar, pins])
 }

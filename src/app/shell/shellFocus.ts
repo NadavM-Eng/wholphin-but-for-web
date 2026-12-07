@@ -11,7 +11,9 @@ const els: { drawer: HTMLElement | null; content: HTMLElement | null; page: HTML
   content: null,
   page: null,
 }
-let lastContentFocus: HTMLElement | null = null
+// Weak: after Back it points into the page that was left, and a strong reference kept that whole page (its
+// detached DOM, React fibers and pictures) in memory. restoreLastFocus only uses a connected element anyway.
+let lastContentFocus: WeakRef<HTMLElement> | null = null
 /**
  * The placeholder focusPageWhenReady put focus on (the page's top-start element), or the mini player entry an
  * arrow key from a page with nothing to focus was given (focusBarBelowPage); the page's own first focus may
@@ -70,7 +72,7 @@ export function installModalityTracking() {
       // Safari does not focus links and buttons on click: remember the pressed element as the page's last
       // focus too, so leaving the drawer with the keyboard returns to what was clicked.
       const hit = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-focusable]') : null
-      if (hit && els.content?.contains(hit)) lastContentFocus = hit
+      if (hit && els.content?.contains(hit)) lastContentFocus = new WeakRef(hit)
     },
     true,
   )
@@ -83,7 +85,7 @@ export function installModalityTracking() {
       if (arrival === 'landing' && t !== els.page) arrival = null
       // <main> is only where focusPageWhenReady parks focus on a page with nothing focusable: not a place to
       // return to from the drawer (focusContentFromDrawer then looks for the page's first element)
-      if (t instanceof HTMLElement && t !== els.page && els.content?.contains(t)) lastContentFocus = t
+      if (t instanceof HTMLElement && t !== els.page && els.content?.contains(t)) lastContentFocus = new WeakRef(t)
     },
     true,
   )
@@ -124,7 +126,7 @@ export function focusDrawerEntry(): boolean {
 
 /** Focus back on the last focused element when it is still shown inside `scope` and takes focus. */
 function restoreLastFocus(scope: HTMLElement | null, scroll = true): boolean {
-  const el = lastContentFocus
+  const el = lastContentFocus?.deref() ?? null
   if (!scope || !usable(el) || !scope.contains(el)) return false
   el.focus({ preventScroll: true })
   // a button that was disabled since does not take it

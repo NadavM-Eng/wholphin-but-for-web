@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildDrawerState,
   builtinItems,
+  CALENDAR_ID,
   DISCOVER_ID,
   FAVORITES_ID,
   librariesFromViews,
@@ -53,6 +54,17 @@ describe('libraryIcon', () => {
     expect(libraryIcon('playlists')).toEqual({ kind: 'fa', name: 'list_ul' })
     expect(libraryIcon('photos')).toEqual({ kind: 'fa', name: 'film' })
     expect(libraryIcon(null)).toEqual({ kind: 'fa', name: 'film' })
+  })
+})
+
+describe('builtinItems', () => {
+  it('adds the release calendar after Discover only when the plugin offers it (web only)', () => {
+    expect(builtinItems(true).map((i) => i.id)).toEqual([FAVORITES_ID, DISCOVER_ID])
+    expect(builtinItems(true, true).map((i) => i.id)).toEqual([FAVORITES_ID, DISCOVER_ID, CALENDAR_ID])
+    expect(builtinItems(false, true).map((i) => i.id)).toEqual([FAVORITES_ID, CALENDAR_ID])
+    const cal = builtinItems(false, true)[1]
+    expect(cal.path).toBe('/calendar')
+    expect(isDrawerDestination('/calendar', buildDrawerState(builtinItems(false, true), {}))).toBe(true)
   })
 })
 

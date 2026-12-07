@@ -1,8 +1,8 @@
-/* The checkbox list: 44px rows (touch size), wrapping side by side or one per line. */
+/* The checkbox list (components sheet K-Controls): rows side by side or one per line; our own 18px box (accent fill and tick when on), a band lit 8px beyond the box and label on hover, the ring on the box for keyboard focus. */
 .list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 16px;
+  gap: 0 32px;
   align-items: center;
 }
 
@@ -13,36 +13,112 @@
 }
 
 .item {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
-  padding: 0 4px;
+  min-height: 40px;
+  margin-inline: -8px;
+  padding: 0 8px;
+  border-radius: 4px;
   cursor: pointer;
 }
 
+.item:hover:not(:has(.box:disabled)) {
+  background: var(--admin-pop);
+}
+
+/* the real checkbox lies over the drawn one: clicks, keyboard and screen readers use it */
 .box {
-  flex: none;
+  position: absolute;
+  inset-inline-start: 8px;
+  inset-block-start: calc(50% - 9px);
   width: 18px;
   height: 18px;
   margin: 0;
-  accent-color: var(--c-primary-container);
+  opacity: 0;
   cursor: pointer;
-  outline: none;
 }
 
-.box:hover,
-.box:focus-visible {
-  outline: 2px solid var(--c-border);
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 18px;
+  block-size: 18px;
+  border: 2px solid var(--c-on-surface-variant);
+  border-radius: 2px;
+  color: var(--c-on-primary);
+}
+
+.mark svg {
+  inline-size: 14px;
+  block-size: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  visibility: hidden;
+}
+
+.box:checked + .mark {
+  border-color: var(--c-primary);
+  background: var(--c-primary);
+}
+
+.box:checked + .mark svg {
+  visibility: visible;
+}
+
+.box:focus-visible + .mark {
+  outline: 2px solid var(--admin-ring);
   outline-offset: 2px;
 }
 
-.box:disabled,
-.box:disabled + .text {
-  opacity: 0.5;
+.item:has(.box:disabled) {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.box:disabled {
   cursor: default;
 }
 
 .text {
   composes: secondary from './AdminType.module.css';
+}
+
+/* "mixed" (some chosen, K-Controls): the box filled with a dash instead of the tick */
+.box:indeterminate + .mark {
+  border-color: var(--c-primary);
+  background: var(--c-primary);
+}
+
+.dash {
+  display: none;
+  inline-size: 10px;
+  block-size: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.box:indeterminate + .mark .dash {
+  display: block;
+}
+
+.box:indeterminate + .mark svg {
+  display: none;
+}
+
+/* a second, quieter part of the label (a device's app) */
+.detail {
+  color: var(--c-on-surface-variant);
+  margin-inline-start: 8px;
+}
+
+.strong {
+  font-weight: 500;
 }

@@ -34,17 +34,27 @@ export function isRtl(tag: string): boolean {
   return RTL_LANGUAGES.has(tag.split('-')[0].toLowerCase())
 }
 
+/** Translations of `web_` strings (`extra/<tag>.json`, beside `extra/en.json`), loaded with their locale. */
+const EXTRA_LOADERS = import.meta.glob<{ default: Record<string, string> }>(['./extra/*.json', '!./extra/en.json'])
+const extraLoaded = new Set<string>()
+
 async function ensureLoaded(tag: string): Promise<void> {
   const chain = [tag]
   const base = tag.split('-')[0]
   if (base !== tag && available.has(base)) chain.push(base)
   await Promise.all(
     chain.map(async (t) => {
-      if (t === 'en' || i18next.hasResourceBundle(t, 'translation')) return
-      const loader = LOCALE_LOADERS[t]
-      if (!loader) return
-      const mod = await loader()
-      i18next.addResourceBundle(t, 'translation', mod.default, true, false)
+      if (t === 'en') return
+      // the locale first: once a bundle exists for `t`, this step is skipped
+      if (!i18next.hasResourceBundle(t, 'translation')) {
+        const loader = LOCALE_LOADERS[t]
+        if (loader) i18next.addResourceBundle(t, 'translation', (await loader()).default, true, false)
+      }
+      const extra = EXTRA_LOADERS[`./extra/${t}.json`]
+      if (extra && !extraLoaded.has(t)) {
+        i18next.addResourceBundle(t, 'translation', (await extra()).default, true, true)
+        extraLoaded.add(t)
+      }
     }),
   )
 }

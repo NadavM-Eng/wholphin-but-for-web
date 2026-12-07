@@ -148,7 +148,13 @@ export function NavDrawer({ mode, open, state, selection, onNavigateFromDrawer, 
 
   const onItem = (item: DrawerItem) => activate(() => onNavigateFromDrawer(item.path))
   const itemLabel = (item: DrawerItem) =>
-    item.kind === 'favorites' ? t('favorites') : item.kind === 'discover' ? t('discover') : (item.name ?? '')
+    item.kind === 'favorites'
+      ? t('favorites')
+      : item.kind === 'discover'
+        ? t('discover')
+        : item.kind === 'calendar'
+          ? t('web_calendar_title')
+          : (item.name ?? '')
 
   const user = session?.user
   const server = session?.server

@@ -1,0 +1,20 @@
+/* The one surface of everything that appears above an admin page (components sheet K-Popups: tooltips, menus, pop-overs, notices): raised surface, 1px line, 4px corners, soft shadow. */
+
+/* Written in rem like AdminType.module.css: other modules compose `.surface` and postcss-modules loads it without the px-to-rem plugin. */
+:global(:root) {
+  /* PURPLE: about #2A2433 and #3A3446, the board's raised surface and its line */
+  --admin-pop: color-mix(in srgb, var(--c-on-surface) 3%, var(--c-surface-3));
+  --admin-pop-line: color-mix(in srgb, var(--c-on-surface) 11%, var(--c-surface-3));
+  --admin-pop-shadow: 0 0.625rem 1.75rem color-mix(in srgb, var(--fx-black) 50%, transparent);
+  /* the dialog panel (K-Dialogs: #1F1B28) and the dimmed page behind it (60%) */
+  --admin-dialog: var(--c-surface-1);
+  --admin-scrim: color-mix(in srgb, var(--fx-black) 60%, transparent);
+}
+
+.surface {
+  border: 1px solid var(--admin-pop-line);
+  border-radius: 0.25rem;
+  background: var(--admin-pop);
+  box-shadow: var(--admin-pop-shadow);
+  color: var(--c-on-surface);
+}

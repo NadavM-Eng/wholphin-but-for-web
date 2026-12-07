@@ -11,8 +11,8 @@ export function BarList({ items, label }: { items: readonly BarItem[]; label: st
   return (
     <ul className={styles.list} aria-label={label}>
       {items.map((item) => (
-        <li key={item.key} className={styles.row} data-admin-bar={item.key}>
-          <span className={styles.name} dir="auto" title={item.label}>
+        <li key={item.key} className={styles.row} data-admin-bar={item.key} data-admin-row>
+          <span className={styles.name} dir="auto" data-tip={item.label} data-tip-when="overflow">
             {item.label}
           </span>
           <span className={styles.track} aria-hidden="true">

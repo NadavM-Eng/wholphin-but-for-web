@@ -20,6 +20,18 @@ test.describe('Libraries list', () => {
     await expect(root.getByRole('heading', { level: 2, name: 'Last library scan' })).toBeVisible()
   })
 
+  test('every count is of items on disk, as the server-wide counts are (no missing-episode placeholders)', { tag: [TAG.admin] }, async ({ app, page }) => {
+    const queries: URL[] = []
+    page.on('request', (r) => {
+      const u = new URL(r.url())
+      if (/\/Items$/.test(u.pathname) && u.searchParams.get('limit') === '0' && u.searchParams.get('parentId')) queries.push(u)
+    })
+    await app.goto('/admin/libraries')
+    await expect(app.pageRoot.locator('[data-admin-library]').first()).toBeVisible()
+    await expect.poll(() => queries.length).toBeGreaterThan(0)
+    for (const u of queries) expect(u.searchParams.getAll('excludeLocationTypes')).toContain('Virtual')
+  })
+
   test('Scan all libraries asks first; confirming sends one POST (mocked)', { tag: [TAG.admin] }, async ({ app, page }) => {
     const sent: string[] = []
     await page.route(/\/Library\/Refresh$/, async (route) => {
@@ -76,9 +88,12 @@ test.describe('One library, for real on the test server', () => {
     await expect(bar).toHaveCount(0)
     await expect.poll(async () => (await find(name))?.LibraryOptions?.EnableRealtimeMonitor === true).toBe(!realtimeBefore)
 
-    // rename (acts at once)
-    await root.locator('[data-admin-field="name"] input').fill(renamed)
+    // rename: its dialog says a scan follows, then acts at once
     await root.locator('[data-admin-row-action="rename"]').click()
+    const renaming = page.locator('[data-admin-rename-library]')
+    await expect(renaming).toContainText('scanned again')
+    await renaming.getByRole('textbox').fill(renamed)
+    await renaming.locator('[data-admin-rename-library-go]').click()
     await expect.poll(async () => (await find(renamed)) != null).toBe(true)
     await expect(root.getByRole('heading', { level: 1, name: renamed })).toBeVisible()
 

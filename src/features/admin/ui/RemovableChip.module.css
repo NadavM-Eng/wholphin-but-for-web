@@ -1,0 +1,41 @@
+/* The removable chip (K-Tables): 32px, 4px corners on the raised line colour, the value and a 22px round ×. */
+.chip {
+  composes: secondary from './AdminType.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-block-size: 32px;
+  padding-inline: 10px 4px;
+  border-radius: 4px;
+  background: var(--admin-pop-line);
+  color: var(--c-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.text {
+  white-space: nowrap;
+}
+
+.remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 22px;
+  block-size: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-on-surface-variant);
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: color-mix(in srgb, var(--c-on-surface) 12%, transparent);
+  color: var(--c-on-surface);
+}
+
+.remove:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 1px;
+}

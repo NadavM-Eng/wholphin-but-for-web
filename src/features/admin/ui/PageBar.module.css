@@ -44,10 +44,13 @@
 .parentLink:focus-visible {
   color: var(--c-on-surface);
   text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .parentLink:focus-visible {
-  box-shadow: 0 0 0 2px var(--c-border);
+  border-radius: 2px;
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 2px;
 }
 
 .chevron {
@@ -64,6 +67,8 @@
   margin: 0;
   margin-inline-end: 12px;
   overflow-wrap: anywhere;
+  /* 38px line plus 1px above and below: the first row is 40px whether or not controls sit beside it */
+  padding-block: 1px;
 }
 
 .sub {

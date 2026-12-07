@@ -1,0 +1,40 @@
+/* 260 wide, padding 12 14 (spec "Hover bubble"); not interactive. */
+.bubble {
+  position: fixed;
+  z-index: 950;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 260px;
+  padding: 12px 14px;
+  border: 1PX solid var(--c-surface-variant);
+  background: var(--c-surface-3);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
+  pointer-events: none;
+}
+
+.title {
+  composes: t-titleSmall from global;
+}
+
+.line {
+  composes: t-bodyMedium from global;
+}
+
+.meta {
+  composes: t-bodySmall from global;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  color: var(--c-on-surface-variant);
+}
+
+.library {
+  composes: t-bodySmall from global;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cal-available);
+}

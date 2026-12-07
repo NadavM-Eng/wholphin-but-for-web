@@ -1,0 +1,27 @@
+/* The help mark: an 18px ⓘ in the quiet colour on a 28px round target; hover and keyboard focus light it like any icon button. */
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  margin-block: -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-on-surface-variant);
+  cursor: help;
+  vertical-align: middle;
+}
+
+.mark:hover {
+  background: color-mix(in srgb, var(--c-on-surface) 8%, transparent);
+  color: var(--c-on-surface);
+}
+
+.mark:focus-visible {
+  outline: 2px solid var(--c-border);
+  outline-offset: 2px;
+}

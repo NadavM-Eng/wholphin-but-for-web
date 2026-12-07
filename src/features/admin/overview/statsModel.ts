@@ -1,4 +1,5 @@
 // Pure figures for the Overview's charts (design D): plays and sign-ins of the chosen period, cut by person and library, bucketed per local day, per weekday and hour, per app, per library.
+import { includesPerson, type PeopleChoice } from '../ui/peopleChoice'
 
 /** One play, from the Playback Reporting plugin (app, method, seconds known) or the core activity log (only time, user, item). */
 export interface PlayEvent {
@@ -27,7 +28,6 @@ export interface LibraryRef {
   id: string
   name: string
 }
-
 export interface StatsInput {
   source: StatsSource
   plays: readonly PlayEvent[]
@@ -37,6 +37,8 @@ export interface StatsInput {
   nowMs: number
   /** Only this person (normalised id), or everyone. */
   userId: string | null
+  /** Several people (or everyone but some); when given it replaces `userId`. */
+  people?: PeopleChoice
   /** Only this library, or all. */
   libraryId: string | null
   /** The library an item belongs to: an id, null when in none of them, undefined while not known yet. */
@@ -146,11 +148,14 @@ export function buildStats(input: StatsInput): Stats {
   const prevStart = addDays(start, -days)
   const end = addDays(localDay(nowMs), 1)
   const user = normaliseId(input.userId)
+  const people = input.people
+  /** A person passes the filter (null: a failed sign-in, which has no person). */
+  const keepUser = (id: string | null | undefined) => (people ? includesPerson(people, normaliseId(id)) : !user || normaliseId(id) === user)
   const lib = input.libraryId
   let librariesPending = false
 
   const inScope = (p: PlayEvent): boolean => {
-    if (user && normaliseId(p.userId) !== user) return false
+    if (!keepUser(p.userId)) return false
     if (lib) {
       const of = p.itemId ? input.libraryOf(p.itemId) : null
       if (of === undefined) {
@@ -227,7 +232,7 @@ export function buildStats(input: StatsInput): Stats {
   let signInsFailed = 0
   for (const s of input.signIns) {
     if (s.at < start || s.at >= end) continue
-    if (user && (s.failed || normaliseId(s.userId) !== user)) continue
+    if (!keepUser(s.failed ? null : s.userId)) continue
     const idx = dayIndex.get(localDay(s.at))
     if (idx === undefined) continue
     if (s.failed) {

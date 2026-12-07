@@ -57,13 +57,14 @@ export function methodOf(text: string | null | undefined): PlayEvent['method'] {
   return null
 }
 
-interface CustomQueryResult {
+export interface CustomQueryResult {
   colums?: string[]
   results?: (string | null)[][]
   message?: string
 }
 
-async function select(api: Api, sql: string): Promise<CustomQueryResult> {
+/** Sends one statement that `isReadOnlySelect` passes; anything else is refused before it leaves. */
+export async function select(api: Api, sql: string): Promise<CustomQueryResult> {
   if (!isReadOnlySelect(sql)) throw new Error('Refusing a statement that is not a single SELECT')
   const res = await rawRequest<CustomQueryResult>(api, {
     method: 'POST',
@@ -93,19 +94,24 @@ export function pluginRowsToPlays(rows: readonly (readonly (string | null)[])[],
   return out
 }
 
+/** Seconds the server's clock is ahead of UTC, as its database sees it (0 when the answer is odd). */
+export async function readServerOffset(api: Api): Promise<number> {
+  const off = Number((await select(api, OFFSET_QUERY)).results?.[0]?.[0] ?? 0)
+  return Number.isFinite(off) ? off : 0
+}
+
 /** The plugin's plays from `sinceMs` on. */
 export async function readPluginPlays(api: Api, sinceMs: number): Promise<PlayEvent[]> {
-  const off = Number((await select(api, OFFSET_QUERY)).results?.[0]?.[0] ?? 0)
-  const offset = Number.isFinite(off) ? off : 0
+  const offset = await readServerOffset(api)
   const rows = (await select(api, playsQuery(toServerLocal(sinceMs, offset)))).results ?? []
   return pluginRowsToPlays(rows, offset)
 }
 
 /** Activity log page size, and the most rows read for one period (a busy server's log is cut there). */
-const LOG_PAGE = 1000
+export const LOG_PAGE = 1000
 export const LOG_MAX_ROWS = 60_000
 
-const PLAY_TYPES = new Set(['VideoPlayback', 'AudioPlayback'])
+export const PLAY_TYPES = new Set(['VideoPlayback', 'AudioPlayback'])
 
 /** Activity log rows → plays (a play's start; a resume starts again) and sign-ins (failed ones carry no user). */
 export function activityToEvents(entries: readonly ActivityLogEntry[]): { plays: PlayEvent[]; signIns: SignInEvent[] } {

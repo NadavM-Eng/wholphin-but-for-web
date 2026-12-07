@@ -1,56 +1,39 @@
-/* The "Send a message" dialog of mockup A2: centred title, a four-line field, the note and the character count, Cancel and Send spread evenly. */
+/* The "Send a message" dialog (board S-Overview-Users, K-Dialogs): title on the start side, the device under it, a four-line field, the note and the count, Cancel and Send at the end. */
 .dialog {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  box-sizing: border-box;
-  /* a fixed width: the dialog shell shrinks to its content, and the wrapping note would otherwise widen it to 560 */
-  inline-size: 480px;
-  max-inline-size: 100%;
-  padding: 16px;
   color: var(--c-on-surface);
 }
 
 .title {
   composes: heading from '../ui/AdminType.module.css';
   margin: 0;
-  padding: 8px 40px 0;
-  text-align: center;
+}
+
+.sub {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0 0 4px;
+  color: var(--c-on-surface-variant);
 }
 
 .field {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding-top: 8px;
 }
 
 .label {
   composes: label from '../ui/AdminType.module.css';
-  letter-spacing: 0.5px;
-  color: var(--c-on-surface-variant);
+  color: var(--c-on-surface);
 }
 
 .textarea {
-  composes: primary from '../ui/AdminType.module.css';
-  box-sizing: border-box;
-  inline-size: 100%;
-  min-block-size: 104px;
+  composes: input from '../ui/TextInput.module.css';
+  block-size: auto;
+  min-block-size: 96px;
+  padding-block: 10px;
   resize: vertical;
-  padding: 10px 12px;
-  border: 1PX solid var(--admin-line);
-  border-radius: 8px;
-  background: var(--c-surface);
-  color: var(--c-on-surface);
-  font-family: inherit;
-  letter-spacing: 0.5px;
-  outline: none;
-}
-
-.textarea:focus-visible,
-.textarea:focus {
-  border-color: var(--c-primary);
-  box-shadow: 0 0 0 1PX var(--c-primary);
 }
 
 .note {
@@ -70,7 +53,8 @@
 .buttons {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-evenly;
+  justify-content: flex-end;
   align-items: center;
+  gap: 8px;
   padding-top: 8px;
 }

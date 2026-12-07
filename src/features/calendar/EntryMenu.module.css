@@ -1,0 +1,43 @@
+/* 300 wide (spec "Right-click menu"). */
+.menu {
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  padding-bottom: 8px;
+}
+
+.caption {
+  composes: t-labelMedium from global;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 16px;
+  border-bottom: 1PX solid var(--c-surface-variant);
+}
+
+.captionTitle {
+  flex: 0 1 auto;
+}
+
+.item {
+  composes: t-bodyMedium from global;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding-inline: 16px;
+  text-align: start;
+}
+
+.icon {
+  display: inline-flex;
+  width: 18px;
+  justify-content: center;
+}
+
+.rule {
+  margin: 0;
+  border: 0;
+  border-top: 1PX solid var(--c-surface-variant);
+}

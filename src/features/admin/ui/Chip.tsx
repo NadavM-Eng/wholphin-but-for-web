@@ -1,4 +1,4 @@
-// A filter or tab chip (36px pill); `on` marks the chosen one, and it can be a button or a router link.
+// A filter chip (K-Tables: 36px, 4px corners, a tick when pressed) or a tab chip; `on` marks the chosen one, and it can be a button or a router link.
 import clsx from 'clsx'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -32,6 +32,11 @@ export function Chip({ children, on, onClick, to, disabled, className }: ChipPro
       data-focusable
       onClick={() => !disabled && onClick?.()}
     >
+      {on && (
+        <svg className={styles.tick} viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+      )}
       {children}
     </button>
   )

@@ -79,7 +79,7 @@ export function NowPlayingPanel() {
           </div>
           <div className={styles.compactList} role="list" aria-label={t('web_admin_overview_playing')} tabIndex={-1} data-admin-now-list>
             {compactOrder(playing).map((row) => (
-              <div role="listitem" key={row.sessionId}>
+              <div role="listitem" key={row.sessionId} data-admin-row>
                 <CompactStreamRow row={row} ownDeviceId={ownDeviceId} />
               </div>
             ))}
@@ -91,7 +91,7 @@ export function NowPlayingPanel() {
             <StreamRow key={row.sessionId} row={row} ownDeviceId={ownDeviceId} />
           ))}
           {idle.slice(0, IDLE_LINES).map((row) => (
-            <div key={row.sessionId} className={styles.idleLine} data-admin-idle-session={row.sessionId}>
+            <div key={row.sessionId} className={styles.idleLine} data-admin-idle-session={row.sessionId} data-admin-row>
               <span className={styles.idleText} dir="auto">
                 {t('web_admin_overview_idle_line', {
                   p1: row.userName,

@@ -16,5 +16,21 @@
   "web_admin_kit_stay": "Stay",
   "web_admin_kit_save_failed": "The changes could not be saved: {{p1}}",
   "web_admin_kit_saved_toast": "Saved.",
-  "web_admin_kit_add": "Add"
+  "web_admin_kit_add": "Add",
+  "web_admin_kit_columns": "Columns",
+  "web_admin_kit_columns_help": "Show, hide and order the columns. Drag a header to move it, drag its edge to resize it.",
+  "web_admin_kit_columns_reset": "Reset columns",
+  "web_admin_kit_move_earlier": "Move {{p1}} earlier",
+  "web_admin_kit_move_later": "Move {{p1}} later",
+  "web_admin_kit_resize": "Width of {{p1}}",
+  "web_admin_kit_people_all": "All people",
+  "web_admin_kit_people_none": "Nobody",
+  "web_admin_kit_people_one": "{{p1}}",
+  "web_admin_kit_people_some_one": "1 person",
+  "web_admin_kit_people_some_other": "{{count}} people",
+  "web_admin_kit_people_except_one": "Everyone except {{p1}}",
+  "web_admin_kit_people_except_some_one": "Everyone except 1 person",
+  "web_admin_kit_people_except_some_other": "Everyone except {{count}} people",
+  "web_admin_kit_people_search": "Search people",
+  "web_admin_kit_people_no_match": "No one matches."
 }

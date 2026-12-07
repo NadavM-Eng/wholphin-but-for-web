@@ -162,11 +162,12 @@ export default function HomePage() {
 
   // ---- a refetch that drops or moves the focused card (Continue watching after playback): refocus its slot ----
   // Upstream keeps the RowColumn and refocuses it after the rows refresh; a one-shot restore above cannot.
-  const lastFocused = useRef<HTMLElement | null>(null)
+  // Weak: only "is it still in the page" is asked of it, and a strong reference kept a replaced Home's rows alive.
+  // A card already collected is one that left the page.
+  const lastFocused = useRef<WeakRef<HTMLElement> | null>(null)
   const dataSig = rows.map((r) => r.query.dataUpdatedAt).join(',')
   useLayoutEffect(() => {
-    const prev = lastFocused.current
-    if (!prev || prev.isConnected || !pos) return
+    if (!lastFocused.current || lastFocused.current.deref()?.isConnected || !pos) return
     const active = document.activeElement
     if (active && active !== document.body) return
     const data = rows[pos.row]?.query.data
@@ -198,7 +199,7 @@ export default function HomePage() {
 
   const onRowFocus = (e: FocusEvent<HTMLDivElement>) => {
     const p = parsePos((e.target as HTMLElement).getAttribute(POS_ATTR))
-    if (p) lastFocused.current = e.target as HTMLElement
+    if (p) lastFocused.current = new WeakRef(e.target as HTMLElement)
     if (p) setCols((c) => (c[p.row] === p.col ? c : { ...c, [p.row]: p.col }))
   }
 

@@ -1,7 +1,8 @@
-// Placeholder of the PluginSettingsPage route: replaced by the package that builds this screen (keep the default export).
+// Route page of /admin/plugins/:pluginId/settings: the settings live on the plugin's page, so it goes there.
+import { Navigate, useParams } from 'react-router'
 import { nav } from '../../../app/nav'
-import { AdminPlaceholder } from '../shell/AdminPlaceholder'
 
 export default function PluginSettingsPage() {
-  return <AdminPlaceholder titleKey="web_admin_shell_subject_plugins" parentKey="web_admin_shell_subject_plugins" parentTo={nav.admin.plugins()} />
+  const { pluginId = '' } = useParams()
+  return <Navigate to={nav.admin.plugin(pluginId)} replace />
 }

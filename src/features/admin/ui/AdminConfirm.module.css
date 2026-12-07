@@ -1,0 +1,17 @@
+/* The confirmation's sentence and the typed-name field (K-Dialogs). */
+.body {
+  composes: secondary from './AdminType.module.css';
+  margin: 0;
+  color: var(--c-on-surface);
+}
+
+.typed {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.typedLabel {
+  composes: label from './AdminType.module.css';
+  color: var(--c-on-surface);
+}

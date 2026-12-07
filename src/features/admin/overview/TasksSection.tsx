@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { nav } from '../../../app/nav'
-import { ConfirmDialog } from '../../../ui/overlays/ConfirmDialog'
+import { AdminConfirm } from '../ui/AdminConfirm'
 import { useScheduledTasks } from '../api/queries'
 import { useStopTask } from '../api/serverActions'
 import { AdminButton } from '../ui/AdminButton'
@@ -49,8 +49,8 @@ export function TasksSection() {
               ? t('web_admin_overview_task_cancelling')
               : (task.category ?? (task.percent == null ? t('web_admin_overview_task_waiting') : null))
             return (
-              <li key={task.id} className={styles.task} data-admin-task={task.id}>
-                <span className={styles.taskName} dir="auto" title={note ? `${task.name} · ${note}` : task.name}>
+              <li key={task.id} className={styles.task} data-admin-task={task.id} data-admin-row>
+                <span className={styles.taskName} dir="auto" data-tip={note ? `${task.name} · ${note}` : task.name}>
                   <span className={styles.primary} dir="auto">
                     {task.name}
                   </span>
@@ -77,7 +77,7 @@ export function TasksSection() {
           })}
         </ul>
       )}
-      <ConfirmDialog
+      <AdminConfirm
         open={stopping != null}
         tone="danger"
         title={t('web_admin_overview_stop_title')}

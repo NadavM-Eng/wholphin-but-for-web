@@ -56,3 +56,24 @@
     padding-inline: 16px;
   }
 }
+
+/*
+ * The app's floating clock lines up with the admin page (owner, 2026-12-05): its baseline on the top bar
+ * title's baseline (44px from the top) and its right edge on the right edge of the tiles and panels (40px in). The
+ * clock keeps the last 144px of the page width as its own column (AppShell's 184px reserve minus that 40px inset).
+ */
+:global(body:has([data-admin-layout])) :global([data-shell-clock][data-placement='overlay']) {
+  padding-top: 28px;
+  padding-inline-end: 40px;
+}
+
+/* Display › Lines between rows (higher contrast, off by default): a thin line between neighbouring rows of every
+   admin panel and list; each row element carries data-admin-row. */
+.layout[data-admin-row-lines] :global([data-admin-row] + [data-admin-row]) {
+  border-top: 1PX solid color-mix(in srgb, var(--c-on-surface-variant) 38%, transparent);
+}
+
+/* table rows draw no border of their own (separate borders): the line goes on their cells */
+.layout[data-admin-row-lines] :global(tr[data-admin-row] + tr[data-admin-row] > td) {
+  border-top: 1PX solid color-mix(in srgb, var(--c-on-surface-variant) 38%, transparent);
+}

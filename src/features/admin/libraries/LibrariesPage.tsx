@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { nav } from '../../../app/nav'
-import { ConfirmDialog } from '../../../ui/overlays/ConfirmDialog'
+import { AdminConfirm } from '../ui/AdminConfirm'
 import { useItemCounts, useLibraryCounts, useVirtualFolders } from '../api/libraries'
 import { useScheduledTasks } from '../api/queries'
 import { useRefreshLibraries, useStopTask } from '../api/serverActions'
@@ -44,6 +44,18 @@ export default function LibrariesPage() {
   const lang = i18n.language
   const num = (n: number | null | undefined) => (n == null ? '–' : shortNumber(n, lang))
   const full = (n: number) => new Intl.NumberFormat(lang).format(n)
+
+  // a tile for a kind only when a library can hold it (its own type, or a mixed library that has some);
+  // without music, home videos and photos take the last tile when there are any
+  const types = new Set<string>((folders.data ?? []).map((f) => f.CollectionType ?? 'mixed'))
+  const has = (type: string, count: number | undefined) => types.has(type) || (types.has('mixed') && (count ?? 0) > 0)
+  const homeLibraries = (folders.data ?? []).filter((f) => f.CollectionType === 'homevideos')
+  const homeCount = homeLibraries.reduce((a, f) => a + (perLibrary.data?.get(normaliseId(f.ItemId) ?? '')?.main ?? 0), 0)
+  const loaded = !!folders.data && !!counts.data
+  const showMovies = !loaded || has('movies', counts.data?.MovieCount)
+  const showShows = !loaded || has('tvshows', counts.data?.EpisodeCount)
+  const showSongs = !loaded || has('music', counts.data?.SongCount)
+  const showHome = loaded && !showSongs && homeLibraries.length > 0
 
   const task = scanTask(tasks.data)
   const running = task?.State === 'Running'
@@ -110,21 +122,26 @@ export default function LibrariesPage() {
           value={num(folders.data?.length)}
           caption={`${t('web_admin_libraries_tile_libraries', { count: folders.data?.length ?? 0 })} · ${t('web_admin_libraries_tile_folders', { count: folderCount, p1: full(folderCount) })}`}
         />
-        <StatTile name="movies" tone="purple" icon={<TileIcon>{ICONS.film}</TileIcon>} value={num(counts.data?.MovieCount)} caption={t('web_admin_libraries_tile_movies')} />
-        <StatTile
-          name="episodes"
-          tone="olive"
-          icon={<TileIcon>{ICONS.screen}</TileIcon>}
-          value={num(counts.data?.EpisodeCount)}
-          caption={`${t('web_admin_libraries_tile_episodes')} · ${t('web_admin_libraries_tile_shows', { count: counts.data?.SeriesCount ?? 0, p1: full(counts.data?.SeriesCount ?? 0) })}`}
-        />
-        <StatTile
-          name="songs"
-          tone="grey"
-          icon={<TileIcon>{ICONS.note}</TileIcon>}
-          value={num(counts.data?.SongCount)}
-          caption={`${t('web_admin_libraries_tile_songs')} · ${t('web_admin_libraries_tile_albums', { count: counts.data?.AlbumCount ?? 0, p1: full(counts.data?.AlbumCount ?? 0) })}`}
-        />
+        {showMovies && <StatTile name="movies" tone="purple" icon={<TileIcon>{ICONS.film}</TileIcon>} value={num(counts.data?.MovieCount)} caption={t('web_admin_libraries_tile_movies')} />}
+        {showShows && (
+          <StatTile
+            name="episodes"
+            tone="olive"
+            icon={<TileIcon>{ICONS.screen}</TileIcon>}
+            value={num(counts.data?.EpisodeCount)}
+            caption={`${t('web_admin_libraries_tile_episodes')} · ${t('web_admin_libraries_tile_shows', { count: counts.data?.SeriesCount ?? 0, p1: full(counts.data?.SeriesCount ?? 0) })}`}
+          />
+        )}
+        {showSongs && (
+          <StatTile
+            name="songs"
+            tone="grey"
+            icon={<TileIcon>{ICONS.note}</TileIcon>}
+            value={num(counts.data?.SongCount)}
+            caption={`${t('web_admin_libraries_tile_songs')} · ${t('web_admin_libraries_tile_albums', { count: counts.data?.AlbumCount ?? 0, p1: full(counts.data?.AlbumCount ?? 0) })}`}
+          />
+        )}
+        {showHome && <StatTile name="home" tone="grey" icon={<TileIcon>{ICONS.film}</TileIcon>} value={perLibrary.data ? num(homeCount) : '–'} caption={t('web_admin_libraries_tile_home')} />}
       </StatTiles>
 
       <PanelGrid>
@@ -155,7 +172,7 @@ export default function LibrariesPage() {
                     ? '…'
                     : '–'
                 return (
-                  <Link key={id} to={nav.admin.library(id)} className={styles.row} role="row" aria-label={t('web_admin_libraries_open', { p1: f.Name ?? '' })} data-admin-library={id} data-focusable>
+                  <Link key={id} to={nav.admin.library(id)} className={styles.row} role="row" aria-label={t('web_admin_libraries_open', { p1: f.Name ?? '' })} data-admin-library={id} data-focusable data-admin-row>
                     <span role="cell" className={styles.nameCell}>
                       <span className={styles.icon}>
                         <TypeIcon type={f.CollectionType} />
@@ -180,7 +197,7 @@ export default function LibrariesPage() {
                   </Link>
                 )
               })}
-              <Link to={nav.admin.libraryDefaults()} className={`${styles.row} ${styles.defaults}`} data-admin-library-defaults data-focusable>
+              <Link to={nav.admin.libraryDefaults()} className={`${styles.row} ${styles.defaults}`} data-admin-library-defaults data-focusable data-admin-row>
                 <span className={styles.nameCell}>
                   <span className={styles.icon} />
                   <span className={styles.nameText}>
@@ -248,7 +265,7 @@ export default function LibrariesPage() {
         </div>
       </PanelGrid>
 
-      <ConfirmDialog
+      <AdminConfirm
         open={dialog === 'scan'}
         title={t('web_admin_libraries_scan_title')}
         body={t('web_admin_libraries_scan_body')}
@@ -260,7 +277,7 @@ export default function LibrariesPage() {
           scanAll.mutate()
         }}
       />
-      <ConfirmDialog
+      <AdminConfirm
         open={dialog === 'stop'}
         tone="danger"
         title={t('web_admin_libraries_stop_title')}

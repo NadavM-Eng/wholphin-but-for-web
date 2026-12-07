@@ -35,6 +35,7 @@
   "src/features/detail/person": "The page of an actor or crew member: photo, birth details, biography and their movies, shows and episodes",
   "src/features/detail/playlist": "The playlist page: a library-style list of the playlist's items with Move up, Move down and More on each row",
   "src/features/detail/series": "The series pages: the series start page, and the season tabs with the episode strip and the focused episode's details",
+  "src/features/calendar": "The release calendar (web only): episodes and film releases from the Jellyfin Enhanced plugin, per day, with filters",
   "src/features/discover": "Seerr: the Discover page and its tabs, movie/series/person pages, request dialogs, and the Seerr sign-in and settings entry",
   "src/features/home": "The Home page: its header, its rows of cards, the View more grid, and how Home remembers focus and scroll",
   "src/features/home/data": "Loading Home: which server requests each Home row makes, and how the rows are fetched and kept fresh",

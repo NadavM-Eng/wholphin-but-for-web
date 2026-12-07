@@ -1,4 +1,4 @@
-// One solid tile of design D: an icon and a big number on one line, a caption under it; a link to a panel, a route, or a button.
+// One solid tile of design D: an icon and a big number on one line, a caption under it; a link to a panel (which flashes when reached), a route, a button, a filter that stays pressed, or a plain figure.
 import clsx from 'clsx'
 import type { MouseEvent, ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -16,22 +16,43 @@ export type StatTileProps = {
   anchor?: string
   /** A route. */
   to?: string
-  /** A button (opens a dialog...). */
+  /** A button: opens a dialog, or, with `pressed`, filters the page (and shows whether that filter is on). */
   onClick?: () => void
+  pressed?: boolean
   /** Marker for tests and pictures (`data-admin-figure`). */
   name: string
 }
 
+/** How long the reached panel shows its outline. */
+const FLASH_MS = 1400
+
+/** Scrolls to the panel and outlines it for a moment, so the jump is seen even when the panel was already in view. */
 function jump(e: MouseEvent<HTMLAnchorElement>, id: string) {
   const el = document.getElementById(id)
   if (!el) return
   e.preventDefault()
   el.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  el.removeAttribute('data-admin-flash')
+  // a second click restarts the outline
+  void el.offsetWidth
+  el.setAttribute('data-admin-flash', '')
+  window.setTimeout(() => el.removeAttribute('data-admin-flash'), FLASH_MS)
 }
 
-export function StatTile({ tone, icon, value, caption, title, anchor, to, onClick, name }: StatTileProps) {
+/** The corner hint of a tile that leads somewhere: down for a panel on this page, an arrow for another page or a dialog. */
+function Go({ down }: { down?: boolean }) {
+  return (
+    <svg className={styles.go} viewBox="0 0 24 24" aria-hidden="true">
+      <path d={down ? 'M12 5v13M6 12l6 6 6-6' : 'M5 12h13M12 6l6 6-6 6'} />
+    </svg>
+  )
+}
+
+export function StatTile({ tone, icon, value, caption, title, anchor, to, onClick, pressed, name }: StatTileProps) {
+  const filter = onClick && pressed !== undefined
   const body = (
     <>
+      {(anchor || to || (onClick && !filter)) && <Go down={!!anchor} />}
       <span className={styles.top}>
         {icon}
         <span className={styles.number} data-tile-number>
@@ -41,7 +62,7 @@ export function StatTile({ tone, icon, value, caption, title, anchor, to, onClic
       <span className={styles.caption}>{caption}</span>
     </>
   )
-  const common = { className: clsx(styles.tile, !anchor && !to && !onClick && styles.still), 'data-tone': tone, title, 'data-admin-figure': name }
+  const common = { className: clsx(styles.tile, !anchor && !to && !onClick && styles.still), 'data-tone': tone, 'data-tip': title, 'data-admin-figure': name }
   if (anchor)
     return (
       <a {...common} href={`#${anchor}`} onClick={(e) => jump(e, anchor)} data-focusable>
@@ -53,6 +74,12 @@ export function StatTile({ tone, icon, value, caption, title, anchor, to, onClic
       <Link {...common} to={to} data-focusable>
         {body}
       </Link>
+    )
+  if (onClick && filter)
+    return (
+      <button {...common} type="button" aria-pressed={pressed} onClick={onClick} data-focusable>
+        {body}
+      </button>
     )
   if (onClick)
     return (

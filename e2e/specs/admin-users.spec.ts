@@ -27,7 +27,8 @@ test.describe('Users list', () => {
     await expect(root.locator('[data-admin-user]').filter({ hasText: someone.Name })).toHaveCount(1)
     await root.getByRole('textbox', { name: 'Search users' }).fill('')
 
-    await root.getByRole('combobox', { name: 'Show' }).selectOption('admins')
+    await root.getByRole('combobox', { name: 'Show' }).click()
+    await page.getByRole('listbox', { name: 'Show' }).getByRole('option', { name: 'Administrators' }).click()
     await expect(page).toHaveURL(/show=admins/)
     const admins = all.filter((u) => u.Policy.IsAdministrator).length
     await expect(root.locator('[data-admin-user]')).toHaveCount(admins)
@@ -95,14 +96,13 @@ test.describe('One user, for real on the test server', () => {
     await bar.locator('[data-admin-discard]').click()
     await expect(bar).toHaveCount(0)
 
-    // administrator: asks, then goes into the draft; and back
+    // administrator: asks, then is saved at once (board S-Overview-Users), not with the Save bar; and back
     await root.locator('[data-admin-row-action="admin"]').click()
     await page.getByRole('dialog').getByRole('button', { name: 'Make administrator' }).click()
-    await bar.locator('[data-admin-save]').click()
     await expect.poll(async () => (await get())!.Policy.IsAdministrator).toBe(true)
+    await expect(bar).toHaveCount(0)
     await root.locator('[data-admin-row-action="admin"]').click()
     await page.getByRole('dialog').getByRole('button', { name: 'Remove administrator' }).click()
-    await bar.locator('[data-admin-save]').click()
     await expect.poll(async () => (await get())!.Policy.IsAdministrator).toBe(false)
 
     // password: a throwaway value, set then removed (each acts at once)
@@ -111,14 +111,21 @@ test.describe('One user, for real on the test server', () => {
     const pw = page.locator('[data-admin-password]')
     await pw.getByLabel('New password').fill(throwaway)
     await pw.getByLabel('Repeat it').fill(throwaway)
-    await pw.getByRole('button', { name: 'Save password' }).click()
+    await pw.getByRole('button', { name: 'Set password' }).click()
     await expect.poll(async () => (await get())!.HasPassword).toBe(true)
     await root.locator('[data-admin-row-action="remove-password"]').click()
     await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
     await expect.poll(async () => (await get())!.HasPassword).toBe(false)
 
-    // a picture, then removed
-    await root.locator('[data-admin-page="user"] input[type="file"]').setInputFiles({ name: 'p.png', mimeType: 'image/png', buffer: PNG })
+    // a picture: chosen, placed in the round crop (board S-Overview-Users), saved; then removed
+    await root.locator('[data-admin-action="upload-picture"]').click()
+    const pic = page.locator('[data-admin-picture-dialog]')
+    await pic.locator('[data-admin-picture-input]').setInputFiles({ name: 'p.png', mimeType: 'image/png', buffer: PNG })
+    await expect(pic.locator('[data-admin-picture-crop]')).toBeVisible()
+    await pic.locator('[data-admin-picture-crop]').focus()
+    await page.keyboard.press('+')
+    await pic.locator('[data-admin-picture-save]').click()
+    await expect(pic).toHaveCount(0)
     await expect.poll(async () => !!(await get())!.PrimaryImageTag).toBe(true)
     await root.getByRole('button', { name: 'Remove the picture' }).click()
     await expect.poll(async () => !!(await get())!.PrimaryImageTag).toBe(false)
@@ -134,14 +141,97 @@ test.describe('One user, for real on the test server', () => {
     await expect.poll(async () => (await get()) == null).toBe(true)
   })
 
-  test('your own account cannot be deleted, disabled or demoted', { tag: [TAG.admin] }, async ({ app, adminApi }) => {
+  test('your own account cannot be deleted, disabled or demoted: the panel says so', { tag: [TAG.admin] }, async ({ app, adminApi, page }) => {
     // the suite's admin session and the fixture sign in as the same administrator
     const me = await adminApi.request<UserJson>('GET', '/Users/Me')
     await app.goto(`/admin/users/${me.Id}`)
     const root = app.pageRoot
-    await expect(root.locator('[data-admin-danger="delete-user"] button')).toBeDisabled()
     await expect(root.locator('[data-admin-danger="delete-user"]')).toContainText('You cannot delete the account you are signed in with.')
-    await expect(root.locator('[data-admin-row-action="admin"]')).toBeDisabled()
+    const refused = page.locator('[data-admin-self-refused]')
+    await root.locator('[data-admin-danger="delete-user"] button').click()
+    await expect(refused).toContainText('You cannot do this to yourself')
+    await refused.getByRole('button', { name: 'Close' }).first().click()
+    await expect(refused).toHaveCount(0)
+    await root.locator('[data-admin-row-action="admin"]').click()
+    await expect(refused).toBeVisible()
+    await page.keyboard.press('Escape')
     await expect(root.locator('[data-admin-field="IsDisabled"] [role="switch"]')).toHaveAttribute('aria-disabled', 'true')
+  })
+})
+
+test.describe('The admin drop-down', () => {
+  test('opens a list with a check on the choice; keyboard: arrows, typing to jump, Enter, Escape; a click outside closes', { tag: [TAG.admin] }, async ({ app, page }) => {
+    await app.goto('/admin/users')
+    const trigger = app.pageRoot.getByRole('combobox', { name: 'Show' })
+    await expect(trigger).toHaveText('All users')
+    await trigger.focus()
+    await page.keyboard.press('ArrowDown')
+    const list = page.getByRole('listbox', { name: 'Show' })
+    await expect(list).toBeVisible()
+    await expect(list.getByRole('option', { name: 'All users' })).toHaveAttribute('aria-selected', 'true')
+    // typing jumps, Enter chooses and closes, focus returns to the trigger
+    await page.keyboard.type('dis')
+    await page.keyboard.press('Enter')
+    await expect(list).toHaveCount(0)
+    await expect(trigger).toHaveText('Disabled')
+    await expect(trigger).toBeFocused()
+    await expect(page).toHaveURL(/show=disabled/)
+    // Escape closes without choosing, and stays on the page
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Escape')
+    await expect(list).toHaveCount(0)
+    await expect(trigger).toHaveText('Disabled')
+    await expect(page).toHaveURL(/\/admin\/users/)
+    // a click outside closes it
+    await trigger.click()
+    await expect(list).toBeVisible()
+    await page.mouse.click(5, 400)
+    await expect(list).toHaveCount(0)
+  })
+})
+
+test.describe('Last watched and the display menu', () => {
+  test('the list names what each person watched last and links to it; the user page lists recent plays', { tag: [TAG.admin] }, async ({ app, page }) => {
+    await app.goto('/admin/users')
+    const root = app.pageRoot
+    await expect(root.getByRole('columnheader', { name: 'Last watched' })).toBeVisible()
+    // the test server has plays (Playback Reporting): at least one row names an item that is still there
+    const watcher = root.locator('[data-admin-user]', { has: page.locator('[data-admin-watched-item]') }).first()
+    await expect(watcher).toBeVisible()
+    const title = watcher.locator('[data-admin-watched-item]')
+    await expect(title).toHaveAttribute('href', /\/item\//)
+    // the row's own link opens the account, the title's link stays separate
+    await watcher.locator('a[aria-label]').click()
+    await expect(page).toHaveURL(/\/admin\/users\/[0-9a-f]{32}/)
+    const recent = root.locator('[data-admin-recent]')
+    await expect(recent).toBeVisible()
+    await expect(recent.locator('li').first()).toBeVisible()
+  })
+
+  test('Lines between rows is off by default, turns on from the Display menu, and stays on after a reload', { tag: [TAG.admin] }, async ({ app, page }) => {
+    await app.goto('/admin/users')
+    const layout = page.locator('[data-admin-layout]')
+    await expect(page.locator('[data-admin-user]').first()).toBeVisible()
+    await expect(layout).not.toHaveAttribute('data-admin-row-lines', /.*/)
+    const button = app.pageRoot.locator('[data-admin-action="display"]')
+    await button.click()
+    const item = page.getByRole('menuitemcheckbox', { name: /Lines between rows/ })
+    await expect(item).toHaveAttribute('aria-checked', 'false')
+    await item.click()
+    await expect(item).toHaveAttribute('aria-checked', 'true')
+    await expect(layout).toHaveAttribute('data-admin-row-lines', /.*/)
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('menu')).toHaveCount(0)
+    await expect(button).toBeFocused()
+    // a line between the first two rows
+    const second = page.locator('[data-admin-user]').nth(1)
+    expect(await second.evaluate((el) => getComputedStyle(el).borderTopWidth)).not.toBe('0px')
+    await page.reload()
+    await expect(layout).toHaveAttribute('data-admin-row-lines', /.*/)
+    // turned off again, so other tests see the default
+    await button.click()
+    await page.getByRole('menuitemcheckbox', { name: /Lines between rows/ }).click()
+    await expect(layout).not.toHaveAttribute('data-admin-row-lines', /.*/)
   })
 })

@@ -1,0 +1,34 @@
+/* Square corners and the Calendar's outline on top of the shared Dialog (doubled classes win over its own). */
+.modal.modal {
+  border-radius: 0;
+  border: 1PX solid var(--c-surface-variant);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
+  animation: none;
+}
+
+.centred.centred {
+  max-width: calc(100vw - 32px);
+}
+
+/* Phone: a sheet along the bottom edge, full width, with a 32x4 grab bar. */
+.sheet.sheet {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  max-height: 92dvh;
+  border-inline: 0;
+  border-bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.grab {
+  display: block;
+  width: 32px;
+  height: 4px;
+  margin: 12px auto 4px;
+  background: var(--c-on-surface-variant);
+  opacity: 0.6;
+}

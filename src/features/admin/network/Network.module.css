@@ -1,0 +1,93 @@
+/* Network (N-Network, N-Review): the warm warning over the page, ↻ beside settings that need a restart, what a wrong value breaks in the warning colour, and the review's list of changes, problems and the tick. */
+.banner {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 1px solid color-mix(in srgb, var(--fx-admin-warn) 55%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fx-admin-warn) 8%, transparent);
+}
+
+.banner > svg {
+  flex: none;
+  margin-block-start: 2px;
+  color: var(--fx-admin-warn);
+}
+
+.banner > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.banner strong {
+  font-weight: 500;
+  color: var(--fx-admin-warn);
+}
+
+.mono {
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+}
+
+.restart {
+  display: inline-flex;
+  margin-inline-start: 8px;
+  vertical-align: -2px;
+  color: var(--c-on-surface-variant);
+}
+
+.risk {
+  color: var(--fx-admin-warn);
+}
+
+.changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.change {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 8px;
+  border-block-end: 1PX solid var(--admin-pop-line);
+}
+
+.values {
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.values s {
+  color: var(--c-on-surface-variant);
+}
+
+.problem {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  gap: 10px;
+  margin: 0;
+}
+
+.problem > svg {
+  flex: none;
+  margin-block-start: 2px;
+}
+
+.problem[data-level='error'] {
+  color: var(--c-error);
+}
+
+.problem[data-level='warn'] {
+  color: var(--fx-admin-warn);
+}
+
+.reach {
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: var(--c-surface);
+}

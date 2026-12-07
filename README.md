@@ -34,7 +34,9 @@ Sign-in (password or Quick Connect, several servers and users), Home rows, libra
 
 Playback plays a file directly when the browser can, and otherwise lets Jellyfin repackage or re-encode it. It has audio and subtitle selection (ASS and PGS drawn in the browser), intro and outro skipping, Next up, chapters and seek thumbnails. The player keeps its place when the next episode starts, and the Up and Down arrow keys change the volume.
 
-Administrators of the Jellyfin server also get an Admin entry in the side menu: a dashboard with charts and live sessions, and pages for users, server settings and libraries. The other administration subjects are not built yet.
+Administrators of the Jellyfin server also get an Admin entry in the side menu: a dashboard with charts and live sessions, and pages for users, server settings, libraries, devices and activity, playback and transcoding, scheduled tasks, backups and logs, network, Live TV, and plugins (a plugin's own settings page runs in a sandboxed frame).
+
+When the server runs the [Jellyfin Enhanced](https://github.com/n00bcodr/Jellyfin-Enhanced) plugin with its calendar switched on, a Calendar page shows the coming episodes and films (month, week, day and agenda views, filters, and a request button when Seerr is set up). It only calls the plugin's API.
 
 [Seerr](https://github.com/seerr-team/seerr), a separate program for requesting titles that are not in the library, is optional: when one is configured, the app shows the Discover pages. You do not need Seerr.
 
@@ -158,7 +160,7 @@ An older browser shows a notice in place of the app. The minimum versions come f
 - Formats the browser cannot play are remuxed or transcoded by the server, so a film still plays but costs the server more work.
 - Never tested: Safari itself, any iPhone or iPad, the oldest supported versions above, HDR output, hardware HEVC decoding, and a real microphone for voice search. Touch was mostly emulated in the checks; a real phone was tried once. Playback was tested in headless Edge and Chrome; Firefox and WebKit ran a smaller set of tests.
 - Not possible in a browser: finding servers on the local network, switching the display's refresh rate, passing surround sound through undecoded, an audio delay control, the Android TV launcher's "Watch Next" row.
-- Not built: remote control of this app from another Jellyfin client; translations of the texts that exist only in the web app (they stay English); DVD and DVB subtitles drawn in the browser (the server burns them in).
+- Not built: remote control of this app from another Jellyfin client; translations of the texts that exist only in the web app (they stay English, except the Calendar's, which are also in Hebrew); DVD and DVB subtitles drawn in the browser (the server burns them in).
 - Built but never tested against a real server: creating and cancelling Live TV recordings, a completed subtitle download, saving Home rows to the Jellyfin server, and signing in to Seerr as a local Seerr user or with an API key.
 - Video playback was not re-checked in the Docker image as it stands now, and the nginx example of the deployment guide was never run.
 

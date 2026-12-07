@@ -1,66 +1,89 @@
-/* The restart notice as one line over the page (mockup A2): warning icon, "Restart needed · why" and the page's only filled button, a rule under it; it leaves room for the app's clock at the top end. */
-.banner {
-  box-sizing: border-box;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  min-height: 60px;
-  padding-block: 8px;
-  /* the overlay clock sits over the top end of the page (AppShell: --shell-clock-reserve); the page already pads 56px of it */
-  padding-inline-end: max(0rem, calc(var(--shell-clock-reserve, 0rem) - 80px));
-  border-bottom: 1PX solid var(--admin-line);
-  color: var(--c-on-surface);
-}
-
-.icon {
+/* The restart line at the end of every admin top bar (K-Popups): a state in its colour with an 18px icon, a quiet detail, and the button; one line. */
+.line {
   display: inline-flex;
-  flex: none;
-  color: var(--fx-admin-warn);
-}
-
-.text {
-  composes: primary from '../ui/AdminType.module.css';
-  flex: 1 1 360px;
+  align-items: center;
   min-width: 0;
-  margin: 0;
-  letter-spacing: 0.5px;
 }
 
-.title {
+.words {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.stateText {
   font-weight: 500;
+}
+
+.state[data-tone='warn'] {
   color: var(--fx-admin-warn);
+}
+
+.state[data-tone='ok'] {
+  color: var(--fx-admin-ok);
+}
+
+.state[data-tone='error'] {
+  color: var(--c-error);
+}
+
+.state[data-tone='quiet'] {
+  color: var(--c-on-surface-variant);
 }
 
 .detail {
+  min-width: 0;
+  max-inline-size: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--c-on-surface-variant);
+}
+
+/* "+1": the other reasons, in a tooltip */
+.more {
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+  cursor: help;
+}
+
+.more:focus-visible {
+  outline: 2px solid var(--c-border);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 .action {
   flex: none;
-  padding: 0 20px;
-  font-size: 16px;
-  line-height: 22px;
+  margin-inline-start: 2px;
 }
 
-@media (max-width: 45rem) {
-  .text {
-    flex-basis: 200px;
+.spin {
+  inline-size: 14px;
+  block-size: 14px;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-/* inline (the Overview's top bar, design D): "Restart needed" in the warning colour and the filled button */
-.inline {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.inlineText {
-  composes: label from '../ui/AdminType.module.css';
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--fx-admin-warn);
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation-duration: 3s;
+  }
 }

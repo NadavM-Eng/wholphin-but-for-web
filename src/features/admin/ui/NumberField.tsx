@@ -1,4 +1,4 @@
-// A one-line number field (44px) with an optional unit; it keeps what is typed and hands out a number or null.
+// A one-line number field (40px) with an optional unit; it keeps what is typed and hands out a number or null.
 import clsx from 'clsx'
 import { useState } from 'react'
 import { handleFieldExit } from './fieldExit'

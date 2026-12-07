@@ -2,7 +2,7 @@
 
 This document lists every way Wholphin Web differs from the Wholphin Android TV app (v1.1.1, upstream commit 8dcf189), so a reviewer can see at a glance what is the same, what was adapted, what was left out and what was fixed.
 
-Last updated: 2026-12-04 (the admin panel, the Windows-native hosting and the episode strip fix, phases 43 to 46; earlier: second stage of the final merge, its repair and audit, the focus fixes after the audit, the TV-comparison pass, its merge into the app, the final check and repair, and the backdrop color fix, all of it on `main` since commit `e1b7e04`; then the polish round, on `main` since the merge commit `f1fb308`; then the two commits after it, `692715f` (values in right-to-left languages) and `7ad52ba` (touch on sliders and the reorder handle), with `main` at `7ad52ba`; then the release round of the same day (`93fe59c`, `6c14670`, `bf31148`) and the first public release; then the maintenance rounds of 2026-11-22 to 2026-11-24, with `main` at `509db33`; then the second public release of 2026-11-24 (phase 35); then the third release and the player changes of phase 40, then the episode change of phase 41 and the fourth release, then the phone changes of phase 42, with `main` at `7d289eb`; see section 1.2)
+Last updated: 2026-12-07 (the rest of the admin panel and the release calendar, phases 48 and 50, sections 20 and 22; before that, 2026-12-04: the admin panel, the Windows-native hosting and the episode strip fix, phases 43 to 46; earlier: second stage of the final merge, its repair and audit, the focus fixes after the audit, the TV-comparison pass, its merge into the app, the final check and repair, and the backdrop color fix, all of it on `main` since commit `e1b7e04`; then the polish round, on `main` since the merge commit `f1fb308`; then the two commits after it, `692715f` (values in right-to-left languages) and `7ad52ba` (touch on sliders and the reorder handle), with `main` at `7ad52ba`; then the release round of the same day (`93fe59c`, `6c14670`, `bf31148`) and the first public release; then the maintenance rounds of 2026-11-22 to 2026-11-24, with `main` at `509db33`; then the second public release of 2026-11-24 (phase 35); then the third release and the player changes of phase 40, then the episode change of phase 41 and the fourth release, then the phone changes of phase 42, with `main` at `7d289eb`; see section 1.2)
 
 Related documents: [README.md](README.md) (index), [PROJECT-LOG.md](PROJECT-LOG.md) (chronology), [DECISIONS.md](DECISIONS.md) (decisions), [ARCHITECTURE.md](ARCHITECTURE.md) (structure), [TOOLING.md](TOOLING.md) (tools and commands), [STATUS.md](STATUS.md) (current state), [spec/](spec/) (behavior specs extracted from upstream), [CLAUDE.md](../CLAUDE.md) (working agreement).
 
@@ -34,7 +34,8 @@ If a table would be empty, the area says "none identified" instead of showing it
 | **closing** | Made after the polish round, on 2026-11-18, in one of two commits on `main`: `692715f`, the closing round's fix for values made of digits, signs and Latin units in right-to-left languages (one small-fix agent and an independent checker), or `7ad52ba`, the touch fix for sliders and the Home rows reorder handle that followed the owner's first test on a touch device (one fixer and an independent verifier; the lead changed two details before committing). Both are recorded in `docs/final-merge-notes.md` section 14. The mark names no branch: the work was done in the last remaining worktree and committed straight to `main`. A row marked "Main; closing" or "wave3a; closing" was built earlier and changed by one of these two commits. |
 | **release** | Made on 2026-11-18 after the touch fix and before the first public release, in one of three commits on `main`: `93fe59c` (the interface scale is applied when its slider is released), `6c14670` (the audio-track button is a music note) or `bf31148` (the compact player layout, and direct play of more files, so that the server converts far less). All three follow requests the owner made after trying the app ([DECISIONS.md](DECISIONS.md) O-32 and O-34; [PROJECT-LOG.md](PROJECT-LOG.md) phase 31). Like "closing", the mark names no branch: the work was committed straight to `main`. A row marked "wave3a; release" or "parity; release" was built earlier and changed by one of these commits. |
 | **maintenance** | Made after the first public release, from 2026-11-22 to 2026-11-24, in commits on `main` that the row names: the bug round and the player's second round of 2026-11-22 (`db14d7c`, `4a08905`, `6f16c8b`, `c2316a4`, `255bff6`; PROJECT-LOG phase 32), the shell and Settings round of 2026-11-23 (`32a0101` to `445a739`, and `ba1526e`; phase 33), and sign-in, the Home header and the player's settings of 2026-11-23 and 24 (`27ab920`, `8d305b7`, `e31ba4b`, `cf29a99`, `509db33`; phase 34), and, after the second release, the new order of Settings (`b7f3310`; phase 36) and three small changes of phase 37 (`c92f5e6`, `4d6b61e`, `ce06734`), then the language list's fitted box (`d036067`; phase 38). The owner handed these items over one at a time and looked at each on the trial. They are on `main`, in the private repository and, since the second public release of 2026-11-24, in the public repository (below), except the rows marked "`0daae7e`", "`93e5bf4`", "`e6dece7`" and "`5734cae`" (the player changes of phases 40 and 41, made after the third release), which reached the public repository with the fourth release of 2026-11-24. A row marked "wave3a; maintenance" or "Main; maintenance" was built earlier and changed by one of these commits. |
-| **admin and hosting** | Made from 2026-11-29 to 2026-12-04 in the commits that the row names: the admin panel (`539f4af` to `71f90a3`, `5343929`, `605a2e4`), the Windows-native hosting (`ac5f694`, `1e02a65`, `f78eeb5`) and the episode strip fix (`3a2521b`); [PROJECT-LOG.md](PROJECT-LOG.md) phases 43 to 46. On `main` only; not in the public repository. |
+| **admin and hosting** | Made from 2026-11-29 to 2026-12-04 in the commits that the row names: the admin panel (`539f4af` to `71f90a3`, `5343929`, `605a2e4`), the Windows-native hosting (`ac5f694`, `1e02a65`, `f78eeb5`) and the episode strip fix (`3a2521b`); [PROJECT-LOG.md](PROJECT-LOG.md) phases 43 to 46. In the public repository since the fifth release (phase 47). |
+| **admin and calendar** | Made from 2026-12-04 to 2026-12-07 in the commits that the row names: the rest of the admin panel (`5805eb0` to `952e451`) and the release calendar (`0883c17`, `0d69028`, `91b2ee5`); [PROJECT-LOG.md](PROJECT-LOG.md) phases 48 and 50. In the public repository since the sixth release (phase 51). |
 | **Planned** | Not built yet. The row describes the adaptation the specs recommend. Where the specs leave the choice open ("decision needed"), the row says so. |
 
 For "Not ported" rows the state says where the omission is already in effect (Main, wave3a, integration) or that it is a planned omission.
@@ -1226,7 +1227,7 @@ Not a deviation, although an area agent first proposed one: in the player, an ep
 
 ## 20. The admin panel (web only)
 
-The TV app has no admin panel. The web app has one for server administrators, under `/admin`; it is a new feature, not a port, and it replaces the front end of Jellyfin's stock dashboard for the subjects built so far. Its look does not follow the TV app: it follows the owner's own approved designs (DECISIONS O-74 to O-76; T-97 to T-99, T-107, T-108). Everything here is of the state **admin and hosting**.
+The TV app has no admin panel. The web app has one for server administrators, under `/admin`; it is a new feature, not a port, and it replaces the front end of Jellyfin's stock dashboard. Its look does not follow the TV app: it follows the owner's own approved designs (DECISIONS O-74 to O-76, O-80 to O-82; T-97 to T-99, T-107, T-108, T-112 to T-116). The Overview, Users, Server and Libraries are of the state **admin and hosting**; the other subjects, the tables, the components pass and the plugin host are of the state **admin and calendar**.
 
 ### Additions the TV app does not have
 
@@ -1238,6 +1239,14 @@ The TV app has no admin panel. The web app has one for server administrators, un
 | Server | General settings, branding with a CSS editor, paths and disks, API keys (masked, revoke), restart and shut down (typed phrase) | `src/features/admin/server/` |
 | Libraries | List with scan progress and counts, one library's settings by type, Add library with a folder browser, defaults for all libraries, remove (typed name) | `src/features/admin/libraries/` |
 | A draft and a Save/Discard bar on every settings page | A gold dot marks each changed field; leaving with changes asks first | `src/features/admin/ui/SaveBar.tsx`, `api/useDraft.ts` |
+| Devices and activity | The activity log with person, device and event filters; what one person watched and how far each play got; the devices list, one device (rename, remove) and a clean-up of devices unused for 90 days. Filters run in the browser (A-167) | `src/features/admin/devices/` |
+| Playback and Transcoding | Resume, streaming and trickplay; hardware acceleration with the settings each kind supports, tone mapping, encoding, throttling, paths. The acceleration question comes only when its kind changes (A-168) | `src/features/admin/playback/` |
+| Maintenance | Scheduled tasks as one sortable table, a task page with triggers, backups (restore needs a typed word), logs and a log viewer (above 20 MB, download only) | `src/features/admin/maintenance/` |
+| Network | Every field with its check, a review step before saving, and a tick that the server can still be reached for risky fields | `src/features/admin/network/` |
+| Live TV | Tuners, guide providers, channel mapping and recording settings; it never creates a recording or a timer | `src/features/admin/livetv/` |
+| Plugins | Installed plugins, the catalogue, one plugin's page with its own settings page in a sandboxed frame behind a checked bridge, and repositories (https only) (T-114) | `src/features/admin/plugins/`, `public/admin-plugin-host/` |
+| Spreadsheet-like tables | Sort, resize, move, show and hide columns, a sticky header and a pinned first column, remembered per user (T-112) | `src/features/admin/ui/DataTable.tsx` |
+| One live connection per browser | Every admin tab shares one WebSocket, because two sockets of one session closing together can crash Jellyfin (T-115) | `src/features/admin/api/adminSocket.ts`, `liveSocket.ts` |
 | Admin texts in English only | They are `web_admin_*` keys under `src/i18n/extra/admin/` and are not translated (O-22) | `src/i18n/extra/admin/` |
 
 ### Differences of the look from the rest of the app
@@ -1247,14 +1256,15 @@ The TV app has no admin panel. The web app has one for server administrators, un
 | A flat, chart-style dashboard | Panels, tiles and charts instead of the TV app's cards and rows; the rest of the app keeps its TV look. Filled buttons have 4 px corners; danger actions are red text buttons in a red strip | `src/features/admin/ui/`, `overview/Dash.module.css` |
 | Tile and chart colours are fixed tokens | `--fx-admin-tile-*` and `--fx-admin-app-1..4`; panel and grid colours are mixes of the theme's roles | `docs/spec/design-tokens.json`, `overview/Dash.module.css` |
 | Charts are drawn at their measured width | Text in a chart never scales | `overview/useElementWidth.ts` |
+| Our own tooltips, dialogs, notices and drop-downs | No native title bubble, no browser drop-down and no app toast in the admin panel (T-113) | `src/features/admin/ui/` |
 
 ### Not built yet
 
-Playback and Transcoding, Devices and Activity, Plugins, Maintenance (tasks, backups, logs), Live TV and Network: the routes exist and show the Overview until each subject is flagged shipped (`src/features/admin/shell/subjects.ts`); the side menu does not list them. Item editing is a separate later track (build plan, owner decision 1).
+All ten subjects are built (`src/features/admin/shell/subjects.ts`). Item editing is a separate later track (build plan, owner decision 1). Discard and Save under a plugin's own settings page are drawn and not built: the plugin's own Save button stays inside its frame.
 
 ### Checked, and not
 
-Built against Jellyfin 10.11, with the SDK made for 12.3. Not checked against Jellyfin 12 or a server with a long plugin history; themes other than Purple, a real touch device, screens wider than 2400 px (`tools/admin/AGENT-NOTES.md`, "Unverified").
+Built against Jellyfin 10.11, with the SDK made for 12.3. Not checked against Jellyfin 12 or a server with a long plugin history and activity log; themes other than Purple, a real touch device, screens wider than 2400 px, time zones with half hours and a daylight-saving change (`tools/admin/AGENT-NOTES.md`, "Unverified"). Backup restore and plugin installs were tested only against answers given in the browser (A-169).
 
 ## 21. Hosting without Docker (web only)
 
@@ -1270,3 +1280,33 @@ The TV app is not hosted. The web app's production server (`server/`) can run in
 | A tray app | `WholphinWeb.exe`: an icon by the clock with a menu (open, admin, status, logs, restart, stop or start, quit) that runs the supervisor | `tools/windows/launcher/`, `package.ps1` |
 
 Differences from the container: a configuration file instead of environment variables (three extra keys for the logs and the Node path); Windows only; the tray app needs the desktop. [TOOLING.md](TOOLING.md) section 23.
+
+## 22. The release calendar (web only)
+
+The TV app has no release calendar. The web app shows one at `/calendar`, made from the API of the Jellyfin Enhanced plugin, which is GPL-3.0: Wholphin Web only calls its API and copies no code, CSS, icons or wording (DECISIONS O-83, T-118 to T-122, A-172 to A-174). Its look is the owner's approved quiet-text design (`docs/spec/design/calendar.md`). Everything here is of the state **admin and calendar** (commits `0883c17`, `0d69028`, `91b2ee5`).
+
+### Additions the TV app does not have
+
+| Addition | What it does | Where |
+|---|---|---|
+| The Calendar entry in the drawer | After Discover, only when the plugin is installed and its calendar is switched on; pinnable like the other built-in entries | `src/app/shell/drawerItems.ts`, `useDrawerItems.ts` |
+| Month, Week, Day and Agenda | One page with four views, a period picker and Today; on a phone a compact month with the chosen day's list under it | `src/features/calendar/` |
+| Filters | Release type, In the library and My requests, combined with OR or AND and inverted with NOT; episodes of one season on one day collapse into one entry; unmonitored entries hidden unless switched on; kept per user as web-only preferences | `FilterPanel.tsx`, `calendarEntries.ts`, `tools/gen-preferences.ts` |
+| Details | Play when the title is in the library, Go to show or film, and Request with Undo when Seerr is set up; the same actions on a right-click | `DetailsDialog.tsx`, `EntryMenu.tsx`, `useEntryActions.ts` |
+| My requests from our own Seerr client | Not from the plugin's `arr/requests` | `src/api/seerr/`, `useEntryActions.ts` |
+| Hebrew | The Calendar's strings in Hebrew with one, two and other plurals, loaded from `src/i18n/extra/he.json`; every title takes its own direction | `src/i18n/index.ts`, `src/i18n/extra/he.json` |
+
+### Differences from the plugin's own calendar
+
+| Difference | What | Where |
+|---|---|---|
+| List layout only | The plugin's poster and backdrop display modes are not built (O-83) | `src/features/calendar/` |
+| No source names | The download managers are never named to the user, not even in errors | `src/features/calendar/` |
+| Square corners and outlined buttons | The Calendar's look only; the rest of the app keeps its rounded shapes and pill buttons | `CalButton.module.css`, `calendar.module.css` |
+| Films as all-day dates | A film's date (00:00 UTC) is placed on that day in the viewer's time zone and shown as "All day" (T-119) | `calendarDates.ts` |
+| The time format follows the locale | Not the plugin's `CalendarTimeFormat`; the week starts on the plugin's setting, else on the locale's first day (T-119) | `calendarFormat.ts`, `calendarDates.ts` |
+| No "nothing connected" state | Only the administrator-only `private-config` could tell, and it carries the download managers' keys (T-118) | `CalendarPage.tsx` |
+
+### Checked, and not
+
+Unit tests for the dates, the entries, the formats, the marks, the Play target and the page's markup; picture scenes in Chromium (`tools/shots/scenes/calendar.ts`). Not checked: Firefox and WebKit, a request sent to a real Seerr, Play clicked through to the player.

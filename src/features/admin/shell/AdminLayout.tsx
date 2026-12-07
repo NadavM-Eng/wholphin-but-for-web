@@ -4,6 +4,9 @@ import { Outlet, useMatch } from 'react-router'
 import { setAutoScaleOverride } from '../../../theme/scale'
 import styles from './AdminLayout.module.css'
 import { useAdminLive } from '../api/adminSocket'
+import { useAdminDisplay } from './displayStore'
+import { NoticeStack } from '../ui/NoticeStack'
+import { TipLayer } from '../ui/TipLayer'
 
 export function AdminLayout() {
   useAdminLive()
@@ -13,13 +16,16 @@ export function AdminLayout() {
     return () => setAutoScaleOverride(null)
   }, [])
   const overview = useMatch('/admin') != null
+  const [display] = useAdminDisplay()
   return (
-    <div className={styles.layout} data-admin-layout data-overview={overview || undefined}>
+    <div className={styles.layout} data-admin-layout data-overview={overview || undefined} data-admin-row-lines={display.rowLines || undefined}>
       <div className={styles.row}>
         <div className={styles.page}>
           <Outlet />
         </div>
       </div>
+      <TipLayer />
+      <NoticeStack />
     </div>
   )
 }

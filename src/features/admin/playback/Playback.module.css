@@ -1,0 +1,126 @@
+/* The Playback pages (boards P-Playback, P-Transcoding): the transcoding summary row that leads to its page, small headings inside the trickplay panel, units after fields, the codec checkboxes in two columns, the read-only FFmpeg path. */
+.headLink {
+  composes: label from '../ui/AdminType.module.css';
+  color: var(--c-primary);
+  text-decoration: none;
+  border-radius: 4px;
+  outline: none;
+}
+
+.headLink:hover,
+.headLink:focus-visible {
+  text-decoration: underline;
+}
+
+.headLink:focus-visible {
+  box-shadow: 0 0 0 2px var(--c-border);
+}
+
+.summary {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-inline: -8px;
+  padding: 8px;
+  border-radius: 4px;
+  color: var(--c-on-surface);
+  text-decoration: none;
+  outline: none;
+}
+
+.summary:hover,
+.summary:focus-visible {
+  background: color-mix(in srgb, var(--c-on-surface) 6%, transparent);
+}
+
+.summary:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--c-border);
+}
+
+.strong {
+  composes: primary from '../ui/AdminType.module.css';
+}
+
+.muted {
+  color: var(--c-on-surface-variant);
+}
+
+.chevron {
+  flex: none;
+  color: var(--c-on-surface-variant);
+}
+
+:global([dir='rtl']) .chevron {
+  transform: scaleX(-1);
+}
+
+.subhead {
+  composes: label from '../ui/AdminType.module.css';
+  margin: 12px 0 0;
+  color: var(--c-on-surface-variant);
+}
+
+.subhead:first-child {
+  margin-top: 4px;
+}
+
+.unit {
+  composes: secondary from '../ui/AdminType.module.css';
+  color: var(--c-on-surface-variant);
+}
+
+/* the decoding codecs: a label, then the checkboxes in rows of four */
+.block {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block: 12px;
+}
+
+.blockLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: var(--fx-golden-yellow);
+}
+
+.codecs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 4px 16px;
+}
+
+.mono {
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+/* the codecs the hardware would take, in the "Change hardware acceleration?" question (S-Devices-Playback) */
+.hwBox {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 24px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 4px;
+  background: var(--c-surface);
+}
+
+.hwBox dt {
+  color: var(--c-on-surface-variant);
+}
+
+.hwBox dd {
+  margin: 0;
+  text-align: end;
+}

@@ -15,7 +15,8 @@
   pointer-events: none;
 }
 
-.searchInput {
+/* Scoped under .search so it outranks the field's own `padding: 0 12px`, whatever order the two style sheets load in. */
+.search .searchInput {
   padding-inline-start: 38px;
   background: var(--admin-panel);
 }
@@ -49,7 +50,7 @@
 .head,
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.95fr) minmax(0, 0.95fr) 20px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.8fr) minmax(0, 1.25fr) minmax(0, 0.8fr) 20px;
   gap: 0 16px;
   align-items: center;
 }
@@ -76,13 +77,96 @@
   outline: none;
 }
 
+.row {
+  position: relative;
+}
+
 .row:hover,
-.row:focus-visible {
+.row:has(.rowLink:focus-visible) {
   background: color-mix(in srgb, var(--c-on-surface) 6%, transparent);
 }
 
-.row:focus-visible {
+.row:has(.rowLink:focus-visible) {
   box-shadow: inset 0 0 0 2px var(--c-border);
+}
+
+/* the account link: name and tag, stretched over the whole row */
+.rowLink {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
+.rowLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* last watched: the title (its own link, above the row's) over when */
+.watchedCell {
+  min-width: 0;
+}
+
+.watched {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.watchedTitle {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  max-inline-size: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--c-on-surface);
+  text-decoration: none;
+  border-radius: 2px;
+  outline: none;
+}
+
+a.watchedTitle:hover,
+a.watchedTitle:focus-visible {
+  color: var(--c-primary);
+  text-decoration: underline;
+}
+
+a.watchedTitle:focus-visible {
+  box-shadow: 0 0 0 2px var(--c-border);
+}
+
+.watchedWhenLink {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  text-decoration: none;
+  border-radius: 2px;
+  outline: none;
+}
+
+.watchedWhenLink:hover,
+.watchedWhenLink:focus-visible {
+  color: var(--c-primary);
+  text-decoration: underline;
+}
+
+.watchedWhenLink:focus-visible {
+  box-shadow: 0 0 0 2px var(--c-border);
+}
+
+.watchedWhen {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--c-on-surface-variant);
 }
 
 .nameCell {
@@ -90,13 +174,6 @@
   align-items: center;
   gap: 14px;
   min-width: 0;
-  white-space: nowrap;
-}
-
-.nameText {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -210,7 +287,8 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, auto) 20px;
     grid-template-areas:
       'name name chev'
-      'access seen chev';
+      'access seen chev'
+      'watched watched chev';
     padding-block: 8px;
   }
 
@@ -224,15 +302,84 @@
   }
 
   .row > :nth-child(3) {
-    grid-area: seen;
+    grid-area: watched;
+    padding-inline-start: 46px;
+  }
+
+  .row > :nth-child(3):empty {
+    display: none;
   }
 
   .row > :nth-child(4) {
+    grid-area: seen;
+  }
+
+  .row > :nth-child(5) {
     grid-area: chev;
+  }
+
+  .watched {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .watched .watchedTitle {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .watched .watchedWhen {
+    flex: none;
+    white-space: nowrap;
   }
 }
 
 /* the user page: check lists under their row, tag fields at a row's end */
 .checks {
   padding-block: 4px 10px;
+}
+
+/* the user page's recently watched list: title over when, one per row */
+.recent {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recentRow {
+  composes: secondary from '../ui/AdminType.module.css';
+  padding-block: 8px;
+}
+
+.headLink {
+  composes: label from '../ui/AdminType.module.css';
+  color: var(--c-primary);
+  text-decoration: none;
+  border-radius: 4px;
+  outline: none;
+}
+
+.headLink:hover,
+.headLink:focus-visible {
+  text-decoration: underline;
+}
+
+.headLink:focus-visible {
+  box-shadow: 0 0 0 2px var(--c-border);
+}
+
+/* a sentence in a dialog the user page opens (the "refused for yourself" information) */
+.dialogText {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+}
+
+/* the access hours set, as removable chips (S-Overview-Users) */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }

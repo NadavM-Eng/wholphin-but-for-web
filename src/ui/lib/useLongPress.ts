@@ -45,7 +45,8 @@ function swallowNextClick() {
 export function useLongPress(onLongPress: ((target: HTMLElement) => void) | undefined): LongPressHandlers {
   const timer = useRef<number | undefined>(undefined)
   const start = useRef<{ x: number; y: number } | null>(null)
-  const firedAt = useRef(0)
+  // -Infinity, not 0: performance.now() starts at page load, so a right-click in the first 0.8 s was swallowed
+  const firedAt = useRef(Number.NEGATIVE_INFINITY)
   /** fired and still held: the release must not click */
   const armed = useRef(false)
   const callback = useRef(onLongPress)

@@ -17,13 +17,15 @@ export type FormRowProps = {
   /** Marker for tests (`data-admin-field`). */
   field?: string
   className?: string
+  /** What is wrong with the value (K-Controls): a red line under the control; Save waits until it is fixed. */
+  error?: string | null
 }
 
-export function FormRow({ label, help, children, changed, indent, as = 'div', field, className }: FormRowProps) {
+export function FormRow({ label, help, children, changed, indent, as = 'div', field, className, error }: FormRowProps) {
   const { t } = useTranslation()
   const Tag = as
   return (
-    <Tag className={clsx(styles.row, indent && styles.indent, className)} data-admin-field={field}>
+    <Tag className={clsx(styles.row, indent && styles.indent, className)} data-admin-field={field} data-admin-row>
       <span className={styles.text}>
         <span className={styles.label}>
           {label}
@@ -32,6 +34,15 @@ export function FormRow({ label, help, children, changed, indent, as = 'div', fi
         {help && <span className={styles.help}>{help}</span>}
       </span>
       {children != null && <span className={styles.control}>{children}</span>}
+      {error && (
+        <span className={styles.error} role="alert" data-admin-field-error>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9 9l6 6M15 9l-6 6" />
+          </svg>
+          {error}
+        </span>
+      )}
     </Tag>
   )
 }

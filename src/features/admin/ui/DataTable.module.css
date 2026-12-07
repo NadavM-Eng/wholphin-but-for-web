@@ -1,31 +1,374 @@
-/* DataTable: .tbl and table of the admin mockup; scrolls sideways inside its card on narrow widths. */
+/* The admin table (components sheet K-Tables): scrolls inside its panel both ways with the header row and the first column pinned; headers sort on click (accent arrow on the sorted column, a faint one on hover), resize by their end edge (the edge turns accent while grabbed), move by dragging; rows lit on hover, ringed when the keyboard is in them, tinted when chosen; the Columns pop-up in the menu look. */
 .wrap {
-  overflow-x: auto;
+  position: relative;
+  overflow: auto;
+  max-block-size: min(72dvh, 1100px);
   min-inline-size: 0;
+  margin-inline: -8px;
+  outline: none;
+  overscroll-behavior-inline: contain;
+}
+
+.wrap:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--admin-ring);
 }
 
 .table {
-  composes: t-bodyMedium from global;
-  border-collapse: collapse;
-  inline-size: 100%;
-  min-inline-size: 640px;
+  composes: secondary from './AdminType.module.css';
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--c-on-surface);
 }
 
-.table th {
-  /* t-labelMedium, written out: `composes` is not allowed in a descendant selector */
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  letter-spacing: 0.5px;
-  color: var(--c-on-surface-variant);
+.th,
+.td,
+.filler {
+  padding: 0 10px;
   text-align: start;
-  padding: 8px 12px;
-  border-block-end: 1PX solid var(--c-inverse-on-surface);
-  white-space: nowrap;
+  vertical-align: middle;
 }
 
-.table td {
-  padding: 10px 12px;
-  border-block-end: 1PX solid var(--c-surface-3);
-  vertical-align: middle;
+.th {
+  composes: label from './AdminType.module.css';
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  block-size: 40px;
+  background: var(--admin-panel);
+  border-block-end: 1PX solid var(--admin-grid);
+  color: var(--c-on-surface-variant);
+  white-space: nowrap;
+  user-select: none;
+}
+
+thead .filler {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--admin-panel);
+  border-block-end: 1PX solid var(--admin-grid);
+}
+
+.td {
+  block-size: 48px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* the first column stays in place while the table scrolls sideways (a phone) */
+.th:first-child,
+.td:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--admin-panel);
+}
+
+.th:first-child {
+  z-index: 3;
+}
+
+.td:first-child {
+  z-index: 1;
+}
+
+/* opaque fills: the pinned first cell must hide what scrolls under it */
+tbody tr:hover > .td,
+tbody tr:hover > .filler,
+tbody tr:focus-within > .td,
+tbody tr:focus-within > .filler {
+  background: var(--admin-pop);
+}
+
+tbody tr[aria-selected='true'] > .td,
+tbody tr[aria-selected='true'] > .filler {
+  background: color-mix(in srgb, var(--c-primary) 14%, var(--admin-panel));
+}
+
+/* keyboard focus inside a row rings the whole row (drawn on its cells: a row's own outline hides under the pinned cell) */
+tbody tr:has(:focus-visible) > * {
+  box-shadow:
+    inset 0 2px 0 var(--admin-ring),
+    inset 0 -2px 0 var(--admin-ring);
+}
+
+tbody tr:has(:focus-visible) > :first-child {
+  box-shadow:
+    inset 0 2px 0 var(--admin-ring),
+    inset 0 -2px 0 var(--admin-ring),
+    inset 2px 0 0 var(--admin-ring);
+}
+
+tbody tr:has(:focus-visible) > :last-child {
+  box-shadow:
+    inset 0 2px 0 var(--admin-ring),
+    inset 0 -2px 0 var(--admin-ring),
+    inset -2px 0 0 var(--admin-ring);
+}
+
+:global([dir='rtl']) tbody tr:has(:focus-visible) > :first-child {
+  box-shadow:
+    inset 0 2px 0 var(--admin-ring),
+    inset 0 -2px 0 var(--admin-ring),
+    inset -2px 0 0 var(--admin-ring);
+}
+
+:global([dir='rtl']) tbody tr:has(:focus-visible) > :last-child {
+  box-shadow:
+    inset 0 2px 0 var(--admin-ring),
+    inset 0 -2px 0 var(--admin-ring),
+    inset 2px 0 0 var(--admin-ring);
+}
+
+.end {
+  text-align: end;
+}
+
+.sort {
+  composes: label from './AdminType.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-inline-size: 100%;
+  min-block-size: 40px;
+  margin-inline: -10px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+.sort:hover,
+.sort:focus-visible {
+  color: var(--c-on-surface);
+  background: var(--admin-pop);
+}
+
+/* inside the ring's 2px: the scroll box would cut an outer ring at its top edge */
+.sort:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: -2px;
+}
+
+.headText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arrow {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: transform 120ms ease-out;
+}
+
+.sort:hover .arrow,
+.sort:focus-visible .arrow {
+  opacity: 1;
+  color: var(--c-surface-variant);
+}
+
+.arrowOn,
+.sort:hover .arrowOn,
+.sort:focus-visible .arrowOn {
+  opacity: 1;
+  color: var(--c-primary);
+}
+
+.arrow[data-desc] {
+  transform: rotate(180deg);
+}
+
+[aria-sort='ascending'] .sort,
+[aria-sort='descending'] .sort {
+  color: var(--c-on-surface);
+}
+
+/* the drag edge at the end of each header */
+.resizer {
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-end: -4px;
+  z-index: 1;
+  inline-size: 8px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.resizer::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 4px;
+  inline-size: 1PX;
+  background: var(--admin-grid);
+}
+
+.th:hover .resizer::after {
+  background: var(--admin-field-hover);
+}
+
+/* grabbed (or moved with the arrow keys): a 3px accent edge */
+.resizer:focus-visible::after,
+.resizer:active::after {
+  inset-inline-start: 3px;
+  inline-size: 3px;
+  background: var(--admin-ring);
+}
+
+.th[draggable='true'] {
+  cursor: grab;
+}
+
+.dropOn {
+  box-shadow: inset 2px 0 0 var(--admin-ring);
+}
+
+:global([dir='rtl']) .dropOn {
+  box-shadow: inset -2px 0 0 var(--admin-ring);
+}
+
+/* ---------- Columns pop-up ---------- */
+.menuIcon {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.menu {
+  composes: menu from './Select.module.css';
+  min-inline-size: 300px;
+  max-inline-size: min(360px, calc(100vw - 16px));
+  max-block-size: min(600px, calc(100dvh - 16px));
+  padding-block: 8px;
+}
+
+.menuHead {
+  composes: label from './AdminType.module.css';
+  padding: 2px 10px 8px;
+  color: var(--c-on-surface-variant);
+}
+
+.menuList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menuRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-block-size: 40px;
+  padding-inline: 10px 4px;
+}
+
+.menuRow:hover,
+.menuRow:focus-within {
+  border-radius: 4px;
+  background: var(--admin-pop-line);
+}
+
+.menuCheck {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.menuCheck input {
+  inline-size: 18px;
+  block-size: 18px;
+  margin: 0;
+  accent-color: var(--c-primary);
+}
+
+.menuMoves {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.move {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--c-on-surface-variant);
+  cursor: pointer;
+  outline: none;
+}
+
+.move svg {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.move:hover:not(:disabled),
+.move:focus-visible {
+  color: var(--c-on-surface);
+  background: var(--admin-pop);
+}
+
+.move:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: -2px;
+}
+
+.move:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.reset {
+  composes: label from './AdminType.module.css';
+  display: block;
+  inline-size: 100%;
+  min-block-size: 40px;
+  margin: 8px 0 0;
+  padding: 0 6px;
+  border: 0;
+  border-block-start: 1PX solid var(--admin-grid);
+  border-radius: 0;
+  background: transparent;
+  color: var(--c-primary);
+  text-align: start;
+  cursor: pointer;
+  outline: none;
+}
+
+.reset:hover,
+.reset:focus-visible {
+  background: var(--admin-pop-line);
+}
+
+.reset:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: -2px;
 }

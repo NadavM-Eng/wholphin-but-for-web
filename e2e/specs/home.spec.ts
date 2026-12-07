@@ -305,3 +305,66 @@ test('Back with the mouse to a scrolled "View more" grid leaves the page where i
   // ... and the page did not move to bring it into view: after a pointer press the window stays where the user left it
   expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThanOrEqual(1)
 })
+
+/**
+ * Home cards that are no longer in the page but still alive, after a full garbage collection. Chrome's
+ * Runtime.queryObjects collects garbage first and lists every live object of a prototype.
+ */
+async function homeCardsLeftBehind(page: import('@playwright/test').Page): Promise<number> {
+  const cdp = await page.context().newCDPSession(page)
+  try {
+    await cdp.send('HeapProfiler.collectGarbage')
+    const proto = await cdp.send('Runtime.evaluate', { expression: 'HTMLElement.prototype' })
+    const all = await cdp.send('Runtime.queryObjects', { prototypeObjectId: proto.result.objectId! })
+    const n = await cdp.send('Runtime.callFunctionOn', {
+      objectId: all.objects.objectId!,
+      // the list also holds the element prototypes themselves, whose getters throw
+      functionDeclaration:
+        'function () { return this.filter((el) => { try { return !el.isConnected && el.hasAttribute("data-home-pos") } catch { return false } }).length }',
+      returnByValue: true,
+    })
+    if (n.exceptionDetails) throw new Error(n.exceptionDetails.text)
+    return n.result.value as number
+  } finally {
+    await cdp.detach()
+  }
+}
+
+test('Home lets go of the cards of the Home it replaced: opening a card and coming Back keeps no old cards in memory', { tag: [TAG.keyboard] }, async ({ page, app }) => {
+  await app.goto('/')
+  await app.expectHome()
+  await expect.poll(() => app.focusedHomePos()).toBe('0:0')
+  for (const col of [1, 2, 3]) {
+    await app.press('ArrowRight')
+    await expect.poll(() => app.focusedHomePos()).toBe(`0:${col}`)
+    await app.press('Enter')
+    await expect(page).not.toHaveURL(/\/$/)
+    await app.settle()
+    await page.goBack()
+    await app.expectHome()
+    // Back refocuses the card it opened
+    await expect.poll(() => app.focusedHomePos()).toBe(`0:${col}`)
+  }
+  expect(await homeCardsLeftBehind(page)).toBe(0)
+})
+
+test('Home lets go of its old cards also when browsing with the mouse: a card and a library opened and closed again', { tag: [TAG.desktop] }, async ({ page, app }) => {
+  await app.goto('/')
+  await app.expectHome()
+  for (const col of [1, 2]) {
+    // a keyboard move first (Home remembers the focused card), then the mouse
+    await app.homeCard(`0:${col}`).focus()
+    await app.homeCard(`0:${col}`).click()
+    await expect(page).not.toHaveURL(/\/$/)
+    await app.settle()
+    await page.goBack()
+    await app.expectHome()
+    await page.locator('nav[data-shell-drawer] a[href^="/library/"]').first().click()
+    await app.settle()
+    await page.goBack()
+    await app.expectHome()
+  }
+  await page.locator('nav[data-shell-drawer] a[href="/"]').first().click()
+  await app.expectHome()
+  expect(await homeCardsLeftBehind(page)).toBe(0)
+})

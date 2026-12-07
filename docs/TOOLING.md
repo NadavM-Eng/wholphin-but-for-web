@@ -2,7 +2,7 @@
 
 This document lists every tool, script, command and environment key that a developer or a reviewer of Wholphin Web needs: what each one is for, how to run it, and what is known to work.
 
-Last updated: 2026-12-04
+Last updated: 2026-12-07 (sections 11, 20, 24 and 25)
 
 Related documents: [README.md](README.md) (index), [PROJECT-LOG.md](PROJECT-LOG.md) (chronology), [DECISIONS.md](DECISIONS.md) (decisions), [ARCHITECTURE.md](ARCHITECTURE.md) (structure), [DEVIATIONS.md](DEVIATIONS.md) (differences from upstream), [STATUS.md](STATUS.md) (current state), [deploy.md](deploy.md) (deployment guide), [spec/](spec/) (behavior specs extracted from upstream), [CLAUDE.md](../CLAUDE.md) (working agreement). Tool-level READMEs: [e2e/README.md](../e2e/README.md), [tools/shots/README.md](../tools/shots/README.md), [tools/testserver/README.md](../tools/testserver/README.md), [tools/refshots/README.md](../tools/refshots/README.md).
 
@@ -614,6 +614,8 @@ The standalone gallery page and its own screenshot script, which earlier version
 
 - The tests cover logic: formatting, stores, navigation helpers, the playback engine's decisions, the Seerr client, the generators, the crawler's argument parsing and string lookup, and the production server (`server/server.test.ts` starts the server against a fake upstream).
 - `tools/css-engine-baseline.test.ts` is a guard over every stylesheet in `src`: no `:dir()` pseudo-class (unknown to Chrome 119) and no `text-box` outside the kit helper (unknown to Firefox 128). It came with the polish round.
+- `tools/page-backdrop.test.ts` is a guard over the routes: every page under the app shell in `src/app/routes.tsx` must set or clear its backdrop (or be listed, with a reason, in the test's short list of exceptions). It came with the release calendar ([DECISIONS.md](DECISIONS.md) T-121).
+- Two tests switch on Node's garbage collector at run time (`v8.setFlagsFromString('--expose-gc')`, then `gc` from a new context) to prove that an old element is released (`src/app/shell/shellFocus.test.ts`, `src/ui/lib/inputModality.test.ts`; T-117).
 - The last recorded run, by the lead on `main` at `509db33` and again on the release tree of 2026-11-24: 101 test files, 897 tests, all passing. Earlier: 87 files and 776 tests at `7ad52ba` (84 files and 742 tests after the polish round, 85 and 748 after the closing round's fix; [final-merge-notes.md](final-merge-notes.md), sections 13.5 and 14.5). The count was not re-measured for this document.
 - The three newest files show the two ways a component is tested here without a browser: `src/features/playback/ui/rtlValues.test.tsx` renders components and asserts their markup; `src/ui/inputs/Slider.test.tsx` and `src/ui/lib/touchIntent.test.ts` drive the slider with pointer events of type `mouse`, `touch` and `pen`.
 - `src/app/shell/extractColors.test.ts` pins the backdrop color extraction to the Android TV result: the nearest-neighbour index tables that reproduce Android's bitmap scaling, and two real backdrops (fixtures in `extractColors.fixtures.ts`) against the colors the TV shows.
@@ -1164,10 +1166,10 @@ The project lives in two repositories ([DECISIONS.md](DECISIONS.md) O-33, O-35, 
 
 **The checks before a release** (T-91). The lead runs exactly what `.github/workflows/ci.yml` runs: `npm run typecheck`, `npm run e2e:typecheck`, `npm run test`, `npm run lint`, `npm run build`; and the whole browser suite (`npm run e2e`). The browser suite does not type-check its specs, so a type error in a spec is found only by `npm run e2e:typecheck`; the fourth release failed CI on one for that reason.
 
-**The procedure of a release** (T-58):
+**The procedure of a release** (T-58; since the sixth release also T-123):
 
 1. **A privacy sweep of the tree.** For the first release the owner asked for five concurrent agents, each on a different part of the tree, to find and fix (O-33); the documents were cleaned in `f3e18b1` and the remaining wording in comments and tool READMEs in `bf31148`. The second release (2026-11-24) had a sweep of its own: five readers, one per part of the difference between the first release and `main`, and a second reader for every finding who was told to refute it (phase 35; O-47). The bar: decisions the owner made may be told; nothing that describes the owner, a home, a machine or a server may, and no picture of a real server. For the documents the working agreement spells it out: no credentials, account names, e-mail addresses, real server addresses or machine-specific absolute paths ([CLAUDE.md](../CLAUDE.md), "Documentation").
-2. **One commit on the public branch whose tree is the tree of `main`.** Its dates are in UTC and its author and committer are a no-reply identity. The commit carries the tree, not the history: none of `main`'s commits is an ancestor of it.
+2. **One commit on the public branch whose tree is the tree of `main`.** Its dates are in UTC and its author and committer are a no-reply identity. The commit carries the tree, not the history: none of `main`'s commits is an ancestor of it. Since the sixth release the tree may differ from `main`'s in a few files (T-123): it is written with a temporary index, see below.
 3. **Push that commit to the public repository.**
 
 **The rule that must never be broken: the private history is never pushed to the public remote.** A plain `git push` of `main` to the wrong remote would publish every old commit. Only the release commit of step 2 goes there.
@@ -1183,6 +1185,20 @@ git push '<public remote>' '<new commit>:refs/heads/<public branch>'
 ```
 
 **State on 2026-11-24.** The first release was published on 2026-11-18 (O-35); `1003992` is the README commit made for it. A second release was made on 2026-11-24 ([PROJECT-LOG.md](PROJECT-LOG.md) phase 35; O-47): one new commit on the public branch on top of the first release's commit, with the tree of `main` at that day, made with a no-reply identity and UTC dates, and pushed to the public repository; the private history was not pushed. The public repository then held the work of phases 32 to 35. A third release followed the same day (phase 39; O-55, T-83): one more commit on top of the second (`b9d0037`), public commit `66b94ca`, with the tree of `main` at `162b44d`; the CI run on GitHub for the public repository succeeded on it in 1 min 18 s. The public repository then held the work of phases 32 to 39. A fourth release followed the same day (phase 41; O-68, T-90): one more commit on top of `66b94ca`, with the tree of `main` after the documentation commit of phase 41, after a sweep by four readers; it holds the work up to and including phase 41, the admin panel's mockup excepted, which is outside the repository. Its CI failed on a type error in a spec and a one-line fix followed the same day (`3f89a2b`; public commits `2d9df2e` and `5a4eef3`; CI then succeeded in 1 min 19 s). What is made after it is in the private repository only until a later release and its sweep.
+
+**A release tree that differs from `main`** (T-123, first used for the sixth release). Working material that is not ready for publication stays on `main` and out of the public tree, and the agents' notes and role files go out in neutral wording. The tree is written without touching `main`'s files or index:
+
+```bash
+export GIT_INDEX_FILE=<scratch>/release.index
+git read-tree HEAD && git add -u                            # main's committed tree plus the edits in the working tree (untracked files stay out)
+git rm --cached -q <file not to publish> ...
+git update-index --cacheinfo 100644,$(git hash-object -w <neutral copy>),<path>   # one per replaced file
+git write-tree                                               # the release tree
+```
+
+`docs/CODE-MAP.md` must describe that tree, or the map test fails in the public repository's CI. The map generator lists files with `git ls-files`, so the scratch copy needs a repository of its own: unpack the tree into a folder under the git-ignored `shots/out/` (`git archive <tree> | tar -x`), run `git init -q && git add -A` there, run `node tools/gen-code-map.mjs`, and put the generated file in with `git hash-object -w` and `git update-index`. To prove the final tree, unpack it the same way into a fresh folder and run `node ../../../node_modules/vitest/vitest.mjs run` there: inside the main checkout, Node finds the main `node_modules` by walking up, so no link is needed (no directory junctions: phase 30). Then delete the scratch folder. `git diff --stat <release tree> <main's working-state tree>` (the second written the same way without the replacements) lists every path that differs. Do not use `git worktree` for the scratch copy.
+
+**State on 2026-12-07.** The fifth release was made on 2026-12-04 (phase 47): public commit `636562e` on top of `5a4eef3`, with the tree of `main` at `18980a3`. The sixth release's tree was prepared on 2026-12-07 with a temporary index (phase 51); its commit is the lead's.
 
 Commit hashes in the documents are those of the private repository; a reader of the public repository will not find them there.
 
@@ -1264,7 +1280,11 @@ npm run native:status
 - The agents' notes: `tools/admin/AGENT-NOTES.md` (what exists, the data facts of Playback Reporting and the activity log, pitfalls, what is unverified) and `tools/design/AGENT-NOTES.md` (every design decision with its date, the current design rules, how a mockup is rendered).
 - The data layer's README: `src/features/admin/api/README.md` (what each file does and the confirmed SDK deep imports).
 - The mockup of the 33 card screens and its kit rules: `docs/spec/admin/mockup/` (its content inventory is valid; its look was rejected, DECISIONS O-74).
+- Alignment measured, not judged by eye: the compare-only scenes `admin-audit-*` (`tools/shots/scenes/admin-audit.ts`) write the offsets of the clock, the titles, the tiles, the panels and the heading links to `shots/out/admin-audit/<viewport>.json`. The scenes `admin-scrolled-*` show every admin page scrolled; `admin-motion-*` record frames of moving text (the chart tips, the people filter, the Now playing order) at normal speed.
+- More picture scenes for the subjects of phase 48: `admin-devices.ts` (an invented household and a 412-person busy server, answered in the browser), `admin-playback.ts`, and the Maintenance, Network, Live TV and Plugins scenes; a scene for the Calendar: `tools/shots/scenes/calendar.ts` (invented answers from `src/features/calendar/fixtures.ts`, English and Hebrew).
+- The plugin host: `tools/admin/PLUGIN-HOST.md` (the pieces, the allowance, what the sandbox prevents and does not, the production headers, the threat model) and its development page `/dev/plugin-host` (development server only), which also loads a hostile page. `e2e/specs/admin-plugin-host.spec.ts` loads Chapter Segments, Playback Reporting, TMDb, Fanart and Webhook on the admin test server (the last two only when installed) and runs the hostile page under the real header policy.
+- The research notes: `tools/admin/RESEARCH-PLUGINS-AND-REMAINING.md` (plugins, Maintenance, Live TV, Network).
 
 ## 25. Performance engineer's notes
 
-The performance engineer (DECISIONS O-77, T-105) keeps `tools/perf/AGENT-NOTES.md`: how the browser side, the production server and playback are measured, the baselines with date and commit, and what is still unmeasured. Its measuring scripts and their results (in the git-ignored `shots/out/perf/`) are not described here: they were not committed when this document was written.
+The performance engineer (DECISIONS O-77, T-105) keeps `tools/perf/AGENT-NOTES.md`: how the browser side, the production server and playback are measured, the baselines with date and commit, and what is still unmeasured. Its measuring scripts and their results (in the git-ignored `shots/out/perf/`) are not described here: they were not committed when this document was written (2026-12-07). The notes also record how the memory leaks of phase 49 were found (heap snapshots, detached elements and their retainers) and how to count leftover elements in a browser test (`Runtime.queryObjects` through the Chrome DevTools Protocol).

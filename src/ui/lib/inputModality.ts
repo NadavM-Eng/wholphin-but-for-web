@@ -37,8 +37,11 @@ let input: InputKind = 'pointer'
 /** a key or pointer press has reached this document (until then `input` is only its default) */
 let pressed = false
 let pointerType = 'mouse'
-let origin: HTMLElement | null = null
+// Weak: the element of the last press is usually on the page that press leaves (Enter on a card, the Back key), and a
+// strong reference kept that whole page alive. interactionOrigin only returns it while it is in the document.
+let origin: WeakRef<HTMLElement> | null = null
 let originAt = 0
+const weakly = (el: HTMLElement | null) => (el ? new WeakRef(el) : null)
 
 /** The nearest element that can take focus (an overlay's opener), else the target itself. */
 function focusTarget(t: EventTarget | null): HTMLElement | null {
@@ -265,7 +268,7 @@ export function installInputModality(doc: Document = document): void {
       input = 'pointer'
       pressed = true
       pointerType = e.pointerType || 'mouse'
-      origin = focusTarget(e.target)
+      origin = weakly(focusTarget(e.target))
       originAt = performance.now()
     },
     { capture: true, passive: true },
@@ -277,7 +280,7 @@ export function installInputModality(doc: Document = document): void {
       pressed = true
       // Ctrl/Cmd/Alt shortcuts (browser zoom, tab switching) are not keyboard navigation.
       if (!e.metaKey && !e.ctrlKey && !e.altKey) input = 'keyboard'
-      origin = focusTarget(e.target)
+      origin = weakly(focusTarget(e.target))
       originAt = performance.now()
       if (root.hasAttribute(ATTR)) root.removeAttribute(ATTR)
     },
@@ -301,7 +304,10 @@ export const lastPointerType = (): string => pointerType
 export const lastInputWasTouch = (): boolean => input === 'pointer' && pointerType === 'touch'
 
 /** The element the last key or pointer press happened on (still in the document), or null. */
-export const interactionOrigin = (): HTMLElement | null => (origin?.isConnected ? origin : null)
+export const interactionOrigin = (): HTMLElement | null => {
+  const el = origin?.deref()
+  return el?.isConnected ? el : null
+}
 
 /**
  * The element to give focus back to when an overlay that is opening now closes: `explicit` when the caller

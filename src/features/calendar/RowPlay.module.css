@@ -1,0 +1,28 @@
+.play {
+  composes: t-labelLarge from global;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cal-available);
+  cursor: pointer;
+}
+
+:global([role='button']:focus-visible) .play,
+:global([role='button']:active) .play {
+  color: var(--c-inverse-on-surface);
+}
+
+@media (hover: hover) {
+  :global([role='button']:hover) .play {
+    color: var(--c-inverse-on-surface);
+  }
+
+  .play:hover {
+    text-decoration: underline;
+  }
+}

@@ -60,6 +60,9 @@
 
 .error {
   composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
   color: var(--c-error);
 }

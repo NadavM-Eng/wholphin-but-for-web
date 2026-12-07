@@ -181,6 +181,18 @@ export interface Preferences {
   webInterfaceScale: number
   /** WebPlayerDimVideo (web). */
   webPlayerDimVideo: boolean
+  /** WebCalendarView (keyValue). */
+  webCalendarView: "agenda" | "day" | "week" | "month"
+  /** WebCalendarFilters (keyValue). */
+  webCalendarFilters: Array<"episode" | "cinema" | "digital" | "physical" | "anime" | "available" | "requested">
+  /** WebCalendarFilterMode (keyValue). */
+  webCalendarFilterMode: "any" | "all"
+  /** WebCalendarFilterNot (keyValue). */
+  webCalendarFilterNot: boolean
+  /** WebCalendarCollapseEpisodes (keyValue). */
+  webCalendarCollapseEpisodes: boolean
+  /** WebCalendarShowUnmonitored (keyValue). */
+  webCalendarShowUnmonitored: boolean
   /** SubFontSize, HDR copy (interface_preferences.hdr_subtitles_preferences.font_size). */
   hdrSubFontSize: number
   /** SubFontColor, HDR copy (interface_preferences.hdr_subtitles_preferences.font_color). */
@@ -308,6 +320,12 @@ export const PREFERENCE_DEFAULTS: Preferences = {
   subtitleMode: "USE_USER_PROFILE",
   webInterfaceScale: 100,
   webPlayerDimVideo: false,
+  webCalendarView: "agenda",
+  webCalendarFilters: [],
+  webCalendarFilterMode: "any",
+  webCalendarFilterNot: false,
+  webCalendarCollapseEpisodes: true,
+  webCalendarShowUnmonitored: false,
   hdrSubFontSize: 24,
   hdrSubFontColor: "#FFFFFF",
   hdrSubFontBold: false,
@@ -415,6 +433,12 @@ export const PREFERENCE_SCOPE: Record<PreferenceKey, "app" | "user"> = {
   subtitleMode: 'user',
   webInterfaceScale: 'app',
   webPlayerDimVideo: 'app',
+  webCalendarView: 'user',
+  webCalendarFilters: 'user',
+  webCalendarFilterMode: 'user',
+  webCalendarFilterNot: 'user',
+  webCalendarCollapseEpisodes: 'user',
+  webCalendarShowUnmonitored: 'user',
   hdrSubFontSize: 'app',
   hdrSubFontColor: 'app',
   hdrSubFontBold: 'app',
@@ -610,6 +634,12 @@ export const PREFERENCE_META: readonly PreferenceMeta[] = [
   { id: "SubtitleModePref", key: 'subtitleMode', widget: 'choice', valueType: "enum:SubtitleModePreference", classification: 'web', note: "USE_USER_PROFILE shows '<label> - <server mode label>'; DEFAULT/SMART/ONLY_FORCED/ALWAYS/NONE override the server's SubtitlePlaybackMode.", titleKey: "subtitle_mode", summaryKey: null, summaryOnKey: null, summaryOffKey: null, options: [{"value":"USE_USER_PROFILE","labelKey":"use_user_profile"},{"value":"DEFAULT","labelKey":"subtitle_mode_default"},{"value":"SMART","labelKey":"subtitle_mode_smart"},{"value":"ONLY_FORCED","labelKey":"subtitle_mode_only_forced"},{"value":"ALWAYS","labelKey":"subtitle_mode_always"},{"value":"NONE","labelKey":"subtitle_mode_none"}], screens: [{ screen: 'USER_PROFILE', group: "profile_specific_settings_from_server", order: 2, visibleWhen: null }] },
   { id: "WebInterfaceScale", key: 'webInterfaceScale', widget: 'slider', valueType: "int(percent)", classification: 'web', note: "Multiplier (percent) applied on top of the automatic viewport scale via setUserScale().", titleKey: "web_interface_scale", summaryKey: "web_interface_scale_summary", summaryOnKey: null, summaryOffKey: null, summaryFormat: "'{n}%'", min: 50, max: 200, step: 10, screens: [{ screen: 'BASIC', group: "ui_interface", order: 50, visibleWhen: null }] },
   { id: "WebPlayerDimVideo", key: 'webPlayerDimVideo', widget: 'switch', valueType: "boolean", classification: 'web', note: "On: the TV scrim (PlaybackOverlay.kt:133-151, transparent -> black 50% -> black 80% over the whole picture) while the controls show. Off (default, owner request): only the top and bottom control strips are darkened.", titleKey: "web_player_dim_video", summaryKey: null, summaryOnKey: "enabled", summaryOffKey: "disabled", screens: [{ screen: 'ADVANCED', group: "playback", order: 1.5, visibleWhen: null }] },
+  { id: "WebCalendarView", key: 'webCalendarView', widget: 'choice', valueType: "enum", classification: 'web', note: "The last view used on the calendar page.", titleKey: null, summaryKey: null, summaryOnKey: null, summaryOffKey: null, options: [{"value":"agenda","labelKey":"web_calendar_view_agenda"},{"value":"day","labelKey":"web_calendar_view_day"},{"value":"week","labelKey":"web_calendar_view_week"},{"value":"month","labelKey":"web_calendar_view_month"}], screens: [] },
+  { id: "WebCalendarFilters", key: 'webCalendarFilters', widget: 'multichoice', valueType: "enum[]", classification: 'web', note: "The filter chips that are on.", titleKey: null, summaryKey: null, summaryOnKey: null, summaryOffKey: null, options: [{"value":"episode","labelKey":"web_calendar_type_episode"},{"value":"cinema","labelKey":"web_calendar_type_cinema"},{"value":"digital","labelKey":"web_calendar_type_digital"},{"value":"physical","labelKey":"web_calendar_type_physical"},{"value":"anime","labelKey":"web_calendar_type_anime"},{"value":"available","labelKey":"web_calendar_in_library"},{"value":"requested","labelKey":"web_calendar_my_requests"}], screens: [] },
+  { id: "WebCalendarFilterMode", key: 'webCalendarFilterMode', widget: 'choice', valueType: "enum", classification: 'web', note: "How the chips combine: any of them (OR) or all of them (AND).", titleKey: null, summaryKey: null, summaryOnKey: null, summaryOffKey: null, options: [{"value":"any","labelKey":"web_calendar_match_or"},{"value":"all","labelKey":"web_calendar_match_and"}], screens: [] },
+  { id: "WebCalendarFilterNot", key: 'webCalendarFilterNot', widget: 'switch', valueType: "boolean", classification: 'web', note: "NOT: show what the chips do not match.", titleKey: null, summaryKey: null, summaryOnKey: null, summaryOffKey: null, screens: [] },
+  { id: "WebCalendarCollapseEpisodes", key: 'webCalendarCollapseEpisodes', widget: 'switch', valueType: "boolean", classification: 'web', note: "Episodes of one season on one day as one entry.", titleKey: null, summaryKey: null, summaryOnKey: null, summaryOffKey: null, screens: [] },
+  { id: "WebCalendarShowUnmonitored", key: 'webCalendarShowUnmonitored', widget: 'switch', valueType: "boolean", classification: 'web', note: "Also show unmonitored releases.", titleKey: null, summaryKey: null, summaryOnKey: null, summaryOffKey: null, screens: [] },
 ]
 
 /** Settings screens and their group order (string keys). */

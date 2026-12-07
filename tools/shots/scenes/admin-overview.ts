@@ -276,7 +276,7 @@ async function fillPage(page: Page, fill: Fill) {
   await page.locator('[data-admin-chart="per-day"]').waitFor()
 }
 
-const fillQuiet = (page: Page) => fillPage(page, quiet)
+export const fillQuiet = (page: Page) => fillPage(page, quiet)
 const fillBusy = (page: Page) => fillPage(page, busy)
 const fillCore = (page: Page) => fillPage(page, { ...quiet, noPlugin: true })
 
@@ -325,6 +325,79 @@ async function openDrawer(page: Page) {
   await page.locator('[data-drawer-id="admin-back"]').waitFor()
 }
 
+/** The quiet page with the people filter open (a multiple choice). */
+async function peopleOpen(page: Page) {
+  await fillQuiet(page)
+  await page.locator('[data-admin-people="person"]').click()
+  await page.locator('[data-admin-people-list]').waitFor()
+}
+
+/** The quiet page with the Period drop-down open (the admin panel's own list, the chosen item checked). */
+async function openSelect(page: Page) {
+  await fillQuiet(page)
+  await page.locator('[data-admin-select="period"]').click()
+  await page.locator('[data-admin-select-list] [role="option"]').nth(2).hover()
+}
+
+/** The quiet page with a plugin waiting for the restart: the top bar says why. */
+async function restartReason(page: Page) {
+  await fillQuiet(page)
+  await page.route(/\/Plugins(\?|$)/, (r) =>
+    json(r, [
+      { Name: 'Playback Reporting', Version: '17.0.0.0', Id: PLUGIN_ID, Status: 'Active' },
+      { Name: 'Invented Subtitles', Version: '3.1.0.0', Id: 'f00d0000000000000000000000000001', Status: 'Restart' },
+    ]),
+  )
+  await page.reload()
+  await page.locator('[data-admin-restart-reason]').waitFor()
+}
+
+/** The quiet page with the Display menu open and "Lines between rows" turned on. */
+async function displayMenu(page: Page) {
+  await fillQuiet(page)
+  await page.locator('[data-admin-filter-bar] [data-admin-action="display"]').click()
+  const item = page.locator('[data-admin-display="row-lines"]')
+  if ((await item.getAttribute('aria-checked')) !== 'true') await item.click()
+  await page.locator('[data-admin-layout][data-admin-row-lines]').waitFor()
+}
+
+/** The busy page with lines between rows (the menu closed again). */
+async function rowLines(page: Page) {
+  await fillBusy(page)
+  await page.locator('[data-admin-filter-bar] [data-admin-action="display"]').click()
+  const item = page.locator('[data-admin-display="row-lines"]')
+  if ((await item.getAttribute('aria-checked')) !== 'true') await item.click()
+  await page.keyboard.press('Escape')
+  await page.locator('[data-admin-layout][data-admin-row-lines]').waitFor()
+}
+
+/** The quiet page with the pointer on the Plays tile: lifted, brighter, its arrow showing. */
+async function tileHover(page: Page) {
+  await fillQuiet(page)
+  await page.locator('[data-admin-figure="plays"]').hover()
+}
+
+/** Volumes on a Windows server: three libraries on one disk, one on another, a network share with no size. */
+async function windowsVolumes(page: Page) {
+  await fillQuiet(page)
+  const GiB = 2 ** 30
+  const folder = (Path: string, free: number, used: number, DeviceId: string | null) => ({ Path, FreeSpace: free * GiB, UsedSpace: used * GiB, DeviceId })
+  await page.route(/\/System\/Info\/Storage/, (r) =>
+    json(r, {
+      ProgramDataFolder: folder('C:\\ProgramData\\Jellyfin\\Server', 180, 296, 'c'),
+      Libraries: [
+        { Id: libraryId(0), Name: 'Films', Folders: [folder('D:\\Media\\Films', 610, 3110, 'd')] },
+        { Id: libraryId(1), Name: 'Series', Folders: [folder('D:\\Media\\Series', 610, 3110, 'd')] },
+        { Id: libraryId(2), Name: 'Kids', Folders: [folder('D:\\Kids', 610, 3110, 'd')] },
+        { Id: libraryId(3), Name: 'Music', Folders: [folder('E:\\Music', 1450, 410, 'e')] },
+        { Id: 'a0000000000000000000000000000099', Name: 'Archive', Folders: [folder('\\\\nas\\archive', 0, 0, null)] },
+      ],
+    }),
+  )
+  await page.reload()
+  await page.locator('[data-admin-disk-unmeasured]').waitFor()
+}
+
 const scene = (name: string, prepare?: (page: Page) => Promise<void>, fullPage = true): Scene => ({
   name,
   group: 'admin',
@@ -353,4 +426,12 @@ export const adminOverviewScenes: Scene[] = [
   scene('admin-overview-message', openMessage, false),
   scene('admin-overview-attention', openAttention, false),
   scene('admin-overview-drawer', openDrawer, false),
+  // the owner's eleven fixes (2026-12-04): drop-down, restart reason, display menu and row lines, tile hover, Windows volumes
+  scene('admin-overview-select', openSelect, false),
+  scene('admin-overview-people', peopleOpen, false),
+  scene('admin-overview-restart-reason', restartReason, false),
+  scene('admin-overview-display', displayMenu, false),
+  scene('admin-overview-lines', rowLines),
+  scene('admin-overview-tile-hover', tileHover, false),
+  scene('admin-overview-volumes', windowsVolumes),
 ]

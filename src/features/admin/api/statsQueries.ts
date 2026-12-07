@@ -18,7 +18,7 @@ import {
 } from './playStats'
 import { usePlugins } from './queries'
 
-/** Chart data is heavy to read on a busy server: kept for five minutes, refreshed by the page's Refresh button. */
+/** Chart data is heavy to read on a busy server: read again every five minutes, and on new activity (useOverviewStats). */
 const STATS_STALE_MS = 5 * 60_000
 
 /** 'plugin' when Playback Reporting is active, 'core' otherwise; undefined while the plugin list loads (or failed: then core). */
@@ -43,18 +43,27 @@ export interface StatsEvents {
 }
 
 /** Plays and sign-ins of the last `days` local days and, where the source keeps them, the `days` before (for the trend). */
-export function useStatsEvents(days: number): UseQueryResult<StatsEvents> {
+/** The period's events; `endDay` is the last day of a custom range (null: the period ends today). */
+/** How many days the server keeps its activity log (null: it did not say). */
+export function useLogRetention(): UseQueryResult<number | null> {
+  const api = useApi()
+  return useQuery({ queryKey: adminKey('stats', 'retention'), queryFn: () => readRetentionDays(api, false), staleTime: STATS_STALE_MS })
+}
+
+export function useStatsEvents(days: number, endDay: number | null = null): UseQueryResult<StatsEvents> {
   const api = useApi()
   const source = useStatsSource()
   return useQuery({
-    queryKey: adminKey('stats', 'events', source ?? 'pending', days),
+    queryKey: adminKey('stats', 'events', source ?? 'pending', days, endDay ?? 'today'),
     enabled: source !== undefined,
     retry: false,
     staleTime: STATS_STALE_MS,
+    refetchInterval: STATS_STALE_MS,
+    refetchIntervalInBackground: false,
     placeholderData: keepPreviousData,
     queryFn: async (): Promise<StatsEvents> => {
       const now = Date.now()
-      const start = periodStart(now, days)
+      const start = periodStart(endDay ?? now, days)
       const plugin = source === 'plugin'
       const [logRetention, pluginRetention] = await Promise.all([
         readRetentionDays(api, false),

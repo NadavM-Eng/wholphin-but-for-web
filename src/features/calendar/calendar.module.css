@@ -1,0 +1,128 @@
+/* Shared pieces of the Calendar's look (docs/spec/design/calendar.md): its own tokens, square corners, the state
+   colours of every interactive element, and the direction rule for titles from the server. */
+
+/* Put on the page root and on every pop-up's root (pop-ups are portals outside the page). */
+.cal {
+  --cal-line: #2e2938;
+  --cal-pressed: #cfc5db;
+  --cal-available: #93dba4;
+  --cal-notice: #ffe08a;
+  --cal-mark-episode: #b9a0ff;
+  --cal-mark-cinema: #f2b661;
+  --cal-mark-digital: #74b9ff;
+  --cal-mark-physical: #58d3bc;
+  --cal-mark-other: var(--c-on-surface-variant);
+  --cal-ease: 120ms linear;
+  color: var(--c-on-surface);
+}
+
+/* Rest: transparent, no border. Hover / keyboard focus / open: the light surface. Pressed: a darker light surface. */
+.interactive {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--cal-ease),
+    color var(--cal-ease),
+    border-color var(--cal-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.interactive:focus-visible {
+  outline: 2px solid var(--c-border);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .interactive:hover:not([aria-disabled='true']) {
+    background: var(--c-inverse-surface);
+    border-color: var(--c-inverse-surface);
+    color: var(--c-inverse-on-surface);
+  }
+}
+
+.interactive:focus-visible,
+.interactive[data-open],
+.interactive[data-focus-held] {
+  background: var(--c-inverse-surface);
+  border-color: var(--c-inverse-surface);
+  color: var(--c-inverse-on-surface);
+}
+
+.interactive:active:not([aria-disabled='true']) {
+  background: var(--cal-pressed);
+  border-color: var(--cal-pressed);
+  color: var(--c-inverse-on-surface);
+}
+
+.interactive[aria-disabled='true'] {
+  cursor: default;
+  color: rgb(from var(--c-on-surface) r g b / 0.38);
+}
+
+/* Secondary text inside an interactive element turns dark with it. */
+.secondary {
+  color: var(--c-on-surface-variant);
+}
+
+.interactive:focus-visible .secondary,
+.interactive[data-open] .secondary,
+.interactive:active .secondary {
+  color: var(--c-surface-variant);
+}
+
+@media (hover: hover) {
+  .interactive:hover .secondary {
+    color: var(--c-surface-variant);
+  }
+}
+
+/* A one-line title, episode name or code from the server: its own direction (dir="auto" on the element), the
+   page's physical side, and the ellipsis on the element itself so it falls at the title's own end. */
+.title {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+:global(:root[dir='rtl']) .title {
+  text-align: right;
+}
+
+/* A paragraph from the server (an overview): aligned to its own direction. */
+.para {
+  text-align: start;
+  unicode-bidi: plaintext;
+}
+
+/* Times, codes, ranges: left to right, isolated. */
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* The play triangle and the like never mirror; the previous/next arrows do. */
+.mirror {
+  display: inline-flex;
+}
+
+:global(:root[dir='rtl']) .mirror {
+  transform: scaleX(-1);
+}
+
+/* Screen-reader text. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

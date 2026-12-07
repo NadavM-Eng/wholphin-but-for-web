@@ -1,49 +1,140 @@
-/* The one dropdown look (design D fields): 40px, outlined, 4px corners, a drawn arrow with 48px of room at the inline end (left in RTL). */
+/* The admin drop-down (components sheet K-Controls): a 40px outlined trigger with a chevron, the accent edge on hover, focus and while open (keyboard focus adds the ring); the pop-up list on the raised surface (Pop.module.css), rows lit under the pointer, the keyboard row ringed, a tick on the chosen item. */
 .select {
+  composes: secondary from './AdminType.module.css';
   box-sizing: border-box;
-  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
   min-width: 0;
   min-height: 40px;
-  font: inherit;
-  font-size: 16px;
-  line-height: 22px;
-  padding: 0 12px;
-  padding-inline-end: 48px;
+  padding: 0 10px 0 12px;
   border: 1px solid var(--c-surface-variant);
   border-radius: 4px;
-  background-color: var(--c-surface);
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--c-on-surface-variant) 50%),
-    linear-gradient(135deg, var(--c-on-surface-variant) 50%, transparent 50%);
-  background-position:
-    calc(100% - 26px) 50%,
-    calc(100% - 20px) 50%;
-  background-size: 6px 6px;
-  background-repeat: no-repeat;
+  background: var(--c-surface);
   color: var(--c-on-surface);
+  text-align: start;
   cursor: pointer;
   outline: none;
 }
 
-:global([dir='rtl']) .select {
-  background-position:
-    20px 50%,
-    26px 50%;
-}
-
-.select option {
-  background: var(--c-surface-3);
-  color: var(--c-on-surface);
-}
-
 .select:hover,
+.select:focus-visible,
+.open {
+  border-color: var(--admin-ring);
+  box-shadow: 0 0 0 1px var(--admin-ring);
+}
+
 .select:focus-visible {
-  border-color: var(--c-border);
-  box-shadow: 0 0 0 1px var(--c-border);
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 2px;
+}
+
+.select[aria-invalid='true'] {
+  border-color: var(--c-error);
+  box-shadow: 0 0 0 1px var(--c-error);
 }
 
 .select:disabled {
-  opacity: 0.5;
+  opacity: 0.38;
   cursor: default;
+  border-color: var(--c-surface-variant);
+  box-shadow: none;
+}
+
+.value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chevron {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: var(--c-on-surface-variant);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 120ms ease-out;
+}
+
+.open .chevron {
+  transform: rotate(180deg);
+}
+
+.menu {
+  composes: secondary from './AdminType.module.css';
+  composes: surface from './Pop.module.css';
+  position: fixed;
+  z-index: 950;
+  box-sizing: border-box;
+  max-inline-size: min(420px, calc(100vw - 16px));
+  max-block-size: min(360px, calc(100dvh - 16px));
+  margin: 0;
+  overflow-y: auto;
+  padding: 6px;
+  list-style: none;
+  outline: none;
+  overscroll-behavior: contain;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* the row under the pointer (and the keyboard's row) is lit; while the keyboard drives the list, its row is ringed too */
+.option[data-active] {
+  background: var(--admin-pop-line);
+}
+
+.menu:focus-visible .option[data-active] {
+  box-shadow: inset 0 0 0 2px var(--admin-ring);
+}
+
+.option[aria-selected='true'] {
+  color: var(--c-primary);
+  font-weight: 500;
+}
+
+.option[aria-disabled='true'] {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.check {
+  display: inline-flex;
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.check svg {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.optionLabel {
+  flex: 1 1 auto;
+}
+
+.hint {
+  margin-inline-start: 24px;
+  color: var(--c-on-surface-variant);
+  font-weight: 400;
 }

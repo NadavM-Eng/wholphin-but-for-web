@@ -1,0 +1,153 @@
+/* The range picker (S-Overview-Users): the raised surface, two months of 36px days, the range lit in a tint with its ends filled, today outlined, blocked days faint; a footer with the length, Cancel and Apply. */
+.panel {
+  composes: surface from './Pop.module.css';
+  composes: secondary from './AdminType.module.css';
+  position: fixed;
+  z-index: 960;
+  box-sizing: border-box;
+  max-inline-size: calc(100vw - 16px);
+  padding: 12px;
+}
+
+.nav {
+  position: absolute;
+  inset-inline: 12px;
+  inset-block-start: 10px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.navButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-on-surface);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.navButton svg {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:global([dir='rtl']) .navButton svg {
+  transform: scaleX(-1);
+}
+
+.navButton:hover:not(:disabled) {
+  background: var(--admin-pop-line);
+}
+
+.navButton:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 1px;
+}
+
+.navButton:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.months {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.monthName {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 32px;
+  margin-block-end: 6px;
+  font-weight: 500;
+}
+
+.grid {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(7, 36px);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 32px;
+  color: var(--c-on-surface-variant);
+}
+
+.pad {
+  block-size: 36px;
+}
+
+.day {
+  block-size: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-on-surface);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.day:hover:not([aria-disabled]) {
+  background: var(--admin-pop-line);
+}
+
+.day:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: -2px;
+}
+
+.inRange {
+  background: color-mix(in srgb, var(--c-primary) 18%, transparent);
+}
+
+.edge,
+.edge:hover:not([aria-disabled]) {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-weight: 500;
+}
+
+.today {
+  box-shadow: inset 0 0 0 1px var(--c-on-surface-variant);
+}
+
+.day[aria-disabled] {
+  color: color-mix(in srgb, var(--c-on-surface) 30%, transparent);
+  cursor: default;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 10px;
+  padding-block-start: 10px;
+  border-block-start: 1PX solid var(--admin-pop-line);
+}
+
+.footText {
+  flex: 1;
+  color: var(--c-on-surface-variant);
+}

@@ -1,0 +1,13 @@
+/* Every Calendar pop-up (spec "Pop-ups and dialogs"): surface at 3dp, a 1px outline, a deep shadow, square corners. */
+.popover {
+  position: fixed;
+  z-index: 900;
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  border: 1PX solid var(--c-surface-variant);
+  background: var(--c-surface-3);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
+  overscroll-behavior: contain;
+  outline: none;
+}

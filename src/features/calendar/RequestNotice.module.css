@@ -1,0 +1,29 @@
+/* 440 wide, at least 48 high, bottom start, 24 from the edges (spec "Notice after Request"). */
+.notice {
+  position: fixed;
+  bottom: 24px;
+  inset-inline-start: 24px;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 48px));
+  min-height: 48px;
+  padding: 8px 8px 8px 16px;
+  padding-inline: 16px 8px;
+  border: 1PX solid var(--c-surface-variant);
+  background: var(--c-surface-3);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
+}
+
+.check {
+  display: inline-flex;
+  color: var(--cal-available);
+}
+
+.text {
+  composes: t-bodyMedium from global;
+  flex: 1;
+  min-width: 0;
+}

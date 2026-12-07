@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createApp } from './app.ts'
 import { loadConfig, type ServerConfig } from './config.ts'
 import { buildUpstreamUrl, resolveUpstreamPath, rewriteLocation, rewriteSetCookie } from './seerrProxy.ts'
+import { PLUGIN_HOST_CSP } from './security.ts'
 
 interface Seen {
   method?: string
@@ -87,6 +88,9 @@ beforeAll(async () => {
   writeFileSync(join(dist, 'manifest.webmanifest'), '{"name":"Wholphin Web"}')
   mkdirSync(join(dist, 'icons'))
   writeFileSync(join(dist, 'icons', 'icon-192.png'), 'png')
+  mkdirSync(join(dist, 'admin-plugin-host'))
+  writeFileSync(join(dist, 'admin-plugin-host', 'index.html'), '<!doctype html><title>host</title>')
+  writeFileSync(join(dist, 'admin-plugin-host', 'host.js'), 'void 0')
 
   const cfg = loadConfig({
     DIST_DIR: dist,
@@ -154,6 +158,36 @@ describe('static + config', () => {
     expect((await fetch(`${base}/`)).headers.get('strict-transport-security')).toBeNull()
     const r = await fetch(`${base}/`, { headers: { 'x-forwarded-proto': 'https' } })
     expect(r.headers.get('strict-transport-security')).toContain('max-age')
+  })
+})
+
+describe('the plugin settings host', () => {
+  it('gets its own policy: no network, inline and Blob scripts, framed by the app only, sandboxed', async () => {
+    for (const path of ['/admin-plugin-host/index.html', '/admin-plugin-host/host.js']) {
+      const csp = (await fetch(`${base}${path}`)).headers.get('content-security-policy')!
+      expect(csp).toBe(PLUGIN_HOST_CSP)
+      expect(csp).toContain("connect-src 'none'")
+      expect(csp).toContain("frame-ancestors 'self'")
+      expect(csp).toContain('sandbox allow-scripts allow-forms')
+      expect(csp).not.toContain('https://jf.example.com')
+    }
+  })
+  it('every other path keeps the app policy, which forbids framing and inline scripts', async () => {
+    for (const path of ['/', '/admin/plugins', '/admin-plugin-hostile', '/assets/app-abc123.js']) {
+      const csp = (await fetch(`${base}${path}`)).headers.get('content-security-policy')!
+      expect(csp).toContain("frame-ancestors 'none'")
+      expect(csp).not.toContain("frame-ancestors 'self'")
+      expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval'")
+      expect(csp).not.toContain("'unsafe-inline' blob:")
+    }
+  })
+  it('lets the app show the official plugin catalogue pictures, and only from that host', async () => {
+    const csp = (await fetch(`${base}/`)).headers.get('content-security-policy')!
+    const img = csp.split('; ').find((d) => d.startsWith('img-src '))!
+    expect(img).toContain('https://repo.jellyfin.org')
+    // the calendar's posters for titles not yet in the library (Jellyfin Enhanced sends TheTVDB artwork links)
+    expect(img).toContain('https://artworks.thetvdb.com')
+    expect(img).not.toMatch(/(^| )https:( |$)/)
   })
 })
 

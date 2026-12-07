@@ -1,0 +1,13 @@
+/* The page: 8 more start padding than the shell's so the calendar starts 80 from the window edge as on the boards. */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-inline-start: 8px;
+  padding-bottom: 48px;
+  background: transparent;
+}
+
+.phone {
+  padding-inline-start: 0;
+}

@@ -74,6 +74,7 @@ export function AppsChart({ apps, total }: { apps: readonly Share[]; total: numb
               rows.current[i] = el
             }}
             className={styles.appRow}
+            data-admin-row
             data-active={active === i || undefined}
             data-app-index={i}
             data-admin-app={s.label === OTHER_APPS ? 'other' : s.label}

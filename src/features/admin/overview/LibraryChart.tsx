@@ -61,6 +61,7 @@ export function LibraryChart({ rows, methodKnown }: { rows: readonly LibraryBar[
                 rowEls.current[i] = el
               }}
               className={styles.libRow}
+              data-admin-row
               aria-label={label}
               data-active={list.tip?.key === i || undefined}
               data-lib-index={i}

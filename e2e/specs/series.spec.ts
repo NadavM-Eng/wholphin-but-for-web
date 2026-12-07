@@ -245,23 +245,26 @@ test('the mouse resting on an episode selects it and the selection stays there: 
   })
 
   await test.step('another tab in front and this one back again: the browser re-fires focus on the card that kept it, and the selection stays', async () => {
-    // Playwright tells every page it has focus; with that off, the tab switch blurs and re-focuses as a browser does
-    const cdp = await page.context().newCDPSession(page)
-    await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: false })
-    await page.evaluate(() => {
-      const w = window as unknown as { __refocused: number }
-      w.__refocused = 0
-      document.addEventListener('focusin', () => w.__refocused++)
+    // What a tab switch does to the page, in the browser's order: the focused card loses focus to nothing (blur,
+    // focusout without a relatedTarget), the window loses focus; back in front the window gets focus and the browser
+    // focuses the same card again (focus, focusin without a relatedTarget), with no key or pointer press in between.
+    // Dispatched here because Playwright's own headless Chromium does not re-focus a page brought back to the front.
+    const refocused = await page.evaluate(() => {
+      const card = document.activeElement
+      if (!(card instanceof HTMLElement)) return null
+      let count = 0
+      const onFocusIn = () => count++
+      document.addEventListener('focusin', onFocusIn)
+      card.blur()
+      window.dispatchEvent(new FocusEvent('blur'))
+      window.dispatchEvent(new FocusEvent('focus'))
+      card.focus({ preventScroll: true })
+      document.removeEventListener('focusin', onFocusIn)
+      return count
     })
-    const other = await page.context().newPage()
-    await other.bringToFront()
-    await other.close()
-    await page.bringToFront()
-    await expect.poll(() => page.evaluate(() => (window as unknown as { __refocused: number }).__refocused)).toBeGreaterThan(0)
+    expect(refocused).toBe(1)
     await expect(episodeCard(page, eps[0].Id)).toBeFocused()
     await staysOn(eps[1])
-    await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true })
-    await cdp.detach()
   })
 
   await test.step('the keyboard continues from the card that had focus', async () => {

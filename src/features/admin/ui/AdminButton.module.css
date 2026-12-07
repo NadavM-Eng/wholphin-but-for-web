@@ -1,4 +1,4 @@
-/* The admin button: 4px corners (design D: no pill buttons), 44px high, filled kinds and quiet text kinds; hover and keyboard focus look the same and never scale. */
+/* The admin button (components sheet K-Controls): 40px, 4px corners (round only when icon-only), filled kinds and quiet text kinds in six states; hover lights the fill, keyboard focus adds a 2px ring 2px outside, pressed darkens, disabled fades, loading spins. */
 .button {
   composes: label from './AdminType.module.css';
   display: inline-flex;
@@ -6,7 +6,7 @@
   justify-content: center;
   gap: 8px;
   box-sizing: border-box;
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 18px;
   border: 1px solid transparent;
   border-radius: 4px;
@@ -19,17 +19,24 @@
   outline: none;
 }
 
+.button > svg {
+  flex: none;
+}
+
 .primary {
+  padding-inline: 20px;
   background: var(--c-primary);
   color: var(--c-on-primary);
 }
 
 .danger {
+  padding-inline: 20px;
   background: var(--c-error-container);
   color: var(--c-on-error-container);
 }
 
 .outline {
+  padding-inline: 16px;
   background: transparent;
   border-color: var(--c-surface-variant);
   color: var(--c-on-surface);
@@ -41,10 +48,19 @@
   font-size: 16px;
   line-height: 22px;
   letter-spacing: 0.1px;
-  padding: 0 14px;
-  border-radius: 4px;
+  padding: 0 10px;
   background: transparent;
   color: var(--c-primary);
+  /* the quiet kinds sit in panel headings: the text gives the button its baseline (an icon in front would give its
+     bottom edge instead), centred by the padding: 1 + 8 + 22 + 8 + 1 = 40 */
+  align-items: baseline;
+  padding-block: 8px;
+}
+
+.text > svg,
+.textMuted > svg,
+.textDanger > svg {
+  align-self: center;
 }
 
 .textMuted {
@@ -55,37 +71,93 @@
   color: var(--c-error);
 }
 
-.text:hover,
-.text:focus-visible,
-.textMuted:hover,
-.textMuted:focus-visible,
-.textDanger:hover,
-.textDanger:focus-visible {
-  filter: none;
-  background: color-mix(in srgb, var(--c-on-surface) 10%, transparent);
-}
-
+/* icon-only: a 40px circle in the text colour */
 .icon {
   padding: 0;
-  min-width: 44px;
+  min-width: 40px;
+  border-radius: 50%;
 }
 
-.button:hover,
+.icon.text,
+.icon.textMuted {
+  color: var(--c-on-surface);
+}
+
+/* ---------- hover (and keyboard focus, which adds the ring) ---------- */
+.button:is(:hover, :focus-visible):not([aria-disabled='true'], [aria-busy='true']) {
+  background: color-mix(in srgb, var(--c-on-secondary-container) 10%, var(--c-secondary-container));
+}
+
+.primary:is(:hover, :focus-visible):not([aria-disabled='true'], [aria-busy='true']) {
+  /* PURPLE: about #E3D3FF */
+  background: color-mix(in srgb, var(--c-primary) 65%, var(--fx-white));
+}
+
+.danger:is(:hover, :focus-visible):not([aria-disabled='true'], [aria-busy='true']) {
+  background: color-mix(in srgb, var(--c-error-container) 85%, var(--c-error));
+}
+
+.outline:is(:hover, :focus-visible):not([aria-disabled='true'], [aria-busy='true']),
+.text:is(:hover, :focus-visible):not([aria-disabled='true'], [aria-busy='true']),
+.textMuted:is(:hover, :focus-visible):not([aria-disabled='true'], [aria-busy='true']),
+.textDanger:is(:hover, :focus-visible):not([aria-disabled='true'], [aria-busy='true']) {
+  background: var(--admin-pop);
+}
+
 .button:focus-visible {
-  box-shadow: 0 0 0 2px var(--c-border);
-  filter: brightness(1.12);
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 2px;
 }
 
-.button:active {
-  filter: brightness(0.95);
+/* ---------- pressed ---------- */
+.button:active:not([aria-disabled='true'], [aria-busy='true']) {
+  background: color-mix(in srgb, var(--fx-black) 12%, var(--c-secondary-container));
 }
 
+.primary:active:not([aria-disabled='true'], [aria-busy='true']) {
+  /* PURPLE: about #BFA2FA */
+  background: color-mix(in srgb, var(--c-primary) 65%, var(--admin-ring));
+}
+
+.danger:active:not([aria-disabled='true'], [aria-busy='true']) {
+  background: color-mix(in srgb, var(--c-error-container) 83%, var(--fx-black));
+}
+
+.outline:active:not([aria-disabled='true'], [aria-busy='true']),
+.text:active:not([aria-disabled='true'], [aria-busy='true']),
+.textMuted:active:not([aria-disabled='true'], [aria-busy='true']),
+.textDanger:active:not([aria-disabled='true'], [aria-busy='true']) {
+  background: var(--admin-pop-line);
+}
+
+/* ---------- disabled and loading ---------- */
 .button[aria-disabled='true'] {
-  opacity: 0.4;
+  opacity: 0.38;
   cursor: default;
 }
 
-.button[aria-disabled='true']:hover,
-.button[aria-disabled='true']:focus-visible {
-  filter: none;
+.button[aria-busy='true'] {
+  cursor: progress;
+}
+
+.spinner {
+  flex: none;
+  align-self: center;
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  animation: spin 0.9s linear infinite;
+}
+
+.spinner circle {
+  stroke-opacity: 0.25;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

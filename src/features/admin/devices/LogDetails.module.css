@@ -1,0 +1,73 @@
+/* A log row's details (S-Devices-Playback): the raised surface, 480px, a medium title with ×, two columns of name and value, Copy details. */
+.box {
+  composes: surface from '../ui/Pop.module.css';
+  composes: secondary from '../ui/AdminType.module.css';
+  position: fixed;
+  z-index: 900;
+  box-sizing: border-box;
+  inline-size: min(500px, calc(100vw - 16px));
+  padding: 12px 16px 8px;
+  outline: none;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.title {
+  font-weight: 500;
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-on-surface-variant);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--admin-pop-line);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 1px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 12px;
+}
+
+.row dt {
+  color: var(--c-on-surface-variant);
+}
+
+.row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: -10px;
+}

@@ -1,19 +1,37 @@
-/* EmptyState: the "Nothing here yet" row of the admin mockup. */
+/* A panel's centred state (components sheet K-Tables "Panel states"): 32px icon (red for errors), title at weight 500, a quiet line at most 320px wide, the action under it. */
 .empty {
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 24px 16px;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px;
   text-align: center;
 }
 
+.icon {
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  fill: none;
+  stroke: var(--c-on-surface-variant);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.iconError {
+  stroke: var(--c-error);
+}
+
 .title {
-  composes: t-bodyLarge from global;
+  composes: label from './AdminType.module.css';
   color: var(--c-on-surface);
 }
 
 .hint {
-  composes: t-bodySmall from global;
+  composes: secondary from './AdminType.module.css';
+  max-inline-size: 320px;
   color: var(--c-on-surface-variant);
 }

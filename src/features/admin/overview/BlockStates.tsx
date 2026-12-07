@@ -1,33 +1,32 @@
-// The quiet one-line states every Overview section shares: "Loading...", "nothing here", and an error with Try again.
+// The panel states every admin section shares (components sheet K-Tables "Panel states"): grey rows while it first loads, a quiet "nothing here" with an icon, and an error with the reason and Retry.
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AdminButton } from '../ui/AdminButton'
-import styles from './Overview.module.css'
+import { EmptyState, type EmptyStateIcon } from '../ui/EmptyState'
+import { LineIcon } from '../ui/LineIcon'
+import { PanelSkeleton } from '../ui/Panel'
 
-export function BlockLoading() {
-  const { t } = useTranslation()
-  return (
-    <p className={styles.quiet} role="status" aria-busy="true">
-      {t('web_admin_overview_loading')}
-    </p>
-  )
+export function BlockLoading({ rows = 3 }: { rows?: number }) {
+  return <PanelSkeleton rows={rows} />
 }
 
-export function BlockEmpty({ text }: { text: string }) {
-  return (
-    <p className={styles.quiet} data-admin-empty>
-      {text}
-    </p>
-  )
+export function BlockEmpty({ text, hint, icon = 'empty', action }: { text: string; hint?: string; icon?: EmptyStateIcon; action?: ReactNode }) {
+  return <EmptyState title={text} hint={hint} icon={icon} action={action} />
 }
 
-export function BlockError({ onRetry }: { onRetry: () => void }) {
+export function BlockError({ onRetry, reason }: { onRetry: () => void; reason?: string }) {
   const { t } = useTranslation()
   return (
-    <div className={styles.blockError} role="alert">
-      <span>{t('web_admin_overview_error')}</span>
-      <AdminButton kind="text" onClick={onRetry}>
-        {t('web_admin_overview_retry')}
-      </AdminButton>
-    </div>
+    <EmptyState
+      icon="error"
+      title={t('web_admin_overview_error')}
+      hint={reason}
+      action={
+        <AdminButton kind="text" onClick={onRetry}>
+          <LineIcon name="refresh" />
+          {t('web_admin_overview_retry')}
+        </AdminButton>
+      }
+    />
   )
 }

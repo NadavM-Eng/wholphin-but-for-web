@@ -1,0 +1,57 @@
+/* End marks sit on the page's end side whatever the title's direction; on hover they turn dark with the line. */
+.play,
+.late,
+.bell,
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.play {
+  color: var(--cal-available);
+}
+
+.late {
+  composes: t-labelMedium from global;
+  color: var(--c-error);
+}
+
+.bell {
+  color: var(--c-primary);
+}
+
+.group {
+  composes: t-labelMedium from global;
+  color: var(--c-on-surface-variant);
+}
+
+:global([role='button']:focus-visible) .play,
+:global([role='button']:focus-visible) .late,
+:global([role='button']:focus-visible) .bell,
+:global([role='button']:focus-visible) .group,
+:global([role='button']:active) .play,
+:global([role='button']:active) .late,
+:global([role='button']:active) .bell,
+:global([role='button']:active) .group {
+  color: var(--c-inverse-on-surface);
+}
+
+@media (hover: hover) {
+  :global([role='button']:hover) .play,
+  :global([role='button']:hover) .late,
+  :global([role='button']:hover) .bell,
+  :global([role='button']:hover) .group {
+    color: var(--c-inverse-on-surface);
+  }
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

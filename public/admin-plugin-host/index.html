@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- The admin panel's plugin settings host: a plugin's own settings page runs here, inside a sandboxed frame with an opaque origin (no access to the app's storage, cookies or sign-ins) and no network of its own; every server call goes through the parent (host.js). -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- connect-src 'none': the plugin cannot reach any server itself, only through the parent's bridge -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'"
+    />
+    <link rel="stylesheet" href="./host.css" />
+    <script defer src="./host.js"></script>
+  </head>
+  <body>
+    <div id="tabs" hidden></div>
+    <div id="root" data-plugin-root></div>
+    <div id="loading" hidden aria-live="polite"><span class="spinner"></span></div>
+  </body>
+</html>

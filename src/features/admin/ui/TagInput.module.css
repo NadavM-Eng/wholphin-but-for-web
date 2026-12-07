@@ -1,4 +1,4 @@
-/* The tag input: removable tags above, one add field with its button on one line below. */
+/* The tag input: removable tags above (K-Controls tag chips: 28px, 4px corners, a small round ×), one add field with its button on one line below. */
 .wrap {
   display: flex;
   flex-direction: column;
@@ -9,7 +9,7 @@
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -18,11 +18,12 @@
 .tag {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding-inline-start: 12px;
-  border-radius: 18px;
-  background: var(--c-secondary-container);
-  color: var(--c-on-secondary-container);
+  gap: 4px;
+  min-height: 28px;
+  padding-inline: 10px 4px;
+  border-radius: 4px;
+  background: var(--admin-pop-line);
+  color: var(--c-on-surface);
   max-width: 100%;
 }
 
@@ -35,33 +36,39 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  flex: none;
+  width: 22px;
+  height: 22px;
   border: 0;
-  border-radius: 18px;
+  border-radius: 50%;
   background: transparent;
-  color: inherit;
+  color: var(--c-on-surface-variant);
   cursor: pointer;
   outline: none;
 }
 
 .remove:hover,
 .remove:focus-visible {
-  background: rgb(from var(--c-on-secondary-container) r g b / 0.2);
-  box-shadow: 0 0 0 2px var(--c-border);
+  background: var(--admin-field-hover);
+  color: var(--c-on-surface);
+}
+
+.remove:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 2px;
 }
 
 .x {
   position: relative;
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
 }
 
 .x::before,
 .x::after {
   content: '';
   position: absolute;
-  inset-block-start: 5px;
+  inset-block-start: 4px;
   inset-inline: 0;
   height: 2px;
   background: currentColor;

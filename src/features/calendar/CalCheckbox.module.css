@@ -1,0 +1,88 @@
+.row {
+  composes: t-bodyMedium from global;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 36px;
+  padding-inline: 8px;
+  margin-inline: -8px;
+  box-sizing: content-box;
+}
+
+.inline {
+  width: auto;
+  margin-inline: 0;
+}
+
+.box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgb(from var(--c-on-surface-variant) r g b / 0.75);
+}
+
+.on {
+  border-color: var(--c-primary);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.label {
+  flex: 1;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.inline .label {
+  flex: none;
+}
+
+.hint {
+  composes: t-bodySmall from global;
+  white-space: nowrap;
+}
+
+.row[aria-disabled='true'] .box {
+  opacity: 0.5;
+}
+
+/* The bubble for a disabled row: our own look, never the browser's native tooltip. */
+.tip {
+  composes: t-bodySmall from global;
+  position: absolute;
+  inset-inline-start: calc(100% + 16px);
+  top: 50%;
+  z-index: 1;
+  width: 260px;
+  padding: 10px 14px;
+  border: 1PX solid var(--c-surface-variant);
+  background: var(--c-surface-3);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
+  color: var(--c-on-surface);
+  text-align: start;
+  white-space: normal;
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--cal-ease);
+}
+
+.row:hover .tip,
+.row:focus-visible .tip {
+  opacity: 1;
+}
+
+@media (max-width: 699px) {
+  .tip {
+    inset-inline-start: 0;
+    top: auto;
+    bottom: calc(100% + 4px);
+    transform: none;
+  }
+}

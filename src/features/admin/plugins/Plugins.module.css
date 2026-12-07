@@ -1,0 +1,574 @@
+/* The Plugins subject's own parts: the sandboxed settings frame (full width, no border; its height follows the plugin page). */
+.frame {
+  display: block;
+  inline-size: 100%;
+  border: 0;
+  background: transparent;
+}
+
+/* a plugin's picture or initials tile (PL-Installed): 48px, 4px corners, a soft gradient on the plugin's own colour */
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: 48px;
+  block-size: 48px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: linear-gradient(135deg, var(--plugin-color, var(--c-surface-variant)), color-mix(in srgb, var(--plugin-color, var(--c-surface-variant)) 40%, var(--c-surface)));
+  color: var(--fx-white);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.icon[data-size='40'] {
+  inline-size: 40px;
+  block-size: 40px;
+  font-size: 16px;
+}
+
+.icon img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* the action dialogs (S-Plugins) */
+.installHead {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.installHead > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.installHead strong {
+  font-weight: 500;
+}
+
+.muted {
+  color: var(--c-on-surface-variant);
+}
+
+.dialogText {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+}
+
+.note {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.note > svg {
+  flex: none;
+  margin-block-start: 3px;
+}
+
+.installing {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.spin {
+  inline-size: 16px;
+  block-size: 16px;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.indeterminate {
+  position: relative;
+  display: block;
+  block-size: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--admin-track);
+}
+
+.indeterminate::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inline-size: 35%;
+  border-radius: 2px;
+  background: var(--c-primary);
+  animation: slide 1.4s ease-in-out infinite;
+}
+
+@keyframes slide {
+  from {
+    left: -35%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin,
+  .indeterminate::after {
+    animation-duration: 4s;
+  }
+}
+
+/* the installed list (PL-Installed) */
+.pluginTable :global(tbody tr) {
+  block-size: 78px;
+}
+
+.pluginCell {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.pluginText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pluginName {
+  composes: primary from '../ui/AdminType.module.css';
+  font-weight: 500;
+  color: var(--c-on-surface);
+  text-decoration: none;
+}
+
+.pluginName:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.pluginName:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.version {
+  margin-inline-start: 10px;
+  color: var(--c-on-surface-variant);
+}
+
+.pluginDesc {
+  composes: secondary from '../ui/AdminType.module.css';
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--c-on-surface-variant);
+}
+
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.updateLink,
+.inlineLink {
+  composes: label from '../ui/AdminType.module.css';
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-primary);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.updateLink:hover,
+.inlineLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.updateLink:focus-visible,
+.inlineLink:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.footNote {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding-block-start: 12px;
+  border-block-start: 1PX solid var(--admin-pop-line);
+  color: var(--c-on-surface-variant);
+}
+
+.footNote > svg {
+  flex: none;
+  margin-block-start: 3px;
+}
+
+/* the catalogue (PL-Catalogue): tools, category chips and two columns of cards */
+.catTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-end: 10px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-end: 12px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  gap: 4px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-block-size: 76px;
+  padding: 8px;
+  border-radius: 4px;
+}
+
+.card:hover,
+.card:focus-within {
+  background: var(--admin-pop);
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.cardDesc {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.cardEnd {
+  flex: none;
+}
+
+/* repositories (PL-Repositories) */
+.warnBanner {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 1px solid color-mix(in srgb, var(--fx-admin-warn) 55%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fx-admin-warn) 8%, transparent);
+}
+
+.warnBanner > svg {
+  flex: none;
+  color: var(--fx-admin-warn);
+}
+
+.warnBanner > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.warnBanner strong {
+  font-weight: 500;
+  color: var(--fx-admin-warn);
+}
+
+.strongText {
+  font-weight: 500;
+}
+
+.monoCell {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+}
+
+.warnLine {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  color: var(--fx-admin-warn);
+}
+
+.warnLine > svg {
+  flex: none;
+  margin-block-start: 3px;
+}
+
+/* the settings area (PL-Plugin, PL-Settings-states) */
+.sealed {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--c-on-surface-variant);
+}
+
+.frameLoading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* the frame loads behind the grey rows, measured but not seen */
+.frameHidden {
+  block-size: 0;
+  overflow: hidden;
+}
+
+.settingsFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-start: 12px;
+  padding-block-start: 12px;
+  border-block-start: 1PX solid var(--admin-pop-line);
+}
+
+.disclosure {
+  composes: label from '../ui/AdminType.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-primary);
+  cursor: pointer;
+}
+
+.disclosure svg {
+  inline-size: 16px;
+  block-size: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: transform 0.15s;
+}
+
+.disclosure svg[data-open] {
+  transform: rotate(90deg);
+}
+
+.disclosure:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 2px;
+}
+
+.emptyActions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.primaryLink {
+  composes: label from '../ui/AdminType.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 40px;
+  padding-inline: 20px;
+  border-radius: 4px;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  text-decoration: none;
+}
+
+.primaryLink:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 2px;
+}
+
+.raw {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-block-start: 10px;
+}
+
+.rawText {
+  composes: input from '../ui/TextInput.module.css';
+  block-size: auto;
+  padding-block: 10px;
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  font-size: 14px;
+  line-height: 20px;
+  resize: vertical;
+}
+
+.rawFoot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rawStatus {
+  composes: secondary from '../ui/AdminType.module.css';
+  flex: 1;
+}
+
+.rawBad {
+  color: var(--c-error);
+}
+
+/* the plugin page (PL-Plugin) */
+.titleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.infoBanner {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  border: 1px solid var(--admin-pop-line);
+  border-radius: 4px;
+  background: var(--admin-pop);
+}
+
+.infoBanner > svg {
+  flex: none;
+  color: var(--c-on-surface-variant);
+}
+
+.infoBanner > span {
+  flex: 1;
+}
+
+.infoBanner strong {
+  font-weight: 500;
+}
+
+.versions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.versionRow {
+  border-block-end: 1PX solid var(--admin-pop-line);
+}
+
+.versionHead {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: grid;
+  grid-template-columns: minmax(120px, auto) 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  min-block-size: 52px;
+}
+
+.versionNo {
+  font-weight: 500;
+  color: var(--c-on-surface);
+}
+
+.versionEnd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-inline-size: 150px;
+}
+
+.versionBody {
+  composes: secondary from '../ui/AdminType.module.css';
+  padding: 0 0 14px 40px;
+}
+
+.changelog ul {
+  margin: 6px 0;
+  padding-inline-start: 20px;
+}
+
+.changelog p {
+  margin: 4px 0;
+}
+
+.aboutText {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 12px 0 0;
+  color: var(--c-on-surface-variant);
+}
+
+/* the plugin's frame inside a visible border that names it (security review MEDIUM-3): never taken for our own page */
+.frameBox {
+  margin: 0;
+  padding: 0 12px 12px;
+  border: 1px dashed var(--admin-pop-line);
+  border-radius: 4px;
+}
+
+.frameCaption {
+  composes: label from '../ui/AdminType.module.css';
+  margin-block: -11px 8px;
+  padding-inline: 6px;
+  inline-size: fit-content;
+  background: var(--admin-panel);
+  color: var(--c-on-surface-variant);
+}
+
+.linkHref {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: var(--c-surface);
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}

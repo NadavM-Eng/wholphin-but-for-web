@@ -30,17 +30,20 @@ export function Pager({ page, pageSize, total, onChange }: PagerProps) {
           }}
           options={PAGE_SIZES.map((n) => ({ value: String(n), label: String(n) }))}
           label={t('web_admin_kit_rows_per_page')}
-          width={160}
+          width={96}
         />
       </label>
       <span className={styles.muted} aria-live="polite">
         {t('web_admin_kit_page_of', { page: current, pages: last })}
       </span>
       <div className={styles.buttons}>
-        <AdminButton kind="outline" disabled={current <= 1} onClick={() => onChange({ page: current - 1, pageSize })}>
+        <AdminButton kind="text" disabled={current <= 1} onClick={() => onChange({ page: current - 1, pageSize })}>
+          <svg className={styles.back} viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 6l-6 6 6 6" />
+          </svg>
           {t('web_admin_kit_previous')}
         </AdminButton>
-        <AdminButton kind="outline" disabled={current >= last} onClick={() => onChange({ page: current + 1, pageSize })}>
+        <AdminButton kind="text" disabled={current >= last} onClick={() => onChange({ page: current + 1, pageSize })}>
           {t('web_admin_kit_next')}
         </AdminButton>
       </div>

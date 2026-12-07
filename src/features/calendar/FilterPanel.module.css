@@ -1,0 +1,84 @@
+/* Filter panel (spec "Filter panel"): 380 wide, padding 16 20, gaps 14. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  width: 380px;
+  max-width: 100%;
+  padding: 16px 20px;
+}
+
+.sheet {
+  width: 100%;
+  padding-top: 4px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.heading {
+  composes: t-titleMedium from global;
+  margin: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.caption {
+  composes: t-labelMedium from global;
+  margin-bottom: 6px;
+  color: var(--c-on-surface-variant);
+}
+
+.matchRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.segment {
+  display: inline-flex;
+}
+
+.seg + .seg {
+  margin-inline-start: -1px;
+}
+
+.segOn.segOn {
+  border-color: var(--c-secondary-container);
+  background: var(--c-secondary-container);
+  color: var(--c-on-secondary-container);
+}
+
+.sentence {
+  composes: t-bodySmall from global;
+  margin: 8px 0 0;
+}
+
+.playMark {
+  display: inline-flex;
+  color: var(--cal-available);
+}
+
+.bell {
+  color: var(--c-on-surface-variant);
+}
+
+.rule {
+  margin: 0;
+  border: 0;
+  border-top: 1PX solid var(--cal-line);
+}
+
+.count {
+  composes: t-bodySmall from global;
+  margin: 0;
+}

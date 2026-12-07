@@ -1,0 +1,21 @@
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  padding-block: 12px 4px;
+  border-top: 1PX solid var(--cal-line);
+}
+
+.heading {
+  composes: t-titleSmall from global;
+  margin: 0 0 8px;
+  color: var(--c-on-surface-variant);
+}
+
+.today {
+  color: var(--c-primary);
+}

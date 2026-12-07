@@ -1,5 +1,5 @@
-// Subtitles after a skip with the arrow keys (owner reports: "the subtitles are flying into existence from the left",
-// and "I would like to be able to see the subtitles 0.05 seconds after the skip"). At the key press the line on screen
+// Subtitles after a skip with the arrow keys (reported: the line flew in from the left,
+// and it should be back about 0.05 seconds after the skip). At the key press the line on screen
 // goes away at once; it comes back as soon as the video has landed at the new position and the renderer has drawn
 // for it (not after the skip indicator). Text, ASS and PGS lines stay mounted and are only hidden, and a returning
 // text line is simply there, in its place from the first frame.

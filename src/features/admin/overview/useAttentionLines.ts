@@ -40,7 +40,7 @@ export function useAttentionLines(): { lines: AttentionLine[]; isPending: boolea
         title: t('web_admin_overview_att_signins', { count: signIns.count }),
         detail: [t('web_admin_overview_att_signins_last', { p1: signIns.latest }), when].filter(Boolean).join(' · '),
         kind: t(attentionTagKey('signIn')),
-        href: subjectLink('devices', nav.admin.activity()),
+        href: subjectLink('devices', `${nav.admin.activity()}?kind=failed`),
       })
     }
     const disks = diskUsages(storage.data)

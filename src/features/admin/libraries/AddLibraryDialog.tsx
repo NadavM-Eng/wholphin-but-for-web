@@ -1,7 +1,6 @@
 // The "Add a library" dialog (board P-AddLibrary): content type, display name, folders picked from the server's disks; a library with folders is scanned at once, its page opens next.
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Dialog } from '../../../ui/overlays/Dialog'
 import { useAddLibrary, useAvailableOptions, useVirtualFolders, type PathInfo } from '../api/libraries'
 import { useFolderFetchers } from '../api/server'
 import { describeAdminError } from '../api/useAdminMutation'
@@ -12,13 +11,14 @@ import { RowAction } from '../ui/FormRow'
 import { TextInput } from '../ui/TextInput'
 import styles from './LibraryDialogs.module.css'
 import { defaultLibraryOptions, NEW_LIBRARY_TYPES, typeKey, type NewLibraryType } from './librariesModel'
+import { AdminDialog } from '../ui/AdminDialog'
 
 export function AddLibraryDialog({ open, onClose, onAdded }: { open: boolean; onClose: () => void; onAdded: (itemId: string | null) => void }) {
   const { t } = useTranslation()
   return (
-    <Dialog open={open} onClose={onClose} variant="basic" elevation={1} label={t('web_admin_libraries_add_title')}>
+    <AdminDialog open={open} onClose={onClose} label={t('web_admin_libraries_add_title')} size="wide">
       {open && <AddLibraryForm onClose={onClose} onAdded={onAdded} />}
-    </Dialog>
+    </AdminDialog>
   )
 }
 
@@ -57,9 +57,6 @@ function AddLibraryForm({ onClose, onAdded }: { onClose: () => void; onAdded: (i
     <div className={styles.dialog} data-admin-add-library>
       <div className={styles.titleRow}>
         <h2 className={styles.title}>{t('web_admin_libraries_add_title')}</h2>
-        <button type="button" className={styles.close} aria-label={t('web_admin_libraries_close')} onClick={onClose} data-focusable>
-          ×
-        </button>
       </div>
       <div className={styles.field}>
         <span className={styles.label} id="add-library-type">
@@ -111,7 +108,7 @@ function AddLibraryForm({ onClose, onAdded }: { onClose: () => void; onAdded: (i
           {error}
         </p>
       )}
-      <div className={styles.buttons}>
+      <div className={styles.buttons} data-admin-dialog-buttons>
         <AdminButton kind="text" onClick={onClose}>
           {t('web_admin_libraries_cancel')}
         </AdminButton>

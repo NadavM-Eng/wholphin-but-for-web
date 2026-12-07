@@ -47,6 +47,34 @@ function shell() {
   return el
 }
 
+// First in the file: the frame loops later cases leave running keep V8 from releasing WeakRef targets in time.
+describe('the remembered last focus', () => {
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  it('does not keep an element of a page that is gone alive (it held the whole page left by Back)', async () => {
+    const gc = await nodeGc()
+    // an earlier case's focusPageWhenReady may still be looking for a first element: it would park the placeholder
+    // focus on this page (a separate reference, dropped by any key or press in the app)
+    endPageArrival()
+    const el = shell()
+    let card: HTMLElement | null = el('card1')
+    card.focus() // remembered as the page's last focus
+    const ref = new WeakRef(card)
+    // Back: the page's elements are replaced by the next page's
+    el('page').innerHTML = '<a href="#" data-focusable id="next">next page</a>'
+    card = null
+    // the spies remember every element they were called on
+    rects.mockClear()
+    vi.mocked(bringIntoView).mockClear()
+    expect(await collected(ref, gc)).toBe(true)
+    // and with nothing focused the keys still find the new page
+    expect(focusPageFromNowhere()).toBe(true)
+    expect(document.activeElement).toBe(el('next'))
+  })
+})
+
 describe('focus back into the page', () => {
   let el: (id: string) => HTMLElement
   beforeEach(() => {
@@ -426,3 +454,23 @@ describe('arrival from the drawer with the keyboard', () => {
     expect(document.activeElement).toBe(el('tab'))
   })
 })
+
+/**
+ * Whether the object behind `ref` is collected. A WeakRef keeps its target until the current task ends, so this
+ * collects after a few real ticks rather than at once.
+ */
+async function collected(ref: WeakRef<object>, gc: () => void): Promise<boolean> {
+  for (let i = 0; i < 10 && ref.deref() !== undefined; i++) {
+    await new Promise((r) => setTimeout(r, 10))
+    gc()
+  }
+  return ref.deref() === undefined
+}
+
+/** Node's garbage collector, switched on at run time (the tests run in Node, which only offers it behind a flag). */
+async function nodeGc(): Promise<() => void> {
+  const v8: { setFlagsFromString(flags: string): void } = await import(/* @vite-ignore */ ['node', 'v8'].join(':'))
+  const vm: { runInNewContext(code: string): unknown } = await import(/* @vite-ignore */ ['node', 'vm'].join(':'))
+  v8.setFlagsFromString('--expose-gc')
+  return vm.runInNewContext('gc') as () => void
+}

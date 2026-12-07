@@ -13,13 +13,13 @@ export function VolumeItem({ disk }: { disk: DiskUsage }) {
   const full = disk.usedPercent >= DISK_WARN_PERCENT
   const used = t('web_admin_overview_volume_used', { p1: bytes(disk.totalBytes - disk.freeBytes), p2: bytes(disk.totalBytes) })
   return (
-    <li className={styles.volume} data-admin-disk>
+    <li className={styles.volume} data-admin-disk data-admin-row>
       <button
         type="button"
-        className={`${styles.detailButton} ${styles.volumeName}`}
+        className={`${styles.detailButton} ${styles.volumeName} ${disk.libraries.length > 1 ? styles.wrapName : ''}`}
         dir="auto"
         aria-expanded={open}
-        title={used}
+        data-tip={used}
         onClick={() => setOpen((o) => !o)}
         data-focusable
       >

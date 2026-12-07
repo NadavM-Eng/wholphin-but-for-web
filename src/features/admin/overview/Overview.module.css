@@ -276,7 +276,10 @@
   gap: 0 12px;
   align-items: center;
   min-height: 42px;
-  border-radius: 8px;
+  /* the hover highlight reaches 8px past the text on both sides; the text keeps its place */
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border-radius: 4px;
   color: var(--c-on-surface);
   text-decoration: none;
   outline: none;
@@ -332,11 +335,11 @@ a.attention:focus-visible {
   composes: ellipsis;
   display: block;
   min-width: 0;
-  max-width: 100%;
-  margin-inline: -4px;
-  padding: 0 4px;
+  max-width: calc(100% + 16px);
+  margin-inline: -8px;
+  padding: 0 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: inherit;
   text-align: start;
@@ -474,4 +477,17 @@ a.attention:focus-visible {
       'bar bar';
     padding-bottom: 10px;
   }
+}
+
+/* a disk with several libraries: its names wrap instead of being cut */
+.wrapName {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* a library whose size the server does not report: the volume name's type, no bar */
+.unmeasuredName {
+  composes: primary from '../ui/AdminType.module.css';
+  grid-column: 1 / -1;
+  min-width: 0;
 }

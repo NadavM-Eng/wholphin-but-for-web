@@ -1,6 +1,7 @@
 // One panel of an admin page in design D: a filled block with its heading (and an optional line under it), an optional link at the heading's end, then its body.
 import clsx from 'clsx'
 import { useId, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import styles from './Panel.module.css'
 
 export type PanelProps = {
@@ -16,12 +17,14 @@ export type PanelProps = {
   children?: ReactNode
   /** Marker for tests and pictures. */
   name: string
+  /** New data is on its way while the old stays (K-Tables "refreshing"): a thin moving line under the head, the body dimmed. */
+  refreshing?: boolean
 }
 
-export function Panel({ id, title, sub, end, span, className, children, name }: PanelProps) {
+export function Panel({ id, title, sub, end, span, className, children, name, refreshing }: PanelProps) {
   const headingId = useId()
   return (
-    <section id={id} aria-labelledby={headingId} className={clsx(styles.panel, span && styles[`span${span}`], className)} data-admin-panel={name}>
+    <section id={id} aria-labelledby={headingId} className={clsx(styles.panel, span && styles[`span${span}`], className)} data-admin-panel={name} aria-busy={refreshing || undefined}>
       <div className={styles.panelHead}>
         <div className={styles.titles}>
           <h2 id={headingId} className={styles.panelTitle}>
@@ -31,17 +34,40 @@ export function Panel({ id, title, sub, end, span, className, children, name }: 
         </div>
         {end}
       </div>
+      {refreshing && <span className={styles.refreshLine} aria-hidden="true" />}
       {children}
     </section>
   )
 }
 
-/** A quiet one-line note inside a panel: what a chart cannot show, or why. */
-export function PanelNote({ children }: { children: ReactNode }) {
+/** A quiet one-line note inside a panel: what a chart cannot show, or why; `warn` for partial data (K-Tables "partial": a tinted note with a warning sign). */
+export function PanelNote({ children, warn }: { children: ReactNode; warn?: boolean }) {
   return (
-    <p className={styles.note} data-admin-panel-note>
+    <p className={clsx(styles.note, warn && styles.noteWarn)} data-admin-panel-note>
+      {warn && (
+        <svg className={styles.noteIcon} viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 4l9 16H3z" />
+          <path d="M12 10v4M12 17v.5" />
+        </svg>
+      )}
       {children}
     </p>
+  )
+}
+
+/** A first load (K-Tables "first load"): grey rows where the content will be. */
+export function PanelSkeleton({ rows = 4 }: { rows?: number }) {
+  const { t } = useTranslation()
+  const widths = ['70%', '55%', '82%', '64%']
+  return (
+    <div className={styles.skeleton} role="status" aria-busy="true" aria-label={t('web_admin_overview_loading')}>
+      {Array.from({ length: rows }, (_, i) => (
+        <span key={i} className={styles.skeletonRow}>
+          <span className={styles.skeletonDot} />
+          <span className={styles.skeletonBar} style={{ inlineSize: widths[i % widths.length] }} />
+        </span>
+      ))}
+    </div>
   )
 }
 

@@ -21,8 +21,8 @@ export function StreamRow({ row, ownDeviceId }: { row: NowPlayingRow; ownDeviceI
   const device = t('web_admin_overview_client_device', { p1: row.client ?? '', p2: row.deviceName ?? '' })
   const direct = row.playMethod === 'DirectPlay' || row.playMethod === 'DirectStream'
   return (
-    <div className={styles.stream} data-admin-session={row.sessionId} data-play-method={row.playMethod ?? undefined}>
-      <div className={styles.streamHead} title={device}>
+    <div className={styles.stream} data-admin-row data-admin-session={row.sessionId} data-play-method={row.playMethod ?? undefined}>
+      <div className={styles.streamHead} data-tip={device}>
         <span className={styles.streamWho} dir="auto">
           {user}
         </span>
@@ -73,6 +73,9 @@ export function StreamRow({ row, ownDeviceId }: { row: NowPlayingRow; ownDeviceI
           own={row.deviceId != null && row.deviceId === ownDeviceId}
           title={title}
           user={user}
+          device={row.deviceName ?? ''}
+          client={row.client ?? ''}
+          transcoding={row.playMethod === 'Transcode'}
         />
       </div>
     </div>

@@ -83,6 +83,9 @@ export const nav = {
   discoverItem: (mediaType: 'movie' | 'tv' | 'person' | string, tmdbId: string | number) =>
     `/discover/${seg(mediaType)}/${seg(String(tmdbId))}`,
   discoverMore: (type: string) => `/discover/more/${seg(type)}`,
+  /** Release calendar (features/calendar, web only). `date` is a local day `YYYY-MM-DD`; both default to the remembered view and today. */
+  calendar: (opts: { view?: 'agenda' | 'day' | 'week' | 'month'; date?: string } = {}) =>
+    withQuery('/calendar', { view: opts.view, date: opts.date }),
 
   // full screen
   /** Playback; t = start position in ms */
@@ -135,6 +138,7 @@ export const nav = {
     playback: () => '/admin/playback',
     transcoding: () => '/admin/playback/transcoding',
     devices: () => '/admin/devices',
+    device: (deviceId: string) => `/admin/devices/${seg(deviceId)}`,
     activity: () => '/admin/activity',
     plugins: () => '/admin/plugins',
     pluginCatalog: () => '/admin/plugins/catalog',

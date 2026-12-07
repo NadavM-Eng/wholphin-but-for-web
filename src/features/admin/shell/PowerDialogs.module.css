@@ -1,0 +1,46 @@
+/* The Restart dialog's list of what stops (S-Overview-Users): a tinted box, one 42px row per stream or task, the person or task at the start, what happens to it at the end. */
+.text {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+}
+
+.stops {
+  margin: 0;
+  padding: 4px 12px;
+  list-style: none;
+  border-radius: 4px;
+  background: var(--c-surface);
+}
+
+.stop {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 42px;
+}
+
+.who {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.what {
+  flex: 1 0 auto;
+  max-inline-size: 60%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: end;
+  color: var(--c-on-surface-variant);
+}
+
+.taskIcon {
+  display: inline-flex;
+  justify-content: center;
+  inline-size: 28px;
+  color: var(--c-on-surface-variant);
+}

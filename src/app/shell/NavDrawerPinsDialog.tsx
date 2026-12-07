@@ -34,7 +34,14 @@ export function NavDrawerPinsDialog({ open, onClose }: NavDrawerPinsDialogProps)
 function PinsDialogBody({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const drawer = useDrawerItems()
-  const nameOf = (it: DrawerItem) => (it.kind === 'favorites' ? t('favorites') : it.kind === 'discover' ? t('discover') : (it.name ?? ''))
+  const nameOf = (it: DrawerItem) =>
+    it.kind === 'favorites'
+      ? t('favorites')
+      : it.kind === 'discover'
+        ? t('discover')
+        : it.kind === 'calendar'
+          ? t('web_calendar_title')
+          : (it.name ?? '')
   const initial = orderPinsForDialog(
     drawer.items.map((it) => ({ id: it.id, title: nameOf(it), pinned: true })),
     drawer.moreItems.map((it) => ({ id: it.id, title: nameOf(it), pinned: false })),

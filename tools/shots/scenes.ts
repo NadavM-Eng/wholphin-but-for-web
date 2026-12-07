@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import type { JfClient } from './jellyfin.ts'
 import { adminScenes } from './scenes/admin.ts'
+import { calendarScenes } from './scenes/calendar.ts'
 import { homeRowsLoaded, tvScenes } from './tvScenes.ts'
 import type { Scene, SceneCtx } from './types.ts'
 import { uiPattern as P, uiText as T } from './uiText.ts'
@@ -1372,4 +1373,4 @@ const BASE_SCENES: Scene[] = [
 ]
 
 /** Every scene: the app's own states, then the Android TV reference states (compare mode only, see ./tvScenes.ts). */
-export const SCENES: Scene[] = [...BASE_SCENES, ...adminScenes, ...tvScenes({ mockQuickConnect, mockLiveTvWrites })]
+export const SCENES: Scene[] = [...BASE_SCENES, ...calendarScenes, ...adminScenes, ...tvScenes({ mockQuickConnect, mockLiveTvWrites })]

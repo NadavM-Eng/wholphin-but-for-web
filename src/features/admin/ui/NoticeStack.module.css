@@ -1,0 +1,116 @@
+/* The notice stack (K-Popups): 440px notices, bottom centre, 24px above the page's bottom or the Save bar. */
+.stack {
+  position: fixed;
+  z-index: 2147482000;
+  inset-inline: 0;
+  inset-block-end: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 16px;
+  pointer-events: none;
+}
+
+/* a settings page with changes waiting: above its Save bar */
+:global(:root:has([data-admin-save-bar])) .stack {
+  inset-block-end: 104px;
+}
+
+.notice {
+  composes: surface from './Pop.module.css';
+  composes: secondary from './AdminType.module.css';
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  inline-size: 440px;
+  max-inline-size: 100%;
+  min-block-size: 52px;
+  padding-block: 6px;
+  padding-inline: 14px 6px;
+  color: var(--c-on-surface);
+  pointer-events: auto;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--c-primary);
+}
+
+.notice[data-kind='ok'] .icon {
+  color: var(--fx-admin-ok);
+}
+
+.notice[data-kind='warn'] .icon {
+  color: var(--fx-admin-warn);
+}
+
+.notice[data-kind='error'] .icon {
+  color: var(--c-error);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.action,
+.close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.action {
+  composes: label from './AdminType.module.css';
+  min-block-size: 36px;
+  padding-inline: 10px;
+  border-radius: 4px;
+  color: var(--c-primary);
+}
+
+.close {
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--c-on-surface-variant);
+}
+
+.action:hover,
+.close:hover {
+  background: color-mix(in srgb, var(--c-on-surface) 8%, transparent);
+}
+
+.action:focus-visible,
+.close:focus-visible {
+  outline: 2px solid var(--c-border);
+  outline-offset: 2px;
+}
+
+.spin {
+  inline-size: 16px;
+  block-size: 16px;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation-duration: 3s;
+  }
+}

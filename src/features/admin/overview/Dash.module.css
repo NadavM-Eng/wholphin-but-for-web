@@ -46,6 +46,8 @@
   composes: big from '../ui/AdminType.module.css';
   margin: 0;
   margin-inline-end: 12px;
+  /* 38px line plus 1px above and below: the first row is 40px whether or not controls sit beside it */
+  padding-block: 1px;
 }
 
 .filters {
@@ -65,37 +67,6 @@
   background-color: var(--admin-panel);
   font-size: 16px;
   line-height: 22px;
-}
-
-.refresh {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 40px;
-  block-size: 40px;
-  padding: 0;
-  border: 1px solid var(--c-surface-variant);
-  border-radius: 4px;
-  background: var(--admin-panel);
-  color: var(--c-on-surface);
-  cursor: pointer;
-  outline: none;
-}
-
-.refresh:hover,
-.refresh:focus-visible {
-  border-color: var(--c-border);
-  box-shadow: 0 0 0 1px var(--c-border);
-}
-
-.refresh[aria-busy='true'] svg {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .barEnd {
@@ -532,6 +503,9 @@ a.streamTitle:focus-visible {
 .compactList {
   block-size: 262px;
   margin-top: -4px;
+  /* room for the rows' highlight, which reaches 8px past the text */
+  margin-inline: -8px;
+  padding-inline: 8px;
   overflow-y: auto;
   border-top: 1PX solid var(--admin-grid);
   scrollbar-width: thin;
@@ -546,7 +520,8 @@ a.streamTitle:focus-visible {
   gap: 12px;
   align-items: center;
   min-height: 34px;
-  padding-inline-end: 6px;
+  margin-inline: -8px;
+  padding-inline: 8px 14px;
   border-radius: 4px;
 }
 
@@ -752,8 +727,28 @@ a.compactWhat:focus-visible {
   stroke-width: 2;
 }
 
+.appRow,
+.libRow {
+  margin-inline: -8px;
+  padding-inline: 8px;
+}
+
 .appRow[data-active],
 .libRow[data-active] {
   border-radius: 4px;
   background: color-mix(in srgb, var(--c-on-surface) 8%, transparent);
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* the period drop-down's box: the range picker opens under it */
+.periodBox {
+  display: inline-flex;
 }

@@ -30,18 +30,19 @@ export const SUBJECTS: readonly Subject[] = [
   { id: 'server', path: nav.admin.server(), labelKey: 'web_admin_shell_subject_server', shipped: true },
   { id: 'users', path: nav.admin.users(), labelKey: 'web_admin_shell_subject_users', shipped: true },
   { id: 'libraries', path: nav.admin.libraries(), labelKey: 'web_admin_shell_subject_libraries', shipped: true },
-  { id: 'playback', path: nav.admin.playback(), labelKey: 'web_admin_shell_subject_playback', shipped: false },
+  { id: 'playback', path: nav.admin.playback(), labelKey: 'web_admin_shell_subject_playback', shipped: true },
   {
     id: 'devices',
-    path: nav.admin.devices(),
+    // the owner's main wish is what each person watched and when: the side menu opens the Activity tab
+    path: nav.admin.activity(),
     labelKey: 'web_admin_shell_subject_devices',
-    shipped: false,
-    alsoPrefixes: [nav.admin.activity()],
+    shipped: true,
+    alsoPrefixes: [nav.admin.devices()],
   },
-  { id: 'plugins', path: nav.admin.plugins(), labelKey: 'web_admin_shell_subject_plugins', shipped: false },
-  { id: 'maintenance', path: '/admin/maintenance', labelKey: 'web_admin_shell_subject_maintenance', shipped: false },
-  { id: 'livetv', path: nav.admin.liveTv(), labelKey: 'web_admin_shell_subject_livetv', shipped: false },
-  { id: 'network', path: nav.admin.network(), labelKey: 'web_admin_shell_subject_network', shipped: false },
+  { id: 'plugins', path: nav.admin.plugins(), labelKey: 'web_admin_shell_subject_plugins', shipped: true },
+  { id: 'maintenance', path: '/admin/maintenance', labelKey: 'web_admin_shell_subject_maintenance', shipped: true },
+  { id: 'livetv', path: nav.admin.liveTv(), labelKey: 'web_admin_shell_subject_livetv', shipped: true },
+  { id: 'network', path: nav.admin.network(), labelKey: 'web_admin_shell_subject_network', shipped: true },
 ]
 
 /** Subjects that show in the side navigation (and in Overview's "all admin settings" list). */

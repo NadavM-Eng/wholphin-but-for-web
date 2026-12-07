@@ -5,9 +5,9 @@ import { isShipped, shippedSubjects, SUBJECTS, subjectForPath, type Subject } fr
 
 describe('subjects', () => {
   it('ships the subjects whose pages are built', () => {
-    expect(shippedSubjects().map((s) => s.id)).toEqual(['overview', 'server', 'users', 'libraries'])
+    expect(shippedSubjects().map((s) => s.id)).toEqual(['overview', 'server', 'users', 'libraries', 'playback', 'devices', 'plugins', 'maintenance', 'livetv', 'network'])
     expect(isShipped('overview')).toBe(true)
-    expect(isShipped('playback')).toBe(false)
+    expect(isShipped('plugins')).toBe(true)
   })
 
   it('has Overview and nine subjects, each with a distinct path and label', () => {

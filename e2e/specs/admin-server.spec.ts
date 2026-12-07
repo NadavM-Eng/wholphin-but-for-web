@@ -69,9 +69,15 @@ test.describe('Server page', () => {
     const form = page.locator('[data-admin-new-key]')
     await form.getByRole('textbox').fill(appName)
     await form.getByRole('button', { name: 'Create key' }).click()
+    // shown once in full (K-Dialogs), then Done
+    const shown = page.locator('[data-admin-new-key-shown]')
+    await expect(shown).toBeVisible()
+    const token = ((await adminApi.request<Keys>('GET', '/Auth/Keys')).Items ?? []).find((k) => k.AppName === appName)!.AccessToken
+    await expect(shown.locator('[data-admin-new-key-text]')).toHaveText(token)
+    await shown.getByRole('button', { name: 'Done' }).click()
+    await expect(shown).toHaveCount(0)
     const row = root.locator('[data-admin-field="api-key"]').filter({ hasText: appName })
     await expect(row).toBeVisible()
-    const token = ((await adminApi.request<Keys>('GET', '/Auth/Keys')).Items ?? []).find((k) => k.AppName === appName)!.AccessToken
     // masked until Reveal
     await expect(row.locator('[data-admin-key-text]')).not.toContainText(token)
     await row.locator('[data-admin-row-action="reveal"]').click()
@@ -83,12 +89,12 @@ test.describe('Server page', () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
     await expect(row).toBeVisible()
     await row.locator('[data-admin-row-action="revoke"]').click()
-    await page.getByRole('dialog').getByRole('button', { name: 'Revoke' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Revoke key' }).click()
     await expect(row).toHaveCount(0)
     await expect.poll(async () => ((await adminApi.request<Keys>('GET', '/Auth/Keys')).Items ?? []).some((k) => k.AppName === appName)).toBe(false)
   })
 
-  test('Restart and Shut down: Cancel sends nothing; confirming sends one request (mocked); shut down needs the typed phrase', { tag: [TAG.admin] }, async ({ app, page }) => {
+  test('Restart and Shut down: Cancel sends nothing; confirming sends one request (mocked)', { tag: [TAG.admin] }, async ({ app, page }) => {
     const sent: string[] = []
     await page.route(/\/System\/(Restart|Shutdown)$/, async (route) => {
       sent.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`)
@@ -108,10 +114,8 @@ test.describe('Server page', () => {
     sent.length = 0
     await root.locator('[data-admin-danger="shutdown"] button').click()
     const dialog = page.getByRole('dialog')
-    const confirm = dialog.getByRole('button', { name: 'Shut down', exact: true })
-    await expect(confirm).toBeDisabled()
-    await dialog.getByRole('textbox').fill('shut down')
-    await confirm.click()
+    await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused()
+    await dialog.getByRole('button', { name: 'Shut down', exact: true }).click()
     await expect.poll(() => sent).toEqual(['POST /System/Shutdown'])
   })
 })

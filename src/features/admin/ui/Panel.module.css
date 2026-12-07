@@ -57,17 +57,22 @@
 
 .panelHead {
   display: flex;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  /* the heading and the link at its end share one baseline */
+  align-items: baseline;
   justify-content: space-between;
   gap: 12px;
   min-height: 26px;
 }
 
+/* the heading keeps its width: what sits at the head's end (filters, links) moves to the next line instead */
 .titles {
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  max-inline-size: 100%;
 }
 
 .panelTitle {
@@ -85,6 +90,91 @@
   composes: secondary from './AdminType.module.css';
   margin: 0;
   color: var(--c-on-surface-variant);
+}
+
+/* ---------- panel states (K-Tables) ---------- */
+
+/* partial: some data, a tinted note says what is missing */
+.noteWarn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fx-admin-warn) 10%, transparent);
+  color: var(--fx-admin-warn);
+}
+
+.noteIcon {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* refreshing: the old rows stay, dimmed, and a thin line moves under the head */
+.refreshLine {
+  position: relative;
+  display: block;
+  block-size: 2px;
+  margin-block: -8px -6px;
+  overflow: hidden;
+  background: var(--c-surface-variant);
+}
+
+.refreshLine::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inline-size: 30%;
+  background: var(--c-primary);
+  animation: sweep 1.2s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  from {
+    inset-inline-start: -30%;
+  }
+  to {
+    inset-inline-start: 100%;
+  }
+}
+
+.panel[aria-busy='true'] > :not(.panelHead, .refreshLine) {
+  opacity: 0.6;
+}
+
+/* first load: grey rows where the content will be */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-block-start: 8px;
+}
+
+.skeletonRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.skeletonDot {
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: var(--admin-pop);
+}
+
+.skeletonBar {
+  display: block;
+  block-size: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--admin-pop), var(--admin-pop-line), var(--admin-pop));
 }
 
 /* the container is the page (DashPage or the Overview's page) */

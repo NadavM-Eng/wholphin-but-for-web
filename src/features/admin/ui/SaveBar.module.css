@@ -1,4 +1,4 @@
-/* SaveBar (design D): sticky at the bottom of the page, a golden edge and dot, the count and what changed, Discard and Save. */
+/* SaveBar (design D, components sheet K-Tables): sticky at the bottom of the page on the raised surface, a gold edge and dot, the count and what changed, Discard and Save; while saving a gold spinner; after a failed save a red edge, icon and title. */
 .bar {
   position: sticky;
   inset-block-end: 0;
@@ -10,8 +10,12 @@
   padding: 12px 20px;
   border: 1px solid var(--fx-golden-yellow);
   border-radius: 4px;
-  background: color-mix(in srgb, var(--c-surface-3) 80%, var(--c-surface-variant));
+  background: var(--admin-pop);
   box-shadow: 0 -8px 24px var(--fx-black-25);
+}
+
+.bar[data-state='error'] {
+  border-color: var(--c-error);
 }
 
 .dot {
@@ -22,15 +26,50 @@
   background: var(--fx-golden-yellow);
 }
 
+.spinner,
+.errIcon {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.spinner {
+  stroke: var(--fx-golden-yellow);
+  animation: spin 0.9s linear infinite;
+}
+
+.spinner circle {
+  stroke-opacity: 0.25;
+}
+
+.errIcon {
+  stroke: var(--c-error);
+  stroke-width: 2;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .summary {
   composes: secondary from './AdminType.module.css';
-  flex: 1 1 240px;
+  flex: 1 1 320px;
   min-width: 0;
   color: var(--c-on-surface);
 }
 
 .count {
   font-weight: 500;
+}
+
+.failed {
+  font-weight: 500;
+  color: var(--c-error);
 }
 
 .names {

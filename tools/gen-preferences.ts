@@ -90,7 +90,58 @@ export const WEB_ONLY: SpecPref[] = [
     // right after "Hide playback controls" (ControllerTimeout, order 1)
     screens: [{ screen: 'ADVANCED', groupTitleKey: 'playback', order: 1.5, visibleWhen: null }],
   },
+  // Release calendar (src/features/calendar): per user, set on the calendar page itself, not in Settings.
+  calendarPref('WebCalendarView', 'choice', 'enum', 'agenda', 'The last view used on the calendar page.', [
+    { value: 'agenda', labelKey: 'web_calendar_view_agenda' },
+    { value: 'day', labelKey: 'web_calendar_view_day' },
+    { value: 'week', labelKey: 'web_calendar_view_week' },
+    { value: 'month', labelKey: 'web_calendar_view_month' },
+  ]),
+  calendarPref('WebCalendarFilters', 'multichoice', 'enum[]', [], 'The filter chips that are on.', [
+    { value: 'episode', labelKey: 'web_calendar_type_episode' },
+    { value: 'cinema', labelKey: 'web_calendar_type_cinema' },
+    { value: 'digital', labelKey: 'web_calendar_type_digital' },
+    { value: 'physical', labelKey: 'web_calendar_type_physical' },
+    { value: 'anime', labelKey: 'web_calendar_type_anime' },
+    { value: 'available', labelKey: 'web_calendar_in_library' },
+    { value: 'requested', labelKey: 'web_calendar_my_requests' },
+  ]),
+  calendarPref('WebCalendarFilterMode', 'choice', 'enum', 'any', 'How the chips combine: any of them (OR) or all of them (AND).', [
+    { value: 'any', labelKey: 'web_calendar_match_or' },
+    { value: 'all', labelKey: 'web_calendar_match_and' },
+  ]),
+  calendarPref('WebCalendarFilterNot', 'switch', 'boolean', false, 'NOT: show what the chips do not match.'),
+  calendarPref('WebCalendarCollapseEpisodes', 'switch', 'boolean', true, 'Episodes of one season on one day as one entry.'),
+  calendarPref('WebCalendarShowUnmonitored', 'switch', 'boolean', false, 'Also show unmonitored releases.'),
 ]
+
+/** A per-user calendar preference that has no row in Settings (the page sets it). */
+function calendarPref(
+  id: string,
+  type: string,
+  valueType: string,
+  value: unknown,
+  note: string,
+  options?: Omit<SpecOption, 'index'>[],
+): SpecPref {
+  return {
+    id,
+    store: 'keyValue',
+    protoPath: null,
+    type,
+    valueType,
+    titleKey: null,
+    summaryKey: null,
+    summaryOnKey: null,
+    summaryOffKey: null,
+    default: value,
+    uiDefault: value,
+    classification: 'web',
+    classificationNote: note,
+    screens: [],
+    options: options?.map((o, index) => ({ ...o, index })),
+  }
+}
 
 /**
  * Classification changes for the web port (spec preferences.json says android-only; the web has an equivalent).

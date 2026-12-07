@@ -1,0 +1,63 @@
+.loading {
+  position: relative;
+  min-height: 280px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1PX solid var(--cal-line);
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 132px;
+  padding: 8px 12px;
+}
+
+.cell:not(:nth-child(7n + 1)) {
+  border-inline-start: 1PX solid var(--cal-line);
+}
+
+.cell:nth-child(n + 8) {
+  border-top: 1PX solid var(--cal-line);
+}
+
+.num {
+  width: 18px;
+  height: 12px;
+  background: rgb(from var(--c-on-surface) r g b / 0.08);
+}
+
+.bar {
+  height: 10px;
+  background: rgb(from var(--c-on-surface) r g b / 0.05);
+}
+
+/* the moving line along the top; it stands still with reduced motion */
+.line {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--c-primary) 40%, transparent 70%);
+  background-size: 200% 100%;
+  animation: run 1.4s linear infinite;
+}
+
+@keyframes run {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    animation: none;
+  }
+}

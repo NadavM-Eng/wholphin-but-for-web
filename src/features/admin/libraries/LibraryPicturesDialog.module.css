@@ -1,0 +1,64 @@
+/* The library pictures (S-Server-Libraries): two columns of tiles, each picture in its own shape (poster, wide, logo), a dashed frame where there is none, the name and Replace or Add under it. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 28px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--c-surface);
+  color: var(--c-on-surface-variant);
+}
+
+.frame[data-shape='poster'] {
+  inline-size: 96px;
+  aspect-ratio: 2 / 3;
+}
+
+.frame[data-shape='logo'] {
+  aspect-ratio: 3 / 1;
+}
+
+.frame[data-empty] {
+  border: 1px dashed var(--c-surface-variant);
+  background: transparent;
+}
+
+.img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.frame[data-shape='logo'] .img {
+  object-fit: contain;
+}
+
+.label {
+  composes: label from '../ui/AdminType.module.css';
+}
+
+.action {
+  margin-inline-start: -10px;
+}
+
+.note {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}

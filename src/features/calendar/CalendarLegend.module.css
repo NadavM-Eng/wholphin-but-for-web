@@ -1,0 +1,21 @@
+.legend {
+  composes: t-bodySmall from global;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 16px 0 0;
+  list-style: none;
+  color: var(--c-on-surface-variant);
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.play {
+  display: inline-flex;
+  color: var(--cal-available);
+}

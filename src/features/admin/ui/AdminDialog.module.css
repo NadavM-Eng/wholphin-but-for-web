@@ -1,0 +1,130 @@
+/* The admin dialog frame (K-Dialogs). */
+.panel {
+  border: 1px solid var(--admin-pop-line);
+  border-radius: 8px;
+  box-shadow: var(--admin-pop-shadow);
+  max-inline-size: calc(100vw - 32px);
+  max-block-size: calc(100dvh - 32px);
+  overflow: auto;
+}
+
+.frame {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  inline-size: 480px;
+  max-inline-size: 100%;
+  padding: 20px 24px 24px;
+  color: var(--c-on-surface);
+}
+
+.frame[data-size='form'] {
+  inline-size: 560px;
+}
+
+.frame[data-size='wide'] {
+  inline-size: 640px;
+}
+
+/* a dialog that draws its own heading: keep its first heading clear of × */
+.frame > :first-child :is(h2, h3):first-of-type,
+.frame > :is(h2, h3):first-child {
+  padding-inline-end: 32px;
+}
+
+/* content that draws its own heading and buttons (a form component): the frame owns width and padding now */
+.frame > :first-child:not(h2) {
+  inline-size: auto;
+  max-inline-size: 100%;
+  padding: 0;
+}
+
+.title {
+  composes: heading from './AdminType.module.css';
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding-inline-end: 32px;
+}
+
+.titleText {
+  min-width: 0;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.title[data-icon='danger'] .icon,
+.title[data-icon='error'] .icon {
+  color: var(--c-error);
+}
+
+.title[data-icon='warn'] .icon {
+  color: var(--fx-admin-warn);
+}
+
+.title[data-icon='info'] .icon,
+.title[data-icon='attention'] .icon {
+  color: var(--c-on-surface-variant);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 6px;
+}
+
+.close {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-end: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-on-surface-variant);
+  cursor: pointer;
+}
+
+.close:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--c-on-surface) 8%, transparent);
+  color: var(--c-on-surface);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--c-border);
+  outline-offset: 2px;
+}
+
+.close:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+/* a phone: the dialog fills the width (16px margins) and the buttons stack, the main action on top */
+@media (max-width: 600px) {
+  .frame,
+  .frame[data-size] {
+    inline-size: calc(100vw - 34px);
+    padding-inline: 16px;
+  }
+
+  .buttons,
+  .frame :global([data-admin-dialog-buttons]) {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}

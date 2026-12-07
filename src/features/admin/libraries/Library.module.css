@@ -74,3 +74,39 @@
     grid-row: 1;
   }
 }
+
+/* the Rename dialog (S-Server-Libraries): the field with its label, and the warm note that a scan follows */
+.dialogField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dialogLabel {
+  composes: label from '../ui/AdminType.module.css';
+}
+
+.dialogWarn {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fx-admin-warn) 10%, transparent);
+  color: var(--fx-admin-warn);
+}
+
+.dialogWarn > svg {
+  margin-block-start: 2px;
+}
+
+.dialogRule {
+  border-block-start: 1PX solid var(--admin-pop-line);
+}
+
+.dialogNote {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}

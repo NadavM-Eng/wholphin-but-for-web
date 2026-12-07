@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { nav } from '../../../app/nav'
-import { toast } from '../../../app/toast'
+import { notice } from '../ui/notices'
 import { useApi } from '../../../api/session'
 import { updateConfig } from '../api/configQueue'
 import { adminKey } from '../api/keys'
@@ -19,7 +19,6 @@ import { BlockError, BlockLoading } from '../overview/BlockStates'
 import { isForbiddenError } from '../shell/gate'
 import { AdminForbidden } from '../ui/AdminForbidden'
 import { FormRow, SwitchRow } from '../ui/FormRow'
-import { ADMIN_NOTICE_MS } from '../ui/notice'
 import { NumberField } from '../ui/NumberField'
 import { DashPage, PageBar } from '../ui/PageBar'
 import { Panel, PanelColumns, PanelNote } from '../ui/Panel'
@@ -55,6 +54,8 @@ export default function LibraryDefaultsPage() {
   const cultures = useCultures()
   const countries = useCountries()
   const [saving, setSaving] = useState(false)
+  // why the last save failed (the Save bar's "failed" state, K-Tables); cleared by the next try
+  const [saveError, setSaveError] = useState<string | null>(null)
   const serverValue = useMemo((): DefaultsDraft | undefined => (system.data && metadata.data && nfo.data ? { system: system.data, metadata: metadata.data, nfo: nfo.data } : undefined), [system.data, metadata.data, nfo.data])
   const draft = useDraft<DefaultsDraft>(serverValue)
   const bar = <PageBar title={t('web_admin_defaults_title')} parent={{ label: t('web_admin_libraries_title'), to: nav.admin.libraries() }} />
@@ -103,6 +104,7 @@ export default function LibraryDefaultsPage() {
 
   const save = async () => {
     setSaving(true)
+    setSaveError(null)
     try {
       const part = (section: keyof DefaultsDraft) => draft.changes.filter((c) => c.path[0] === section).map((c) => ({ path: c.path.slice(1), value: c.value }))
       if (part('system').length) await updateConfig<ServerConfiguration>(serverConfigResource(api), part('system'))
@@ -110,9 +112,9 @@ export default function LibraryDefaultsPage() {
       if (part('nfo').length) await updateConfig<XbmcMetadataOptions>(namedConfigResource<XbmcMetadataOptions>(api, 'xbmcmetadata'), part('nfo'))
       await Promise.all([qc.invalidateQueries({ queryKey: serverKeys.config() }), qc.invalidateQueries({ queryKey: adminKey('libraries', 'named') })])
       draft.reset()
-      toast(t('web_admin_defaults_saved'), { durationMs: ADMIN_NOTICE_MS })
+      notice(t('web_admin_defaults_saved'))
     } catch (e) {
-      toast(t('web_admin_kit_save_failed', { p1: describeAdminError(e) }), { long: true })
+      setSaveError(describeAdminError(e))
     } finally {
       setSaving(false)
     }
@@ -200,7 +202,7 @@ export default function LibraryDefaultsPage() {
           </>
         }
       />
-      <SaveBar dirty={draft.dirty} changeCount={changedKeys.size} names={names} saving={saving} onSave={() => void save()} onDiscard={draft.reset} blocker={draft.blocker} />
+      <SaveBar busy={saving} error={saveError} dirty={draft.dirty} changeCount={changedKeys.size} names={names} saving={saving} onSave={() => void save()} onDiscard={draft.reset} blocker={draft.blocker} />
     </DashPage>
   )
 }

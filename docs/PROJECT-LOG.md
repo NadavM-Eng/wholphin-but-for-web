@@ -2,7 +2,7 @@
 
 The chronological record of how Wholphin Web was built: who did each phase, what came out of it, what went wrong, and which commits landed it.
 
-Last updated: 2026-11-24
+Last updated: 2026-12-07 (phases 47 to 51)
 
 Related documents: [README.md](README.md) (index), [DECISIONS.md](DECISIONS.md) (decisions), [ARCHITECTURE.md](ARCHITECTURE.md) (structure), [DEVIATIONS.md](DEVIATIONS.md) (differences from upstream), [TOOLING.md](TOOLING.md) (tools and commands), [STATUS.md](STATUS.md) (current state), [spec/](spec/) (behavior specs extracted from upstream), [CLAUDE.md](../CLAUDE.md) (working agreement).
 
@@ -2552,9 +2552,107 @@ A check run of nine agents followed: two re-verified the inventories against the
 
 **Commits of this phase** (on `main`): `d70f1d3`, `e1d0d1b`, `0794ed8`, `82e3d57`, `5b3dc79`, `e0f1ff3`, `451e330`, `0857427`, `e9246bd`, `71f90a3`, `9a36ce4`, `5343929`, `605a2e4`. The documentation commit that carries phases 43 to 46 is recorded by the next phase.
 
+## Phase 47: The fifth public release
+
+**What this phase is.** 2026-12-04, right after phase 46. The documents were brought up to phase 46, a privacy pass was made, and the public repository received its fifth release (T-58).
+
+**1. The documents** (commit `d77d2ae`). Phases 43 to 46 in this log and in DECISIONS, DEVIATIONS, ARCHITECTURE, TOOLING, STATUS and the indexes; a short admin panel section in the root README.
+
+**2. The privacy pass** (commits `b51e990`, `8cef612`). The role files of the kept agents no longer name private folders; the documents and the agents' notes were reworded so that they state decisions and facts only. 25 files changed, the agents' notes and five source comments among them.
+
+**3. One more fix before the release** (`18980a3`). The Windows-native update retries a pointer-file swap that another program holds for a moment, instead of rolling the update back.
+
+**4. The release.** One new commit on the public branch on top of the fourth release's one-line fix (`5a4eef3`): public commit `636562e`, with the tree of `main` at `18980a3`, so the public repository holds everything up to and including phase 46. The checks run before it and the CI result on GitHub are not recorded in the files.
+
+**Commits of this phase** (on `main`): `d77d2ae`, `b51e990`, `8cef612`, `18980a3`.
+
+## Phase 48: The admin panel completed
+
+**What this phase is.** 2026-12-04 and 2026-12-05. After the owner reviewed the pages of phase 46, the admin panel got the owner's eleven fixes and then the six subjects that were still placeholders (Devices and activity, Playback, Maintenance, Network, Live TV, Plugins), a pass over every component and dialog, and two changes to how it talks to the server (O-80 to O-82, T-112 to T-116).
+
+**Who:** the admin panel developer and the designer (kept agents, T-104, T-99); a helper of the admin panel developer for Live TV; an independent security reviewer for the plugin host; the lead (hand-offs, review, commits); this documents agent. The designer drew every page and sub-screen before it was built (boards P-, M-, N-, L-, PL- and S-, and the components sheet K-Controls, K-Popups, K-Dialogs, K-Tables); its notes are `tools/design/AGENT-NOTES.md`.
+
+**1. The owner's eleven fixes** (O-80; commits `5805eb0`, `cb2d7bf`). Alignment is measured instead of judged by eye: new compare-only scenes (`admin-audit-*`) write the offsets of the clock, the titles, the tiles, the panels and the heading links, and all of them are now zero. Every library is listed under Media volumes, grouped by disk, and libraries on network shares are named with "size not reported". The Refresh button gave way to automatic refresh. One styled drop-down of our own replaces the browser's everywhere in the panel. The hour tooltip drops the weekday; hovered rows highlight 8 px past their text; "Restart needed" says why (short on the bar, every reason in the tooltip and the dialog); server names keep their own direction; disk lists wrap; the Users list shows when each person last watched, and a user's page lists what they watched recently (from the Playback Reporting plugin, or the activity log without it); a Display menu offers "Lines between rows"; the Overview's tiles lead to their panels.
+
+**2. Devices and activity** (`a75f2c6`). The activity log with filters for person, device and kind of event; what one person watched, with how far each play got ("Watched 27 of 42 min"); the devices list, one device (rename, remove) and a clean-up of devices unused for 90 days. The side menu opens the Activity tab. Jellyfin's activity entries carry no device and can be filtered only by date, so person, device and kind are filtered in the browser over the period read (up to 60,000 rows, then a note).
+
+**3. Playback** (`6b29134`). Resume, streaming and trickplay settings, and a Transcoding page: hardware acceleration with exactly the settings the stock dashboard shows for each kind, tone mapping, encoding, throttling and paths. Two differences from the stock dashboard: the question about hardware acceleration comes only when its kind changes, not on every save, and a minimum resume percentage above the maximum blocks Save.
+
+**4. Tables like a spreadsheet** (O-81, T-112; `c093766`, `9f6f736`, `9ffdd15`, `20a2a22`). The activity log, one person's plays, a device's plays and the devices list became tables with the date as a column, a sticky header, a pinned first column, sorting, resizing, moving, and showing or hiding columns, remembered per server, user and table. Search boxes start their text after the icon.
+
+**5. The people filter** (O-81; `da075b6`, `738872f`). A multiple choice on the Activity log and the Overview (everyone except someone, or a chosen few); "All people" turns everyone on and off and shows a dash for a partial choice; there is no Clear.
+
+**6. A settle time for fast-changing text** (O-82; `2814fb9`). A chart's value tip moves once the pointer rests, and the people filter repaints its button, the tiles and the table once, 30 ms after the last change.
+
+**7. Two corrections of figures** (`7ec5f75`, `66bb6bb`). Per-library counts leave out virtual (missing or unaired) episodes, as the tiles do, and the Libraries page shows tiles only for kinds that have a library. Live sessions are listed in a fixed order (person, device, session) instead of the server's order by last activity, which swapped two rows on every progress report (T-116); the same holds for idle sessions, devices in use and the Users list.
+
+**8. Plugins: the research and the host** (T-114; `a6cb769`, `4656df4`). A research note (`tools/admin/RESEARCH-PLUGINS-AND-REMAINING.md`) on the plugin lifecycle, plugin settings pages and the data behind Maintenance, Live TV and Network. Then the groundwork: a plugin's own settings page runs in a sandboxed frame with a small compatibility layer for the stock client's page API, and every server call it makes goes through a checked bridge in the admin panel. Five plugins (Chapter Segments, Playback Reporting, TMDb, Fanart, Webhook) and a deliberately hostile page were tested on the admin test server. The write-up is `tools/admin/PLUGIN-HOST.md`.
+
+**9. The components pass and the sub-screens** (T-113; `4d5b61a`, `99a2d8f`). Following the designer's components sheet: one tooltip layer of our own instead of every native title bubble (a test fails on any `title` attribute left on an admin page), one dialog frame and one confirmation for all admin dialogs, a notice stack, row and right-click menus, the states of the restart line, controls, scrollbars, skeleton, empty and error states, and the Save bar's saving and failed states. Then the sub-screens: the Restart and Shut down dialogs, a custom date range, picture cropping, splash and library pictures, a password eye, access hours, channel and device choosers, an API key shown once after it is made, a CSS editor with line numbers, the library rename and refresh dialogs, the folder browser, log details, and field errors counted in the Save bar.
+
+**10. All ten subjects** (`b941787`). Maintenance: scheduled tasks as one sortable table, a task page with its triggers, backups (a restore needs a typed word) and logs with a viewer (above 20 MB, download only). Network: field errors and a review step before saving; risky fields need a tick that the server can still be reached. Live TV: tuners, guide providers, channel mapping and recording settings; no recording or timer is ever created. Plugins: installed, the catalogue, one plugin's page with its settings in the sandboxed frame, and repositories. The plugin host's path gets its own strict Content-Security-Policy; the app's pages may show pictures from `repo.jellyfin.org` for the catalogue.
+
+**11. The security review of the plugin host** (T-114; `3141976`). An independent review found that control characters in a bridge path could reach any server endpoint with the administrator's token. Paths are now made canonical and only the canonical form is sent. Also: a session token per frame, kept by the host before any plugin code runs; a frame that navigates away is dropped; a captioned border names the plugin; dialogs carry the plugin's name; a link opens only after a confirmation that shows its address; calls are rate-limited (8 at a time, 20 a second); every message is type-checked; repositories must use https.
+
+**12. One live connection per browser** (T-115; `952e451`). Jellyfin 10.11 (and 12) can crash when two WebSockets of one session close at the same moment (upstream issues jellyfin/jellyfin#16457 and #18053). All tabs of one browser are one session to Jellyfin, and every admin tab had opened its own socket. Now one tab holds the socket and shares its messages with the others; the socket closes with a handshake and never overlaps a reconnect.
+
+**Not verified:** the admin panel on Jellyfin 12, on a server with a long plugin history and a long activity log, in themes other than Purple, on a real touch device, wider than 2400 px, in time zones with half hours and across a daylight-saving change. Restoring a backup and installing plugins ran only against answers given in the browser; the Fanart and Webhook tests run only when those plugins are installed on the admin test server. The parity check of the new headers between the container and the native release was left to the lead.
+
+**Commits of this phase** (on `main`): `5805eb0`, `a75f2c6`, `6b29134`, `cb2d7bf`, `c093766`, `9f6f736`, `20a2a22`, `da075b6`, `9ffdd15`, `738872f`, `2814fb9`, `7ec5f75`, `66bb6bb`, `a6cb769`, `4656df4`, `4d5b61a`, `99a2d8f`, `b941787`, `3141976`, `952e451`.
+
+## Phase 49: Pages left behind are released from memory
+
+**What this phase is.** 2026-12-04. The performance engineer looked for what keeps pages in memory after they are left, found the causes and proved the fixes (T-117).
+
+**1. The cause.** Four module-level variables held on to an element of the page that had been left: the last focused content element (`lastContentFocus` in `src/app/shell/shellFocus.ts`), the element that focus left to nothing (`leftToNothing` in `src/features/common/hoverIntent.ts`), Home's memory of the last focused card (`lastFocused` in `src/features/home/HomePage.tsx`) and the element of the last key or pointer press (`origin` in `src/ui/lib/inputModality.ts`). Through each of them a whole page stayed alive.
+
+**2. The fix** (commits `50d8f80`, `6677f9c`). All four are weak references now. Measured on two production builds of the same commit, with and without the first fix: the elements still alive after one visit and Back went from 215 to 918 down to 9 to 60, depending on the page (movie, series, library, search, settings), and the event listeners from 23 to 196 down to 0 to 7. Over a three-minute browse of 16 pages the leftover elements went from 1,980 to 1,038 with all four fixes, and the listeners from 998 to 675. The JavaScript heap stayed at about 13 MB: its growth is compiled code, which decays, not leftover pages.
+
+**3. Tests.** Unit tests for `shellFocus` and `inputModality` that switch on Node's garbage collector at run time, and two end-to-end tests in `e2e/specs/home.spec.ts` that count the old Home cards still alive (42 without the fix, 0 with it). The series test of phase 45 now plays the focus events of a tab switch itself, because Playwright's own Chromium never focuses a page that comes back to the front; it still fails when the episode-hover fix is switched off.
+
+**Not verified:** a real browser session of hours. The measuring scripts are not in the repository.
+
+**Commits of this phase** (on `main`): `50d8f80`, `6677f9c`.
+
+## Phase 50: The release calendar
+
+**What this phase is.** 2026-12-05 to 2026-12-07. A release calendar page, made for the web: it shows what is coming (episodes and films) from the Jellyfin Enhanced plugin, in the main app's look (O-83, T-118 to T-122). The TV app has no such page.
+
+**Who:** a research agent (the data side, `docs/spec/08-calendar-jellyfin-enhanced.md`), the designer (three rounds of boards, the design spec `docs/spec/design/calendar.md`), a builder, the lead (review, commits) and this documents agent.
+
+**1. Research.** The plugin's own controller inside Jellyfin gathers the events from the download managers on the server; the browser calls only Jellyfin (`/JellyfinEnhanced/arr/calendar`, `public-config` and `items/by-providers`), and the managers' addresses and keys never reach it. The plugin is GPL-3.0, which cannot be combined with this GPL-2.0-only project, so Wholphin Web only calls its API: no code, CSS, icons or wording are copied.
+
+**2. Design.** The designer drew a first round in the main app's look, then two directions; the owner chose A, "quiet text", and approved its third draft (C3-A) on 2026-12-07. For the Calendar only: square corners everywhere and outlined buttons instead of grey pills; the names of the download managers never appear to the user. List is the only layout: the plugin's poster and backdrop display modes are not used. Hebrew is a first-class language for this page.
+
+**3. The page** (commit `0883c17`). At `/calendar`, as a drawer item after Discover that is shown only when the plugin is installed and its calendar is switched on. Month, Week, Day and Agenda views; filters by release type, "In the library" and "My requests" that combine with OR or AND and can be inverted with NOT; episodes of one season on one day collapse into one entry; unmonitored entries are hidden unless switched on; details with Play (when the title is in the library), Go to show or film, and Request with Undo when Seerr is set up. "My requests" comes from our own Seerr client, not from the plugin's `arr/requests`. Films come with a date and no time (00:00 UTC); they are moved to that day in the viewer's time zone and shown as "All day". The week starts on the plugin's setting, else on the locale's first day (Sunday in Hebrew); times follow the locale, not the plugin's `CalendarTimeFormat`. The view and the filters are kept per user as web-only preferences. On a phone: a compact month with the chosen day's list under it. There is no "nothing connected" state: only the plugin's administrator-only `private-config` could tell, and it carries the managers' keys.
+
+**4. Hebrew.** A new mechanism loads translations of web-only strings per language from `src/i18n/extra/<lang>.json`; `he.json` holds the calendar's strings with the one, two and other plural forms. Every title gets its own direction (`dir="auto"`) and is aligned to the page's side, so a Hebrew title in an English page and the other way round both read correctly.
+
+**5. A shared fix.** `useLongPress` swallowed right-clicks in the first 0.8 seconds after a page load, because it compared against a start value of 0 on a clock that starts at page load.
+
+**6. The backdrop** (`0d69028`). Each page clears or sets its own backdrop; the Calendar forgot, so the previous page's picture stayed behind it. A new guard test, `tools/page-backdrop.test.ts`, fails when any page under the app shell never sets or clears its backdrop.
+
+**7. Pictures of titles not yet in the library** (`91b2ee5`). The production server's `img-src` now allows `https://artworks.thetvdb.com`, where the plugin's posters of such titles are.
+
+**Not verified:** the Calendar in Firefox and WebKit (pictures were taken in Chromium); a request sent to a real Seerr; clicking Play through to the player.
+
+**Commits of this phase** (on `main`): `0883c17`, `0d69028`, `91b2ee5`.
+
+## Phase 51: The documents caught up, a privacy pass, and the sixth public release
+
+**What this phase is.** 2026-12-07. The documents were brought up to phase 50 and a privacy pass was made over the whole tree before the sixth public release (T-58, T-123).
+
+**1. The documents.** Phases 47 to 51 in this log; DECISIONS O-80 to O-83, T-112 to T-123 and A-167 to A-174; DEVIATIONS sections 20 (updated) and 22 (new); ARCHITECTURE sections 12, 15 and 23 (updated) and 25 (new); TOOLING sections 20, 24 and 25; STATUS and the indexes.
+
+**2. The privacy pass.** Pattern searches over the whole tree for addresses, account names, e-mail addresses, absolute paths of one machine, names of AI models, private links and quotations, and a reading of every file changed since the fifth release. Fixed: the names of AI models in the admin panel's build plan (replaced by small, standard and large); details of one real server in the calendar's data spec (the plugin's settings there and the counts of its events); quotations of the owner in five source comments and one test comment; a sentence about a reverse proxy in front of the server in the plugins research note. The agents' notes were left as they are in the working tree, because the agents rely on them; the public tree carries them in neutral wording (T-123).
+
+**3. Checks.** On `main`'s working state with these edits: the type check, the end-to-end type check, lint (0 errors), the unit tests (175 files, 1357 tests) and the production build pass. In a scratch copy of the release tree the unit tests pass too, the code-map test included. The browser suite (444 tests) did not run: Docker was not running, so neither throwaway test server answered.
+
+**4. The release.** The tree was written with a temporary index, without changing `main` (T-123). It differs from `main`'s in eleven paths: two working notes left out, the code map without their two rows, three agents' notes and five agents' role files in neutral wording. The release commit itself is made by the lead after this update.
+
 ## What comes next
 
-*Updated on 2026-12-04 after phases 43 to 46. Rewritten on 2026-11-24 after phases 31 to 35. The earlier versions listed stage 2 of the final merge, the comparison pass, the README, merging and landing the comparison pass, the polish round, a small-fix round, the trial behind the reverse proxy, the removal of the merged branches, the question of what the finished desktop version includes and the publication as still to come; they are now phases 18, 23, 19, 25 to 28, 29, 30 and 31.*
+*Updated on 2026-12-07 after phases 47 to 51. Updated on 2026-12-04 after phases 43 to 46. Rewritten on 2026-11-24 after phases 31 to 35. The earlier versions listed stage 2 of the final merge, the comparison pass, the README, merging and landing the comparison pass, the polish round, a small-fix round, the trial behind the reverse proxy, the removal of the merged branches, the question of what the finished desktop version includes and the publication as still to come; they are now phases 18, 23, 19, 25 to 28, 29, 30 and 31.*
 
 **Done since the last version of this section:**
 - **What "finished" includes** is answered: the features that are not built do not block it (O-30; phase 31).
@@ -2572,17 +2670,24 @@ A check run of nine agents followed: two re-verified the inventories against the
 - **Windows-native hosting and the tray app** (2026-12-04; phase 44): the server builds, runs, updates and rolls back without Docker, and `WholphinWeb.exe` runs it from the tray (O-78, T-100 to T-102); it was taken into use on 2026-12-04.
 - **The episode strip no longer jumps to the first episode** (2026-12-04; phase 45; T-103).
 - **The admin panel in the charts style, three pages, a second test server and three new agents** (2026-12-04; phase 46): Overview in design D (O-75, T-107), Users, Server and Libraries (O-76, T-108), the admin and performance agents (O-77, T-104, T-105), the test server on port 8098 (T-106), `E2E_CHANNEL` (T-109), admin pages at their designed size and chart values on demand (T-111).
+- **The fifth public release** (2026-12-04; phase 47): public commit `636562e`, with the tree of `main` at `18980a3`, after a privacy pass.
+- **The admin panel completed** (2026-12-04 and 2026-12-05; phase 48): the owner's eleven fixes (O-80), Devices and activity, Playback, Maintenance, Network, Live TV and Plugins, spreadsheet-like tables and a multiple-choice people filter (O-81, T-112), our own tooltips and dialogs (T-113), plugin settings in a sandboxed frame after a security review (T-114), one live connection per browser (T-115).
+- **Pages left behind are released from memory** (2026-12-04; phase 49; T-117).
+- **The release calendar** (2026-12-05 to 2026-12-07; phase 50): a web-only page over the Jellyfin Enhanced plugin's API, in a quiet-text design, with Hebrew as a first-class language (O-83, T-118 to T-122).
+- **The sixth public release** (2026-12-07; phase 51): the documents caught up and a privacy pass; the release tree is assembled with a temporary index (T-123).
 
 **Still open** (no dates set):
 - **Polish, one item at a time, desktop browser first.** That is the owner's priority since the release (O-31, O-35): the owner hands over items and looks at each on the trial.
-- **The next public release.** The fourth release (phase 41; O-68, T-90) brought the public repository up to date with everything up to and including phase 41; the third (phase 39; O-55, T-83; public commit `66b94ca`) had stopped at phase 39. Whatever is made after it reaches the public repository only with a later release, which needs a privacy sweep of the difference first (T-58).
+- **The next public release.** The sixth release (phase 51) brings the public repository up to date with everything up to and including phase 51. Whatever is made after it reaches the public repository only with a later release, which needs a privacy sweep of the difference first (T-58).
 - **Announcing the project:** waits for the upstream author's answer about the name, asked through the upstream repository's Discussions (O-67); the announcement is in the owner's own words.
 - **A note from the Android engineer for the playback engineer:** Play from a Home card's long-press menu started an item at 0:00 although it was in Continue watching; to compare with upstream (phase 42).
 - **Phone work still to do:** phone dialogs as bottom sheets, text labels on the detail page's action buttons on touch, the default browser-tab icon, the manifest's theme colour for the other themes, and everything on a real phone and on iOS (phase 42).
 - **A guard around `setPointerCapture` in `src/ui/inputs/Slider.tsx`** (around line 142): it threw a NotFoundError during a synthetic touch drag in the whole-suite run of phase 41 and no test caught it (T-90). Not fixed.
 - **The Previous button on a single movie** no longer restarts the item (T-88); upstream keeps it enabled. Waits for the owner's word.
-- **The admin panel** (O-56 to O-58, O-73 to O-76): Overview, Users, Server and Libraries are built (phases 43 and 46). Playback and Transcoding, Devices and Activity, Plugins, Maintenance (tasks, backups, logs), Live TV and Network are placeholders that the side menu hides; the plan for them is waves W2 to W7 of `docs/spec/admin/build-plan.md`. Item editing is a separate later track (build plan, owner decision 1).
-- **The admin panel against Jellyfin 12 or a server with a long plugin history:** not checked (phase 46). The performance engineer's baselines are in `tools/perf/AGENT-NOTES.md`; its measuring scripts were not yet committed when this was written.
+- **The admin panel** (O-56 to O-58, O-73 to O-76, O-80 to O-82): all ten subjects are built (phases 43, 46 and 48). Item editing is a separate later track (build plan, owner decision 1). Open in it: Discard and Save under a plugin's own settings page (the plugin's own Save button stays inside the frame), row menus beyond the Devices list, and a picture proxy for plugin repositories other than the official one (only if such repositories are added).
+- **The admin panel against Jellyfin 12 or a server with a long plugin history:** not checked (phases 46 and 48). The performance engineer's baselines are in `tools/perf/AGENT-NOTES.md`; its measuring scripts are not in the repository.
+- **The Calendar** (phase 50): not checked in Firefox and WebKit, with a real Seerr request, or by clicking Play through to the player. Whether its square corners and outlined buttons spread to the rest of the app is not decided (O-83).
+- **The whole browser suite** has not run since phase 46: the throwaway test servers were not running when the sixth release was prepared (phase 51).
 - **The Jellyfin 12 gap in theme music:** the legacy `api_key` query name is refused there; left as is (T-110).
 - **The slow checks owed after the fast path** (T-63): a second whole end-to-end run after the two test repairs and the privacy fixes of phase 35 (only the affected tests and the unit tests were re-run); and, since phase 40, a whole run after the five player changes (their specs ran in the writes project only, and the Firefox and WebKit projects did not run the new tests).
 - **Items the owner listed for later:** a better sign-in and welcome page; defaults set by the owner of a deployment for all its users, first example the default interface language (O-31, O-36; the lead's idea of a deployment setting served through `/config.json` instead of a fork is not agreed); search by microphone, at low priority.
@@ -2617,7 +2722,7 @@ Known bugs, deferred findings and what cannot be tested are kept in [STATUS.md](
 *Placeholders for later updates. Fill in each one with the same shape as above (goal, who, what was built, what the reviews found, numbers, what was left open, commits) when the phase happens. The phases recorded since the first version of this log (the end of wave 3a, wave 3b, wave 4, both stages of the final merge, the documents, the comparison pass, its merge, the final check and repair, the backdrop colours, the landing, the polish round, the closing round with the trial, the touch fix and the clean-up, the owner's requests before the release with the privacy sweep, the new player and the publication, the first three maintenance rounds, the second public release, and the new order of Settings) are no longer listed here.*
 
 - **Further maintenance rounds,** as the owner hands over items: desktop browser first (O-35). Named so far for later: a better sign-in and welcome page, defaults set by the owner of a deployment (O-31), search by microphone at low priority.
-- **A later public release,** with its privacy sweep of the difference since the fourth release (T-58, T-90), which brought phases 40 and 41 and its one-line fix `5a4eef3` (T-91); the Android engineer's files and the phone changes of phase 42, and everything of phases 43 to 46 (the admin panel, the Windows-native hosting, the episode strip fix), are on `main` only until then.
+- **A later public release,** with its privacy sweep of the difference since the sixth release (T-58, T-123); what is made after phase 51 is on `main` only until then.
 - **The new capture of the TV reference pictures,** before any comparison work (T-57).
 - **Phone and touch interface work,** after the desktop version (O-28).
 
@@ -2673,3 +2778,8 @@ The final documentation pass of 2026-11-18 is not a phase of its own: it wrote p
 | 44. Windows-native hosting and the tray app | a packaging agent; an independent review (3 reviewers, each finding checked by a second; 21 confirmed, all fixed before the first commit); the documents agent | `tools/windows/`: release build from a commit, a Node supervisor with crash back-off and capped logs, auto-start, update with automatic rollback, parity check with the container, a tray app `WholphinWeb.exe`; the server stops cleanly over IPC; the hosting was taken into use on 2026-12-04; the scripts' own unit tests are in `tools/windows/native-lib.test.ts` | `ac5f694`, `1e02a65`, `f78eeb5` |
 | 45. The episode strip no longer jumps back | an agent; the documents agent | A series page no longer blurs and refocuses the focused card after the address follows a hovered episode, and rows that select on focus and hover ignore a focus that did not move; a new end-to-end test with real mouse moves; web-only behaviour | `3a2521b` |
 | 46. The admin panel's charts style, its pages, the second test server, new agents | the lead; the designer, the admin panel developer and the performance engineer (kept agents); the documents agent | Overview in design D with Playback Reporting and an activity-log fallback; Users, Server and Libraries in one draft-and-save-bar model; kit additions; a second throwaway server on 8098; `E2E_CHANNEL`; admin pages at their designed size on large screens, chart values on hover; type checks, unit tests, lint and build passed at each commit; the admin project passes 41 tests on port 8098 (admin notes); the whole browser suite has not run on this state | `d70f1d3`, `e1d0d1b`, `0794ed8`, `82e3d57`, `5b3dc79`, `e0f1ff3`, `451e330`, `0857427`, `e9246bd`, `71f90a3`, `9a36ce4`, `5343929`, `605a2e4` |
+| 47. The fifth public release | the lead; the documents agent | Documents up to phase 46; privacy pass over the documents, the agents' notes and role files; one fix of the native update; public commit `636562e` with the tree of `main` at `18980a3` | `d77d2ae`, `b51e990`, `8cef612`, `18980a3` |
+| 48. The admin panel completed | the lead; the admin panel developer and the designer (kept agents); a helper for Live TV; an independent security reviewer; the documents agent | The owner's eleven fixes with measured alignment; Devices and activity, Playback, Maintenance, Network, Live TV and Plugins (all ten subjects); spreadsheet-like tables; a multiple-choice people filter; a 30 ms settle; our own tooltips, dialogs and notices; plugin settings in a sandboxed frame behind a checked bridge, hardened after a security review; one live connection per browser | `5805eb0`, `a75f2c6`, `6b29134`, `cb2d7bf`, `c093766`, `9f6f736`, `20a2a22`, `da075b6`, `9ffdd15`, `738872f`, `2814fb9`, `7ec5f75`, `66bb6bb`, `a6cb769`, `4656df4`, `4d5b61a`, `99a2d8f`, `b941787`, `3141976`, `952e451` |
+| 49. Pages left behind are released | the performance engineer (kept agent); the lead | Four holders of the last focused or pressed element became weak references; elements left after one visit 215-918 down to 9-60, listeners down to 0-7; unit and end-to-end tests that fail without the fix | `50d8f80`, `6677f9c` |
+| 50. The release calendar | a research agent; the designer; a builder; the lead; the documents agent | `/calendar` over the Jellyfin Enhanced plugin's API (no plugin code copied): Month, Week, Day and Agenda, OR/AND/NOT filters, collapsed episodes, details with Play and Request with Undo, phone layout, Hebrew with per-language extra strings; a right-click fix in `useLongPress`; a backdrop guard test; TheTVDB pictures allowed | `0883c17`, `0d69028`, `91b2ee5` |
+| 51. The documents caught up, a privacy pass, the sixth public release | the documents agent; the lead | Documents up to phase 50; privacy fixes in a spec, the admin build plan, source comments and a research note; agents' notes in neutral wording in the public tree; type checks, unit tests, lint and build pass; the browser suite did not run (no test server); release tree assembled with a temporary index | the lead's documentation commit |

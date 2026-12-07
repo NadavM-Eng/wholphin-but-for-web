@@ -1,0 +1,49 @@
+/* 300 wide, padding 12 16 (spec "N more" day list). */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 300px;
+  padding: 12px 16px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.marker {
+  composes: t-labelLarge from global;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  color: var(--c-on-surface-variant);
+}
+
+.today {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.date {
+  composes: t-titleSmall from global;
+  flex: 1;
+  min-width: 0;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-inline: 6px;
+}
+
+.open {
+  align-self: flex-start;
+  margin-top: 4px;
+}

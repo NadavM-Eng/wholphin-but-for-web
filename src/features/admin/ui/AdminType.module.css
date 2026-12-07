@@ -13,6 +13,78 @@
   --admin-grid: color-mix(in srgb, var(--c-on-surface-variant) 20%, var(--c-surface));
   --admin-track: var(--c-surface-variant);
   --admin-quiet: color-mix(in srgb, var(--c-on-surface-variant) 64%, var(--c-surface));
+  /* components sheet K-Controls / K-Tables. The keyboard ring and the focused field's edge (PURPLE: about #A071F8,
+     halfway between the accent and the primary); a hovered field's edge and a hovered or dragged scrollbar (about
+     #6A6278); a chosen table row (the primary at 14%). The raised surface and its line are Pop.module.css's. */
+  --admin-ring: color-mix(in srgb, rgb(from var(--c-border) r g b) 50%, var(--c-primary));
+  --admin-field-hover: color-mix(in srgb, var(--c-on-surface-variant) 25%, var(--c-surface-variant));
+  --admin-chosen: color-mix(in srgb, var(--c-primary) 14%, transparent);
+}
+
+/* Loads Pop.module.css's variables (--admin-pop, --admin-pop-line…) wherever the admin type is used. */
+.popVars {
+  composes: surface from './Pop.module.css';
+}
+
+/* Scrollbars on admin pages (K-Tables): 6px and dark in every scrolling box, 8px and lighter while hovered or dragged.
+   The bar is 8px wide; a 1px clear edge makes the resting thumb 6px. Chromium and Safari draw them from the -webkit-
+   parts, which they use only while scrollbar-width and scrollbar-color are auto: global.css sets both on every element,
+   so admin boxes put them back to auto; engines without the -webkit- parts get the standard thin bar. In PX: a
+   scrollbar does not follow the interface scale. Every selector is in :where(), so a box that hides its scrollbar
+   with its own class keeps it hidden. */
+:global(:where(html:has([data-admin-layout]))),
+:global(:where([data-admin-layout])),
+:global(:where([data-admin-layout] *)),
+:global(:where([data-admin-select-list])),
+:global(:where([data-admin-select-list] *)) {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  :global(:where(html:has([data-admin-layout]))),
+  :global(:where([data-admin-layout])),
+  :global(:where([data-admin-layout] *)),
+  :global(:where([data-admin-select-list])),
+  :global(:where([data-admin-select-list] *)) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-surface-variant) transparent;
+  }
+}
+
+:global(:where(html:has([data-admin-layout])))::-webkit-scrollbar,
+:global(:where([data-admin-layout])) ::-webkit-scrollbar,
+:global(:where([data-admin-select-list]))::-webkit-scrollbar {
+  inline-size: 8PX;
+  block-size: 8PX;
+  background: transparent;
+}
+
+:global(:where(html:has([data-admin-layout])))::-webkit-scrollbar-thumb,
+:global(:where([data-admin-layout])) ::-webkit-scrollbar-thumb,
+:global(:where([data-admin-select-list]))::-webkit-scrollbar-thumb {
+  border: 1PX solid transparent;
+  border-radius: 4PX;
+  background: var(--c-surface-variant) padding-box;
+}
+
+:global(:where(html:has([data-admin-layout])))::-webkit-scrollbar-thumb:hover,
+:global(:where(html:has([data-admin-layout])))::-webkit-scrollbar-thumb:active,
+:global(:where([data-admin-layout])) ::-webkit-scrollbar-thumb:hover,
+:global(:where([data-admin-layout])) ::-webkit-scrollbar-thumb:active,
+:global(:where([data-admin-select-list]))::-webkit-scrollbar-thumb:hover,
+:global(:where([data-admin-select-list]))::-webkit-scrollbar-thumb:active {
+  border-width: 0;
+  background: var(--admin-field-hover);
+}
+
+:global(:where(html:has([data-admin-layout])))::-webkit-scrollbar-track,
+:global(:where(html:has([data-admin-layout])))::-webkit-scrollbar-corner,
+:global(:where([data-admin-layout])) ::-webkit-scrollbar-track,
+:global(:where([data-admin-layout])) ::-webkit-scrollbar-corner,
+:global(:where([data-admin-select-list]))::-webkit-scrollbar-track,
+:global(:where([data-admin-select-list]))::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 /* page title and the status figures: 30/38 */

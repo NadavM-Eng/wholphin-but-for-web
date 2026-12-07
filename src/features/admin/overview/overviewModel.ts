@@ -1,4 +1,5 @@
 // Pure mappings behind the Overview: where an attention item leads, its tone, running tasks, activity rows and counts, short ages, clock text and the transcode reasons.
+import { sessionOrder } from '../api/nowPlaying'
 import type { ActivityLogEntry, SessionInfoDto, TaskInfo } from '@jellyfin/sdk/lib/generated-client/models'
 import { nav } from '../../../app/nav'
 import type { AttentionItem, AttentionKind } from '../api/useAttention'
@@ -305,8 +306,12 @@ export interface IdleSession {
   canMessage: boolean
 }
 
-/** Signed-in sessions of a user that play nothing. */
+/** Signed-in sessions of a user that play nothing, in the live-session order (person, device, id: it does not move with activity). */
 export function idleSessions(sessions: readonly SessionInfoDto[] | undefined): IdleSession[] {
+  return idleList(sessions).sort(sessionOrder)
+}
+
+function idleList(sessions: readonly SessionInfoDto[] | undefined): IdleSession[] {
   return (sessions ?? []).flatMap((s) =>
     !s.NowPlayingItem && s.Id && s.UserId && s.UserName && !/^0+$/.test(s.UserId)
       ? [

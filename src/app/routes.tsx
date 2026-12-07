@@ -21,6 +21,7 @@
  * | /discover                         | discover/DiscoverPage                 | Discover                                | shell      |
  * | /discover/more/:type              | discover/DiscoverMorePage             | DiscoverMoreResult                      | shell      |
  * | /discover/:mediaType/:tmdbId      | discover/DiscoveredItemPage           | DiscoveredItem                          | shell      |
+ * | /calendar [?view&date]            | calendar/CalendarPage                 | (web: Jellyfin Enhanced release calendar) | shell    |
  * | /home/settings                    | home/HomeSettingsPage                 | HomeSettings                            | fullscreen |
  * | /settings                         | settings/SettingsPage                 | Settings(BASIC)                         | fullscreen |
  * | /settings/subtitles [?hdr]        | settings/SubtitleSettingsPage         | SubtitleSettings(hdr)                   | fullscreen |
@@ -69,6 +70,7 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
   ? [
       { path: 'dev/login', ...page(() => import('./dev/DevLoginPage')) },
       { path: 'dev/gallery', ...page(() => import('../ui/gallery/GalleryPage')) },
+      { path: 'dev/plugin-host', ...page(() => import('../features/admin/plugins/PluginHostDevPage')) },
     ]
   : []
 
@@ -112,6 +114,7 @@ export const routes: RouteObject[] = [
                   { path: 'discover', ...page(() => import('../features/discover/DiscoverPage')) },
                   { path: 'discover/more/:type', ...page(() => import('../features/discover/DiscoverMorePage')) },
                   { path: 'discover/:mediaType/:tmdbId', ...page(() => import('../features/discover/DiscoveredItemPage')) },
+                  { path: 'calendar', ...page(() => import('../features/calendar/CalendarPage')) },
                   {
                     path: 'admin',
                     lazy: { Component: async () => (await import('../features/admin/shell/RequireAdmin')).RequireAdmin },
@@ -126,6 +129,7 @@ export const routes: RouteObject[] = [
                       { path: 'playback', ...adminPage('playback', () => import('../features/admin/playback/PlaybackPage')) },
                       { path: 'playback/transcoding', ...adminPage('playback', () => import('../features/admin/playback/TranscodingPage')) },
                       { path: 'devices', ...adminPage('devices', () => import('../features/admin/devices/DevicesPage')) },
+                      { path: 'devices/:deviceId', ...adminPage('devices', () => import('../features/admin/devices/DevicePage')) },
                       { path: 'activity', ...adminPage('devices', () => import('../features/admin/devices/ActivityPage')) },
                       { path: 'plugins', ...adminPage('plugins', () => import('../features/admin/plugins/PluginsPage')) },
                       { path: 'plugins/catalog', ...adminPage('plugins', () => import('../features/admin/plugins/PluginCatalogPage')) },

@@ -1,17 +1,20 @@
 // One user's admin page (design D, board P-User): four tiles, then Profile, Playback and Content limits beside Permissions, Library access and Sign-in, all on one draft with the Save/Discard bar; password, picture and delete act at once, each asking first where it matters.
 import { useQueryClient } from '@tanstack/react-query'
 import type { AccessSchedule, SyncPlayUserAccessType, UnratedItem, UserPolicy } from '@jellyfin/sdk/lib/generated-client/models'
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { nav } from '../../../app/nav'
-import { toast } from '../../../app/toast'
+import { notice } from '../ui/notices'
 import { useApi, useSession } from '../../../api/session'
-import { ConfirmDialog } from '../../../ui/overlays/ConfirmDialog'
+import { AdminConfirm } from '../ui/AdminConfirm'
+import { AdminDialog } from '../ui/AdminDialog'
+import { RemovableChip } from '../ui/RemovableChip'
+import { useRecentlyWatched } from '../api/lastWatched'
 import { useDraft } from '../api/useDraft'
-import { useStatsEvents, useStatsLibraries } from '../api/statsQueries'
+import { useStatsEvents, useStatsLibraries, useStatsSource } from '../api/statsQueries'
 import { describeAdminError } from '../api/useAdminMutation'
-import { saveUser, useAuthProviders, useChannels, useDeleteUser, useParentalRatings, useRemoveUserPicture, useUploadUserPicture, useUser, useUserDevices, usersKeys } from '../api/users'
+import { saveUser, useAuthProviders, useChannels, useDeleteUser, useParentalRatings, useRemoveUserPicture, useSetAdministrator, useUploadUserPicture, useUser, useUserDevices, usersKeys } from '../api/users'
 import { BlockError, BlockLoading } from '../overview/BlockStates'
 import { relativeTime } from '../overview/overviewModel'
 import { normaliseId, shortNumber } from '../overview/statsModel'
@@ -22,7 +25,6 @@ import { AdminForbidden } from '../ui/AdminForbidden'
 import { CheckList } from '../ui/CheckList'
 import { DangerStrip } from '../ui/DangerStrip'
 import { FormRow, RowAction, RowValue, SwitchRow } from '../ui/FormRow'
-import { ADMIN_NOTICE_MS } from '../ui/notice'
 import { NumberField } from '../ui/NumberField'
 import { DashPage, PageBar } from '../ui/PageBar'
 import { Panel, PanelColumns, PanelNote } from '../ui/Panel'
@@ -31,7 +33,10 @@ import { Select } from '../ui/Select'
 import { StatTile, StatTiles, TileIcon } from '../ui/StatTile'
 import { TagRow } from '../ui/TagRow'
 import { TextInput } from '../ui/TextInput'
-import { ChooseDialog, PasswordDialog, ScheduleDialog } from './UserDialogs'
+import { PictureDialog } from './PictureDialog'
+import { AddHoursDialog, ChooseDialog, PasswordDialog } from './UserDialogs'
+import { WatchedLine } from './WatchedLine'
+import { personActivity } from '../devices/useActivityParams'
 import styles from './Users.module.css'
 import { bitsToMbit, dayName, hourText, mbitToBits, sameUser, type UserDraftValue } from './usersModel'
 
@@ -89,6 +94,8 @@ export default function UserPage() {
   const navigate = useNavigate()
   const user = useUser(userId)
   const devices = useUserDevices(userId)
+  const recent = useRecentlyWatched(userId)
+  const source = useStatsSource()
   const libraries = useStatsLibraries()
   const events = useStatsEvents(30)
   const ratings = useParentalRatings()
@@ -96,11 +103,13 @@ export default function UserPage() {
   const channels = useChannels()
   const upload = useUploadUserPicture(userId)
   const removePicture = useRemoveUserPicture(userId)
+  const setAdmin = useSetAdministrator(userId)
   const del = useDeleteUser()
   const now = useNow()
-  const fileRef = useRef<HTMLInputElement>(null)
   const [saving, setSaving] = useState(false)
-  const [dialog, setDialog] = useState<null | 'admin' | 'password' | 'removePassword' | 'channels' | 'devices' | 'schedule' | 'delete'>(null)
+  // why the last save failed (the Save bar's "failed" state, K-Tables); cleared by the next try
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [dialog, setDialog] = useState<null | 'picture' | 'admin' | 'self' | 'password' | 'removePassword' | 'channels' | 'devices' | 'schedule' | 'delete'>(null)
 
   const serverValue = useMemo((): UserDraftValue | undefined => {
     const u = user.data
@@ -194,15 +203,16 @@ export default function UserPage() {
 
   const save = async () => {
     setSaving(true)
+    setSaveError(null)
     try {
       const policyChanges = draft.changes.filter((c) => c.path[0] === 'policy').map((c) => ({ path: c.path.slice(1), value: c.value }))
       const newName = draft.changes.some((c) => c.path[0] === 'name') ? v.name.trim() : null
       await saveUser(api, user.data!.Id ?? userId, policyChanges, newName || null)
       await Promise.all([qc.invalidateQueries({ queryKey: usersKeys.one(userId) }), qc.invalidateQueries({ queryKey: usersKeys.list() })])
       draft.reset()
-      toast(t('web_admin_user_saved'), { durationMs: ADMIN_NOTICE_MS })
+      notice(t('web_admin_user_saved'))
     } catch (e) {
-      toast(t('web_admin_kit_save_failed', { p1: describeAdminError(e) }), { long: true })
+      setSaveError(describeAdminError(e))
     } finally {
       setSaving(false)
     }
@@ -220,24 +230,13 @@ export default function UserPage() {
         end={
           <>
             {user.data.PrimaryImageTag && (
-              <AdminButton kind="textMuted" onClick={() => removePicture.mutate(undefined, { onSuccess: () => toast(t('web_admin_user_picture_removed'), { durationMs: ADMIN_NOTICE_MS }) })} disabled={removePicture.isPending}>
+              <AdminButton kind="textMuted" onClick={() => removePicture.mutate(undefined, { onSuccess: () => notice(t('web_admin_user_picture_removed')) })} disabled={removePicture.isPending}>
                 {t('web_admin_user_remove_picture')}
               </AdminButton>
             )}
-            <AdminButton kind="text" onClick={() => fileRef.current?.click()} disabled={upload.isPending} data-admin-action="upload-picture">
+            <AdminButton kind="text" onClick={() => setDialog('picture')} disabled={upload.isPending} data-admin-action="upload-picture">
               {t('web_admin_user_upload')}
             </AdminButton>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              hidden
-              onChange={(e) => {
-                const file = e.target.files?.[0]
-                e.target.value = ''
-                if (file) upload.mutate(file, { onSuccess: () => toast(t('web_admin_user_picture_uploaded'), { durationMs: ADMIN_NOTICE_MS }) })
-              }}
-            />
           </>
         }
       />
@@ -330,7 +329,24 @@ export default function UserPage() {
                   <TagRow value={pol.BlockedTags ?? []} onChange={(x) => setP('BlockedTags', x)} label={t('web_admin_user_blocked_tags')} noneLabel={t('web_admin_user_tags_none')} addLabel={t('web_admin_user_add_tag')} removeLabel={(tag) => t('web_admin_user_remove_tag', { p1: tag })} />
                 </FormRow>
                 <FormRow label={t('web_admin_user_schedule')} changed={changed('AccessSchedules')} field="AccessSchedules">
-                  <RowValue>{scheduleText}</RowValue>
+                  {schedules.length === 0 ? (
+                    <RowValue>{scheduleText}</RowValue>
+                  ) : (
+                    <span className={styles.chips}>
+                      {schedules.map((sc, i) => {
+                        const text = `${dayName(t, sc.DayOfWeek, i18n.language)} ${hourText(sc.StartHour ?? 0)}–${hourText(sc.EndHour ?? 24)}`
+                        return (
+                          <RemovableChip
+                            key={`${sc.DayOfWeek}-${sc.StartHour}-${sc.EndHour}-${i}`}
+                            label={text}
+                            removeLabel={t('web_admin_user_schedule_remove_one', { p1: text })}
+                            onRemove={() => setP('AccessSchedules', schedules.filter((_, j) => j !== i))}
+                            marker="schedule"
+                          />
+                        )
+                      })}
+                    </span>
+                  )}
                   <RowAction onClick={() => setDialog('schedule')} name="schedule">
                     {t('web_admin_user_add_hours')}
                   </RowAction>
@@ -341,11 +357,37 @@ export default function UserPage() {
         }
         end={
           <>
+            <Panel
+              name="recent"
+              title={t('web_admin_users_recent')}
+              sub={source ? t(source === 'plugin' ? 'web_admin_users_recent_plugin' : 'web_admin_users_recent_core') : undefined}
+              end={
+                <Link to={personActivity(userId)} className={styles.headLink} data-focusable data-admin-person-activity>
+                  {t('web_admin_users_all_plays')}
+                </Link>
+              }
+            >
+              {recent.isError && !recent.data ? (
+                <BlockError onRetry={() => void recent.refetch()} />
+              ) : !recent.data ? (
+                <BlockLoading />
+              ) : recent.data.length === 0 ? (
+                <PanelNote>{t('web_admin_users_recent_none')}</PanelNote>
+              ) : (
+                <ul className={styles.recent} data-admin-recent>
+                  {recent.data.map((w, i) => (
+                    <li key={`${w.itemId ?? 'gone'}-${w.at}-${i}`} className={styles.recentRow} data-admin-row>
+                      <WatchedLine watched={w} now={now} lang={i18n.language} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
             <Panel name="permissions" title={t('web_admin_user_permissions')}>
               <div>
                 <FormRow label={t('web_admin_user_admin')} changed={changed('IsAdministrator')} field="IsAdministrator" help={self && pol.IsAdministrator ? t('web_admin_user_self_admin') : undefined}>
                   <RowValue>{t(pol.IsAdministrator ? 'web_admin_user_yes' : 'web_admin_user_no')}</RowValue>
-                  <RowAction onClick={() => setDialog('admin')} disabled={self && pol.IsAdministrator === true} name="admin">
+                  <RowAction onClick={() => setDialog(self && pol.IsAdministrator ? 'self' : 'admin')} name="admin">
                     {t(pol.IsAdministrator ? 'web_admin_user_remove_admin' : 'web_admin_user_make_admin')}
                   </RowAction>
                 </FormRow>
@@ -448,43 +490,61 @@ export default function UserPage() {
       <DangerStrip
         name="delete-user"
         title={t('web_admin_user_delete_title', { p1: name })}
-        body={t('web_admin_user_delete_body')}
+        body={self ? t('web_admin_user_delete_self') : t('web_admin_user_delete_body')}
         action={t('web_admin_user_delete_action', { p1: name })}
-        onAction={() => setDialog('delete')}
-        disabled={self}
-        disabledReason={t('web_admin_user_delete_self')}
+        onAction={() => setDialog(self ? 'self' : 'delete')}
       />
 
-      <SaveBar dirty={draft.dirty} changeCount={changedKeys.size} names={names} saving={saving || v.name.trim() === ''} onSave={() => void save()} onDiscard={draft.reset} blocker={draft.blocker} />
+      <SaveBar busy={saving} error={saveError} dirty={draft.dirty} changeCount={changedKeys.size} names={names} saving={saving || v.name.trim() === ''} onSave={() => void save()} onDiscard={draft.reset} blocker={draft.blocker} />
 
-      <ConfirmDialog
+      <AdminDialog
+        open={dialog === 'self'}
+        onClose={() => setDialog(null)}
+        title={t('web_admin_user_self_title')}
+        icon="info"
+        marker="admin-self-refused"
+        buttons={
+          <AdminButton kind="primary" onClick={() => setDialog(null)}>
+            {t('web_admin_close')}
+          </AdminButton>
+        }
+      >
+        <p className={styles.dialogText}>{t('web_admin_user_self_body')}</p>
+      </AdminDialog>
+      <AdminConfirm
         open={dialog === 'admin'}
-        tone={pol.IsAdministrator ? 'default' : 'danger'}
+        tone={pol.IsAdministrator ? 'danger' : 'default'}
         title={t(pol.IsAdministrator ? 'web_admin_user_remove_admin_title' : 'web_admin_user_make_admin_title', { p1: name })}
         body={t(pol.IsAdministrator ? 'web_admin_user_remove_admin_body' : 'web_admin_user_make_admin_body', { p1: name })}
         cancelLabel={t('web_admin_users_cancel')}
         confirmLabel={t(pol.IsAdministrator ? 'web_admin_user_remove_admin' : 'web_admin_user_make_admin')}
         onCancel={() => setDialog(null)}
+        busy={setAdmin.isPending}
         onConfirm={() => {
-          setP('IsAdministrator', !pol.IsAdministrator)
-          setDialog(null)
+          const next = !pol.IsAdministrator
+          setAdmin.mutate(next, {
+            onSuccess: () => {
+              setDialog(null)
+              notice(t(next ? 'web_admin_user_admin_made' : 'web_admin_user_admin_removed', { p1: name }))
+            },
+          })
         }}
       />
-      <ConfirmDialog
+      <AdminConfirm
         open={dialog === 'delete'}
         tone="danger"
         title={t('web_admin_user_delete_confirm_title', { p1: name })}
         body={t('web_admin_user_delete_confirm_body')}
         cancelLabel={t('web_admin_users_cancel')}
         confirmLabel={t('web_admin_user_delete_confirm')}
-        typedConfirm={{ phrase: name, label: t('web_admin_user_delete_type') }}
+        typedConfirm={{ phrase: name, label: t('web_admin_user_delete_type', { p1: name }) }}
         onCancel={() => setDialog(null)}
         onConfirm={() => {
           setDialog(null)
           del.mutate(user.data!.Id ?? userId, {
             onSuccess: () => {
               draft.reset()
-              toast(t('web_admin_user_deleted', { p1: name }), { durationMs: ADMIN_NOTICE_MS })
+              notice(t('web_admin_user_deleted', { p1: name }))
               navigate(nav.admin.users(), { replace: true })
             },
           })
@@ -496,6 +556,7 @@ export default function UserPage() {
         open={dialog === 'channels'}
         title={t('web_admin_user_choose_channels', { p1: name })}
         allLabel={t('web_admin_user_channels_all')}
+        searchLabel={t('web_admin_user_search_channels')}
         all={pol.EnableAllChannels === true}
         items={(channels.data ?? []).map((c) => ({ value: normaliseId(c.Id) ?? '', label: c.Name ?? '' }))}
         chosen={(pol.EnabledChannels ?? []).map((c) => normaliseId(c) ?? c)}
@@ -511,8 +572,9 @@ export default function UserPage() {
         open={dialog === 'devices'}
         title={t('web_admin_user_choose_devices', { p1: name })}
         all={false}
-        items={(devices.data ?? []).map((d) => ({ value: d.Id ?? '', label: [d.Name, d.AppName].filter(Boolean).join(' · ') }))}
+        items={(devices.data ?? []).map((d) => ({ value: d.Id ?? '', label: d.Name ?? '', detail: d.AppName ?? undefined }))}
         chosen={pol.EnabledDevices ?? []}
+        intro={t('web_admin_user_devices_intro', { p1: name })}
         empty={t('web_admin_user_no_devices', { p1: name })}
         onClose={() => setDialog(null)}
         onDone={(_, chosen) => {
@@ -520,13 +582,26 @@ export default function UserPage() {
           setDialog(null)
         }}
       />
-      <ScheduleDialog
+      <PictureDialog
+        open={dialog === 'picture'}
+        name={name}
+        busy={upload.isPending}
+        onClose={() => setDialog(null)}
+        onSave={(picture) =>
+          upload.mutate(picture, {
+            onSuccess: () => {
+              setDialog(null)
+              notice(t('web_admin_user_picture_uploaded'))
+            },
+          })
+        }
+      />
+      <AddHoursDialog
         open={dialog === 'schedule'}
         name={name}
-        value={schedules}
         onClose={() => setDialog(null)}
-        onDone={(next: AccessSchedule[]) => {
-          setP('AccessSchedules', next)
+        onAdd={(entry: AccessSchedule) => {
+          setP('AccessSchedules', [...schedules, entry])
           setDialog(null)
         }}
       />

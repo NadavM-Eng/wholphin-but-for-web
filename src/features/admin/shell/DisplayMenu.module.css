@@ -1,0 +1,63 @@
+/* The display menu: the admin drop-down's pop-up look (surface + 3dp, purple hairline, 4px corners), a small heading and checkable rows with a short help line. */
+.menu {
+  composes: menu from '../ui/Select.module.css';
+  min-inline-size: 260px;
+}
+
+.heading {
+  composes: label from '../ui/AdminType.module.css';
+  padding: 4px 14px 6px;
+  color: var(--c-on-surface-variant);
+}
+
+.item {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  inline-size: 100%;
+  padding: 8px 14px 8px 8px;
+  border: 0;
+  background: none;
+  color: var(--c-on-surface);
+  text-align: start;
+  cursor: pointer;
+  outline: none;
+}
+
+.item:hover,
+.item:focus-visible {
+  background: color-mix(in srgb, var(--c-on-surface) 10%, transparent);
+}
+
+.item[aria-checked='true'] {
+  color: var(--c-primary);
+}
+
+.check {
+  display: inline-flex;
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+.check svg {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.help {
+  composes: label from '../ui/AdminType.module.css';
+  color: var(--c-on-surface-variant);
+}

@@ -1,0 +1,393 @@
+/* The plugin settings host's own look: jellyfin-web's classes, which plugin pages use, drawn as the admin panel's controls (components sheet K-Controls / K-Tables). */
+
+/*
+ * This page has no theme variables of its own (it runs in a sandboxed frame): these are the PURPLE theme's values,
+ * named after the app's roles. The admin panel can override any of them through the `css` it sends with `init`
+ * (a `:root { --h-primary: … }` block), for example to follow another theme.
+ */
+:root {
+  --h-surface: #15121c; /* --c-surface */
+  --h-on-surface: #e8dff0; /* --c-on-surface */
+  --h-on-surface-variant: #ccc3d9; /* --c-on-surface-variant */
+  --h-surface-variant: #4a4456; /* --c-surface-variant: field edges, the scrollbar */
+  --h-primary: #d2bcff; /* --c-primary */
+  --h-on-primary: #3d008f; /* --c-on-primary */
+  --h-primary-hover: #e3d3ff; /* --c-primary 65% + white */
+  --h-primary-pressed: #bfa2fa;
+  --h-error: #ffb4ab; /* --c-error */
+  --h-error-container: #93000a; /* --c-error-container */
+  --h-on-error-container: #ffdad6;
+  --h-ring: #a071f8; /* --admin-ring: the keyboard ring and the focused field's edge */
+  --h-field-hover: #6a6278; /* --admin-field-hover */
+  --h-pop: #2a2433; /* --admin-pop: hover fills, the raised surface */
+  --h-pop-line: #3a3446; /* --admin-pop-line: pressed fills, lines */
+  color-scheme: dark;
+  font-family: Roboto, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: 0.2px;
+  color: var(--h-on-surface);
+  background: transparent;
+}
+@supports not selector(::-webkit-scrollbar) {
+  :root {
+    scrollbar-color: var(--h-surface-variant) transparent;
+    scrollbar-width: thin;
+  }
+}
+body {
+  margin: 0;
+  padding: 4px 2px;
+}
+h2,
+h3,
+.sectionTitle {
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 26px;
+  margin: 16px 0 8px;
+}
+a {
+  color: var(--h-primary);
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: 2px;
+}
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+a:focus-visible {
+  outline: 2px solid var(--h-ring);
+  outline-offset: 2px;
+}
+.inputContainer,
+.selectContainer,
+.checkboxContainer {
+  margin: 0 0 16px;
+}
+.ph-label,
+.inputLabel,
+.selectLabel {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--h-on-surface-variant);
+  font-weight: 500;
+}
+
+/* ---------- text fields, drop-downs and text areas (.emby-input, .emby-select, .emby-textarea) ---------- */
+input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'], [type='submit'], [type='color'], [type='file']),
+select,
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 520px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--h-surface-variant);
+  border-radius: 4px;
+  background: var(--h-surface);
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--h-on-surface-variant);
+  opacity: 1;
+}
+input:not([type='checkbox'], [type='radio'], [type='range']):hover,
+textarea:hover {
+  border-color: var(--h-field-hover);
+}
+input:not([type='checkbox'], [type='radio'], [type='range']):focus,
+textarea:focus {
+  border-color: var(--h-ring);
+  box-shadow: 0 0 0 1px var(--h-ring);
+}
+input:invalid:not(:placeholder-shown),
+input[aria-invalid='true'] {
+  border-color: var(--h-error);
+  box-shadow: 0 0 0 1px var(--h-error);
+}
+input[readonly] {
+  border-style: dashed;
+  background: transparent;
+  color: var(--h-on-surface-variant);
+  box-shadow: none;
+}
+textarea {
+  min-height: 88px;
+  padding: 10px 12px;
+}
+textarea.emby-textarea,
+textarea[is='emby-textarea'] {
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+}
+/* no browser spinners on number fields */
+input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+/* a drop-down: our chevron (drawn in the PURPLE quiet grey: a picture cannot read a variable), the accent edge on hover and focus (the open list is the browser's) */
+select {
+  appearance: none;
+  padding-inline: 12px 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ccc3d9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");
+  background-position: right 10px center;
+  background-size: 18px 18px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+[dir='rtl'] select {
+  background-position: left 10px center;
+}
+select:hover,
+select:focus {
+  border-color: var(--h-ring);
+  box-shadow: 0 0 0 1px var(--h-ring);
+}
+select:focus-visible {
+  outline: 2px solid var(--h-ring);
+  outline-offset: 2px;
+}
+select option {
+  background: var(--h-pop);
+  color: var(--h-on-surface);
+}
+input:disabled,
+select:disabled,
+textarea:disabled {
+  opacity: 0.38;
+  border-color: var(--h-surface-variant);
+  box-shadow: none;
+  cursor: default;
+}
+.fieldDescription {
+  margin-top: 6px;
+  color: var(--h-on-surface-variant);
+}
+.fieldDescription.error,
+.fieldError {
+  color: var(--h-error);
+}
+
+/* ---------- checkboxes, radios, sliders (.emby-checkbox, .emby-radio) ---------- */
+input[type='checkbox'],
+input[type='radio'] {
+  width: 18px;
+  height: 18px;
+  margin: 0 10px 0 0;
+  vertical-align: -3px;
+  accent-color: var(--h-primary);
+  cursor: pointer;
+}
+[dir='rtl'] input[type='checkbox'],
+[dir='rtl'] input[type='radio'] {
+  margin: 0 0 0 10px;
+}
+input[type='range'] {
+  width: 100%;
+  max-width: 260px;
+  accent-color: var(--h-primary);
+}
+input[type='checkbox']:focus-visible,
+input[type='radio']:focus-visible,
+input[type='range']:focus-visible {
+  outline: 2px solid var(--h-ring);
+  outline-offset: 2px;
+}
+.checkboxContainer > label,
+label.checkboxContainer,
+label:has(> input[type='checkbox']),
+label:has(> input[type='radio']) {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  min-height: 36px;
+  margin-inline: -8px;
+  padding: 0 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.checkboxContainer > label:hover,
+label.checkboxContainer:hover,
+label:has(> input[type='checkbox']):hover,
+label:has(> input[type='radio']):hover {
+  background: var(--h-pop);
+}
+label:has(> input:disabled) {
+  opacity: 0.38;
+  cursor: default;
+}
+
+/* ---------- buttons (button.raised, .button-submit, emby-button) ---------- */
+button,
+.raised,
+.button-submit,
+[is='emby-button'] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 40px;
+  margin: 4px 8px 4px 0;
+  padding: 0 16px;
+  border: 1px solid var(--h-surface-variant);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--h-on-surface);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+}
+[dir='rtl'] button,
+[dir='rtl'] .raised,
+[dir='rtl'] .button-submit,
+[dir='rtl'] [is='emby-button'] {
+  margin: 4px 0 4px 8px;
+}
+button:hover,
+button:focus-visible,
+.raised:hover,
+[is='emby-button']:hover {
+  background: var(--h-pop);
+}
+button:active {
+  background: var(--h-pop-line);
+}
+button:focus-visible,
+.raised:focus-visible,
+.button-submit:focus-visible,
+[is='emby-button']:focus-visible {
+  outline: 2px solid var(--h-ring);
+  outline-offset: 2px;
+}
+/* the one main action: filled */
+.button-submit,
+button[type='submit'] {
+  padding: 0 20px;
+  border-color: transparent;
+  background: var(--h-primary);
+  color: var(--h-on-primary);
+}
+.button-submit:hover,
+.button-submit:focus-visible,
+button[type='submit']:hover,
+button[type='submit']:focus-visible {
+  background: var(--h-primary-hover);
+}
+.button-submit:active,
+button[type='submit']:active {
+  background: var(--h-primary-pressed);
+}
+.button-delete,
+.button-destructive {
+  border-color: transparent;
+  background: var(--h-error-container);
+  color: var(--h-on-error-container);
+}
+/* icon-only buttons: round */
+.paper-icon-button-light,
+button.fab {
+  width: 40px;
+  min-width: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+}
+button:disabled,
+button[aria-disabled='true'] {
+  opacity: 0.38;
+  cursor: default;
+  background: transparent;
+}
+.button-submit:disabled,
+button[type='submit']:disabled {
+  background: var(--h-primary);
+}
+
+/* ---------- the loading veil ---------- */
+#loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.25);
+}
+#loading[hidden] {
+  display: none;
+}
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--h-primary);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- the plugin's own tabs (#tabs): current underlined, hover lit, keyboard ringed ---------- */
+#tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+#tabs[hidden] {
+  display: none;
+}
+#tabs button {
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px 4px 0 0;
+  background: transparent;
+  color: var(--h-on-surface-variant);
+}
+#tabs button:hover {
+  background: var(--h-pop);
+  color: var(--h-on-surface);
+}
+#tabs button[aria-current='page'] {
+  color: var(--h-on-surface);
+  box-shadow: inset 0 -2px 0 var(--h-primary);
+}
+
+/* ---------- scrollbars: 6px and dark, 8px and lighter while hovered or dragged ---------- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--h-surface-variant) padding-box;
+}
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  border-width: 0;
+  background: var(--h-field-hover);
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.hide {
+  display: none !important;
+}

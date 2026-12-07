@@ -1,8 +1,9 @@
-// The top bar of an admin page in design D: a parent link ("Users ›", which replaces the app's floating Back button), the title, a quiet line or controls after it, actions and the restart line at its end; a rule under it.
+// The top bar of an admin page in design D: a parent link ("Users ›", which replaces the app's floating Back button), the title, a quiet line or controls after it, actions, the display menu and the restart line at its end; a rule under it.
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useHideBackButton } from '../../../app/shell'
+import { DisplayMenu } from '../shell/DisplayMenu'
 import { RestartBanner } from '../shell/RestartBanner'
 import styles from './PageBar.module.css'
 
@@ -40,6 +41,7 @@ export function PageBar({ title, parent, sub, children, end }: PageBarProps) {
       {children && <div className={styles.controls}>{children}</div>}
       <div className={styles.end}>
         {end}
+        <DisplayMenu />
         <RestartBanner inline />
       </div>
     </header>

@@ -11,7 +11,7 @@ export type ClockProps = {
 export function Clock({ placement }: ClockProps) {
   const time = useClockString()
   return (
-    <div className={clsx(styles.clock, placement === 'overlay' ? styles.overlay : styles.inline)} data-shell-clock>
+    <div className={clsx(styles.clock, placement === 'overlay' ? styles.overlay : styles.inline)} data-shell-clock data-placement={placement}>
       {time}
     </div>
   )

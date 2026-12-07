@@ -81,8 +81,8 @@
   "web_admin_overview_action_pause": "Pause",
   "web_admin_overview_action_stop": "Stop",
   "web_admin_overview_action_message": "Send a message",
-  "web_admin_overview_stop_playback_title": "Stop this playback?",
-  "web_admin_overview_stop_playback_body": "The playback of \"{{p1}}\" for {{p2}} will end.",
+  "web_admin_overview_stop_playback_title": "Stop {{p1}}’s playback?",
+  "web_admin_overview_stop_playback_body": "{{p1}} stops on {{p2}}. {{p3}} can start it again.",
   "web_admin_overview_stop_playback_confirm": "Stop playback",
   "web_admin_overview_idle_badge": "Signed in, idle",
   "web_admin_overview_idle_seen": "Last seen {{p1}}",
@@ -138,7 +138,7 @@
   "web_admin_overview_volume_free": "{{p1}} free",
   "web_admin_overview_volume_used": "{{p1}} used of {{p2}}",
   "web_admin_overview_show_details": "Show details",
-  "web_admin_overview_message_note": "Up to {{p1}} characters. It shows on {{p2}}’s screen for a few seconds.",
+  "web_admin_overview_message_note": "Shows on {{p2}}’s screen for a few seconds. Ctrl+Enter sends.",
   "web_admin_overview_message_count": "{{p1}} / {{p2}}",
   "web_admin_overview_tag_restart": "Restart",
   "web_admin_overview_converted_to": "converted to {{p1}}",
@@ -219,5 +219,9 @@
   "web_admin_overview_tip_share": "{{p1}}% of plays",
   "web_admin_overview_tip_direct": "{{p1}} direct",
   "web_admin_overview_tip_transcoded": "{{p1}} transcoded",
-  "web_admin_overview_size_legend": "Dot size: plays in that hour"
+  "web_admin_overview_size_legend": "Dot size: plays in that hour",
+  "web_admin_overview_volume_unmeasured": "size not reported",
+  "web_admin_overview_tip_hours": "{{p1}}–{{p2}}",
+  "web_admin_overview_stop_playback_body_converting": "{{p1}} stops on {{p2}}, and the server stops converting it. {{p3}} can start it again.",
+  "web_admin_overview_stop_playback_device": "their device"
 }

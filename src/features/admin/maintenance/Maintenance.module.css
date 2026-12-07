@@ -1,0 +1,214 @@
+/* The Maintenance pages (boards M-Tasks, M-Task, M-Backups, M-Logs, M-LogViewer): table cells, the task page's panels and triggers, backups, logs and the log viewer. */
+.taskName {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  color: var(--c-on-surface);
+  text-decoration: none;
+}
+
+.taskName:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.taskName:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.category {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.muted {
+  color: var(--c-on-surface-variant);
+}
+
+.mono {
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+}
+
+.running {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  inline-size: 100%;
+}
+
+.bar {
+  flex: 1;
+  max-inline-size: 110px;
+}
+
+.pct {
+  font-variant-numeric: tabular-nums;
+  color: var(--c-on-surface-variant);
+}
+
+/* the task page (M-Task) */
+.help {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0 0 8px;
+  color: var(--c-on-surface-variant);
+}
+
+.runningBlock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 12px;
+}
+
+.serverSays {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--c-error) 12%, transparent);
+  color: var(--c-error);
+}
+
+.serverSays svg {
+  flex: none;
+  margin-block-start: 3px;
+}
+
+.pageLink {
+  composes: label from '../ui/AdminType.module.css';
+  display: inline-block;
+  margin-block: 4px 8px;
+  color: var(--c-primary);
+  text-decoration: none;
+}
+
+.pageLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.pageLink:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.triggers {
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.trigger {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-block-size: 56px;
+  padding-inline: 8px;
+  border-radius: 4px;
+  color: var(--c-on-surface-variant);
+}
+
+.trigger:hover,
+.trigger:focus-within {
+  background: var(--admin-pop);
+}
+
+.triggerText {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.triggerTitle {
+  font-weight: 500;
+  color: var(--c-on-surface);
+}
+
+/* the row actions show on hover and focus (devices' rowAction rules key on tr: these rows are li) */
+.trigger:hover button,
+.trigger:focus-within button {
+  opacity: 1;
+}
+
+/* backups (M-Backups) */
+.strong {
+  font-weight: 500;
+}
+
+.ellipsis {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wrap {
+  overflow-wrap: anywhere;
+}
+
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  margin-block-end: 6px;
+}
+
+.dangerNote {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1px solid color-mix(in srgb, var(--c-error) 55%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--c-error-container) 30%, transparent);
+  color: var(--c-on-surface);
+}
+
+.dangerNote > svg {
+  flex: none;
+  margin-block-start: 2px;
+  color: var(--c-error);
+}
+
+.dangerNote strong {
+  display: block;
+  font-weight: 500;
+  color: var(--c-error);
+}
+
+.dangerNoteText {
+  display: block;
+}
+
+/* logs (M-Logs): a file name opens the viewer */
+.fileLink {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--c-on-surface);
+  text-decoration: none;
+}
+
+.fileLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.fileLink:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}

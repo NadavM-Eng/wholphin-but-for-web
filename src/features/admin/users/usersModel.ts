@@ -76,6 +76,8 @@ export function selectUsers(rows: readonly UserRow[], query: string, filter: Use
   if (sort === 'name') return out.sort(byName)
   return out.sort((a, b) => {
     if (a.active !== b.active) return a.active ? -1 : 1
+    // people active now keep a fixed order (their last activity changes with every progress report)
+    if (a.active) return byName(a, b)
     const ta = a.lastSeen ? Date.parse(a.lastSeen) : -Infinity
     const tb = b.lastSeen ? Date.parse(b.lastSeen) : -Infinity
     return tb - ta || byName(a, b)

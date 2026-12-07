@@ -1,4 +1,4 @@
-/* A design D text field: 40px, outlined, 4px corners, the page colour inside. */
+/* A design D text field (components sheet K-Controls): 40px, outlined, 4px corners, the page colour inside; a lighter edge on hover, the accent edge while typing, red when wrong, dashed when read-only; search fields' clear button. */
 .input {
   box-sizing: border-box;
   width: 100%;
@@ -15,20 +15,94 @@
   outline: none;
 }
 
+.input::placeholder {
+  color: var(--c-on-surface-variant);
+  opacity: 1;
+}
+
 .mono {
   font-family: 'Roboto Mono', ui-monospace, monospace;
 }
 
-.input:hover,
-.input:focus-visible {
-  border-color: var(--c-border);
-  box-shadow: 0 0 0 1px var(--c-border);
+.input:hover {
+  border-color: var(--admin-field-hover);
+}
+
+.input:focus {
+  border-color: var(--admin-ring);
+  box-shadow: 0 0 0 1px var(--admin-ring);
 }
 
 .input[aria-invalid='true'] {
   border-color: var(--c-error);
+  box-shadow: 0 0 0 1px var(--c-error);
+}
+
+.input:read-only:not(:disabled) {
+  border-style: dashed;
+  border-color: var(--c-surface-variant);
+  box-shadow: none;
+  background: transparent;
+  color: var(--c-on-surface-variant);
 }
 
 .input:disabled {
-  opacity: 0.5;
+  opacity: 0.38;
+  border-color: var(--c-surface-variant);
+  box-shadow: none;
+}
+
+/* ---------- the clear button of a search field ---------- */
+/* a one-cell grid, not a positioned box: a page's own search icon (positioned, before the field) stays painted above it */
+.clearWrap {
+  display: inline-grid;
+  align-items: center;
+  min-width: 0;
+}
+
+.clearWrap > * {
+  grid-area: 1 / 1;
+}
+
+/* `.clearWrap .withClear` outranks a page's own padding on the field, whatever order the style sheets load in */
+.clearWrap .withClear {
+  width: 100%;
+  padding-inline-end: 40px;
+}
+
+.clear {
+  justify-self: end;
+  margin-inline-end: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-on-surface-variant);
+  cursor: pointer;
+  outline: none;
+}
+
+.clear svg {
+  inline-size: 16px;
+  block-size: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.clear:hover,
+.clear:focus-visible {
+  background: var(--admin-pop-line);
+  color: var(--c-on-surface);
+}
+
+.clear:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 2px;
 }

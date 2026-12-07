@@ -1,0 +1,92 @@
+/* Day (spec "Day"): at most 980 wide; rows at least 56 high, padding 10, aligned to the top. */
+.day {
+  display: flex;
+  flex-direction: column;
+  max-width: 980px;
+  border-top: 1PX solid var(--cal-line);
+  padding-top: 10px;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-height: 56px;
+  padding: 10px;
+  margin-inline: -10px;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.unmonitored {
+  opacity: 0.5;
+}
+
+.time {
+  composes: t-bodyLarge from global;
+  flex: none;
+  width: 84px;
+}
+
+.mark {
+  margin-top: 8px;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  composes: t-titleMedium from global;
+}
+
+.line {
+  composes: t-bodyMedium from global;
+}
+
+.type {
+  composes: t-bodyMedium from global;
+  flex: none;
+  width: 150px;
+}
+
+.playCol {
+  display: flex;
+  flex: none;
+  width: 80px;
+}
+
+.separator {
+  margin: 6px 0;
+  border: 0;
+  border-top: 1PX solid var(--cal-line);
+}
+
+.now {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 20px;
+}
+
+.nowLabel {
+  composes: t-labelMedium from global;
+  flex: none;
+  width: 92px;
+  color: var(--c-primary);
+}
+
+.nowRule {
+  flex: 1;
+  border-top: 1PX solid var(--c-primary);
+}
+
+@media (max-width: 1099px) {
+  .type {
+    width: 110px;
+  }
+}

@@ -30,6 +30,29 @@ function key(target: Element, k: string) {
 
 const contextmenu = (x: number, y: number) => new MouseEvent('contextmenu', { clientX: x, clientY: y })
 
+// First in the file, so no case before it has left work running that keeps V8 from releasing WeakRef targets in time.
+describe('the element of the last press', () => {
+  beforeAll(() => installInputModality())
+  afterEach(() => {
+    resetInputModalityForTests()
+    document.body.innerHTML = ''
+  })
+
+  it('is not kept alive once its page is gone (Enter on a card or the Back key left the whole page in memory)', async () => {
+    const gc = await nodeGc()
+    document.body.innerHTML = '<main id="page"><a href="#" id="card">a card</a></main>'
+    let card: HTMLElement | null = document.getElementById('card')!
+    key(card, 'Enter')
+    expect(interactionOrigin()).toBe(card)
+    const ref = new WeakRef(card)
+    // the press opens another page: this one's elements are replaced
+    document.getElementById('page')!.innerHTML = '<a href="#" id="next">next page</a>'
+    card = null
+    expect(interactionOrigin()).toBeNull()
+    expect(await collected(ref, gc)).toBe(true)
+  })
+})
+
 describe('input modality', () => {
   beforeAll(() => installInputModality())
   afterEach(() => {
@@ -357,3 +380,23 @@ describe('input modality', () => {
     }
   })
 })
+
+/**
+ * Whether the object behind `ref` is collected. A WeakRef keeps its target until the current task ends, so this
+ * collects after a few real ticks rather than at once.
+ */
+async function collected(ref: WeakRef<object>, gc: () => void): Promise<boolean> {
+  for (let i = 0; i < 10 && ref.deref() !== undefined; i++) {
+    await new Promise((r) => setTimeout(r, 10))
+    gc()
+  }
+  return ref.deref() === undefined
+}
+
+/** Node's garbage collector, switched on at run time (the tests run in Node, which only offers it behind a flag). */
+async function nodeGc(): Promise<() => void> {
+  const v8: { setFlagsFromString(flags: string): void } = await import(/* @vite-ignore */ ['node', 'v8'].join(':'))
+  const vm: { runInNewContext(code: string): unknown } = await import(/* @vite-ignore */ ['node', 'vm'].join(':'))
+  v8.setFlagsFromString('--expose-gc')
+  return vm.runInNewContext('gc') as () => void
+}

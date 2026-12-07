@@ -1,0 +1,82 @@
+/* Header (spec "Header"): one 40-high row, 16 from the top and 16 above the calendar; 96 end padding keeps the
+   app clock clear when it is shown. */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 16px;
+  padding-inline-end: min(var(--shell-clock-reserve, 0px), 96px);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.row > :global(button) + :global(button) {
+  margin-inline-start: -12px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.pair {
+  display: inline-flex;
+  flex: none;
+}
+
+.pair > :last-child {
+  margin-inline-start: -1px;
+}
+
+.titleWide {
+  composes: t-headlineMedium from global;
+}
+
+.titlePhone {
+  composes: t-titleLarge from global;
+}
+
+.title {
+  margin: 0;
+  line-height: 40px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  color: var(--c-on-surface);
+}
+
+.viewLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filterOn {
+  gap: 6px;
+  padding-inline: 10px;
+}
+
+.count {
+  composes: t-labelMedium from global;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+/* Phone: two rows; the title is titleLarge at line height 40. */
+.phone {
+  padding-inline-end: 0;
+}
+
+.phone .row {
+  gap: 12px;
+}

@@ -88,7 +88,38 @@ Medians of 5 runs; settled = last response before 1 s quiet. Cold = fresh contex
 
 ## Open leads (2026-12-04)
 
-- Detached DOM/listeners retained after browsing (see leak check): take a heap snapshot after the loop, list detached nodes and retainers.
+- FOUND 2026-12-04, FIX APPLIED to the working tree on the lead's request (not committed; lead reviews/commits):
+  `lastContentFocus` (src/app/shell/shellFocus.ts) and `leftToNothing` (src/features/common/hoverIntent.ts) are now WeakRefs.
+  Both were needed (hover-only patch still left 380 nodes). Unit tests: one per module, using Node's gc switched on at run time
+  (`v8.setFlagsFromString('--expose-gc')` + `vm.runInNewContext('gc')`, imported dynamically because src has no Node types); both
+  fail without the fix. The shellFocus one sits first in its file: frame loops left by later cases stop V8 from clearing WeakRef
+  targets in time (kept in `weak_refs_keep_during_job`).
+  Before/after on two real builds of 18980a3 (`tools/perf/build-variant.ps1`, releases `18980a3-before` / `18980a3-after` in the
+  perf native home): leakhunt nodes left after one visit 380/215/429/547/918 -> 33/9/37/60/20 (movie/series/library/search/settings),
+  listeners 48/23/85/170/196 -> 0/0/0/7/0. Same 3-min browse + 2-min idle (16 pages): nodes 1980 -> 1493, listeners 998 -> 835,
+  JS heap 13.0 -> 13.2 MB (unchanged: heap growth is compiled code + cached data, not the leftover pages).
+- First fix committed by the lead as 50d8f80. Follow-up (applied, not committed, 2026-12-04):
+  - `lastFocused` in src/features/home/HomePage.tsx (refocus-a-dropped-card memory) -> WeakRef. Browser test
+    `home.spec.ts` "…also when browsing with the mouse" (desktop): 42 old Home cards alive without the fix, 0 with it.
+  - Fourth holder: `origin` in src/ui/lib/inputModality.ts (element of the last key/pointer press; Enter on a card or the Back
+    key sets it to an element of the page being left) -> WeakRef. Browser test `home.spec.ts` "Home lets go of the cards of
+    the Home it replaced…" (keyboard): 42 -> 0. Unit test in inputModality.test.ts fails without the fix.
+  - Same browse run (LEAK_CHECK=120, 3 min, 16 pages) on builds of 50d8f80: as committed 1493 nodes / 835 listeners / 13.2 MB;
+    + origin 1493 / 835 / 13.2; + origin + Home 1038 / 675 / 13.1. leakhunt per page unchanged (pushState scenario has no press).
+  - Counting leftovers in a browser test: CDP `Runtime.queryObjects(HTMLElement.prototype)` (collects garbage first) and filter
+    `!isConnected && hasAttribute('data-home-pos')` in try/catch (the list includes prototypes). Playwright's role checks put a
+    `__playwright_snapshot_cache_` on elements that links old elements together; it is not a root, the app's reference is.
+  - series.spec.ts:190 tab-switch step now dispatches blur/focusout -> window blur -> window focus -> focus/focusin on the same
+    card (Playwright's Chromium never re-focuses a page brought to front). Passes 3/3 in bundled Chromium and in Edge; with
+    `isFocusReturn` forced false it fails at that step (selection jumps back), so it still proves the episode-hover fix.
+- File-name trap: browse.mjs LEAK_CHECK writes `browse-wholphin-leak.json` / `raw/browse-wholphin-leak.csv`; later leak runs overwrote
+  the first leak check, so the report can no longer be regenerated as published. The published artifact (version 3) is the source
+  of truth; the local regenerated copy is `report-regenerated-STALE.html`. Next time give each run its own label.
+- Remaining per-visit heap creep is V8 compiled code (heap snapshot "code" +1.5 MB over 30 visits), decaying: +0.9 MB over the
+  first 5 visits, ~20 KB/visit by visit 30. Not a leak. CDP Network recording adds its own retained request data: leak tests use NO_NET=1.
+- Tools: `build-variant.ps1` (commit + patch -> test release in the perf home), `leakhunt.mjs` (same page kind N times, GC, nodes/listeners/heap per round; SNAPSHOT=1, NO_NET=1), `heapdiff.mjs`
+  (snapshot diff, detached nodes, retainer paths), `heapclosure.mjs` (event-listener closures whose scope holds a detached node).
+  Minified names: map a scope variable back to source by grepping the chunk for its assignments (e.g. `Ko=` in index-*.js).
 
 - Dynamic-colour backdrop fetches the original-size backdrop for colour extraction (`backdropColorSourceFor`,
   src/app/shell/backdropService.ts) on top of the window-sized one: 100-260 KB each on the test server, likely MBs on real libraries.

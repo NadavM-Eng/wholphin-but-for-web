@@ -1,21 +1,40 @@
-/* Pager: .pager of the admin mockup. */
+/* Pager (components sheet K-Tables): "Rows per page" and its drop-down at the start, the count in the middle, quiet Previous (with a chevron) and Next at the end. */
 .pager {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px 16px;
   align-items: center;
   justify-content: space-between;
 }
 
-.size,
+.size {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
 .buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
   align-items: center;
 }
 
 .muted {
-  composes: t-bodyMedium from global;
+  composes: secondary from './AdminType.module.css';
   color: var(--c-on-surface-variant);
+}
+
+.back {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:global([dir='rtl']) .back {
+  transform: scaleX(-1);
 }

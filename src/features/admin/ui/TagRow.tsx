@@ -31,7 +31,7 @@ export function TagRow({ value, onChange, label, noneLabel, addLabel, removeLabe
       {value.map((tag) => (
         <span key={tag} className={styles.tag} dir="auto">
           {tag}
-          <button type="button" className={styles.remove} aria-label={removeLabel(tag)} title={removeLabel(tag)} onClick={() => onChange(value.filter((v) => v !== tag))} data-focusable>
+          <button type="button" className={styles.remove} aria-label={removeLabel(tag)} data-tip={removeLabel(tag)} onClick={() => onChange(value.filter((v) => v !== tag))} data-focusable>
             ×
           </button>
         </span>

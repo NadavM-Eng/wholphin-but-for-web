@@ -1,13 +1,19 @@
-/* The folder browser (board P-AddLibrary): an outlined box, the current folder and "Up one level", the subfolders as rows, then the path fields and the button. */
+/* The folder browser (boards P-AddLibrary, K-Controls "folder picker", S-Server-Libraries): the path field on top, the folder list on the raised surface (the current folder and a quiet "Up one level" over a line, 36px rows, the chosen one lit), the optional network path, then Cancel and the main action. */
 .browser {
   composes: secondary from './AdminType.module.css';
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px;
-  border: 1px solid var(--admin-grid);
-  border-radius: 4px;
-  background: var(--c-surface);
+  gap: 12px;
+}
+
+/* the folder list on the raised surface (S-Server-Libraries) */
+.listBox {
+  composes: surface from './Pop.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  box-shadow: none;
 }
 
 .head {
@@ -15,19 +21,26 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 36px;
+  min-height: 40px;
+  padding: 0 4px 6px;
+  border-block-end: 1px solid var(--admin-pop-line);
 }
 
 .current {
   font-family: 'Roboto Mono', ui-monospace, monospace;
+  color: var(--c-on-surface-variant);
   overflow-wrap: anywhere;
 }
 
 .up {
   composes: label from './AdminType.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px;
   border: 0;
   border-radius: 4px;
-  padding: 4px 8px;
   background: transparent;
   color: var(--c-primary);
   cursor: pointer;
@@ -35,9 +48,20 @@
   white-space: nowrap;
 }
 
+.upIcon {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .up:hover,
 .up:focus-visible {
-  background: color-mix(in srgb, var(--c-primary) 12%, transparent);
+  background: var(--admin-pop-line);
 }
 
 .list {
@@ -56,7 +80,7 @@
 }
 
 .note {
-  padding: 8px 0;
+  padding: 8px;
   color: var(--c-on-surface-variant);
 }
 
@@ -64,7 +88,7 @@
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
   min-height: 36px;
   padding: 0 8px;
@@ -81,25 +105,31 @@
 
 .folder:hover,
 .folder:focus-visible {
-  background: color-mix(in srgb, var(--c-on-surface) 6%, transparent);
+  background: var(--admin-pop-line);
 }
 
 .folder[data-selected] {
-  background: color-mix(in srgb, var(--c-on-surface) 10%, transparent);
+  background: var(--admin-pop-line);
   color: var(--c-primary);
 }
 
+/* inside the list's scroll box an outer ring would be cut: these rings sit just inside */
 .folder:focus-visible,
-.into:focus-visible,
+.into:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: -2px;
+}
+
 .up:focus-visible {
-  box-shadow: 0 0 0 2px var(--c-border);
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 2px;
 }
 
 .into {
   inline-size: 32px;
   block-size: 32px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 50%;
   background: transparent;
   color: var(--c-on-surface-variant);
   font-size: 20px;
@@ -107,8 +137,10 @@
   outline: none;
 }
 
-.into:hover {
-  background: color-mix(in srgb, var(--c-on-surface) 8%, transparent);
+.into:hover,
+.into:focus-visible {
+  background: var(--admin-pop-line);
+  color: var(--c-on-surface);
 }
 
 :global([dir='rtl']) .into {
@@ -125,4 +157,27 @@
 
 .field {
   flex: 1 1 160px;
+}
+
+.help {
+  composes: secondary from './AdminType.module.css';
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.network {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.networkLabel {
+  composes: label from './AdminType.module.css';
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
 }

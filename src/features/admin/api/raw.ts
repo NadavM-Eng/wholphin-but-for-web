@@ -9,6 +9,8 @@ export interface RawRequest {
   params?: Record<string, string | number | boolean | undefined>
   data?: unknown
   contentType?: string
+  /** `text` keeps the answer as text (a log file is never parsed as JSON); `blob` for a download. */
+  responseType?: 'text' | 'blob'
 }
 
 /** One authorized request. Jellyfin allows any origin, so the token travels in the Authorization header, never in the URL. */
@@ -25,6 +27,8 @@ export function rawRequest<T = unknown>(api: Api, req: RawRequest): Promise<Axio
     },
     // The body is sent as given (base64 text stays text).
     transformRequest: req.contentType && req.contentType !== 'application/json' ? [(d: unknown) => d] : undefined,
+    responseType: req.responseType,
+    transformResponse: req.responseType === 'text' ? [(d: unknown) => d] : undefined,
   })
 }
 

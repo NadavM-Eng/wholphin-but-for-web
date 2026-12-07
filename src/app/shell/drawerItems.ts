@@ -15,13 +15,16 @@ export type NavPins = Record<string, NavPin>
 
 /** Font Awesome / drawable icon of a drawer item (NavDrawer.kt NavItem). */
 export type DrawerIcon =
-  | { kind: 'fa'; name: 'heart' | 'ellipsis' | 'magnifying_glass_plus' | 'film' | 'tv' | 'video' | 'music' | 'open_folder' | 'list_ul' }
+  | {
+      kind: 'fa'
+      name: 'heart' | 'ellipsis' | 'magnifying_glass_plus' | 'calendar_days' | 'film' | 'tv' | 'video' | 'music' | 'open_folder' | 'list_ul'
+    }
   | { kind: 'drawable'; name: 'gf_dvr' }
 
 export interface DrawerItem {
-  /** `a_favorites`, `a_discover`, or `s_<uuid32>` for libraries */
+  /** `a_favorites`, `a_discover`, `a_calendar` (web only), or `s_<uuid32>` for libraries */
   id: string
-  kind: 'favorites' | 'discover' | 'library'
+  kind: 'favorites' | 'discover' | 'calendar' | 'library'
   /** library display name (built-ins are translated by the drawer) */
   name: string | null
   /** library id (32-hex) */
@@ -40,6 +43,8 @@ export interface DrawerState {
 
 export const FAVORITES_ID = 'a_favorites'
 export const DISCOVER_ID = 'a_discover'
+/** The release calendar (web only, Jellyfin Enhanced plugin). */
+export const CALENDAR_ID = 'a_calendar'
 export const MORE_ID = 'a_more'
 /** Selection key of the pinned Admin entry (web only; every /admin/* page selects it). */
 export const ADMIN_ID = 'admin'
@@ -120,7 +125,8 @@ export function librariesFromViews(views: readonly BaseItemDto[], recordingFolde
   return out
 }
 
-export function builtinItems(discoverActive: boolean): DrawerItem[] {
+/** Favorites, Discover when Seerr is active, then the release calendar (web only) when the plugin offers it. */
+export function builtinItems(discoverActive: boolean, calendarActive = false): DrawerItem[] {
   const fav: DrawerItem = {
     id: FAVORITES_ID,
     kind: 'favorites',
@@ -141,7 +147,17 @@ export function builtinItems(discoverActive: boolean): DrawerItem[] {
     icon: { kind: 'fa', name: 'magnifying_glass_plus' },
     path: nav.discover(),
   }
-  return discoverActive ? [fav, disc] : [fav]
+  const cal: DrawerItem = {
+    id: CALENDAR_ID,
+    kind: 'calendar',
+    name: null,
+    itemId: null,
+    collectionType: null,
+    isRecordingFolder: false,
+    icon: { kind: 'fa', name: 'calendar_days' },
+    path: nav.calendar(),
+  }
+  return [fav, ...(discoverActive ? [disc] : []), ...(calendarActive ? [cal] : [])]
 }
 
 /**
@@ -207,8 +223,14 @@ const ADMIN_DESTINATIONS = new Set([
   nav.admin.libraries(),
   nav.admin.playback(),
   nav.admin.devices(),
+  nav.admin.activity(),
   nav.admin.plugins(),
+  // the other tabs of a subject are destinations too (as Activity is)
+  nav.admin.pluginCatalog(),
+  nav.admin.pluginRepositories(),
   nav.admin.tasks(),
+  nav.admin.backups(),
+  nav.admin.logs(),
   nav.admin.network(),
   nav.admin.liveTv(),
 ])
@@ -217,9 +239,11 @@ export function isDrawerDestination(path: string, state: DrawerState): boolean {
   // The Overview and each subject's own page are destinations of the admin side menu; the pages below them have their breadcrumb and Back.
   if (isAdminPath(path)) return ADMIN_DESTINATIONS.has(path.split('?')[0].replace(/\/+$/, '') || '/')
   if (selectionForPath(path, state) != null) return true
+  // the calendar is a drawer page even while its entry is hidden (an old link on a server without the add-on)
+  if ((path.split('?')[0].replace(/\/+$/, '') || '/') === nav.calendar()) return true
   if (state.items.length + state.moreItems.length > 0) return false
   const p = path.split('?')[0].replace(/\/+$/, '') || '/'
-  return p === nav.favorites() || p === nav.discover() || /^\/(livetv|(library|recordings)\/[^/]+)$/.test(p)
+  return p === nav.favorites() || p === nav.discover() || p === nav.calendar() || /^\/(livetv|(library|recordings)\/[^/]+)$/.test(p)
 }
 
 /** Walks the stack from the top down; first match wins. */

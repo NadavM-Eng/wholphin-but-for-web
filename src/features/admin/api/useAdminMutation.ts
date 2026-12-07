@@ -1,7 +1,7 @@
 // Mutation wrapper of the admin panel: toast on error, invalidate the narrowest keys, never retry.
 import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query'
 import i18next from 'i18next'
-import { toast } from '../../../app/toast'
+import { notice } from '../ui/notices'
 
 /** Human text of a failed call: the server's message when it sent a short one, else the status or the error message. */
 export function describeAdminError(err: unknown): string {
@@ -36,7 +36,7 @@ export function useAdminMutation<V = void, R = void>(opts: AdminMutationOptions<
       opts.onSuccess?.(result, vars)
     },
     onError: (err) => {
-      if (!opts.silent) toast(describeAdminError(err), { long: true })
+      if (!opts.silent) notice(describeAdminError(err), { kind: 'error' })
     },
   })
 }

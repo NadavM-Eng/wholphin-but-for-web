@@ -59,6 +59,21 @@ async function ready(page: Page) {
   await page.locator('[data-admin-library]').first().waitFor()
 }
 
+/** The test server without its music library (answered in the browser): no Songs tile; Home videos and photos take its place. */
+async function noMusic(page: Page) {
+  await page.route(/\/Library\/VirtualFolders(\?|$)/, async (route) => {
+    const res = await route.fetch()
+    const list = (await res.json()) as { CollectionType?: string }[]
+    await route.fulfill({ response: res, json: list.filter((f) => f.CollectionType !== 'music') })
+  })
+  await page.route(/\/Items\/Counts/, async (route) => {
+    const res = await route.fetch()
+    await route.fulfill({ response: res, json: { ...((await res.json()) as object), SongCount: 0, AlbumCount: 0 } })
+  })
+  await page.reload()
+  await page.locator('[data-admin-figure="home"]').waitFor()
+}
+
 async function openAdd(page: Page) {
   await ready(page)
   await page.locator('[data-admin-action="add-library"]').click()
@@ -103,6 +118,7 @@ const scene = (name: string, path: string, prepare: (page: Page) => Promise<void
 
 export const adminLibrariesScenes: Scene[] = [
   scene('admin-libraries', '/admin/libraries', ready),
+  scene('admin-libraries-nomusic', '/admin/libraries', noMusic),
   scene('admin-libraries-busy', '/admin/libraries', busyLibraries),
   scene('admin-libraries-add', '/admin/libraries', openAdd, false),
   scene('admin-library', '/admin/libraries', openLibrary),

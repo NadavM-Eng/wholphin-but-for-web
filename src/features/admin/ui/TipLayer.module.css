@@ -1,0 +1,47 @@
+/* An admin tooltip (K-Popups): the raised surface, 8/12 padding, 16/22 text, at most 320px wide, a 10px arrow towards its anchor. */
+.tip {
+  composes: surface from './Pop.module.css';
+  composes: secondary from './AdminType.module.css';
+  position: fixed;
+  z-index: 2147483000;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-inline-size: min(320px, calc(100vw - 16px));
+  padding: 8px 12px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+
+.title {
+  font-weight: 500;
+}
+
+.text {
+  color: var(--c-on-surface);
+}
+
+.tip[data-arrow]::after {
+  content: '';
+  position: absolute;
+  /* physical left, like the tooltip's own position (placeTip works in viewport pixels) */
+  left: calc(var(--tip-arrow-x, 50%) - 5px);
+  width: 10px;
+  height: 10px;
+  background: var(--admin-pop);
+  transform: rotate(45deg);
+}
+
+.tip[data-side='above'][data-arrow]::after {
+  bottom: -6px;
+  border-right: 1PX solid var(--admin-pop-line);
+  border-bottom: 1PX solid var(--admin-pop-line);
+}
+
+.tip[data-side='below'][data-arrow]::after {
+  top: -6px;
+  border-left: 1PX solid var(--admin-pop-line);
+  border-top: 1PX solid var(--admin-pop-line);
+}

@@ -38,6 +38,8 @@ export function useStorage(): UseQueryResult<SystemStorageDto> {
     queryKey: adminKeys.storage(),
     queryFn: async () => (await getSystemApi(api).getSystemStorage()).data,
     staleTime: 60_000,
+    // the server sends no message when disks fill up: read again every five minutes
+    refetchInterval: 5 * 60_000,
   })
 }
 

@@ -10,7 +10,7 @@
 | `configQueue.ts`, `resources.ts` | serialized whole-object writes: `updateConfig(resource, changes)` GETs fresh, applies only the changed paths, POSTs; resources for server config, named config, user policy |
 | `useDraft.ts` | edits on top of a server value: changed paths, dirty count, summary, router blocker |
 | `useAdminMutation.ts` | toast on error, narrow invalidation, no retry |
-| `adminSocket.ts`, `liveReducer.ts`, `liveStore.ts` | live updates over the SDK's WebSocket service (`api.subscribe`), the pure reducer, the up/down flag and polling fallback |
+| `adminSocket.ts`, `liveSocket.ts`, `liveReducer.ts`, `liveStore.ts` | live updates over one WebSocket per browser (a Web Lock picks the tab that holds it; the others hear it over a BroadcastChannel; never the SDK's `api.subscribe`, see the top of `liveSocket.ts`), the pure reducer, the up/down flag and polling fallback |
 | `queries.ts`, `serverActions.ts`, `nowPlaying.ts`, `useAttention.ts` | Overview reads and actions |
 | `playStats.ts`, `statsQueries.ts` | the Overview's chart data: Playback Reporting through two fixed read-only SELECTs (its SQL endpoint runs anything; `isReadOnlySelect` guards every call), else the activity log; libraries, people, item-to-library lookups |
 

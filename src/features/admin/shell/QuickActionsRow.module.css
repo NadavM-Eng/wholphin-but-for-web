@@ -63,3 +63,67 @@
   justify-content: flex-end;
   gap: 12px;
 }
+
+/* the Customise list (S-Overview-Users): one row per action with a line between, the box and name at the start, ↑ ↓ at the end */
+.customList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1PX solid var(--admin-pop-line);
+}
+
+.customRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 48px;
+  border-block-end: 1PX solid var(--admin-pop-line);
+}
+
+.customCheck {
+  flex: 1;
+  margin-inline: 0;
+}
+
+.moves {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.move {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-on-surface);
+  cursor: pointer;
+}
+
+.move svg {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.move:hover:not(:disabled) {
+  background: var(--admin-pop-line);
+}
+
+.move:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 1px;
+}
+
+.move:disabled {
+  opacity: 0.3;
+  cursor: default;
+}

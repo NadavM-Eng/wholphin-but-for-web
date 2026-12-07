@@ -1,6 +1,6 @@
-/* The breadcrumb row. */
+/* The breadcrumb row (K-Controls "breadcrumb"): quiet parent links, underlined on hover, the ring on keyboard focus. */
 .crumb {
-  composes: t-bodySmall from global;
+  composes: secondary from './AdminType.module.css';
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -8,7 +8,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 13px;
   color: var(--c-on-surface-variant);
 }
 
@@ -23,14 +22,20 @@
   align-items: center;
   min-height: 28px;
   padding-inline: 4px;
-  border-radius: 6px;
-  color: var(--c-primary);
+  border-radius: 2px;
+  color: var(--c-on-surface-variant);
   text-decoration: none;
   outline: none;
 }
 
 .link:hover,
 .link:focus-visible {
-  background: var(--c-surface-3);
   color: var(--c-on-surface);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--admin-ring);
+  outline-offset: 2px;
 }

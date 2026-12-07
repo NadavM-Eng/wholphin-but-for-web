@@ -1,4 +1,5 @@
 // The admin Overview (design D, charts): the top bar with filters, four solid tiles, then panels in rows of different widths: plays by library, when people watch, plays per day; plays by app, now playing, sign-ins; media volumes, running tasks.
+import { isAllPeople } from '../ui/peopleChoice'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlugins, useScheduledTasks, useSessions, useSystemInfo } from '../api/queries'
@@ -40,8 +41,6 @@ export default function OverviewPage() {
         onChange={s.setFilters}
         libraries={s.libraries}
         users={s.users}
-        onRefresh={s.refresh}
-        refreshing={s.isFetching}
         forbidden={forbidden}
       />
       {forbidden ? (
@@ -121,7 +120,7 @@ function SignInsPanel({ s }: { s: OverviewStats }) {
                 <span className={styles.legendSquare} data-tone="ok" aria-hidden="true" />
                 {t('web_admin_overview_signed_in')}
               </span>
-              {!s.filters.userId && (
+              {isAllPeople(s.filters.people) && (
                 <span className={styles.legendItem}>
                   <span className={styles.legendSquare} data-tone="bad" aria-hidden="true" />
                   {t('web_admin_overview_failed', { count: x.signInsFailed })}
@@ -132,7 +131,7 @@ function SignInsPanel({ s }: { s: OverviewStats }) {
           </>
         )}
       </ChartBody>
-      {st && s.filters.userId && <PanelNote>{t('web_admin_overview_signins_person_note')}</PanelNote>}
+      {st && !isAllPeople(s.filters.people) && <PanelNote>{t('web_admin_overview_signins_person_note')}</PanelNote>}
     </Panel>
   )
 }

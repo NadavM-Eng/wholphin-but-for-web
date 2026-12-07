@@ -15,11 +15,15 @@ export type FolderBrowserProps = {
   /** The button's text ("Add folder", "Choose"). */
   actionLabel: string
   onPick: (path: string, networkPath?: string) => void
+  /** A quiet Cancel before the main action (the browser is the whole dialog). */
+  onCancel?: () => void
+  /** A line under the path field ("Empty uses the server default…"). */
+  help?: string
 }
 
 type Listing = { path: string; choices: { name: string; path: string }[]; failed: boolean } | 'loading'
 
-export function FolderBrowser({ fetchDirectory, fetchDrives, initialPath = '', networkPath = false, actionLabel, onPick }: FolderBrowserProps) {
+export function FolderBrowser({ fetchDirectory, fetchDrives, initialPath = '', networkPath = false, actionLabel, onPick, onCancel, help }: FolderBrowserProps) {
   const { t } = useTranslation()
   const [browsing, setBrowsing] = useState(initialPath)
   const [path, setPath] = useState(initialPath)
@@ -47,13 +51,19 @@ export function FolderBrowser({ fetchDirectory, fetchDrives, initialPath = '', n
 
   return (
     <div className={styles.browser} data-admin-folder-browser>
+      {/* the path on top: typing works too (S-Server-Libraries) */}
+      <TextInput value={path} onChange={setPath} label={t('web_admin_libraries_folder_path')} width="full" mono autoFocus />
+      <div className={styles.listBox}>
       <div className={styles.head}>
         <span className={styles.current} dir="ltr">
           {browsing || '/'}
         </span>
         {parent !== null && (
           <button type="button" className={styles.up} onClick={() => open(parent)} data-focusable>
-            <span aria-hidden="true">⌃</span> {t('web_admin_libraries_up')}
+            <svg className={styles.upIcon} viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 15l6-6 6 6" />
+            </svg>
+            {t('web_admin_libraries_up')}
           </button>
         )}
       </div>
@@ -69,7 +79,9 @@ export function FolderBrowser({ fetchDirectory, fetchDrives, initialPath = '', n
             <li key={c.path} role="option" aria-selected={path === c.path}>
               <button type="button" className={styles.folder} data-selected={path === c.path || undefined} onClick={() => setPath(c.path)} onDoubleClick={() => open(c.path)} onKeyDown={(e) => e.key === 'ArrowRight' && open(c.path)} data-focusable>
                 <FolderIcon />
-                <span dir="ltr">{c.path}</span>
+                <span dir="ltr" data-tip={c.path} data-tip-when="overflow">
+                  {c.path.split(/[\\/]/).filter(Boolean).pop() ?? c.path}
+                </span>
               </button>
               <button type="button" className={styles.into} aria-label={c.path} onClick={() => open(c.path)} data-focusable>
                 ›
@@ -78,9 +90,21 @@ export function FolderBrowser({ fetchDirectory, fetchDrives, initialPath = '', n
           ))
         )}
       </ul>
-      <div className={styles.fields}>
-        <TextInput value={path} onChange={setPath} label={t('web_admin_libraries_folder_path')} width={260} mono className={styles.field} />
-        {networkPath && <TextInput value={network} onChange={setNetwork} label={t('web_admin_libraries_network_path')} placeholder={t('web_admin_libraries_network_path')} width={260} mono className={styles.field} />}
+      </div>
+      {help && <p className={styles.help}>{help}</p>}
+      {networkPath && (
+        <label className={styles.network}>
+          <span className={styles.networkLabel}>{t('web_admin_libraries_network_path')}</span>
+          <TextInput value={network} onChange={setNetwork} label={t('web_admin_libraries_network_path')} width="full" mono />
+          <span className={styles.help}>{t('web_admin_libraries_network_help')}</span>
+        </label>
+      )}
+      <div className={styles.foot} data-admin-dialog-buttons>
+        {onCancel && (
+          <AdminButton kind="text" onClick={onCancel}>
+            {t('web_admin_libraries_cancel')}
+          </AdminButton>
+        )}
         <AdminButton kind="primary" disabled={path.trim() === ''} onClick={() => onPick(path.trim(), network.trim() || undefined)} data-admin-pick-folder>
           {actionLabel}
         </AdminButton>

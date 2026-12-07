@@ -1,0 +1,90 @@
+/* Month (spec "Month"): hairlines only, no cell backgrounds; a row is as tall as its tallest cell. */
+.month {
+  display: flex;
+  flex-direction: column;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding-bottom: 8px;
+}
+
+.weekday {
+  composes: t-labelMedium from global;
+  padding-inline: 12px;
+  color: var(--c-on-surface-variant);
+}
+
+.grid {
+  border-bottom: 1PX solid var(--cal-line);
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1PX solid var(--cal-line);
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 132px;
+  padding: 8px 12px 10px;
+}
+
+.cell + .cell {
+  border-inline-start: 1PX solid var(--cal-line);
+}
+
+.outside > * {
+  opacity: 0.4;
+}
+
+.dayRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin-bottom: 4px;
+}
+
+.dayNumber {
+  composes: t-titleSmall from global;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding-inline: 4px;
+  margin-inline-start: -4px;
+  color: var(--c-on-surface-variant);
+}
+
+.todayNumber {
+  margin-inline-start: 0;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.todayLabel {
+  composes: t-labelMedium from global;
+  color: var(--c-primary);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.more {
+  composes: t-bodySmall from global;
+  align-self: flex-start;
+  height: 22px;
+  padding-inline: 6px;
+  margin-inline: -6px;
+  color: var(--c-on-surface-variant);
+}

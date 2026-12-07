@@ -32,8 +32,10 @@ export const DISK_WARN_PERCENT = 90
 export const DISK_ERROR_PERCENT = 95
 
 export interface DiskUsage {
-  /** Library name when the disk holds a library folder (with the path added when two disks carry the same library), else the folder path. */
+  /** Every library with a folder on the disk, comma separated (with the path when one library spans two disks), else the folder path. */
   label: string
+  /** The libraries with a folder on this disk, in the server's order. */
+  libraries: string[]
   /** The first folder seen on the disk: unique per disk, used for ids and keys. */
   path: string
   usedPercent: number
@@ -44,15 +46,16 @@ export interface DiskUsage {
 /**
  * One entry per disk. Folders that share the server's `DeviceId` are one disk (even when their byte counts differ a
  * little between two reads); folders whose free and used bytes agree (within a small tolerance, as they are read a moment apart) are also one disk, because container
- * mounts give every folder its own device id (probe: 15 folders, 15 ids on one host).
+ * mounts give every folder its own device id (probe: 15 folders, 15 ids on one host). Every library with a folder on a
+ * disk is named on it (owner 2026-12-05: a disk holding several libraries showed only the first one).
  */
 export function diskUsages(storage: SystemStorageDto | null | undefined): DiskUsage[] {
   if (!storage) return []
-  const libraryOf = new Map<string, string>()
+  const libraryOf = new Map<string, string[]>()
   for (const lib of storage.Libraries ?? []) {
-    for (const f of lib.Folders ?? []) if (f.Path && lib.Name) libraryOf.set(f.Path, lib.Name)
+    for (const f of lib.Folders ?? []) if (f.Path && lib.Name) libraryOf.set(f.Path, [...(libraryOf.get(f.Path) ?? []), lib.Name])
   }
-  // Library folders first, so a disk is named after a library when it holds one.
+  // Library folders first, so a disk is named after its libraries.
   const folders = [
     ...(storage.Libraries ?? []).flatMap((l) => l.Folders ?? []),
     storage.ProgramDataFolder,
@@ -63,9 +66,7 @@ export function diskUsages(storage: SystemStorageDto | null | undefined): DiskUs
     storage.InternalMetadataFolder,
     storage.TranscodingTempFolder,
   ]
-  const byDevice = new Set<string>()
-  const seen: { free: number; used: number }[] = []
-  const disks: DiskUsage[] = []
+  const disks: (DiskUsage & { devices: Set<string>; free: number; used: number })[] = []
   for (const f of folders) {
     if (!f?.Path) continue
     const free = f.FreeSpace ?? 0
@@ -74,25 +75,28 @@ export function diskUsages(storage: SystemStorageDto | null | undefined): DiskUs
     if (total <= 0) continue
     // The folders are read a moment apart, so one disk's counts can differ a little: within 0.001 % of its size is the same disk.
     const tolerance = total * 1e-5
-    const sameBytes = seen.some((d) => Math.abs(d.free - free) <= tolerance && Math.abs(d.used - used) <= tolerance)
-    if ((f.DeviceId && byDevice.has(f.DeviceId)) || sameBytes) {
-      if (f.DeviceId) byDevice.add(f.DeviceId)
-      continue
+    let disk = disks.find((d) => (f.DeviceId && d.devices.has(f.DeviceId)) || (Math.abs(d.free - free) <= tolerance && Math.abs(d.used - used) <= tolerance))
+    if (!disk) {
+      disk = { label: '', libraries: [], path: f.Path, usedPercent: (used / total) * 100, freeBytes: free, totalBytes: total, devices: new Set(), free, used }
+      disks.push(disk)
     }
-    if (f.DeviceId) byDevice.add(f.DeviceId)
-    seen.push({ free, used })
-    disks.push({
-      label: libraryOf.get(f.Path) ?? f.Path,
-      path: f.Path,
-      usedPercent: (used / total) * 100,
-      freeBytes: free,
-      totalBytes: total,
-    })
+    if (f.DeviceId) disk.devices.add(f.DeviceId)
+    for (const name of libraryOf.get(f.Path) ?? []) if (!disk.libraries.includes(name)) disk.libraries.push(name)
   }
-  // Two disks under one library name: tell them apart by their path.
+  // A library on two disks: tell its entries apart by their path.
   const count = new Map<string, number>()
-  for (const d of disks) count.set(d.label, (count.get(d.label) ?? 0) + 1)
-  return disks.map((d) => ((count.get(d.label) ?? 0) > 1 && d.label !== d.path ? { ...d, label: `${d.label} (${d.path})` } : d))
+  for (const d of disks) for (const n of d.libraries) count.set(n, (count.get(n) ?? 0) + 1)
+  return disks.map(({ libraries, path, usedPercent, freeBytes, totalBytes }) => {
+    const names = libraries.map((n) => ((count.get(n) ?? 0) > 1 ? `${n} (${path})` : n))
+    return { label: names.length ? names.join(', ') : path, libraries, path, usedPercent, freeBytes, totalBytes }
+  })
+}
+
+/** Libraries whose folders all come back without a size (a network share the server cannot measure): shown apart, so none is missing. */
+export function unmeasuredLibraries(storage: SystemStorageDto | null | undefined): { name: string; path: string }[] {
+  return (storage?.Libraries ?? [])
+    .filter((l) => l.Name && (l.Folders ?? []).length > 0 && (l.Folders ?? []).every((f) => (f.FreeSpace ?? 0) + (f.UsedSpace ?? 0) <= 0))
+    .map((l) => ({ name: l.Name!, path: l.Folders![0]!.Path ?? '' }))
 }
 
 /** The list, from what the queries returned. Pure, so it is unit-tested without a server. */

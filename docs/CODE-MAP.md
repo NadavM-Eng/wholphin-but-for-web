@@ -44,7 +44,8 @@ Headings:
 [Item dialogs](#item-dialogs) · [Rows on detail pages](#rows-on-detail-pages) · [Theme music](#theme-music) · [Series start page](#series-start-page) · [Series overview](#series-overview) · [Box-set page](#box-set-page) ·
 [Playlist page](#playlist-page) · [Person page](#person-page) · [Player](#player) · [Player control strip](#player-control-strip) · [Player top bar](#player-top-bar) · [Player menus](#player-menus) ·
 [Player keys](#player-keys) · [Player overlays](#player-overlays) · [Subtitles](#subtitles) · [Player engine](#player-engine) · [Settings](#settings) · [Subtitle style editor](#subtitle-style-editor) ·
-[Debug page](#debug-page) · [License page](#license-page) · [Discover](#discover) · [Live TV](#live-tv) · [Music](#music) · [Photos](#photos)
+[Debug page](#debug-page) · [License page](#license-page) · [Discover](#discover) · [Live TV](#live-tv) · [Music](#music) · [Photos](#photos) ·
+[Calendar](#calendar)
 
 ### Admin
 
@@ -154,6 +155,173 @@ Headings:
   - [`src/features/admin/shell/subjects.ts`](../src/features/admin/shell/subjects.ts) (the rules behind it)
   - Find it: Inspect: drawer items with data-drawer-id="admin-back" and "admin-<subject>"; an unbuilt subject has aria-disabled
   - Note: the media items come back as soon as the address leaves /admin; the backdrop picture is not drawn under /admin (AppShell.tsx)
+- **Why "Restart needed" is shown in an admin top bar (plugins installed or changed, or the server's own reason), its tooltip and the restart confirmation**
+  - [`src/features/admin/shell/restartReasons.ts`](../src/features/admin/shell/restartReasons.ts) (the rules behind it)
+  - [`src/features/admin/shell/RestartBanner.tsx`](../src/features/admin/shell/RestartBanner.tsx) (what is shown and when)
+  - Find it: Inspect: data-admin-restart-reason; texts web_admin_shell_reason_*
+- **The admin drop-downs (Period, Library, Person on the Overview; Show and Sort on Users; every select on the admin pages): trigger with a chevron and the pop-up list**
+  - [`src/features/admin/ui/Select.tsx`](../src/features/admin/ui/Select.tsx) (what is shown and when)
+  - [`src/features/admin/ui/Select.module.css`](../src/features/admin/ui/Select.module.css) (the look: size, colour, spacing, see-through, motion)
+  - Find it: Inspect: data-admin-select="<name>" (role combobox) and data-admin-select-list (role listbox)
+- **"Last watched" in the admin Users list and "Recently watched" on a user's page, with titles that link to the item**
+  - [`src/features/admin/api/lastWatched.ts`](../src/features/admin/api/lastWatched.ts) (the rules behind it)
+  - [`src/features/admin/users/WatchedLine.tsx`](../src/features/admin/users/WatchedLine.tsx) (what is shown and when)
+  - [`src/features/admin/users/UsersPage.tsx`](../src/features/admin/users/UsersPage.tsx) (what is shown and when)
+  - [`src/features/admin/users/UserPage.tsx`](../src/features/admin/users/UserPage.tsx) (what is shown and when)
+  - Find it: Inspect: data-admin-user-watched, data-admin-recent, data-admin-watched-item; Playback Reporting SQL in lastWatched.ts (read-only SELECTs only)
+- **The Display menu at the end of every admin top bar and its "Lines between rows" option (thin lines between list rows, saved per user)**
+  - [`src/features/admin/shell/DisplayMenu.tsx`](../src/features/admin/shell/DisplayMenu.tsx) (what is shown and when)
+  - [`src/features/admin/shell/displayStore.ts`](../src/features/admin/shell/displayStore.ts) (the rules behind it)
+  - [`src/features/admin/shell/AdminLayout.module.css`](../src/features/admin/shell/AdminLayout.module.css) (the look: size, colour, spacing, see-through, motion)
+  - Find it: Inspect: data-admin-action="display", data-admin-display-menu; data-admin-row-lines on [data-admin-layout]; rows carry data-admin-row; saved in localStorage (wholphin.admin.display.v1)
+- **Measured alignment of the admin pages (clock, title, panel headings, right edges) for checking symmetry**
+  - [`tools/shots/scenes/admin-audit.ts`](../tools/shots/scenes/admin-audit.ts) (the rules behind it)
+  - Find it: Run: npx tsx tools/shots/cli.ts --as admin --scene 'admin-audit*'; numbers in shots/out/admin-audit/<viewport>.json
+- **Devices and activity › Activity: the log of a period grouped by day, with tiles and filters for period, person, device and kind (Plays, Sign-ins, Failed sign-ins, Changes, Tasks and system)**
+  - [`src/features/admin/devices/ActivityPage.tsx`](../src/features/admin/devices/ActivityPage.tsx) (what is shown and when)
+  - [`src/features/admin/devices/activityColumns.tsx`](../src/features/admin/devices/activityColumns.tsx) (what is shown and when)
+  - [`src/features/admin/devices/activityModel.ts`](../src/features/admin/devices/activityModel.ts) (the rules behind it)
+  - [`src/features/admin/devices/useActivityParams.ts`](../src/features/admin/devices/useActivityParams.ts) (the rules behind it)
+  - [`src/features/admin/api/activity.ts`](../src/features/admin/api/activity.ts) (the rules behind it)
+  - Find it: Address: /admin/activity?days=&user=&device=&kind=&page=&per=; Inspect: data-admin-log, data-admin-log-row=<kind>, data-admin-day, data-admin-clear-filters
+- **What one person watched and when (how far each play got, time watched, device), their plays per day, devices and sign-ins; reached from the Users list's Last watched, the user page and the log's people**
+  - [`src/features/admin/devices/ActivityPage.tsx`](../src/features/admin/devices/ActivityPage.tsx) (what is shown and when)
+  - [`src/features/admin/devices/PersonPanels.tsx`](../src/features/admin/devices/PersonPanels.tsx) (what is shown and when)
+  - [`src/features/admin/devices/activityColumns.tsx`](../src/features/admin/devices/activityColumns.tsx) (what is shown and when)
+  - Find it: Address: /admin/activity?user=<id>&kind=play; Inspect: data-admin-log="plays", data-admin-person-activity (the links to it), data-admin-panel="person-devices"
+- **Devices and activity › Devices: every device sorted by last use, search, person and app filters, Rename and Remove on each row, Clean up old devices, Sign out every other device**
+  - [`src/features/admin/devices/DevicesPage.tsx`](../src/features/admin/devices/DevicesPage.tsx) (what is shown and when)
+  - [`src/features/admin/devices/DeviceDialogs.tsx`](../src/features/admin/devices/DeviceDialogs.tsx) (what is shown and when)
+  - [`src/features/admin/devices/devicesModel.ts`](../src/features/admin/devices/devicesModel.ts) (the rules behind it)
+  - [`src/features/admin/devices/deviceMutations.ts`](../src/features/admin/devices/deviceMutations.ts) (the rules behind it)
+  - Find it: Inspect: data-admin-device=<id>, data-admin-device-action=rename|remove, data-admin-action="clean-devices", data-admin-clean-devices
+- **One device's page: plays and time watched in 30 days, who used it, its name (Rename), recent plays, Remove device**
+  - [`src/features/admin/devices/DevicePage.tsx`](../src/features/admin/devices/DevicePage.tsx) (what is shown and when)
+  - Find it: Address: /admin/devices/<deviceId>; Inspect: data-admin-page="device", data-admin-device-activity
+- **Playback settings: transcoding summary (leads to Transcoding), resume percentages and durations, internet streaming limit, trickplay image generation and pictures, with the Save bar**
+  - [`src/features/admin/playback/PlaybackPage.tsx`](../src/features/admin/playback/PlaybackPage.tsx) (what is shown and when)
+  - [`src/features/admin/playback/playbackModel.ts`](../src/features/admin/playback/playbackModel.ts) (the rules behind it)
+  - [`src/features/admin/api/playback.ts`](../src/features/admin/api/playback.ts) (the rules behind it)
+  - Find it: Address: /admin/playback; Inspect: data-admin-transcoding-summary, data-admin-field=<ServerConfiguration or TrickplayOptions key>
+- **Transcoding settings: hardware acceleration and the settings each kind supports (decoding codecs, 10-bit, NVDEC, low power, VPP), audio, subtitles and fonts, tone mapping, encoding, throttling and segments, paths; asks before saving a new acceleration**
+  - [`src/features/admin/playback/TranscodingPage.tsx`](../src/features/admin/playback/TranscodingPage.tsx) (what is shown and when)
+  - [`src/features/admin/playback/playbackModel.ts`](../src/features/admin/playback/playbackModel.ts) (the rules behind it)
+  - [`src/features/admin/api/playback.ts`](../src/features/admin/api/playback.ts) (the rules behind it)
+  - Find it: Address: /admin/playback/transcoding; Inspect: data-admin-field=<EncodingOptions key>, data-admin-select="hardware"; which kind shows what: shown() in playbackModel.ts
+- **The admin tables used like a spreadsheet (Activity log, one person's plays, a device's plays, the Devices list): sort by a header, resize by its edge, drag a header to move it, the Columns menu (show, hide, order, Reset columns), the header row that stays in view, the first column pinned on a phone**
+  - [`src/features/admin/ui/DataTable.tsx`](../src/features/admin/ui/DataTable.tsx) (what is shown and when)
+  - [`src/features/admin/ui/ColumnsMenu.tsx`](../src/features/admin/ui/ColumnsMenu.tsx) (what is shown and when)
+  - [`src/features/admin/ui/dataTableModel.ts`](../src/features/admin/ui/dataTableModel.ts) (the rules behind it)
+  - [`src/features/admin/ui/tablePrefsStore.ts`](../src/features/admin/ui/tablePrefsStore.ts) (the rules behind it)
+  - [`src/features/admin/ui/DataTable.module.css`](../src/features/admin/ui/DataTable.module.css) (the look: size, colour, spacing, see-through, motion)
+  - Find it: Inspect: data-admin-table=<id>, th[data-admin-col=<column>] with aria-sort, data-admin-resize=<column>, data-admin-columns=<table> (the button), data-admin-columns-menu; choices saved in localStorage wholphin.admin.tables.v1
+- **The people filter as a multiple choice (All people, Clear, search from nine people, one checkbox per person; "Everyone except Test") on the Activity log and the Overview**
+  - [`src/features/admin/ui/PeoplePicker.tsx`](../src/features/admin/ui/PeoplePicker.tsx) (what is shown and when)
+  - [`src/features/admin/ui/peopleChoice.ts`](../src/features/admin/ui/peopleChoice.ts) (the rules behind it)
+  - [`src/features/admin/devices/useActivityParams.ts`](../src/features/admin/devices/useActivityParams.ts) (the rules behind it)
+  - [`src/features/admin/overview/useOverviewFilters.ts`](../src/features/admin/overview/useOverviewFilters.ts) (the rules behind it)
+  - Find it: Address: Activity ?user=a,b or ?except=a,b (user=none: nobody), Overview ?person=a,b or ?except=a,b; Inspect: data-admin-people="person", data-admin-people-list, data-admin-person-toggle=<id>
+- **Frame recordings of the admin panel at normal speed (chart sweeps, quick ticking in the people filter) to judge flicker, and the 30 ms settle before fast-changing text is drawn**
+  - [`tools/shots/scenes/admin-motion.ts`](../tools/shots/scenes/admin-motion.ts) (the rules behind it)
+  - [`src/features/admin/ui/settle.ts`](../src/features/admin/ui/settle.ts) (the rules behind it)
+  - [`src/features/admin/overview/useChartTip.ts`](../src/features/admin/overview/useChartTip.ts) (the rules behind it)
+  - [`src/features/admin/ui/PeoplePicker.tsx`](../src/features/admin/ui/PeoplePicker.tsx) (what is shown and when)
+  - Find it: Run: MOTION_OUT=<name> npx tsx tools/shots/cli.ts --as admin --scene 'admin-motion*' (frames in shots/out/<name>/<label>/); SETTLE_MS in ui/settle.ts
+- **Every admin page scrolled down (what stays in view while scrolling; the app's clock stays fixed at the top right on purpose)**
+  - [`tools/shots/scenes/admin-scrolled.ts`](../tools/shots/scenes/admin-scrolled.ts) (the rules behind it)
+  - Find it: Run: npx tsx tools/shots/cli.ts --as admin --scene 'admin-scrolled*'
+- **A plugin's own settings page inside the admin panel (sandboxed frame: the page's fields, its messages, folder picker, confirmations, links)**
+  - [`src/features/admin/plugins/PluginSettingsFrame.tsx`](../src/features/admin/plugins/PluginSettingsFrame.tsx) (what is shown and when)
+  - [`public/admin-plugin-host/host.js`](../public/admin-plugin-host/host.js) (the rules behind it)
+  - [`public/admin-plugin-host/index.html`](../public/admin-plugin-host/index.html) (the rules behind it)
+  - [`public/admin-plugin-host/host.css`](../public/admin-plugin-host/host.css) (the look: size, colour, spacing, see-through, motion)
+  - Find it: The frame carries data-admin-plugin-frame=<plugin id>; jellyfin-web stand-ins (ApiClient, Dashboard, LibraryMenu, __plugin/ loader) are in host.js
+- **What a plugin's settings page may ask the server for (its own settings, pages, listed extras); everything else refused**
+  - [`src/features/admin/plugins/settingsBridge.ts`](../src/features/admin/plugins/settingsBridge.ts) (the rules behind it)
+  - Find it: EXTRAS lists per-plugin named settings and API paths
+- **Plugins: installed list merged with the catalogue, update available, runs on this server version, install/enable/uninstall/repositories**
+  - [`src/features/admin/plugins/pluginsModel.ts`](../src/features/admin/plugins/pluginsModel.ts) (the rules behind it)
+  - [`src/features/admin/api/plugins.ts`](../src/features/admin/api/plugins.ts) (the rules behind it)
+  - Find it: usePluginList(), mergePlugins(), runsOn()
+- **Development page that runs one plugin's settings page, or the hostile sandbox test (/dev/plugin-host)**
+  - [`src/features/admin/plugins/PluginHostDevPage.tsx`](../src/features/admin/plugins/PluginHostDevPage.tsx) (what is shown and when)
+  - [`e2e/specs/admin-plugin-host.spec.ts`](../e2e/specs/admin-plugin-host.spec.ts) (the rules behind it)
+  - Find it: /dev/plugin-host?plugin=<id>&page=<name> or ?test=hostile (dev server only)
+- **Admin tooltip on any element (hover 0.3 s, keyboard focus, tap), instead of the browser's title bubble**
+  - [`src/features/admin/ui/TipLayer.tsx`](../src/features/admin/ui/TipLayer.tsx) (what is shown and when)
+  - [`src/features/admin/ui/tipPlacement.ts`](../src/features/admin/ui/tipPlacement.ts) (the rules behind it)
+  - [`src/features/admin/ui/HelpMark.tsx`](../src/features/admin/ui/HelpMark.tsx) (what is shown and when)
+  - Find it: Put data-tip (data-tip-title, data-tip-when="overflow", data-tip-arrow="none") on the element
+- **Admin dialogs (frame, × close, icon, sizes) and confirmations (danger, typed name)**
+  - [`src/features/admin/ui/AdminDialog.tsx`](../src/features/admin/ui/AdminDialog.tsx) (what is shown and when)
+  - [`src/features/admin/ui/AdminConfirm.tsx`](../src/features/admin/ui/AdminConfirm.tsx) (what is shown and when)
+  - Find it: data-admin-dialog / data-admin-confirm-*
+- **Admin notices at the bottom centre (success, info, warning, error, working, actions)**
+  - [`src/features/admin/ui/notices.ts`](../src/features/admin/ui/notices.ts) (the rules behind it)
+  - [`src/features/admin/ui/NoticeStack.tsx`](../src/features/admin/ui/NoticeStack.tsx) (what is shown and when)
+  - Find it: notice(text, { kind, action })
+- **A row's ⋮ menu and its right-click menu with keys**
+  - [`src/features/admin/ui/RowMenu.tsx`](../src/features/admin/ui/RowMenu.tsx) (what is shown and when)
+  - Find it: data-admin-row-more, data-admin-row-menu
+- **Restart line states (needed, restarting, back, slow, shut down) and the Restart / Shut down dialogs**
+  - [`src/features/admin/shell/RestartBanner.tsx`](../src/features/admin/shell/RestartBanner.tsx) (what is shown and when)
+  - [`src/features/admin/shell/restartLine.ts`](../src/features/admin/shell/restartLine.ts) (the rules behind it)
+  - [`src/features/admin/shell/PowerDialogs.tsx`](../src/features/admin/shell/PowerDialogs.tsx) (what is shown and when)
+  - Find it: data-admin-restart-banner[data-state]
+- **Our own time field, date range picker, picture drop zone, mixed checkbox, radio list, removable chip**
+  - [`src/features/admin/ui/TimeField.tsx`](../src/features/admin/ui/TimeField.tsx) (what is shown and when)
+  - [`src/features/admin/ui/DateRangePicker.tsx`](../src/features/admin/ui/DateRangePicker.tsx) (what is shown and when)
+  - [`src/features/admin/ui/PictureDrop.tsx`](../src/features/admin/ui/PictureDrop.tsx) (what is shown and when)
+  - [`src/features/admin/ui/CheckBox.tsx`](../src/features/admin/ui/CheckBox.tsx) (what is shown and when)
+  - [`src/features/admin/ui/RadioList.tsx`](../src/features/admin/ui/RadioList.tsx) (what is shown and when)
+  - [`src/features/admin/ui/RemovableChip.tsx`](../src/features/admin/ui/RemovableChip.tsx) (what is shown and when)
+  - Find it: ui/calendar.ts and ui/timeText.ts hold their arithmetic
+- **Overview custom date range (?from=&to=)**
+  - [`src/features/admin/overview/FilterBar.tsx`](../src/features/admin/overview/FilterBar.tsx) (what is shown and when)
+  - [`src/features/admin/overview/useOverviewFilters.ts`](../src/features/admin/overview/useOverviewFilters.ts) (the rules behind it)
+  - Find it: Period drop-down → Custom range…
+- **User picture with the round crop**
+  - [`src/features/admin/users/PictureDialog.tsx`](../src/features/admin/users/PictureDialog.tsx) (what is shown and when)
+  - [`src/features/admin/users/cropMath.ts`](../src/features/admin/users/cropMath.ts) (the rules behind it)
+  - Find it: data-admin-picture-dialog
+- **Library pictures (Primary, Backdrop, Thumb, Logo)**
+  - [`src/features/admin/libraries/LibraryPicturesDialog.tsx`](../src/features/admin/libraries/LibraryPicturesDialog.tsx) (what is shown and when)
+  - Find it: Library page › Actions › Edit pictures
+- **Activity log row details pop-over**
+  - [`src/features/admin/devices/LogDetails.tsx`](../src/features/admin/devices/LogDetails.tsx) (what is shown and when)
+  - Find it: data-admin-log-details
+- **Maintenance: scheduled tasks table, one task with its triggers, backups, logs, the log viewer**
+  - [`src/features/admin/maintenance/TasksPage.tsx`](../src/features/admin/maintenance/TasksPage.tsx) (what is shown and when)
+  - [`src/features/admin/maintenance/TaskPage.tsx`](../src/features/admin/maintenance/TaskPage.tsx) (what is shown and when)
+  - [`src/features/admin/maintenance/TriggerDialog.tsx`](../src/features/admin/maintenance/TriggerDialog.tsx) (what is shown and when)
+  - [`src/features/admin/maintenance/BackupsPage.tsx`](../src/features/admin/maintenance/BackupsPage.tsx) (what is shown and when)
+  - [`src/features/admin/maintenance/LogsPage.tsx`](../src/features/admin/maintenance/LogsPage.tsx) (what is shown and when)
+  - [`src/features/admin/maintenance/LogViewerPage.tsx`](../src/features/admin/maintenance/LogViewerPage.tsx) (what is shown and when)
+  - [`src/features/admin/api/maintenance.ts`](../src/features/admin/api/maintenance.ts) (the rules behind it)
+  - Find it: maintenanceModel.ts (rows, triggers, next run), logModel.ts (log parsing)
+- **Network settings and the review before saving**
+  - [`src/features/admin/network/NetworkPage.tsx`](../src/features/admin/network/NetworkPage.tsx) (what is shown and when)
+  - [`src/features/admin/network/networkModel.ts`](../src/features/admin/network/networkModel.ts) (the rules behind it)
+  - [`src/features/admin/api/network.ts`](../src/features/admin/api/network.ts) (the rules behind it)
+  - Find it: data-admin-network-review
+- **Plugins: installed list, catalogue, repositories, a plugin's page with its settings area, the install/disable/uninstall dialogs**
+  - [`src/features/admin/plugins/PluginsPage.tsx`](../src/features/admin/plugins/PluginsPage.tsx) (what is shown and when)
+  - [`src/features/admin/plugins/PluginCatalogPage.tsx`](../src/features/admin/plugins/PluginCatalogPage.tsx) (what is shown and when)
+  - [`src/features/admin/plugins/PluginRepositoriesPage.tsx`](../src/features/admin/plugins/PluginRepositoriesPage.tsx) (what is shown and when)
+  - [`src/features/admin/plugins/PluginDetail.tsx`](../src/features/admin/plugins/PluginDetail.tsx) (what is shown and when)
+  - [`src/features/admin/plugins/SettingsArea.tsx`](../src/features/admin/plugins/SettingsArea.tsx) (what is shown and when)
+  - [`src/features/admin/plugins/usePluginActions.tsx`](../src/features/admin/plugins/usePluginActions.tsx) (what is shown and when)
+  - Find it: settingsPage.ts picks a plugin's settings page
+- **The plugin host page's own security policy (frame, no network, sandbox)**
+  - [`server/security.ts`](../server/security.ts) (the rules behind it)
+  - Find it: PLUGIN_HOST_CSP on /admin-plugin-host/*
+- **Live TV settings: tuners, guide providers, channel mapping, recording settings**
+  - [`src/features/admin/livetv/LiveTvAdminPage.tsx`](../src/features/admin/livetv/LiveTvAdminPage.tsx) (what is shown and when)
+  - [`src/features/admin/livetv/TunerDialog.tsx`](../src/features/admin/livetv/TunerDialog.tsx) (what is shown and when)
+  - [`src/features/admin/livetv/ProviderDialog.tsx`](../src/features/admin/livetv/ProviderDialog.tsx) (what is shown and when)
+  - [`src/features/admin/livetv/MappingDialog.tsx`](../src/features/admin/livetv/MappingDialog.tsx) (what is shown and when)
+  - [`src/features/admin/api/livetv.ts`](../src/features/admin/api/livetv.ts) (the rules behind it)
+  - Find it: liveTvModel.ts (counts, mapping); never sends Timers or Recordings calls
 
 ### Sidebar and shell
 
@@ -3170,6 +3338,108 @@ Headings:
   - [`src/features/photos/AppScreensaver.module.css`](../src/features/photos/AppScreensaver.module.css) (the look: size, colour, spacing, see-through, motion)
   - Find it: texts no_results and web_screensaver_error "Error connecting to Jellyfin server"; classes .placeholder, .placeholderText with data-align
 
+### Calendar
+
+- **The Calendar entry in the sidebar (only when the Jellyfin Enhanced plugin answers and its admin turned the calendar on)**
+  - [`src/app/shell/drawerItems.ts`](../src/app/shell/drawerItems.ts) (the rules behind it)
+  - [`src/app/shell/useDrawerItems.ts`](../src/app/shell/useDrawerItems.ts) (the rules behind it)
+  - [`src/features/calendar/api.ts`](../src/features/calendar/api.ts) (the rules behind it)
+  - Find it: Inspect: the drawer item with data-drawer-id="a_calendar"; useCalendarEnabled() reads GET /JellyfinEnhanced/public-config (CalendarPageEnabled)
+- **The calendar page and its header: previous/next, the title ("December 2026"), Today, the view button and the filter button with its count**
+  - [`src/features/calendar/CalendarPage.tsx`](../src/features/calendar/CalendarPage.tsx) (what is shown and when)
+  - [`src/features/calendar/CalendarHeader.tsx`](../src/features/calendar/CalendarHeader.tsx) (what is shown and when)
+  - [`src/features/calendar/CalendarHeader.module.css`](../src/features/calendar/CalendarHeader.module.css) (the look: size, colour, spacing, see-through, motion)
+  - [`src/features/calendar/useCalendarState.ts`](../src/features/calendar/useCalendarState.ts) (the rules behind it)
+  - [`src/features/calendar/CalendarPage.module.css`](../src/features/calendar/CalendarPage.module.css) (the look: size, colour, spacing, see-through, motion)
+  - Find it: Address /calendar?view=&date= (nav.calendar); inspect data-calendar-header, data-calendar-step, data-calendar-view-button, data-calendar-filter-button
+  - Note: design C3-A (docs/spec/design/calendar.md); the view and the day live in the address, so Back restores them
+- **The Month grid: weekday names, day cells with up to four lines and "N more", the today marker, faded days of the neighbouring months, the legend**
+  - [`src/features/calendar/MonthGrid.tsx`](../src/features/calendar/MonthGrid.tsx) (what is shown and when)
+  - [`src/features/calendar/MonthCell.tsx`](../src/features/calendar/MonthCell.tsx) (what is shown and when)
+  - [`src/features/calendar/MonthGrid.module.css`](../src/features/calendar/MonthGrid.module.css) (the look: size, colour, spacing, see-through, motion)
+  - [`src/features/calendar/EntryLine.tsx`](../src/features/calendar/EntryLine.tsx) (what is shown and when)
+  - [`src/features/calendar/GroupChild.tsx`](../src/features/calendar/GroupChild.tsx) (what is shown and when)
+  - [`src/features/calendar/CalendarLegend.tsx`](../src/features/calendar/CalendarLegend.tsx) (what is shown and when)
+  - Find it: Inspect: data-calendar-days="month", data-calendar-day, data-calendar-more, data-calendar-legend
+  - Note: three lines per cell below 1100 wide (useCalendarLayout.ts)
+- **One calendar line or row: the type colour square, the title, the end mark (play, Late, bell, group count) and how a click, Enter, right-click or long-press acts on it**
+  - [`src/features/calendar/TypeMark.tsx`](../src/features/calendar/TypeMark.tsx) (what is shown and when)
+  - [`src/features/calendar/EntryEndMark.tsx`](../src/features/calendar/EntryEndMark.tsx) (what is shown and when)
+  - [`src/features/calendar/EpisodeLine.tsx`](../src/features/calendar/EpisodeLine.tsx) (what is shown and when)
+  - [`src/features/calendar/useEntryProps.ts`](../src/features/calendar/useEntryProps.ts) (the rules behind it)
+  - [`src/features/calendar/calendarEntries.ts`](../src/features/calendar/calendarEntries.ts) (the rules behind it)
+  - Find it: Inspect: data-calendar-entry, data-end-mark, data-kind
+  - Note: titles are dir="auto" with the page's physical alignment (calendar.module.css .title); codes and times are dir=ltr
+- **The Week, Day and Agenda views (the Day view's "Now" line, Play at the end of a row)**
+  - [`src/features/calendar/WeekView.tsx`](../src/features/calendar/WeekView.tsx) (what is shown and when)
+  - [`src/features/calendar/WeekItem.tsx`](../src/features/calendar/WeekItem.tsx) (what is shown and when)
+  - [`src/features/calendar/DayView.tsx`](../src/features/calendar/DayView.tsx) (what is shown and when)
+  - [`src/features/calendar/DayRow.tsx`](../src/features/calendar/DayRow.tsx) (what is shown and when)
+  - [`src/features/calendar/AgendaView.tsx`](../src/features/calendar/AgendaView.tsx) (what is shown and when)
+  - [`src/features/calendar/AgendaRow.tsx`](../src/features/calendar/AgendaRow.tsx) (what is shown and when)
+  - [`src/features/calendar/RowPlay.tsx`](../src/features/calendar/RowPlay.tsx) (what is shown and when)
+  - Find it: Inspect: data-calendar-days="week|day|agenda", data-calendar-now, data-calendar-play
+- **The phone calendar: two-row header, the compact month grid with the chosen day's rows, the day lists of Agenda, Week and Day**
+  - [`src/features/calendar/PhoneMonth.tsx`](../src/features/calendar/PhoneMonth.tsx) (what is shown and when)
+  - [`src/features/calendar/PhoneDayList.tsx`](../src/features/calendar/PhoneDayList.tsx) (what is shown and when)
+  - [`src/features/calendar/PhoneDayHeading.tsx`](../src/features/calendar/PhoneDayHeading.tsx) (what is shown and when)
+  - [`src/features/calendar/PhoneRow.tsx`](../src/features/calendar/PhoneRow.tsx) (what is shown and when)
+  - [`src/features/calendar/useCalendarLayout.ts`](../src/features/calendar/useCalendarLayout.ts) (the rules behind it)
+  - Find it: below 700 wide; inspect data-calendar-layout="phone"
+- **The calendar's pop-ups: the hover bubble, the "N more" day list, the view menu, the right-click menu, the filter panel (a bottom sheet on phones)**
+  - [`src/features/calendar/HoverBubble.tsx`](../src/features/calendar/HoverBubble.tsx) (what is shown and when)
+  - [`src/features/calendar/DayListPopup.tsx`](../src/features/calendar/DayListPopup.tsx) (what is shown and when)
+  - [`src/features/calendar/ViewMenu.tsx`](../src/features/calendar/ViewMenu.tsx) (what is shown and when)
+  - [`src/features/calendar/EntryMenu.tsx`](../src/features/calendar/EntryMenu.tsx) (what is shown and when)
+  - [`src/features/calendar/EntryMenuItem.tsx`](../src/features/calendar/EntryMenuItem.tsx) (what is shown and when)
+  - [`src/features/calendar/FilterPanel.tsx`](../src/features/calendar/FilterPanel.tsx) (what is shown and when)
+  - [`src/features/calendar/CalCheckbox.tsx`](../src/features/calendar/CalCheckbox.tsx) (what is shown and when)
+  - [`src/features/calendar/filterText.ts`](../src/features/calendar/filterText.ts) (the rules behind it)
+  - [`src/features/calendar/CalPopover.tsx`](../src/features/calendar/CalPopover.tsx) (what is shown and when)
+  - [`src/features/calendar/CalModal.tsx`](../src/features/calendar/CalModal.tsx) (what is shown and when)
+  - [`src/features/calendar/CalendarOverlays.tsx`](../src/features/calendar/CalendarOverlays.tsx) (what is shown and when)
+  - Find it: Inspect: data-calendar-popup="view|filters|menu|day-list|details", data-calendar-bubble, data-calendar-chip
+  - Note: the bubble shows after 400 ms and hides 100 ms after leaving (calendarUiContext.ts); changes in the filter panel apply at once
+- **The details of a release (poster, date in your time, overview, Play / Go to show or film / Request) and the notice with Undo after a request**
+  - [`src/features/calendar/DetailsDialog.tsx`](../src/features/calendar/DetailsDialog.tsx) (what is shown and when)
+  - [`src/features/calendar/DetailsPoster.tsx`](../src/features/calendar/DetailsPoster.tsx) (what is shown and when)
+  - [`src/features/calendar/RequestNotice.tsx`](../src/features/calendar/RequestNotice.tsx) (what is shown and when)
+  - [`src/features/calendar/useEntryActions.ts`](../src/features/calendar/useEntryActions.ts) (the rules behind it)
+  - [`src/features/calendar/playTarget.ts`](../src/features/calendar/playTarget.ts) (the rules behind it)
+  - Find it: Inspect: data-calendar-details, data-calendar-action, data-calendar-notice
+  - Note: Request goes through our own Seerr client (src/api/seerr), never the plugin
+- **The calendar's states: loading bars, nothing scheduled, nothing matches the filters, couldn't load, some releases couldn't be loaded, add-on missing**
+  - [`src/features/calendar/StateMessage.tsx`](../src/features/calendar/StateMessage.tsx) (what is shown and when)
+  - [`src/features/calendar/LoadingGrid.tsx`](../src/features/calendar/LoadingGrid.tsx) (what is shown and when)
+  - [`src/features/calendar/PartialNotice.tsx`](../src/features/calendar/PartialNotice.tsx) (what is shown and when)
+  - [`src/features/calendar/CalendarPage.tsx`](../src/features/calendar/CalendarPage.tsx) (what is shown and when)
+  - Find it: Inspect: data-calendar-state
+- **The calendar's square buttons, icons, colours (--cal-* tokens) and the shared hover / focus / pressed look**
+  - [`src/features/calendar/calendar.module.css`](../src/features/calendar/calendar.module.css) (the look: size, colour, spacing, see-through, motion)
+  - [`src/features/calendar/CalButton.tsx`](../src/features/calendar/CalButton.tsx) (what is shown and when)
+  - [`src/features/calendar/CalButton.module.css`](../src/features/calendar/CalButton.module.css) (the look: size, colour, spacing, see-through, motion)
+  - [`src/features/calendar/CalIcon.tsx`](../src/features/calendar/CalIcon.tsx) (what is shown and when)
+  - Find it: --cal-line, --cal-pressed, --cal-available, --cal-mark-* are set on .cal in calendar.module.css
+- **Calendar dates and times: which local day a release falls on, the first day of the week, the range each view fetches, Hebrew and English day names and clocks, the D/W/M/A/T keys**
+  - [`src/features/calendar/calendarDates.ts`](../src/features/calendar/calendarDates.ts) (the rules behind it)
+  - [`src/features/calendar/calendarFormat.ts`](../src/features/calendar/calendarFormat.ts) (the rules behind it)
+  - [`src/features/calendar/useToday.ts`](../src/features/calendar/useToday.ts) (the rules behind it)
+  - [`src/features/calendar/useNow.ts`](../src/features/calendar/useNow.ts) (the rules behind it)
+  - [`src/features/calendar/calendarShortcuts.ts`](../src/features/calendar/calendarShortcuts.ts) (the rules behind it)
+  - Find it: film days (00:00 UTC) are re-anchored in eventTime(); the week start is resolveWeekStart(plugin setting, locale)
+- **Where the calendar's data comes from (the plugin's arr/calendar, public-config, items/by-providers; your Seerr requests) and its invented test data**
+  - [`src/features/calendar/api.ts`](../src/features/calendar/api.ts) (the rules behind it)
+  - [`src/features/calendar/types.ts`](../src/features/calendar/types.ts) (the rules behind it)
+  - [`src/features/calendar/fixtures.ts`](../src/features/calendar/fixtures.ts) (the rules behind it)
+  - [`tools/shots/scenes/calendar.ts`](../tools/shots/scenes/calendar.ts) (the rules behind it)
+  - Find it: calendarKeys in api.ts; npx tsx tools/shots/cli.ts --scene 'calendar*' shows every state with fixtures (add --rtl for Hebrew)
+  - Note: never show the names of the download services to the user
+- **The calendar's Hebrew texts and how translations of web-only texts load (src/i18n/extra/<language>.json)**
+  - [`src/i18n/extra/he.json`](../src/i18n/extra/he.json) (data)
+  - [`src/i18n/extra/en.json`](../src/i18n/extra/en.json) (data)
+  - [`src/i18n/index.ts`](../src/i18n/index.ts) (the rules behind it)
+  - Find it: keys web_calendar_*; the Hebrew table is in docs/spec/design/calendar.md
+
 ## The screens
 
 Every address of the app and the file of its page (from the table at the top of [`src/app/routes.tsx`](../src/app/routes.tsx), the only place where routes are declared).
@@ -3193,6 +3463,7 @@ Every address of the app and the file of its page (from the table at the top of 
 | `/discover` | [`features/discover/DiscoverPage.tsx`](../src/features/discover/DiscoverPage.tsx) | shell | Discover |
 | `/discover/more/:type` | [`features/discover/DiscoverMorePage.tsx`](../src/features/discover/DiscoverMorePage.tsx) | shell | DiscoverMoreResult |
 | `/discover/:mediaType/:tmdbId` | [`features/discover/DiscoveredItemPage.tsx`](../src/features/discover/DiscoveredItemPage.tsx) | shell | DiscoveredItem |
+| `/calendar [?view&date]` | [`features/calendar/CalendarPage.tsx`](../src/features/calendar/CalendarPage.tsx) | shell | (web: Jellyfin Enhanced release calendar) |
 | `/home/settings` | [`features/home/HomeSettingsPage.tsx`](../src/features/home/HomeSettingsPage.tsx) | fullscreen | HomeSettings |
 | `/settings` | [`features/settings/SettingsPage.tsx`](../src/features/settings/SettingsPage.tsx) | fullscreen | Settings(BASIC) |
 | `/settings/subtitles [?hdr]` | [`features/settings/SubtitleSettingsPage.tsx`](../src/features/settings/SubtitleSettingsPage.tsx) | fullscreen | SubtitleSettings(hdr) |
@@ -3214,45 +3485,153 @@ Attributes the components put on their elements. Right-click the thing in the br
 
 | Marker | Set in |
 |---|---|
-| `data-active` | `features/admin/overview/AppsChart.tsx`, `features/admin/overview/LibraryChart.tsx`, `features/livetv/RecordingMarker.tsx` |
-| `data-admin-action` | `features/admin/libraries/LibrariesPage.tsx`, `features/admin/libraries/LibraryPage.tsx`, `features/admin/server/ServerPage.tsx`, `features/admin/shell/QuickActionsRow.tsx`, and 2 more |
+| `data-active` | `features/admin/overview/AppsChart.tsx`, `features/admin/overview/LibraryChart.tsx`, `features/admin/ui/Select.tsx`, `features/livetv/RecordingMarker.tsx` |
+| `data-admin-action` | `features/admin/devices/DevicesPage.tsx`, `features/admin/libraries/LibrariesPage.tsx`, `features/admin/libraries/LibraryPage.tsx`, `features/admin/maintenance/BackupsPage.tsx`, and 9 more |
+| `data-admin-add-repo` | `features/admin/plugins/PluginRepositoriesPage.tsx` |
 | `data-admin-add-user` | `features/admin/users/AddUserDialog.tsx` |
 | `data-admin-app` | `features/admin/overview/AppsChart.tsx` |
 | `data-admin-attention` | `features/admin/overview/AttentionDialog.tsx` |
+| `data-admin-backup` | `features/admin/maintenance/BackupsPage.tsx` |
+| `data-admin-backup-action` | `features/admin/maintenance/BackupsPage.tsx` |
 | `data-admin-bar` | `features/admin/ui/BarList.tsx` |
 | `data-admin-card` | `features/admin/ui/Card.tsx` |
 | `data-admin-chart` | `features/admin/overview/AppsChart.tsx`, `features/admin/overview/PlaysPerDayChart.tsx`, `features/admin/overview/SignInsChart.tsx`, `features/admin/overview/WatchChart.tsx` |
+| `data-admin-check` | `features/admin/ui/CheckBox.tsx` |
+| `data-admin-chip` | `features/admin/ui/RemovableChip.tsx` |
+| `data-admin-clean-confirm` | `features/admin/devices/DeviceDialogs.tsx` |
+| `data-admin-col` | `features/admin/ui/DataTable.tsx` |
+| `data-admin-column-toggle` | `features/admin/ui/ColumnsMenu.tsx` |
+| `data-admin-columns` | `features/admin/ui/ColumnsMenu.tsx` |
+| `data-admin-columns-menu` | `features/admin/ui/ColumnsMenu.tsx` |
+| `data-admin-confirm-typed` | `features/admin/ui/AdminConfirm.tsx` |
 | `data-admin-danger` | `features/admin/ui/DangerStrip.tsx` |
-| `data-admin-field` | `features/admin/ui/FormRow.tsx` |
+| `data-admin-device` | `features/admin/devices/DevicesPage.tsx` |
+| `data-admin-device-action` | `features/admin/devices/DevicesPage.tsx` |
+| `data-admin-dialog` | `features/admin/ui/AdminDialog.tsx` |
+| `data-admin-disk` | `features/admin/overview/VolumeItem.tsx`, `features/admin/server/ServerPage.tsx` |
+| `data-admin-disk-unmeasured` | `features/admin/overview/VolumesSection.tsx` |
+| `data-admin-display` | `features/admin/shell/DisplayMenu.tsx` |
+| `data-admin-display-menu` | `features/admin/shell/DisplayMenu.tsx` |
+| `data-admin-field` | `features/admin/playback/TranscodingPage.tsx`, `features/admin/ui/FormRow.tsx` |
 | `data-admin-figure` | `features/admin/ui/StatTile.tsx` |
+| `data-admin-file-entry` | `features/admin/livetv/FilePicker.tsx` |
+| `data-admin-flash` | `features/admin/ui/StatTile.tsx` |
 | `data-admin-folder` | `features/admin/libraries/LibraryPage.tsx` |
+| `data-admin-help` | `features/admin/ui/HelpMark.tsx` |
 | `data-admin-idle-session` | `features/admin/overview/NowPlayingPanel.tsx` |
 | `data-admin-layout` | `features/admin/shell/AdminLayout.tsx` |
 | `data-admin-library` | `features/admin/libraries/LibrariesPage.tsx` |
 | `data-admin-library-bar` | `features/admin/overview/LibraryChart.tsx` |
 | `data-admin-library-defaults` | `features/admin/libraries/LibrariesPage.tsx` |
+| `data-admin-library-picture` | `features/admin/libraries/LibraryPicturesDialog.tsx` |
+| `data-admin-library-picture-input` | `features/admin/libraries/LibraryPicturesDialog.tsx` |
 | `data-admin-library-type` | `features/admin/libraries/AddLibraryDialog.tsx` |
-| `data-admin-more` | `features/admin/overview/LibraryChart.tsx`, `features/admin/overview/VolumesSection.tsx`, `features/admin/users/UsersPage.tsx` |
+| `data-admin-livetv-action` | `features/admin/livetv/ProviderRows.tsx`, `features/admin/livetv/TunerRows.tsx` |
+| `data-admin-livetv-channel` | `features/admin/livetv/MappingDialog.tsx` |
+| `data-admin-livetv-device` | `features/admin/livetv/TunerDialog.tsx` |
+| `data-admin-livetv-mapping-form` | `features/admin/livetv/MappingDialog.tsx` |
+| `data-admin-livetv-provider` | `features/admin/livetv/ProviderRows.tsx` |
+| `data-admin-livetv-provider-form` | `features/admin/livetv/ProviderDialog.tsx` |
+| `data-admin-livetv-tuner` | `features/admin/livetv/TunerRows.tsx` |
+| `data-admin-livetv-tuner-form` | `features/admin/livetv/TunerDialog.tsx` |
+| `data-admin-livetv-unguided` | `features/admin/livetv/ProviderRows.tsx` |
+| `data-admin-log` | `features/admin/devices/ActivityPage.tsx` |
+| `data-admin-log-details` | `features/admin/devices/LogDetails.tsx` |
+| `data-admin-log-file` | `features/admin/maintenance/LogsPage.tsx` |
+| `data-admin-log-row` | `features/admin/devices/ActivityPage.tsx`, `features/admin/devices/DevicePage.tsx`, `features/admin/maintenance/LogsPage.tsx` |
+| `data-admin-more` | `features/admin/devices/DevicesPage.tsx`, `features/admin/maintenance/LogsPage.tsx`, `features/admin/overview/LibraryChart.tsx`, `features/admin/overview/VolumesSection.tsx`, and 1 more |
+| `data-admin-network-change` | `features/admin/network/NetworkPage.tsx` |
 | `data-admin-new-key` | `features/admin/server/ServerPage.tsx` |
+| `data-admin-notice` | `features/admin/ui/NoticeStack.tsx` |
+| `data-admin-notice-action` | `features/admin/ui/NoticeStack.tsx` |
+| `data-admin-package` | `features/admin/plugins/PluginCatalogPage.tsx` |
 | `data-admin-page` | `features/admin/overview/OverviewPage.tsx`, `features/admin/ui/PageBar.tsx` |
-| `data-admin-panel` | `features/admin/ui/Panel.tsx` |
+| `data-admin-panel` | `features/admin/livetv/LiveTvAdminPage.tsx`, `features/admin/ui/Panel.tsx` |
 | `data-admin-password` | `features/admin/users/UserDialogs.tsx` |
+| `data-admin-people` | `features/admin/ui/PeoplePicker.tsx` |
+| `data-admin-people-all` | `features/admin/ui/PeoplePicker.tsx` |
+| `data-admin-people-list` | `features/admin/ui/PeoplePicker.tsx` |
+| `data-admin-person-toggle` | `features/admin/ui/PeoplePicker.tsx` |
+| `data-admin-picture-crop` | `features/admin/users/PictureDialog.tsx` |
+| `data-admin-picture-drop` | `features/admin/ui/PictureDrop.tsx` |
+| `data-admin-picture-input` | `features/admin/ui/PictureDrop.tsx` |
+| `data-admin-plugin` | `features/admin/plugins/PluginsPage.tsx` |
+| `data-admin-plugin-frame` | `features/admin/plugins/PluginSettingsFrame.tsx` |
+| `data-admin-plugin-install` | `features/admin/plugins/PluginCatalogPage.tsx` |
+| `data-admin-plugin-link` | `features/admin/plugins/PluginsPage.tsx` |
+| `data-admin-plugin-restart-now` | `features/admin/plugins/usePluginActions.tsx` |
+| `data-admin-plugin-settings` | `features/admin/plugins/PluginsPage.tsx` |
+| `data-admin-plugin-state` | `features/admin/plugins/StateBadge.tsx` |
+| `data-admin-plugin-update` | `features/admin/plugins/PluginsPage.tsx` |
 | `data-admin-provider` | `features/admin/ui/ProviderList.tsx` |
+| `data-admin-quick-row` | `features/admin/shell/QuickActionsDialog.tsx` |
+| `data-admin-radio` | `features/admin/ui/RadioList.tsx` |
+| `data-admin-range-picker` | `features/admin/ui/DateRangePicker.tsx` |
+| `data-admin-raw-save` | `features/admin/plugins/SettingsArea.tsx` |
 | `data-admin-reasons` | `features/admin/overview/TranscodeMethod.tsx` |
-| `data-admin-refresh` | `features/admin/overview/FilterBar.tsx` |
+| `data-admin-rename-device` | `features/admin/devices/DeviceDialogs.tsx`, `features/admin/ui/AdminDialog.tsx` |
+| `data-admin-rename-library-go` | `features/admin/libraries/LibraryPage.tsx` |
+| `data-admin-rename-save` | `features/admin/devices/DevicePage.tsx` |
+| `data-admin-repo` | `features/admin/plugins/PluginRepositoriesPage.tsx` |
+| `data-admin-repo-action` | `features/admin/plugins/PluginRepositoriesPage.tsx` |
+| `data-admin-resize` | `features/admin/ui/DataTable.tsx` |
+| `data-admin-restart-banner` | `features/admin/shell/RestartBanner.tsx` |
+| `data-admin-reveal-password` | `features/admin/ui/TextInput.tsx` |
+| `data-admin-row` | `features/admin/livetv/MappingDialog.tsx`, `features/admin/livetv/ProviderRows.tsx`, `features/admin/livetv/TunerRows.tsx`, `features/admin/overview/AppsChart.tsx`, and 4 more |
 | `data-admin-row-action` | `features/admin/ui/FormRow.tsx` |
+| `data-admin-row-lines` | `features/admin/shell/AdminLayout.tsx` |
+| `data-admin-row-menu` | `features/admin/ui/RowMenu.tsx` |
+| `data-admin-row-menu-item` | `features/admin/ui/RowMenu.tsx` |
+| `data-admin-row-more` | `features/admin/ui/RowMenu.tsx` |
+| `data-admin-save-bar` | `features/admin/ui/SaveBar.tsx` |
+| `data-admin-schedule` | `features/admin/users/UserDialogs.tsx` |
+| `data-admin-select` | `features/admin/ui/Select.tsx` |
+| `data-admin-select-list` | `features/admin/ui/Select.tsx` |
 | `data-admin-session` | `features/admin/overview/CompactStreamRow.tsx`, `features/admin/overview/StreamRow.tsx` |
 | `data-admin-session-action` | `features/admin/overview/SessionActions.tsx` |
 | `data-admin-stop-task` | `features/admin/overview/TasksSection.tsx` |
-| `data-admin-task` | `features/admin/overview/TasksSection.tsx` |
+| `data-admin-stops` | `features/admin/shell/PowerDialogs.tsx` |
+| `data-admin-tab` | `features/admin/devices/DevicesBar.tsx`, `features/admin/maintenance/MaintenanceBar.tsx`, `features/admin/plugins/PluginsBar.tsx` |
+| `data-admin-table` | `features/admin/ui/DataTable.tsx` |
+| `data-admin-task` | `features/admin/maintenance/TasksPage.tsx`, `features/admin/overview/TasksSection.tsx` |
+| `data-admin-task-action` | `features/admin/maintenance/TasksPage.tsx` |
+| `data-admin-task-link` | `features/admin/maintenance/TasksPage.tsx` |
+| `data-admin-time` | `features/admin/ui/TimeField.tsx` |
+| `data-admin-time-option` | `features/admin/ui/TimeField.tsx` |
+| `data-admin-tip` | `features/admin/ui/TipLayer.tsx` |
 | `data-admin-transcode` | `features/admin/overview/TranscodeMethod.tsx` |
+| `data-admin-trigger` | `features/admin/maintenance/TaskPage.tsx` |
+| `data-admin-trigger-action` | `features/admin/maintenance/TaskPage.tsx` |
+| `data-admin-trigger-dialog` | `features/admin/maintenance/TriggerDialog.tsx` |
 | `data-admin-user` | `features/admin/users/UsersPage.tsx` |
+| `data-admin-version` | `features/admin/plugins/PluginDetail.tsx` |
+| `data-admin-version-install` | `features/admin/plugins/PluginDetail.tsx` |
+| `data-admin-who` | `features/admin/devices/activityColumns.tsx` |
 | `data-align` | `features/photos/AppScreensaver.tsx` |
 | `data-animate` | `features/photos/AppScreensaver.tsx` |
 | `data-app` | `features/admin/overview/AppsChart.tsx` |
 | `data-app-index` | `features/admin/overview/AppsChart.tsx` |
+| `data-arrow` | `features/admin/ui/TipLayer.tsx` |
 | `data-back` | `app/layouts.tsx` |
 | `data-before` | `features/livetv/ProgramCell.tsx` |
+| `data-calendar-action` | `features/calendar/DetailsDialog.tsx`, `features/calendar/EntryMenuItem.tsx` |
+| `data-calendar-bubble` | `features/calendar/HoverBubble.tsx` |
+| `data-calendar-chip` | `features/calendar/CalCheckbox.tsx`, `features/calendar/FilterPanel.tsx` |
+| `data-calendar-day` | `features/calendar/AgendaView.tsx`, `features/calendar/DayView.tsx`, `features/calendar/MonthCell.tsx`, `features/calendar/PhoneDayList.tsx`, and 2 more |
+| `data-calendar-day-list` | `features/calendar/DayListPopup.tsx` |
+| `data-calendar-days` | `features/calendar/AgendaView.tsx`, `features/calendar/DayView.tsx`, `features/calendar/MonthGrid.tsx`, `features/calendar/PhoneDayList.tsx`, and 2 more |
+| `data-calendar-details` | `features/calendar/DetailsDialog.tsx` |
+| `data-calendar-filter-button` | `features/calendar/CalendarHeader.tsx` |
+| `data-calendar-layout` | `features/calendar/CalendarPage.tsx` |
+| `data-calendar-match` | `features/calendar/FilterPanel.tsx` |
+| `data-calendar-menu` | `features/calendar/EntryMenu.tsx` |
+| `data-calendar-more` | `features/calendar/MonthCell.tsx` |
+| `data-calendar-play` | `features/calendar/RowPlay.tsx` |
+| `data-calendar-popup` | `features/calendar/CalModal.tsx`, `features/calendar/CalPopover.tsx`, `features/calendar/CalendarHeader.tsx`, `features/calendar/CalendarOverlays.tsx` |
+| `data-calendar-state` | `features/calendar/LoadingGrid.tsx`, `features/calendar/PartialNotice.tsx`, `features/calendar/StateMessage.tsx` |
+| `data-calendar-step` | `features/calendar/CalendarHeader.tsx` |
+| `data-calendar-view` | `features/calendar/CalendarPage.tsx`, `features/calendar/ViewMenu.tsx` |
+| `data-calendar-view-button` | `features/calendar/CalendarHeader.tsx` |
 | `data-card-more` | `ui/cards/CardFrame.tsx` |
 | `data-card-root` | `ui/cards/CardTitle.tsx`, `ui/cards/DiscoverItemCard.tsx`, `ui/cards/GridCard.tsx` |
 | `data-card-scaler` | `ui/cards/CardFrame.tsx` |
@@ -3260,11 +3639,18 @@ Attributes the components put on their elements. Right-click the thing in the br
 | `data-card-text` | `ui/cards/CardTitle.tsx` |
 | `data-channel` | `features/livetv/ChannelCell.tsx`, `features/livetv/GuideGrid.tsx` |
 | `data-chapter` | `features/playback/ui/ChaptersPanel.tsx` |
+| `data-chosen` | `features/admin/livetv/TunerDialog.tsx` |
 | `data-col` | `features/livetv/ProgramCell.tsx` |
 | `data-current` | `features/playback/ui/ChaptersPanel.tsx`, `features/playback/ui/PlaybackDialogs.tsx`, `features/playback/ui/QueuePanel.tsx` |
+| `data-danger` | `features/admin/ui/RowMenu.tsx` |
+| `data-day` | `features/admin/ui/DateRangePicker.tsx` |
 | `data-debug-overlay` | `features/playback/ui/DebugOverlay.tsx` |
 | `data-demo-focus` | `features/detail/series/EpisodeStrip.tsx`, `ui/gallery/GalleryPage.tsx` |
+| `data-desc` | `features/admin/ui/DataTable.tsx` |
+| `data-disabled` | `features/admin/ui/RadioList.tsx` |
 | `data-drawer-id` | `app/shell/NavDrawer.tsx`, `app/shell/NavDrawerItem.tsx` |
+| `data-empty` | `features/admin/devices/PersonPanels.tsx`, `features/admin/libraries/LibraryPicturesDialog.tsx` |
+| `data-end-mark` | `features/calendar/EntryEndMark.tsx` |
 | `data-ep-index` | `features/detail/series/EpisodeStrip.tsx` |
 | `data-fade` | `features/livetv/TvGuideHeader.tsx` |
 | `data-fake` | `features/livetv/ProgramCell.tsx` |
@@ -3276,8 +3662,8 @@ Attributes the components put on their elements. Right-click the thing in the br
 | `data-focus-scroll` | `features/settings/FullPage.tsx` |
 | `data-focus-scroll-anchor` | `features/detail/person/PersonPage.tsx` |
 | `data-focus-target` | `app/shell/NavDrawerItem.tsx` |
-| `data-focus-trap` | `app/AppShell.tsx`, `app/shell/NavDrawer.tsx`, `features/browse/components/FilterButton.tsx`, `features/photos/ImageFilterDialog.tsx`, and 4 more |
-| `data-focusable` | `app/ErrorScreen.tsx`, `app/NotFoundPage.tsx`, `app/shell/NavDrawerItem.tsx`, `features/admin/libraries/AddLibraryDialog.tsx`, and 44 more |
+| `data-focus-trap` | `app/AppShell.tsx`, `app/shell/NavDrawer.tsx`, `features/browse/components/FilterButton.tsx`, `features/calendar/CalPopover.tsx`, and 5 more |
+| `data-focusable` | `app/ErrorScreen.tsx`, `app/NotFoundPage.tsx`, `app/shell/NavDrawerItem.tsx`, `features/admin/devices/ActivityPage.tsx`, and 78 more |
 | `data-fullscreen` | `app/layouts.tsx` |
 | `data-grid-index` | `features/browse/components/LibraryGrid.tsx`, `features/photos/PhotoFolderView.tsx`, `ui/rows/CardGrid.tsx` |
 | `data-grid-scroller` | `features/browse/ItemGridPage.tsx`, `features/browse/components/LibraryGrid.tsx`, `features/browse/components/TileGrid.tsx`, `features/search/SearchPage.tsx`, and 1 more |
@@ -3285,25 +3671,32 @@ Attributes the components put on their elements. Right-click the thing in the br
 | `data-guide` | `features/livetv/LiveTvView.tsx` |
 | `data-held` | `features/livetv/ChannelCell.tsx`, `features/livetv/ProgramCell.tsx` |
 | `data-hidden` | `features/discover/DiscoverGrid.tsx`, `features/discover/DiscoverPage.tsx`, `features/livetv/LiveTvView.tsx`, `features/livetv/TvGuide.tsx`, and 1 more |
+| `data-hit` | `features/admin/maintenance/LogViewerPage.tsx` |
 | `data-hs-key` | `features/home/settings/RowListPage.tsx`, `features/home/settings/SettingsListItem.tsx` |
-| `data-kind` | `features/admin/overview/CompactStreamRow.tsx`, `features/admin/overview/NowPlayingPanel.tsx` |
+| `data-icon` | `features/admin/ui/AdminDialog.tsx` |
+| `data-initial-focus` | `features/calendar/ViewMenu.tsx` |
+| `data-kind` | `features/admin/devices/activityColumns.tsx`, `features/admin/overview/CompactStreamRow.tsx`, `features/admin/overview/NowPlayingPanel.tsx`, `features/admin/ui/NoticeStack.tsx`, and 1 more |
 | `data-known` | `features/setup/SwitchUserScreen.tsx` |
 | `data-letter` | `ui/rows/AlphabetPicker.tsx` |
+| `data-level` | `features/admin/maintenance/LogViewerPage.tsx`, `features/admin/network/NetworkPage.tsx` |
 | `data-lib-index` | `features/admin/overview/LibraryChart.tsx` |
 | `data-loaded` | `features/photos/SlideshowStage.tsx` |
+| `data-log-entry` | `features/admin/maintenance/LogViewerPage.tsx` |
+| `data-mapped` | `features/admin/livetv/MappingDialog.tsx` |
 | `data-mini-player` | `features/music/MiniPlayer.tsx` |
 | `data-more-row` | `features/playback/ui/MoreSheet.tsx` |
 | `data-name-sort` | `features/photos/PhotoFolderView.tsx` |
 | `data-no-focus-restore` | `features/photos/SlideshowPage.tsx` |
 | `data-none` | `features/playback/ui/PlaybackDialogs.tsx` |
 | `data-now-playing` | `features/music/NowPlayingPage.tsx` |
-| `data-open` | `app/AppShell.tsx`, `app/shell/NavDrawer.tsx`, `features/admin/overview/CompactStreamRow.tsx`, `features/photos/SlideshowPage.tsx`, and 1 more |
+| `data-open` | `app/AppShell.tsx`, `app/shell/NavDrawer.tsx`, `features/admin/devices/ActivityPage.tsx`, `features/admin/overview/CompactStreamRow.tsx`, and 7 more |
 | `data-overview` | `features/admin/shell/AdminLayout.tsx` |
 | `data-page-underlay` | `app/shell/PageUnderlay.tsx` |
 | `data-phone-strip` | `features/playback/ui/Controller.tsx` |
 | `data-photo-folder` | `features/photos/PhotoFolderView.tsx` |
 | `data-pin-create` | `features/setup/SetPinFlow.tsx` |
 | `data-pin-input` | `features/settings/PinEntry.tsx` |
+| `data-placement` | `app/shell/Clock.tsx` |
 | `data-play-button` | `features/music/NowPlayingPage.tsx` |
 | `data-play-method` | `features/admin/overview/CompactStreamRow.tsx`, `features/admin/overview/StreamRow.tsx` |
 | `data-player-button` | `features/playback/ui/PlaybackButton.tsx` |
@@ -3315,6 +3708,8 @@ Attributes the components put on their elements. Right-click the thing in the br
 | `data-player-skip` | `features/playback/ui/Controller.tsx` |
 | `data-player-strip` | `features/playback/ui/Controller.tsx` |
 | `data-player-time` | `features/playback/ui/Controller.tsx` |
+| `data-playing` | `features/admin/devices/ActivityPage.tsx` |
+| `data-plugin-host-status` | `features/admin/plugins/PluginHostDevPage.tsx` |
 | `data-pointer` | `features/livetv/GuideGrid.tsx` |
 | `data-pref-id` | `features/browse/components/ViewOptionsDialog.tsx`, `features/settings/ClickPreference.tsx`, `features/settings/PreferenceList.tsx`, `features/settings/PreferenceRow.tsx`, and 1 more |
 | `data-preview-row` | `features/home/settings/HomePreview.tsx` |
@@ -3322,6 +3717,7 @@ Attributes the components put on their elements. Right-click the thing in the br
 | `data-queue-index` | `features/music/nowplaying/QueueList.tsx` |
 | `data-queue-marker` | `features/music/components/MusicQueueMarker.tsx` |
 | `data-reset` | `features/playback/ui/SubtitleDelayDialog.tsx` |
+| `data-role` | `features/admin/plugins/PluginHostDevPage.tsx` |
 | `data-row` | `features/discover/SeerrDiscoverTab.tsx`, `features/livetv/ChannelCell.tsx`, `features/livetv/ProgramCell.tsx` |
 | `data-row-entry` | `features/home/settings/RowListPage.tsx` |
 | `data-screensaver` | `features/photos/AppScreensaver.tsx` |
@@ -3331,16 +3727,21 @@ Attributes the components put on their elements. Right-click the thing in the br
 | `data-search-item` | `features/search/SearchCombinedResults.tsx` |
 | `data-search-row` | `features/search/SearchDiscoverRow.tsx`, `features/search/SearchRowResult.tsx` |
 | `data-seekbar` | `features/playback/ui/SeekBar.tsx` |
-| `data-selected` | `app/shell/NavDrawerItem.tsx`, `features/admin/ui/FolderBrowser.tsx` |
+| `data-selected` | `app/shell/NavDrawerItem.tsx`, `features/admin/livetv/FilePicker.tsx`, `features/admin/ui/FolderBrowser.tsx` |
 | `data-series` | `features/livetv/RecordingMarker.tsx` |
 | `data-server-url` | `features/setup/ServerListPage.tsx` |
+| `data-shape` | `features/admin/libraries/LibraryPicturesDialog.tsx`, `features/admin/ui/PictureDrop.tsx` |
 | `data-shell` | `app/AppShell.tsx` |
+| `data-shell-clock` | `app/shell/Clock.tsx` |
 | `data-shell-drawer` | `app/shell/NavDrawer.tsx` |
 | `data-shell-trap` | `app/AppShell.tsx`, `app/shell/NavDrawer.tsx` |
 | `data-shown` | `features/photos/AppScreensaver.tsx` |
+| `data-side` | `features/admin/ui/TipLayer.tsx` |
+| `data-size` | `features/admin/plugins/PluginIcon.tsx`, `features/admin/ui/AdminDialog.tsx` |
 | `data-slideshow` | `features/photos/SlideshowPage.tsx` |
 | `data-slideshow-state` | `features/photos/SlideshowPage.tsx` |
 | `data-star` | `ui/text/StarRating.tsx` |
+| `data-state` | `features/admin/devices/activityColumns.tsx`, `features/admin/maintenance/TasksPage.tsx`, `features/admin/plugins/PluginsPage.tsx`, `features/admin/shell/RestartBanner.tsx`, and 1 more |
 | `data-stats-source` | `features/admin/overview/OverviewPage.tsx` |
 | `data-subtitle-renderer` | `features/playback/engine/AssSubtitles.tsx`, `features/playback/engine/PgsSubtitles.tsx` |
 | `data-subtitle-sample` | `features/playback/engine/SubtitleLayer.tsx` |
@@ -3348,7 +3749,13 @@ Attributes the components put on their elements. Right-click the thing in the br
 | `data-tab-key` | `ui/text/TabRow.tsx` |
 | `data-theme-button` | `ui/gallery/GalleryPage.tsx` |
 | `data-theme-option` | `features/settings/ThemePreference.tsx` |
-| `data-tone` | `features/admin/overview/AttentionDialog.tsx`, `features/admin/overview/LibraryChart.tsx`, `features/admin/overview/OverviewPage.tsx`, `features/admin/ui/StatTile.tsx`, and 1 more |
+| `data-tip` | `app/shell/NavDrawerItem.tsx`, `features/admin/devices/PersonPanels.tsx`, `features/admin/devices/activityColumns.tsx`, `features/admin/livetv/FilePicker.tsx`, and 29 more |
+| `data-tip-arrow` | `features/admin/devices/PersonPanels.tsx`, `features/admin/ui/TipLayer.tsx` |
+| `data-tip-tap` | `features/admin/shell/RestartBanner.tsx`, `features/admin/ui/HelpMark.tsx`, `features/admin/ui/TipLayer.tsx` |
+| `data-tip-title` | `features/admin/devices/PersonPanels.tsx`, `features/admin/ui/HelpMark.tsx`, `features/admin/ui/TipLayer.tsx` |
+| `data-tip-when` | `features/admin/devices/activityColumns.tsx`, `features/admin/livetv/FilePicker.tsx`, `features/admin/livetv/ProviderRows.tsx`, `features/admin/livetv/TunerRows.tsx`, and 12 more |
+| `data-today` | `features/calendar/AgendaView.tsx`, `features/calendar/MonthCell.tsx`, `features/calendar/WeekView.tsx` |
+| `data-tone` | `features/admin/overview/AttentionDialog.tsx`, `features/admin/overview/LibraryChart.tsx`, `features/admin/overview/OverviewPage.tsx`, `features/admin/shell/RestartBanner.tsx`, and 2 more |
 | `data-touch-label` | `ui/buttons/Button.tsx`, `ui/buttons/ExpandableButton.tsx` |
 | `data-tv-layout` | `features/discover/SeerrDiscoverTab.tsx` |
 | `data-user-name` | `features/setup/SwitchUserScreen.tsx` |
@@ -3408,24 +3815,25 @@ src/  The app itself: everything that runs in the browser
 │   ├── dev/  A developer-only sign-in page that is only available while running locally, not in the real site
 │   └── shell/  The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the copy of the page behind Settings, and focus/Back handling
 ├── features/  One folder per area of the app (Home, Settings, the player ...): each screen and the parts only it uses
-│   ├── admin/  (210 files)
-│   │   ├── api/  (27 files)
-│   │   ├── devices/  (2 files)
-│   │   ├── libraries/  (10 files)
-│   │   ├── livetv/  (1 files)
-│   │   ├── maintenance/  (5 files)
-│   │   ├── network/  (1 files)
-│   │   ├── overview/  (39 files)
-│   │   ├── playback/  (2 files)
-│   │   ├── plugins/  (6 files)
+│   ├── admin/  (342 files)
+│   │   ├── api/  (38 files)
+│   │   ├── devices/  (17 files)
+│   │   ├── libraries/  (12 files)
+│   │   ├── livetv/  (15 files)
+│   │   ├── maintenance/  (13 files)
+│   │   ├── network/  (4 files)
+│   │   ├── overview/  (40 files)
+│   │   ├── playback/  (5 files)
+│   │   ├── plugins/  (23 files)
 │   │   ├── server/  (4 files)
-│   │   ├── shell/  (21 files)
-│   │   ├── ui/  (84 files)
-│   │   └── users/  (8 files)
+│   │   ├── shell/  (31 files)
+│   │   ├── ui/  (127 files)
+│   │   └── users/  (13 files)
 │   ├── browse/  Library pages: movie/TV libraries with tabs, plain folders, favourites, genre/studio lists and the 'View more' grid
 │   │   ├── components/  Parts of library pages: the grid, its header buttons (sort, filter, view options), tabs, list rows and the Recommended tab
 │   │   ├── data/  What library pages ask the server: grid requests, paging, filter values, saved sort/filter/view state, Recommended rows
 │   │   └── model/  Rules for library pages without any screen: sort lists, filters, view options, columns, letter jump, favourite types
+│   ├── calendar/  The release calendar (web only): episodes and film releases from the Jellyfin Enhanced plugin, per day, with filters
 │   ├── common/  Pieces many pages share: item right-click menu, card data, item text, image choice, hover delay, caches and library lists
 │   ├── detail/  The detail pages opened from a card: movie, episode, series, box set, playlist and person, with the pieces they share
 │   │   ├── collection/  The box-set (collection) page: its header, buttons, rows or grid of items, and its saved view options and sort
@@ -3459,7 +3867,7 @@ src/  The app itself: everything that runs in the browser
 │   └── setup/  Everything before Home: the server picker, the user picker, the sign-in dialog, Quick Connect and the PIN screens
 ├── i18n/  Languages: loading the chosen language, right-to-left handling and the text of every label in the app
 │   ├── extra/  The English texts that the Android app does not have and that the web version added (keys starting with web_)
-│   │   └── admin/  (8 files)
+│   │   └── admin/  (15 files)
 │   └── locales/  One file of translated texts per language, plus the list of available languages; generated from the Android app
 ├── lib/  Small plain helpers with no screen of their own: time and number formatting, ids, browser storage and server-version checks
 ├── stores/  What the app remembers: the saved preferences, the signed-in servers and users, remembered audio/subtitle choices and the music queue
@@ -3589,7 +3997,7 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`useAppStack.ts`](../src/app/shell/useAppStack.ts): `location.state` of the entry a drawer navigation creates. Upstream pushes a new destination for every drawer choice, also for the page that is already showing; the shell re-creates the routed page when this id…
 - [`useBackKey.ts`](../src/app/shell/useBackKey.ts) ([`test`](../src/app/shell/useBackKey.test.tsx)): Global Back key. Runs after page handlers (window, bubble phase), so a page that handles Escape itself calls preventDefault() and wins.
 - [`useClockString.ts`](../src/app/shell/useClockString.ts): Locale time string (12/24 h per locale, upstream `DateFormat.getTimeFormat`) refreshed every 2 s.
-- [`useDrawerItems.ts`](../src/app/shell/useDrawerItems.ts): NavDrawerService.updateNavDrawer: Favorites (+ Discover when Seerr is active) + supported libraries and Live TV recording folders, ordered and split into pinned / "More" by the user's pins.
+- [`useDrawerItems.ts`](../src/app/shell/useDrawerItems.ts): NavDrawerService.updateNavDrawer: Favorites (+ Discover when Seerr is active, + the web's release calendar when the Jellyfin Enhanced plugin has it on) + supported libraries and Live TV recording folders, ordered and…
 - [`useFocusRestore.ts`](../src/app/shell/useFocusRestore.ts) ([`test`](../src/app/shell/useFocusRestore.test.tsx)): Remembers focus per history entry and puts it back on Back/Forward.
 - [`useGoBack.ts`](../src/app/shell/useGoBack.ts): Back (NavigationManager.goBack): pop one history entry. On the first entry of the tab (a deep link) there is nothing of ours to pop and going back would leave the app, so it goes to Home instead, like upstream deep…
 - [`useShellLayout.ts`](../src/app/shell/useShellLayout.ts): What the shell currently overlays on the page (for pages laying out their top row).
@@ -3599,14 +4007,22 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 
 ### src/features/admin/api/
 
-- [`adminSocket.ts`](../src/features/admin/api/adminSocket.ts): Ref-counted admin live connection: rides the SDK's own WebSocket service (ApiKey token, keep-alive, backoff reconnect) and feeds the reducer.
+- [`activity.ts`](../src/features/admin/api/activity.ts): Reads behind Devices and activity: every event of a period (activity log, plays from Playback Reporting when it is installed), the details of the items on screen, the device list, and renaming and removing devices.
+- [`adminSocket.ts`](../src/features/admin/api/adminSocket.ts): Ref-counted admin live connection: one WebSocket per browser for the signed-in user (one tab holds it, the others hear it), closed cleanly when the admin panel is left, feeding the reducer.
 - [`configQueue.ts`](../src/features/admin/api/configQueue.ts) ([`test`](../src/features/admin/api/configQueue.test.ts)): Serialized whole-object writes: one queue per resource, each write reads a fresh copy, applies only the changed paths and posts the whole object.
 - [`keys.ts`](../src/features/admin/api/keys.ts): Query keys of the admin panel: every key is `qk('admin', area, ...)`, so signing out or switching user never shows another user's data.
+- [`lastWatched.ts`](../src/features/admin/api/lastWatched.ts) ([`test`](../src/features/admin/api/lastWatched.test.ts)): What each person watched last, and one person's recent plays: from Playback Reporting's table through fixed read-only SELECTs when the plugin is installed, otherwise from the activity log; titles are looked up on the…
 - [`libraries.ts`](../src/features/admin/api/libraries.ts): Reads and writes of the Libraries subject: the libraries with their options, item counts, the available fetchers, languages and countries, and the actions (add, rename, folders, options through configQueue, scan,…
 - [`liveReducer.ts`](../src/features/admin/api/liveReducer.ts): Pure reducer that turns one admin socket message into cache writes, invalidations and live-store flags (plan 3.5).
+- [`liveSocket.ts`](../src/features/admin/api/liveSocket.ts) ([`test`](../src/features/admin/api/liveSocket.test.ts)): The admin panel's one Jellyfin WebSocket: keep-alive, Start/Stop messages, one reconnect at a time, and a close that always completes the handshake before anything opens again.
 - [`liveStore.ts`](../src/features/admin/api/liveStore.ts): Small store of what the admin socket knows that is not query data: whether it is up, a pending RestartRequired message and the server's power state.
-- [`nowPlaying.ts`](../src/features/admin/api/nowPlaying.ts): Pure view model of a session that is playing: who, what, where, how far, and how it is transcoded.
+- [`livetv.ts`](../src/features/admin/api/livetv.ts): Reads and writes of the admin Live TV page: the named configuration `livetv` (tuners, guide providers, recording settings), tuner types and discovery, each provider's channel lists, channel mappings, Schedules Direct…
+- [`maintenance.ts`](../src/features/admin/api/maintenance.ts): The Maintenance pages' server data: one scheduled task and its triggers, the backups (list, details, create, restore) and the log files (list and text).
+- [`network.ts`](../src/features/admin/api/network.ts): The Network page's server data: the named configuration `network`, read fresh and saved path by path through the configuration queue (a save never writes back values it did not change).
+- [`nowPlaying.ts`](../src/features/admin/api/nowPlaying.ts) ([`test`](../src/features/admin/api/nowPlaying.test.ts)): Pure view model of a session that is playing: who, what, where, how far, and how it is transcoded.
+- [`playback.ts`](../src/features/admin/api/playback.ts): Reads and saves behind the Playback pages: the server's encoding configuration (named configuration `encoding`), saved with the server configuration's resume, streaming and trickplay fields through the config queue.
 - [`playStats.ts`](../src/features/admin/api/playStats.ts) ([`test`](../src/features/admin/api/playStats.test.ts)): Reads the plays and sign-ins behind the Overview's charts: the Playback Reporting plugin's table through fixed read-only SELECTs when it is installed, otherwise the core activity log; sign-ins always from the…
+- [`plugins.ts`](../src/features/admin/api/plugins.ts): Reads and changes behind the Plugins subject: installed plugins with the catalogue merged in (update available, what runs on this server), settings pages, repositories, and install, update, downgrade, enable,…
 - [`queries.ts`](../src/features/admin/api/queries.ts): Read hooks for the admin Overview: system info, storage, sessions, scheduled tasks, activity log and installed plugins.
 - [`raw.ts`](../src/features/admin/api/raw.ts): The only place for raw HTTP calls on the session's axios instance, for the operations the SDK cannot send (probe T2, section 3).
 - [`resources.ts`](../src/features/admin/api/resources.ts) ([`test`](../src/features/admin/api/resources.test.ts)): The whole-object resources of the plan (server configuration, named configurations, a user's policy) as `ConfigResource`s for `configQueue`.
@@ -3625,8 +4041,20 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 
 ### src/features/admin/devices/
 
-- [`ActivityPage.tsx`](../src/features/admin/devices/ActivityPage.tsx): Placeholder of the ActivityPage route: replaced by the package that builds this screen (keep the default export).
-- [`DevicesPage.tsx`](../src/features/admin/devices/DevicesPage.tsx): Placeholder of the DevicesPage route: replaced by the package that builds this screen (keep the default export).
+- [`activityColumns.tsx`](../src/features/admin/devices/activityColumns.tsx): The columns of the activity tables (the log, one person's plays, one device's plays): date, time, who, event, item (linked), how far (with its bar), time watched, method, device (linked), client, IP and details, each…
+- [`activityModel.ts`](../src/features/admin/devices/activityModel.ts) ([`test`](../src/features/admin/devices/activityModel.test.ts)): The activity log's pure logic: what kind each server event is, one list of events from the log and Playback Reporting, the filters (person, device, kind) applied to what was loaded, plays per day, and how far a play got.
+- [`ActivityPage.tsx`](../src/features/admin/devices/ActivityPage.tsx): Devices and activity › Activity (boards P-Activity, P-Activity-busy, P-Activity-person): four tiles, the log of the chosen period grouped by day with filters for person, device and kind, and, for one person, what…
+- [`DeviceDialogs.tsx`](../src/features/admin/devices/DeviceDialogs.tsx): The device dialogs: rename one device, and "Clean up old devices" (choose how long unused, see who loses which devices, remove them all at once).
+- [`deviceMutations.ts`](../src/features/admin/devices/deviceMutations.ts): Renaming and removing devices from the admin panel, each refreshing the device lists afterwards.
+- [`DevicePage.tsx`](../src/features/admin/devices/DevicePage.tsx): One device (board P-Device): its plays and time watched in 30 days, who used it, its name (renamed here), app and last use, its recent plays, and removing it.
+- [`DevicesBar.tsx`](../src/features/admin/devices/DevicesBar.tsx): The top bar of Devices and activity: the title, the Activity and Devices tabs (two addresses, one subject), and the page's own action at its end.
+- [`devicesModel.ts`](../src/features/admin/devices/devicesModel.ts) ([`test`](../src/features/admin/devices/devicesModel.test.ts)): The device list's pure logic: rows from the server's devices and sessions (active now, this browser), search and filters, and which devices a clean-up would remove, grouped by person.
+- [`DevicesPage.tsx`](../src/features/admin/devices/DevicesPage.tsx): Devices and activity › Devices (boards P-Devices, P-CleanDevices): four tiles, one flat table of every device sorted by last use with search, person and app filters, rename and remove on each row, "Clean up old…
+- [`LogDetails.tsx`](../src/features/admin/devices/LogDetails.tsx) ([`styles`](../src/features/admin/devices/LogDetails.module.css)): A log row's details (board S-Devices-Playback): opened by a click on the row or Enter, under the row on the raised surface: when, what the server says, the address, the log type and severity, and Copy details; Escape…
+- [`LogPager.tsx`](../src/features/admin/devices/LogPager.tsx): The paging row of the activity log and the device list in design D: rows per page at the start, "1–30 of 214 events · page 1 of 8" in the middle, Previous and Next as quiet buttons at the end.
+- [`PersonPanels.tsx`](../src/features/admin/devices/PersonPanels.tsx): Under one person's activity (board P-Activity-person): their plays per day, the devices they use (to the device list) and how often they signed in (to their user page).
+- [`useActivityParams.ts`](../src/features/admin/devices/useActivityParams.ts): The activity log's filters and page in the address (?days=7&user=a,b or &except=a,b, &device=…&kind=play&page=2&per=60), so Back, links from Users and reloads keep them.
+- [`Devices.module.css`](../src/features/admin/devices/Devices.module.css)
 
 ### src/features/admin/libraries/
 
@@ -3635,6 +4063,7 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`LibrariesPage.tsx`](../src/features/admin/libraries/LibrariesPage.tsx): The admin Libraries page (design D, boards P-Libraries and P-Libraries-busy): scan progress, Scan all and Add library in the top bar, four tiles, the list of libraries with their folders and counts, the defaults…
 - [`LibraryDefaultsPage.tsx`](../src/features/admin/libraries/LibraryDefaultsPage.tsx): "Defaults for all libraries" (design D, board P-LibraryDefaults): display and grouping, chapter images, metadata language and NFO files, from the server configuration and its `metadata` and `xbmcmetadata` sections,…
 - [`LibraryPage.tsx`](../src/features/admin/libraries/LibraryPage.tsx): One library's admin page (design D, board P-Library): its folders, then General, Metadata and Actions beside Subtitles, Images and Extraction, one draft of the library's options with the Save/Discard bar, and Remove…
+- [`LibraryPicturesDialog.tsx`](../src/features/admin/libraries/LibraryPicturesDialog.tsx) ([`styles`](../src/features/admin/libraries/LibraryPicturesDialog.module.css)): "Pictures of Shows" (board S-Server-Libraries): the library's own pictures shown on the home screen (Primary, Backdrop, Thumb, Logo), each with Replace, or Add where there is none; a chosen file is uploaded at once.
 - [`TypeIcon.tsx`](../src/features/admin/libraries/TypeIcon.tsx): The small stroke icon of a library's content type in the Libraries list (film, screen, note, book, video).
 - [`Libraries.module.css`](../src/features/admin/libraries/Libraries.module.css)
 - [`Library.module.css`](../src/features/admin/libraries/Library.module.css)
@@ -3642,30 +4071,51 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 
 ### src/features/admin/livetv/
 
-- [`LiveTvAdminPage.tsx`](../src/features/admin/livetv/LiveTvAdminPage.tsx): Placeholder of the LiveTvAdminPage route: replaced by the package that builds this screen (keep the default export).
+- [`EmptyBlock.tsx`](../src/features/admin/livetv/EmptyBlock.tsx): The centred "nothing yet" block of the Live TV panels (board L-LiveTv-empty): an icon, a title, a quiet line and the action.
+- [`FilePicker.tsx`](../src/features/admin/livetv/FilePicker.tsx): A server-file picker in the folder browser's look, for the Live TV fields that name a file (an M3U playlist, an XMLTV guide, the program run after a recording): folders open, files are chosen; the kit's FolderBrowser…
+- [`LiveTvAdminPage.tsx`](../src/features/admin/livetv/LiveTvAdminPage.tsx): The admin Live TV page (boards L-LiveTv, L-LiveTv-empty, L-LiveTv-busy): figures, tuners with their channels and state, guide providers with their mapped channels, channels without a guide, and the recording settings…
+- [`livetvIcons.tsx`](../src/features/admin/livetv/livetvIcons.tsx): The Live TV page's line icons as drawn on its boards (tuner, channel, guide, clock), 24-unit paths for TileIcon and EmptyBlock.
+- [`liveTvModel.ts`](../src/features/admin/livetv/liveTvModel.ts) ([`test`](../src/features/admin/livetv/liveTvModel.test.ts)): Pure rules of the admin Live TV page: which tuner a channel comes from, each tuner's channel count and state, each guide provider's name and mapped count, channels without a guide, the channel-mapping draft,…
+- [`MappingDialog.tsx`](../src/features/admin/livetv/MappingDialog.tsx): The channel-mapping dialog (sheet S-LiveTv "Map channels"): every tuner channel of a guide provider with the guide channel it gets, a search, a filter (all, without a guide, per tuner), "Matched by name: N of M",…
+- [`md5.ts`](../src/features/admin/livetv/md5.ts): MD5 of a string as the Jellyfin server computes it for Live TV channel ids (`string.GetMD5()`: MD5 of the UTF-16LE bytes, printed as a .NET Guid), so the page can tell which tuner a channel comes from; the browser's…
+- [`ProviderDialog.tsx`](../src/features/admin/livetv/ProviderDialog.tsx): The Add / Edit guide provider dialog (sheet S-LiveTv): XMLTV (a file or an address, optional categories) or Schedules Direct (sign in, then country, postcode and lineup), for all tuners or chosen ones.
+- [`ProviderRows.tsx`](../src/features/admin/livetv/ProviderRows.tsx): The Guide providers panel of the Live TV page (board L-LiveTv): one row per provider (name, kind, file or lineup, which tuners and how many channels are mapped), Map channels and Remove on hover; under them the…
+- [`RecordingPanel.tsx`](../src/features/admin/livetv/RecordingPanel.tsx): The Recording settings panel of the Live TV page (board L-LiveTv): guide days, where recordings go (folders with Browse), start early and stop late, the program run after a recording, and four switches; edits go into…
+- [`TunerDialog.tsx`](../src/features/admin/livetv/TunerDialog.tsx): The Add / Edit tuner dialog (sheet S-LiveTv): the tuner type, HDHomeRuns found on the server's network or an address, a name and the type's options; the server reads the tuner before it keeps it and refuses one it…
+- [`TunerRows.tsx`](../src/features/admin/livetv/TunerRows.tsx): The Tuners panel of the Live TV page (board L-LiveTv): one row per tuner (name, kind, address, channels, Online / Not answering), Edit and Remove on hover, focus or always on touch; "Add tuner" in the head.
+- [`useTunerKind.ts`](../src/features/admin/livetv/useTunerKind.ts): The name people know a tuner type by ("HDHomeRun", "M3U playlist"); a plugin's type keeps the server's own name.
+- [`LiveTv.module.css`](../src/features/admin/livetv/LiveTv.module.css)
 
 ### src/features/admin/maintenance/
 
-- [`BackupsPage.tsx`](../src/features/admin/maintenance/BackupsPage.tsx): Placeholder of the BackupsPage route: replaced by the package that builds this screen (keep the default export).
-- [`LogsPage.tsx`](../src/features/admin/maintenance/LogsPage.tsx): Placeholder of the LogsPage route: replaced by the package that builds this screen (keep the default export).
-- [`LogViewerPage.tsx`](../src/features/admin/maintenance/LogViewerPage.tsx): Placeholder of the LogViewerPage route: replaced by the package that builds this screen (keep the default export).
-- [`TaskPage.tsx`](../src/features/admin/maintenance/TaskPage.tsx): Placeholder of the TaskPage route: replaced by the package that builds this screen (keep the default export).
-- [`TasksPage.tsx`](../src/features/admin/maintenance/TasksPage.tsx): Placeholder of the TasksPage route: replaced by the package that builds this screen (keep the default export).
+- [`BackupsPage.tsx`](../src/features/admin/maintenance/BackupsPage.tsx): Maintenance › Backups (board M-Backups): make a backup (the database always; metadata, subtitles and trickplay when ticked, with the free space said), the backups as a table with Details and Restore… (typed…
+- [`logModel.ts`](../src/features/admin/maintenance/logModel.ts) ([`test`](../src/features/admin/maintenance/logModel.test.ts)): Reading a Jellyfin log file for the viewer: entries ("[2026-12-05 10:14:09.123 +00:00] [WRN] [12] Source: text") with their continuation lines, the level counts, a search, and which transcode log is which.
+- [`LogsPage.tsx`](../src/features/admin/maintenance/LogsPage.tsx): Maintenance › Logs (board M-Logs): the server's log files (newest four, then all), the slow-response warning (saved with the Save bar), and the transcode logs as a table with their kind, filtered by kind and shown…
+- [`LogViewerPage.tsx`](../src/features/admin/maintenance/LogViewerPage.tsx): Maintenance › one log file (board M-LogViewer): its size, lines and age, Copy and Download; level chips with counts (warnings and errors first), a search with "3 of 12" and ↑/↓, the newest 500 matching lines with the…
+- [`MaintenanceBar.tsx`](../src/features/admin/maintenance/MaintenanceBar.tsx): The top bar of Maintenance (boards M-Tasks, M-Backups, M-Logs): the title and the Scheduled tasks, Backups and Logs tabs (three addresses, one subject), the page's action at its end.
+- [`maintenanceModel.ts`](../src/features/admin/maintenance/maintenanceModel.ts) ([`test`](../src/features/admin/maintenance/maintenanceModel.test.ts)): The Maintenance pages' arithmetic: a scheduled task as a table row (category, from a plugin, last run, how long it took, its result), how long things took, what a trigger says, when a task runs next, and the trigger…
+- [`TaskPage.tsx`](../src/features/admin/maintenance/TaskPage.tsx): Maintenance › one scheduled task (boards M-Task, M-Trigger): its last run (start, how long, result and what the server said, a link to that day's log), what it is and when it runs next, and its triggers with Add,…
+- [`TasksPage.tsx`](../src/features/admin/maintenance/TasksPage.tsx): Maintenance › Scheduled tasks (board M-Tasks, revised to a plain table): four tiles, and every task in one sortable table (Task, Category with "From plugin", Last ran, Took, Result) with search, a filter and the…
+- [`TriggerDialog.tsx`](../src/features/admin/maintenance/TriggerDialog.tsx): Add or edit a task's trigger (board M-Trigger): how it runs (every day, every week, on an interval, when the server starts), the day and time or the interval in our own fields, and an optional time after which the…
+- [`LogViewer.module.css`](../src/features/admin/maintenance/LogViewer.module.css)
+- [`Maintenance.module.css`](../src/features/admin/maintenance/Maintenance.module.css)
 
 ### src/features/admin/network/
 
-- [`NetworkPage.tsx`](../src/features/admin/network/NetworkPage.tsx): Placeholder of the NetworkPage route: replaced by the package that builds this screen (keep the default export).
+- [`networkModel.ts`](../src/features/admin/network/networkModel.ts) ([`test`](../src/features/admin/network/networkModel.test.ts)): The Network page's fields and checks (boards N-Network, N-Review): each setting's kind, whether it takes effect only after a restart and what a wrong value breaks; what is wrong with a draft (errors block saving),…
+- [`NetworkPage.tsx`](../src/features/admin/network/NetworkPage.tsx): Network (boards N-Network, N-Review): the warning that a wrong value can lock everyone out and the address this panel uses, every setting of the named configuration `network` in three panels with ↻ on those that need…
+- [`Network.module.css`](../src/features/admin/network/Network.module.css)
 
 ### src/features/admin/overview/
 
 - [`ActionIcon.tsx`](../src/features/admin/overview/ActionIcon.tsx): The small stroke icons of the playing-session buttons (pause, play, stop, message), 18dp as drawn in mockup A2.
 - [`AppsChart.tsx`](../src/features/admin/overview/AppsChart.tsx): "Plays by app" (design D): a donut of the four busiest apps and Other, the period's plays in its middle, a legend with each share, and each app's plays on hover (slice or legend row), keyboard focus or a tap.
-- [`AttentionDialog.tsx`](../src/features/admin/overview/AttentionDialog.tsx): "Needs attention" as a dialog the attention tile opens (design D has no list on the page): one line per problem (severity dot, title, detail, kind), a link to its subject when that subject is built.
-- [`BlockStates.tsx`](../src/features/admin/overview/BlockStates.tsx): The quiet one-line states every Overview section shares: "Loading...", "nothing here", and an error with Try again.
+- [`AttentionDialog.tsx`](../src/features/admin/overview/AttentionDialog.tsx) ([`styles`](../src/features/admin/overview/AttentionDialog.module.css)): "Needs attention" as a dialog the attention tile opens (board S-Overview-Users): one line per problem (severity dot, what, the detail under it, where it is fixed with a chevron), each line a link to that place when…
+- [`BlockStates.tsx`](../src/features/admin/overview/BlockStates.tsx): The panel states every admin section shares (components sheet K-Tables "Panel states"): grey rows while it first loads, a quiet "nothing here" with an icon, and an error with the reason and Retry.
 - [`ChartTipBox.tsx`](../src/features/admin/overview/ChartTipBox.tsx): The small box that shows a chart point's value: above the point (below when there is no room), kept inside the chart's edges, announced to screen readers.
 - [`CompactStreamRow.tsx`](../src/features/admin/overview/CompactStreamRow.tsx): One playing session as a compact line of Now playing on a busy server (design D): method dot, who, what, a thin bar; Pause, Stop and Message take the bar's place on hover, keyboard focus or a tap.
 - [`dashModel.ts`](../src/features/admin/overview/dashModel.ts): Small pure helpers of the Overview's charts and Now playing rows: the donut's ring segments, the date axis, weekday names, a stream's title and kind, the compact order.
-- [`FilterBar.tsx`](../src/features/admin/overview/FilterBar.tsx): The Overview's top bar (design D): the title, the chart filters (period, library, person), Refresh, the quick actions and, when needed, the restart line at its end.
+- [`FilterBar.tsx`](../src/features/admin/overview/FilterBar.tsx): The Overview's top bar (design D): the title, the chart filters (period, library, person), the quick actions, the display menu and, when needed, the restart line at its end.
 - [`Isolated.tsx`](../src/features/admin/overview/Isolated.tsx) ([`test`](../src/features/admin/overview/Isolated.test.ts)): A line of text from the server that takes its own direction (dir="auto"), with IP addresses kept left-to-right inside it.
 - [`LibraryChart.tsx`](../src/features/admin/overview/LibraryChart.tsx): "Plays by library" (design D): one bar per library, split into direct (accent) and transcoded (gold) when the source knows it; five rows, then "+N more libraries" to show the rest; each library's numbers on hover,…
 - [`NowPlayingPanel.tsx`](../src/features/admin/overview/NowPlayingPanel.tsx): The Overview's "Now playing" panel (design D): full rows up to five streams, the signed-in idle ones as one muted line each; from six streams a summary line and compact rows in a fixed-height list that scrolls,…
@@ -3681,15 +4131,15 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`TasksSection.tsx`](../src/features/admin/overview/TasksSection.tsx): The Overview's "Running tasks" panel: each running task on one line (name · category, bar, percent) with a Stop button that asks first.
 - [`TranscodeMethod.tsx`](../src/features/admin/overview/TranscodeMethod.tsx): "Transcoding" in Now playing: a button with the converted parts under it (or, `inline`, after it on the same line); the full reasons (sentence + Part/Reason table) float under it after a 0.3 s hover, on keyboard…
 - [`useAttentionLines.ts`](../src/features/admin/overview/useAttentionLines.ts): The "Needs attention" rows as the Overview shows them: tone, a short title, a one-line detail and the kind, errors first; shared by the list and the status figure.
-- [`useChartTip.ts`](../src/features/admin/overview/useChartTip.ts): The hover value of a chart: the first show waits the app's hover delay, then the tip follows the mouse from point to point at once; keyboard focus and a tap show it at once; leaving hides it after a short grace so it…
+- [`useChartTip.ts`](../src/features/admin/overview/useChartTip.ts): The hover value of a chart: the first show waits the app's hover delay, then the tip follows the mouse from point to point once the pointer rests on a point for a moment (SETTLE_MS, so a quick sweep does not rewrite…
 - [`useDayTip.ts`](../src/features/admin/overview/useDayTip.ts): Hover, keyboard and tap reading for a chart with one value per day along the x axis: the nearest day to the pointer, the arrow keys, Home and End.
 - [`useElementWidth.ts`](../src/features/admin/overview/useElementWidth.ts): The width of an element in CSS pixels, kept current with a ResizeObserver, so a chart draws at its real size (text never scales with the panel).
 - [`useListTip.ts`](../src/features/admin/overview/useListTip.ts): Hover, keyboard and tap reading for a chart made of a short list of parts (donut slices, library bars): the part under the pointer, the arrow keys, Home and End.
 - [`useNow.ts`](../src/features/admin/overview/useNow.ts): A hook that returns the current time and refreshes it each half minute, so relative times ("2 minutes ago") stay true without reading the clock while rendering.
-- [`useOverviewFilters.ts`](../src/features/admin/overview/useOverviewFilters.ts): The Overview's chart filters (period, library, person), kept in the address so Back and a reload keep them.
-- [`useOverviewStats.ts`](../src/features/admin/overview/useOverviewStats.ts): The Overview's chart figures for the current filters: reads the events, the libraries and people, looks up the played items' libraries, and builds the numbers once for every chart.
+- [`useOverviewFilters.ts`](../src/features/admin/overview/useOverviewFilters.ts): The Overview's chart filters (period: ?days=7 or a custom ?from=…&to=…; library; people: ?person=a,b or ?except=a,b), kept in the address so Back and a reload keep them.
+- [`useOverviewStats.ts`](../src/features/admin/overview/useOverviewStats.ts): The Overview's chart figures for the current filters: reads the events, the libraries and people, looks up the played items' libraries, builds the numbers once for every chart, and reads the events again when the…
 - [`VolumeItem.tsx`](../src/features/admin/overview/VolumeItem.tsx): One media volume line: name · free space, the bar, the percent; the used space shows on hover, keyboard focus or a tap of the name.
-- [`VolumesSection.tsx`](../src/features/admin/overview/VolumesSection.tsx): The Overview's "Media volumes" panel: one line per disk the server reports (name · free space, bar, percent; the error colour from 90% full), four of them, then "+N more volumes".
+- [`VolumesSection.tsx`](../src/features/admin/overview/VolumesSection.tsx): The Overview's "Media volumes" panel: one line per disk the server reports, named by every library on it (· free space, bar, percent; the error colour from 90% full), libraries on shares the server cannot measure…
 - [`WatchChart.tsx`](../src/features/admin/overview/WatchChart.tsx): "When people watch" (design D): a weekday-by-hour grid of dots sized by the plays started in each hour, a legend that says what the smallest and largest dot mean, and the exact numbers (plays, and time watched when…
 - [`Dash.module.css`](../src/features/admin/overview/Dash.module.css)
 - [`MessageDialog.module.css`](../src/features/admin/overview/MessageDialog.module.css)
@@ -3697,17 +4147,32 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 
 ### src/features/admin/playback/
 
-- [`PlaybackPage.tsx`](../src/features/admin/playback/PlaybackPage.tsx): Placeholder of the PlaybackPage route: replaced by the package that builds this screen (keep the default export).
-- [`TranscodingPage.tsx`](../src/features/admin/playback/TranscodingPage.tsx): Placeholder of the TranscodingPage route: replaced by the package that builds this screen (keep the default export).
+- [`playbackModel.ts`](../src/features/admin/playback/playbackModel.ts) ([`test`](../src/features/admin/playback/playbackModel.test.ts)): The Playback pages' pure logic: which encoding settings apply to which hardware acceleration (as the stock dashboard decides), the codecs each one can decode, the transcoding summary line, and the width list of…
+- [`PlaybackPage.tsx`](../src/features/admin/playback/PlaybackPage.tsx): The admin Playback page (board P-Playback): a summary of the transcoding settings leading to their page, resume and streaming beside trickplay, one draft of the server configuration with the Save/Discard bar.
+- [`TranscodingPage.tsx`](../src/features/admin/playback/TranscodingPage.tsx): The admin Transcoding page under Playback (board P-Transcoding): hardware acceleration with the settings each kind supports, audio, subtitles and fonts beside tone mapping, encoding, throttling and segments, and…
+- [`Playback.module.css`](../src/features/admin/playback/Playback.module.css)
 
 ### src/features/admin/plugins/
 
-- [`PluginCatalogPage.tsx`](../src/features/admin/plugins/PluginCatalogPage.tsx): Placeholder of the PluginCatalogPage route: replaced by the package that builds this screen (keep the default export).
-- [`PluginInstallPage.tsx`](../src/features/admin/plugins/PluginInstallPage.tsx): Placeholder of the PluginInstallPage route: replaced by the package that builds this screen (keep the default export).
-- [`PluginPage.tsx`](../src/features/admin/plugins/PluginPage.tsx): Placeholder of the PluginPage route: replaced by the package that builds this screen (keep the default export).
-- [`PluginRepositoriesPage.tsx`](../src/features/admin/plugins/PluginRepositoriesPage.tsx): Placeholder of the PluginRepositoriesPage route: replaced by the package that builds this screen (keep the default export).
-- [`PluginSettingsPage.tsx`](../src/features/admin/plugins/PluginSettingsPage.tsx): Placeholder of the PluginSettingsPage route: replaced by the package that builds this screen (keep the default export).
-- [`PluginsPage.tsx`](../src/features/admin/plugins/PluginsPage.tsx): Placeholder of the PluginsPage route: replaced by the package that builds this screen (keep the default export).
+- [`bridgeGuard.ts`](../src/features/admin/plugins/bridgeGuard.ts) ([`test`](../src/features/admin/plugins/bridgeGuard.test.ts)): The parent side's checks on what the sandboxed plugin frame sends (security review MEDIUM-2, LOW-1, LOW-2): each message is type-checked field by field and must carry this frame's session token; calls are limited in…
+- [`PluginCatalogPage.tsx`](../src/features/admin/plugins/PluginCatalogPage.tsx): Plugins › Catalogue (board PL-Catalogue): every package of the repositories, searchable, by repository and by "for this server" or all versions, with a chip per category and its count; each card has the picture, the…
+- [`PluginDetail.tsx`](../src/features/admin/plugins/PluginDetail.tsx): One plugin's page (board PL-Plugin), installed or only in the catalogue: its picture, name and state with Disable or Enable (or Install); the update offer; the settings area; every version with what is new (Newest,…
+- [`PluginHostDevPage.tsx`](../src/features/admin/plugins/PluginHostDevPage.tsx): Development-only page that runs one plugin's settings page in the sandboxed host (?plugin=<id>&page=<name>), or a hostile test page (?test=hostile) whose findings it lists; used by the e2e test of the host, not…
+- [`PluginIcon.tsx`](../src/features/admin/plugins/PluginIcon.tsx): A plugin's picture (from its repository) or, without one, a tile with its initials on a colour taken from its id (boards PL-Installed, PL-Catalogue).
+- [`PluginInstallPage.tsx`](../src/features/admin/plugins/PluginInstallPage.tsx): Route page of a catalogue package (/admin/plugins/catalog/:packageGuid): the same plugin page, with Install.
+- [`PluginPage.tsx`](../src/features/admin/plugins/PluginPage.tsx): Route page of an installed plugin (/admin/plugins/:pluginId): the plugin's page.
+- [`PluginRepositoriesPage.tsx`](../src/features/admin/plugins/PluginRepositoriesPage.tsx): Plugins › Repositories (board PL-Repositories): the warning that plugins run with full access, the repositories as a table (name with Official or Third party, address, how many plugins it offers, on or off, Remove),…
+- [`PluginsBar.tsx`](../src/features/admin/plugins/PluginsBar.tsx): The top bar of Plugins (boards PL-Installed, PL-Catalogue, PL-Repositories): the title and the Installed, Catalogue and Repositories tabs, the page's action at its end.
+- [`PluginSettingsFrame.tsx`](../src/features/admin/plugins/PluginSettingsFrame.tsx): A plugin's own settings page, run in a sandboxed frame (public/admin-plugin-host) inside a visible border that names the plugin: the frame has an opaque origin and no network, and this component answers its calls…
+- [`PluginSettingsPage.tsx`](../src/features/admin/plugins/PluginSettingsPage.tsx): Route page of /admin/plugins/:pluginId/settings: the settings live on the plugin's page, so it goes there.
+- [`pluginsModel.ts`](../src/features/admin/plugins/pluginsModel.ts) ([`test`](../src/features/admin/plugins/pluginsModel.test.ts)): The Plugins subject's pure logic: Jellyfin's four-part versions, which catalogue versions a server can run (targetAbi), whether an update is available, and one merged list of installed and catalogue plugins…
+- [`PluginsPage.tsx`](../src/features/admin/plugins/PluginsPage.tsx): Plugins › Installed (board PL-Installed): four tiles (installed and built in, updates, waiting for a restart, not working), the installed plugins with their picture, version, what they do and their state, "Update to…
+- [`SettingsArea.tsx`](../src/features/admin/plugins/SettingsArea.tsx): The Settings panel of a plugin's page in every state (board PL-Settings-states): its own settings page in the sealed frame (while it loads, grey rows), "no settings page", waiting for a restart, failed to load, not…
+- [`settingsBridge.ts`](../src/features/admin/plugins/settingsBridge.ts) ([`test`](../src/features/admin/plugins/settingsBridge.test.ts)): What a plugin's settings page may ask the admin panel to do on its behalf (the explicit allowance of the sandboxed host): read and save its own settings, read its own pages, list people by name, and, for the plugins…
+- [`settingsPage.ts`](../src/features/admin/plugins/settingsPage.ts) ([`test`](../src/features/admin/plugins/settingsPage.test.ts)): Which of a plugin's configuration pages is its settings page: script files are left out, a page named like "settings" or "config" wins, else the first.
+- [`StateBadge.tsx`](../src/features/admin/plugins/StateBadge.tsx): A plugin's state as a badge (PL-Installed): Active, Waits for restart, Disabled, Failed to load, Not for this server.
+- [`usePluginActions.tsx`](../src/features/admin/plugins/usePluginActions.tsx): The plugin actions' dialogs (board S-Plugins), shared by the Installed, Catalogue and plugin pages: install from the official repository, from a third-party one (a tick first), an older version (a warning), the…
+- [`Plugins.module.css`](../src/features/admin/plugins/Plugins.module.css)
 
 ### src/features/admin/server/
 
@@ -3721,20 +4186,27 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`AdminLayout.tsx`](../src/features/admin/shell/AdminLayout.tsx) ([`styles`](../src/features/admin/shell/AdminLayout.module.css)): Layout of every admin page: the page itself on a full-width scrolling area (each page's top bar carries the restart line, design D), at the interface scale the boards were drawn at.
 - [`AdminPlaceholder.tsx`](../src/features/admin/shell/AdminPlaceholder.tsx): Stand-in body of an admin route whose real page is not built yet: title, breadcrumb and one line.
 - [`AdminSubjectIcon.tsx`](../src/features/admin/shell/AdminSubjectIcon.tsx): The 24dp icon of each admin subject in the drawer (filled Material shapes, following the text colour).
+- [`DisplayMenu.tsx`](../src/features/admin/shell/DisplayMenu.tsx) ([`styles`](../src/features/admin/shell/DisplayMenu.module.css)): The small "Display" menu at the end of every admin top bar: display choices saved per user (now one, lines between rows for more contrast), as a checkable item in the app's menu look.
+- [`displayStore.ts`](../src/features/admin/shell/displayStore.ts) ([`test`](../src/features/admin/shell/displayStore.test.ts)): The admin panel's display choices (now: lines between rows, for more contrast), saved in this browser per server and user (localStorage); off until chosen.
 - [`gate.ts`](../src/features/admin/shell/gate.ts) ([`test`](../src/features/admin/shell/gate.test.ts)): Pure logic of the admin gate: who is an administrator, what the gate does while it checks, and what a 403 looks like.
+- [`PowerDialogs.tsx`](../src/features/admin/shell/PowerDialogs.tsx) ([`styles`](../src/features/admin/shell/PowerDialogs.module.css)): The Restart and Shut down dialogs (board S-Overview-Users): Restart says why it is needed, lists who stops watching what and which running tasks start again later, and how long it takes; Shut down names who is…
 - [`quickActions.ts`](../src/features/admin/shell/quickActions.ts) ([`test`](../src/features/admin/shell/quickActions.test.ts)): The registry of the Overview's quick actions (id, text, icon, subject, look, confirmation, what runs) and the pure rules for a user's chosen set; later waves add their actions here.
-- [`QuickActionsDialog.tsx`](../src/features/admin/shell/QuickActionsDialog.tsx): The "Customise" dialog of the quick actions: tick the ones to show, then order them with up and down buttons.
+- [`QuickActionsDialog.tsx`](../src/features/admin/shell/QuickActionsDialog.tsx): The "Customise" dialog of the quick actions (board S-Overview-Users): one list, tick the ones to show and order them with ↑ and ↓.
 - [`QuickActionsRow.tsx`](../src/features/admin/shell/QuickActionsRow.tsx) ([`styles`](../src/features/admin/shell/QuickActionsRow.module.css)): The quick-action buttons in the Overview's header as quiet text buttons with thin separators, the ones the user chose in their order, and "Customise"; actions ask first where the registry says so.
 - [`quickActionsStore.ts`](../src/features/admin/shell/quickActionsStore.ts) ([`test`](../src/features/admin/shell/quickActionsStore.test.ts)): The user's chosen quick actions, saved in this browser per server and user (localStorage), with the pure parsing of what was saved.
 - [`QuickIcon.tsx`](../src/features/admin/shell/QuickIcon.tsx): The small filled icons of the quick-action buttons (library scan, restart, power, add person), 20dp, in the button's text colour.
 - [`RequireAdmin.tsx`](../src/features/admin/shell/RequireAdmin.tsx): Route guard of the admin area: refetches /Users/Me on entry, sends non-administrators Home and keeps the session's policy current.
-- [`RestartBanner.tsx`](../src/features/admin/shell/RestartBanner.tsx) ([`styles`](../src/features/admin/shell/RestartBanner.module.css)): The restart notice of the admin area: a line over the page, or (`inline`, the Overview's top bar) a short "Restart needed" and the button; it also says when the server is restarting or shutting down.
+- [`RestartBanner.tsx`](../src/features/admin/shell/RestartBanner.tsx) ([`styles`](../src/features/admin/shell/RestartBanner.module.css)): The restart line at the end of every admin top bar (components sheet K-Popups): "Restart needed · what changed +N" with the Restart button (all reasons in a tooltip and in the confirmation), then "Restarting… 0:12",…
+- [`restartLine.ts`](../src/features/admin/shell/restartLine.ts) ([`test`](../src/features/admin/shell/restartLine.test.ts)): Which state the restart line at the end of every top bar shows (components sheet K-Popups): needed, restarting (with the time since), did not come back after 2 minutes, shutting down, shut down, and "the server is…
+- [`restartReasons.ts`](../src/features/admin/shell/restartReasons.ts) ([`test`](../src/features/admin/shell/restartReasons.test.ts)): Why the server needs a restart, from what it reports: packages installed since it started, plugins that wait for a restart (enabled, disabled or removed), or only its own "restart pending" flag.
 - [`subjects.ts`](../src/features/admin/shell/subjects.ts) ([`test`](../src/features/admin/shell/subjects.test.ts)): The admin panel's subject list: path, label key and the `shipped` flag that hides a subject until its pages are built.
 - [`useQuickActionRunners.ts`](../src/features/admin/shell/useQuickActionRunners.ts): The functions behind the quick actions' `run` ids: each one calls its mutation hook (a confirmation has already been answered).
 
 ### src/features/admin/ui/
 
-- [`AdminButton.tsx`](../src/features/admin/ui/AdminButton.tsx) ([`styles`](../src/features/admin/ui/AdminButton.module.css)): The admin panel's button (default, primary, danger, outline, and the quiet text kinds; 44px high, no scale on focus), as a button or a link.
+- [`AdminButton.tsx`](../src/features/admin/ui/AdminButton.tsx) ([`styles`](../src/features/admin/ui/AdminButton.module.css)): The admin panel's button (default, primary, danger, outline, and the quiet text kinds; 40px high, a ring on keyboard focus, a spinner while loading), as a button or a link.
+- [`AdminConfirm.tsx`](../src/features/admin/ui/AdminConfirm.tsx) ([`styles`](../src/features/admin/ui/AdminConfirm.module.css)): An admin confirmation (K-Dialogs): what will happen in a sentence, quiet Cancel and the action; a danger one has the red warning icon and a filled red button, starts on Cancel, and when data is lost asks for the name…
+- [`AdminDialog.tsx`](../src/features/admin/ui/AdminDialog.tsx) ([`styles`](../src/features/admin/ui/AdminDialog.module.css)): Every admin dialog's frame (components sheet K-Dialogs): the dimmed page, an 8px-corner panel with a 1px line, the title on the start side with an optional icon and the close button at the end of its line, 480px wide…
 - [`AdminForbidden.tsx`](../src/features/admin/ui/AdminForbidden.tsx) ([`styles`](../src/features/admin/ui/AdminForbidden.module.css)): The inline "no permission" message an admin page shows when the server answers 403, with a way back to Home.
 - [`AdminPage.tsx`](../src/features/admin/ui/AdminPage.tsx) ([`styles`](../src/features/admin/ui/AdminPage.module.css)): The frame of one admin page: breadcrumb, h1, subtitle, header actions, a toolbar row and the "On this page" list.
 - [`Avatar.tsx`](../src/features/admin/ui/Avatar.tsx) ([`styles`](../src/features/admin/ui/Avatar.module.css), [`test`](../src/features/admin/ui/Avatar.test.ts)): A round avatar showing the first letter of a name, coloured from the id by the app's idColor helper.
@@ -3742,49 +4214,73 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`BarList.tsx`](../src/features/admin/ui/BarList.tsx) ([`styles`](../src/features/admin/ui/BarList.module.css)): A short ranked list of labelled bars (design D: "Most active", "Items by library"): name, a bar against the largest, the number.
 - [`Breadcrumb.tsx`](../src/features/admin/ui/Breadcrumb.tsx) ([`styles`](../src/features/admin/ui/Breadcrumb.module.css)): The breadcrumb above an admin page title: Admin, then the parents; chevrons flip in right-to-left languages.
 - [`bytes.ts`](../src/features/admin/ui/bytes.ts) ([`test`](../src/features/admin/ui/bytes.test.ts)): Sizes on the admin pages as design D writes them: the app's binary units with up to two decimals, none when whole ("968 GiB", "156.84 GiB").
+- [`calendar.ts`](../src/features/admin/ui/calendar.ts) ([`test`](../src/features/admin/ui/calendar.test.ts)): Calendar arithmetic for our own date pickers (local days as midnight timestamps): a month as weeks starting on Monday, day keys for the address, and the number of days in a range.
 - [`Card.tsx`](../src/features/admin/ui/Card.tsx) ([`styles`](../src/features/admin/ui/Card.module.css)): One card of an admin page: surface with an optional title and help text; `wide` spans every column, tone 'danger' is the outlined last block.
 - [`CardFlow.tsx`](../src/features/admin/ui/CardFlow.tsx) ([`styles`](../src/features/admin/ui/CardFlow.module.css)): The flow of cards on an admin page: CSS columns, 520px wide at least and 3 at most, so cards use the width of big monitors.
+- [`CheckBox.tsx`](../src/features/admin/ui/CheckBox.tsx): One checkbox in the admin look (K-Controls), with the "mixed" state (some chosen) that an "All …" box shows: the drawn box of CheckList over a real input.
 - [`CheckList.tsx`](../src/features/admin/ui/CheckList.tsx) ([`styles`](../src/features/admin/ui/CheckList.module.css)): A wrapping list of labelled checkboxes that edits a set of chosen values.
-- [`Chip.tsx`](../src/features/admin/ui/Chip.tsx) ([`styles`](../src/features/admin/ui/Chip.module.css)): A filter or tab chip (36px pill); `on` marks the chosen one, and it can be a button or a router link.
+- [`Chip.tsx`](../src/features/admin/ui/Chip.tsx) ([`styles`](../src/features/admin/ui/Chip.module.css)): A filter chip (K-Tables: 36px, 4px corners, a tick when pressed) or a tab chip; `on` marks the chosen one, and it can be a button or a router link.
 - [`ChipGroup.tsx`](../src/features/admin/ui/ChipGroup.tsx) ([`styles`](../src/features/admin/ui/ChipGroup.module.css)): A wrapping row of chips: either options with one chosen value, or any chips given as children.
+- [`ColumnsMenu.tsx`](../src/features/admin/ui/ColumnsMenu.tsx) ([`test`](../src/features/admin/ui/ColumnsMenu.test.ts)): The "Columns" button of an admin table and its pop-up: show or hide each column, move it earlier or later, and reset the table to its defaults.
 - [`DangerStrip.tsx`](../src/features/admin/ui/DangerStrip.tsx) ([`styles`](../src/features/admin/ui/DangerStrip.module.css)): A risky action at the end of a page (design D): a red-edged strip with what it does, and a quiet red button that asks first.
-- [`DataTable.tsx`](../src/features/admin/ui/DataTable.tsx) ([`styles`](../src/features/admin/ui/DataTable.module.css)): A plain semantic table inside a sideways-scrolling wrapper; callers write the thead and tbody rows.
-- [`EmptyState.tsx`](../src/features/admin/ui/EmptyState.tsx) ([`styles`](../src/features/admin/ui/EmptyState.module.css)): A quiet "Nothing here yet" block for an empty list, with an optional hint and action.
+- [`DataTable.tsx`](../src/features/admin/ui/DataTable.tsx) ([`styles`](../src/features/admin/ui/DataTable.module.css)): The admin panel's table, used like a spreadsheet: one header row that stays in view, click a header to sort (again to reverse), drag a header's edge to resize, drag a header to move it, a Columns menu to show, hide…
+- [`dataTableModel.ts`](../src/features/admin/ui/dataTableModel.ts) ([`test`](../src/features/admin/ui/dataTableModel.test.ts)): The admin table's pure logic: a user's saved column choices (order, hidden, widths, sort) applied to a table's columns, moving and resizing columns, and sorting rows by a column (stable, empty values last).
+- [`DateRangePicker.tsx`](../src/features/admin/ui/DateRangePicker.tsx) ([`styles`](../src/features/admin/ui/DateRangePicker.module.css)): Our own range picker for "Custom range…" (board S-Overview-Users): two months side by side, a click for the start and one for the end, the days between lit, days after today and before what the server keeps greyed…
+- [`EmptyState.tsx`](../src/features/admin/ui/EmptyState.tsx) ([`styles`](../src/features/admin/ui/EmptyState.module.css)): A panel's centred state (components sheet K-Tables "Panel states"): an icon, a title, a quiet line and an optional action, for "nothing yet", "filters hide everything" and "could not load".
 - [`fieldExit.ts`](../src/features/admin/ui/fieldExit.ts) ([`test`](../src/features/admin/ui/fieldExit.test.ts)): Arrow-key hand-off from native selects and one-line number fields back to the app's spatial navigation, built on fieldArrowExit.
 - [`FolderBrowser.tsx`](../src/features/admin/ui/FolderBrowser.tsx) ([`styles`](../src/features/admin/ui/FolderBrowser.module.css)): A server-folder browser in design D's look (board P-AddLibrary): the folder being looked at with "Up one level", its subfolders to click into, then the path, an optional network path and "Add folder".
 - [`folderPath.ts`](../src/features/admin/ui/folderPath.ts) ([`test`](../src/features/admin/ui/folderPath.test.ts)): Pure path helpers of the folder picker: the parent of a path and the order of a folder listing.
 - [`FolderPicker.tsx`](../src/features/admin/ui/FolderPicker.tsx) ([`styles`](../src/features/admin/ui/FolderPicker.module.css)): A server-folder picker: shortcut buttons for the drives or the subfolders, a path field, and an Add folder button.
 - [`FormRow.tsx`](../src/features/admin/ui/FormRow.tsx) ([`styles`](../src/features/admin/ui/FormRow.module.css)): One setting line of a design D panel: the label (a gold dot when it has an unsaved change) on the start side, the control on the end side; `indent` for a setting under another.
-- [`LineIcon.tsx`](../src/features/admin/ui/LineIcon.tsx): Small 18dp stroke icons for quiet text buttons and fields (design D): plus, search, refresh.
+- [`HelpMark.tsx`](../src/features/admin/ui/HelpMark.tsx) ([`styles`](../src/features/admin/ui/HelpMark.module.css)): The ⓘ help mark beside a setting or figure (K-Popups): a round button that shows its tooltip on hover, keyboard focus or a tap.
+- [`LineIcon.tsx`](../src/features/admin/ui/LineIcon.tsx): Small 18dp stroke icons for quiet text buttons, fields, dialogs and notices (design D, components sheet K): plus, search, refresh, display, trash, warn, info, error, ok, close, block, copy, more.
 - [`listOps.ts`](../src/features/admin/ui/listOps.ts) ([`test`](../src/features/admin/ui/listOps.test.ts)): Pure list helpers of the form kit: toggling a value, moving an item up or down, splitting typed tags.
 - [`notice.ts`](../src/features/admin/ui/notice.ts): How long the admin pages' one-line notices (toasts) stay: five seconds, as the design asks.
-- [`NumberField.tsx`](../src/features/admin/ui/NumberField.tsx) ([`styles`](../src/features/admin/ui/NumberField.module.css)): A one-line number field (44px) with an optional unit; it keeps what is typed and hands out a number or null.
+- [`notices.ts`](../src/features/admin/ui/notices.ts) ([`test`](../src/features/admin/ui/notices.test.ts)): The admin pages' notices (components sheet K-Popups): success, info, warning, error and working; newest on top, at most three; success and info close after 5 s (the timer pauses while hovered or focused), errors,…
+- [`NoticeStack.tsx`](../src/features/admin/ui/NoticeStack.tsx) ([`styles`](../src/features/admin/ui/NoticeStack.module.css)): The admin pages' notices on screen (K-Popups): bottom centre above the Save bar, newest on top, an icon in the kind's colour, the text, an optional action and ×; the 5 s timer pauses while the pointer or focus is on…
+- [`NumberField.tsx`](../src/features/admin/ui/NumberField.tsx) ([`styles`](../src/features/admin/ui/NumberField.module.css)): A one-line number field (40px) with an optional unit; it keeps what is typed and hands out a number or null.
 - [`numberParse.ts`](../src/features/admin/ui/numberParse.ts) ([`test`](../src/features/admin/ui/numberParse.test.ts)): Pure parsing of what is typed into a NumberField.
 - [`OrderedList.tsx`](../src/features/admin/ui/OrderedList.tsx) ([`styles`](../src/features/admin/ui/OrderedList.module.css)): A list the user reorders with up and down buttons only (no dragging), for example metadata fetcher priority.
-- [`PageBar.tsx`](../src/features/admin/ui/PageBar.tsx) ([`styles`](../src/features/admin/ui/PageBar.module.css)): The top bar of an admin page in design D: a parent link ("Users ›", which replaces the app's floating Back button), the title, a quiet line or controls after it, actions and the restart line at its end; a rule under it.
+- [`PageBar.tsx`](../src/features/admin/ui/PageBar.tsx) ([`styles`](../src/features/admin/ui/PageBar.module.css)): The top bar of an admin page in design D: a parent link ("Users ›", which replaces the app's floating Back button), the title, a quiet line or controls after it, actions, the display menu and the restart line at its…
 - [`Pager.tsx`](../src/features/admin/ui/Pager.tsx) ([`styles`](../src/features/admin/ui/Pager.module.css)): The paging row under a long list: rows per page (30/60/90/120), "page x of y", Previous and Next.
 - [`pagerMath.ts`](../src/features/admin/ui/pagerMath.ts) ([`test`](../src/features/admin/ui/pagerMath.test.ts)): Pure paging math for the admin Pager: page sizes, page counts and clamping.
 - [`Panel.tsx`](../src/features/admin/ui/Panel.tsx) ([`styles`](../src/features/admin/ui/Panel.module.css)): One panel of an admin page in design D: a filled block with its heading (and an optional line under it), an optional link at the heading's end, then its body.
+- [`peopleChoice.ts`](../src/features/admin/ui/peopleChoice.ts) ([`test`](../src/features/admin/ui/peopleChoice.test.ts)): Which people an admin filter keeps: everyone, only some, or everyone except some (whichever is shorter to say), toggled person by person, read from and written to the address, and summed up for the drop-down.
+- [`PeoplePicker.tsx`](../src/features/admin/ui/PeoplePicker.tsx) ([`styles`](../src/features/admin/ui/PeoplePicker.module.css)): The admin people filter as a multiple choice in the drop-down's look: the trigger sums the choice up ("All people", "Everyone except Test", "3 people"); its pop-up has "All people" (a toggle: everyone or nobody, a…
+- [`PictureDrop.tsx`](../src/features/admin/ui/PictureDrop.tsx) ([`styles`](../src/features/admin/ui/PictureDrop.module.css)): The picture field (components sheet K-Controls "Pictures"): a dashed drop zone with "Choose a file" in place of the browser's file button, lit while a file is dragged over it, the picture once one is chosen, and the…
 - [`ProgressBar2.tsx`](../src/features/admin/ui/ProgressBar2.tsx) ([`styles`](../src/features/admin/ui/ProgressBar2.module.css)): A thin progress bar with two layers: the user's progress on top, the transcoding progress (golden) underneath; 4px or 6px high, accent or error colour.
 - [`ProviderList.tsx`](../src/features/admin/ui/ProviderList.tsx) ([`styles`](../src/features/admin/ui/ProviderList.module.css)): An ordered list of providers (metadata or image fetchers, subtitle downloaders...): a checkbox to use each, and up/down buttons for the order, as board P-Library draws them.
-- [`SaveBar.tsx`](../src/features/admin/ui/SaveBar.tsx) ([`styles`](../src/features/admin/ui/SaveBar.module.css)): A sticky bar at the end of a draft page (design D): "N changes are not saved yet · what changed", Discard and Save; hidden when nothing changed.
-- [`Select.tsx`](../src/features/admin/ui/Select.tsx) ([`styles`](../src/features/admin/ui/Select.module.css)): The admin panel's one dropdown: a native select with the kit's arrow and room for it at the inline end.
+- [`RadioList.tsx`](../src/features/admin/ui/RadioList.tsx) ([`styles`](../src/features/admin/ui/RadioList.module.css)): A column of radio choices in the admin look (components sheet K-Controls: an 18px ring, the chosen one filled, hover lights a band around the row, keyboard focus rings the mark); arrow keys move between them as…
+- [`RemovableChip.tsx`](../src/features/admin/ui/RemovableChip.tsx) ([`styles`](../src/features/admin/ui/RemovableChip.module.css)): A chosen value shown as a chip with its own × (components sheet K-Tables "removable choice"): a filter that is on, or one entry of a short list such as access hours.
+- [`RowMenu.tsx`](../src/features/admin/ui/RowMenu.tsx) ([`styles`](../src/features/admin/ui/RowMenu.module.css)): A row's actions as a menu (components sheet K-Popups): the ⋮ "more" button at the end of a row (always shown on touch) and the same items on a right-click, with their shortcuts; arrow keys move, Enter chooses, Escape…
+- [`SaveBar.tsx`](../src/features/admin/ui/SaveBar.tsx) ([`styles`](../src/features/admin/ui/SaveBar.module.css)): A sticky bar at the end of a draft page (design D, K-Tables' three states): "N changes are not saved yet · what changed", Discard and Save; while saving a spinner and both buttons wait; after a failed save the reason…
+- [`Select.tsx`](../src/features/admin/ui/Select.tsx) ([`styles`](../src/features/admin/ui/Select.module.css)): The admin panel's one drop-down (owner, 2026-12-05: our own, not the browser's): a trigger with a chevron and a purple outline on hover, focus and while open, and a pop-up list in the app's menu look with a check on…
 - [`SettingRow.tsx`](../src/features/admin/ui/SettingRow.tsx) ([`styles`](../src/features/admin/ui/SettingRow.module.css)): One setting: label and help on the start side, its control on the end side; or a link row that opens something.
-- [`StatTile.tsx`](../src/features/admin/ui/StatTile.tsx) ([`styles`](../src/features/admin/ui/StatTile.module.css)): One solid tile of design D: an icon and a big number on one line, a caption under it; a link to a panel, a route, or a button.
+- [`settle.ts`](../src/features/admin/ui/settle.ts): How long fast-changing admin text waits for the input to rest before it is drawn (owner, 2026-12-04: about 30 ms): a chart tip moving from point to point, the people filter while ticking.
+- [`StatTile.tsx`](../src/features/admin/ui/StatTile.tsx) ([`styles`](../src/features/admin/ui/StatTile.module.css)): One solid tile of design D: an icon and a big number on one line, a caption under it; a link to a panel (which flashes when reached), a route, a button, a filter that stays pressed, or a plain figure.
+- [`tablePrefsStore.ts`](../src/features/admin/ui/tablePrefsStore.ts) ([`test`](../src/features/admin/ui/tablePrefsStore.test.ts)): Each admin table's column choices (order, hidden, widths, sort), saved in this browser per server, user and table (localStorage), with the parsing of what was saved.
 - [`TagInput.tsx`](../src/features/admin/ui/TagInput.tsx) ([`styles`](../src/features/admin/ui/TagInput.module.css)): A list of short text values shown as removable tags, with one field to add more (Enter or a comma adds).
 - [`TagRow.tsx`](../src/features/admin/ui/TagRow.tsx) ([`styles`](../src/features/admin/ui/TagRow.module.css)): A row's tag list in design D's quiet style: the tags as text (each removable), "None" when empty, and "Add tag" that opens a small field (Enter adds, Escape closes).
-- [`TextInput.tsx`](../src/features/admin/ui/TextInput.tsx) ([`styles`](../src/features/admin/ui/TextInput.module.css)): A one-line text field in design D's look (40px, outlined, 4px corners); `mono` for paths and keys.
+- [`TextInput.tsx`](../src/features/admin/ui/TextInput.tsx) ([`styles`](../src/features/admin/ui/TextInput.module.css)): A one-line text field in design D's look (40px, outlined, 4px corners); `mono` for paths and keys; search fields get our own clear button once something is typed.
+- [`TimeField.tsx`](../src/features/admin/ui/TimeField.tsx) ([`styles`](../src/features/admin/ui/TimeField.module.css)): Our own time field (components sheet K-Controls), never the browser's: type any time ("16:30", "4:30 pm"), or pick from a list of half hours that opens under it with the current time ticked; arrow keys move in the…
+- [`timeText.ts`](../src/features/admin/ui/timeText.ts) ([`test`](../src/features/admin/ui/timeText.test.ts)): Hours as the access schedule keeps them (16.5 = 16:30) and as people type them ("16", "16:30", "4:30 pm", "1630").
+- [`TipLayer.tsx`](../src/features/admin/ui/TipLayer.tsx) ([`styles`](../src/features/admin/ui/TipLayer.module.css)): The admin panel's own tooltips in place of the browser's white title bubble: any element with `data-tip` (optional `data-tip-title`, `data-tip-when="overflow"`, `data-tip-arrow="none"`) shows one after 0.3 s of…
+- [`tipPlacement.ts`](../src/features/admin/ui/tipPlacement.ts) ([`test`](../src/features/admin/ui/tipPlacement.test.ts)): Where an admin tooltip goes: above its anchor (arrow down), below when the top edge is too close, slid inward near the side edges with the arrow kept on the anchor (components sheet K-Popups).
 - [`TocList.tsx`](../src/features/admin/ui/TocList.tsx) ([`styles`](../src/features/admin/ui/TocList.module.css)): The "On this page" list beside an admin page (chips under the header on narrow windows); follows the card in view.
 - [`Toolbar.tsx`](../src/features/admin/ui/Toolbar.tsx) ([`styles`](../src/features/admin/ui/Toolbar.module.css)): One toolbar row: search, then filters, then the page's main action last, all on one 44px line.
 - [`AdminType.module.css`](../src/features/admin/ui/AdminType.module.css)
+- [`Pop.module.css`](../src/features/admin/ui/Pop.module.css)
 
 ### src/features/admin/users/
 
 - [`AddUserDialog.tsx`](../src/features/admin/users/AddUserDialog.tsx): The "Add a user" dialog (board P-AddUser): name, optional password, library access; creating opens the new user's page for everything else.
-- [`UserDialogs.tsx`](../src/features/admin/users/UserDialogs.tsx) ([`styles`](../src/features/admin/users/UserDialogs.module.css)): The small dialogs of a user's page: choose channels or devices, set or remove the password (acts at once), and the access schedule (goes into the draft).
+- [`cropMath.ts`](../src/features/admin/users/cropMath.ts) ([`test`](../src/features/admin/users/cropMath.test.ts)): The arithmetic of the round crop for a user picture: the picture covers a square view, can be moved and zoomed but never leaves a gap, and the part inside the view becomes the uploaded square.
+- [`PictureDialog.tsx`](../src/features/admin/users/PictureDialog.tsx) ([`styles`](../src/features/admin/users/PictureDialog.module.css)): "Picture for Sam" (board S-Overview-Users): choose a picture (drop or "Choose a file"), then place the round crop on it (drag to move, wheel or +/− to zoom, arrow keys to move), and Save picture uploads the square…
+- [`UserDialogs.tsx`](../src/features/admin/users/UserDialogs.tsx) ([`styles`](../src/features/admin/users/UserDialogs.module.css)): The small dialogs of a user's page: choose channels or devices, set or remove the password (acts at once), and add access hours (goes into the draft).
 - [`UserPage.tsx`](../src/features/admin/users/UserPage.tsx): One user's admin page (design D, board P-User): four tiles, then Profile, Playback and Content limits beside Permissions, Library access and Sign-in, all on one draft with the Save/Discard bar; password, picture and…
 - [`usersModel.ts`](../src/features/admin/users/usersModel.ts) ([`test`](../src/features/admin/users/usersModel.test.ts)): Pure helpers of the Users pages: who is active now, the list's search, filter and sort, a user's tags, library access and the draft labels.
 - [`UsersPage.tsx`](../src/features/admin/users/UsersPage.tsx): The admin Users page (design D, board P-Users): search, filter and sort in the top bar, four tiles, the list of accounts (30 at a time), and beside it the most active people and the sign-ins of the last 30 days.
+- [`WatchedLine.tsx`](../src/features/admin/users/WatchedLine.tsx): One watched title, a link to the item while it is still on the server, with when it was played: the Users list's "Last watched" cell and the user page's "Recently watched" rows.
 - [`Users.module.css`](../src/features/admin/users/Users.module.css)
 
 ### src/features/browse/
@@ -3842,6 +4338,70 @@ Rules for library pages without any screen: sort lists, filters, view options, c
 - [`sort.ts`](../src/features/browse/model/sort.ts): Sort options (W/ui/data/SortAndDirection.kt) and the sortBy/sortOrder of a library grid request (CollectionFolderViewModel.createGetItemsRequest, CollectionFolderView.kt:538-560).
 - [`viewOptions.ts`](../src/features/browse/model/viewOptions.ts): Library grid view options (W/ui/components/ViewOptionsDialog.kt `ViewOptions`).
 - [`browseModel.test.ts`](../src/features/browse/model/browseModel.test.ts)
+
+### src/features/calendar/
+
+The release calendar (web only): episodes and film releases from the Jellyfin Enhanced plugin, per day, with filters
+
+- [`AgendaRow.tsx`](../src/features/calendar/AgendaRow.tsx): One Agenda row: the time, the mark, the title followed by the episode code and name or the release type, and Play.
+- [`AgendaView.tsx`](../src/features/calendar/AgendaView.tsx) ([`styles`](../src/features/calendar/AgendaView.module.css)): The Agenda view: day blocks with the weekday over the day number (today in the primary square), then one row per release with its time, title, episode code and name or type, and Play.
+- [`api.ts`](../src/features/calendar/api.ts): Calls to the Jellyfin Enhanced plugin's calendar endpoints (on the session's own axios instance) and the user's Seerr requests, as TanStack Query hooks.
+- [`CalButton.tsx`](../src/features/calendar/CalButton.tsx) ([`styles`](../src/features/calendar/CalButton.module.css)): The Calendar's square button: outlined (default), filled (Play and the main action of a message), icon-only, borderless icon (Close) or a text link.
+- [`CalCheckbox.tsx`](../src/features/calendar/CalCheckbox.tsx) ([`styles`](../src/features/calendar/CalCheckbox.module.css)): A checkbox row of the filter panel: 36 high, an 18x18 square box (filled with a dark check when ticked), an optional mark, the label and a hint at the end.
+- [`calendarDates.ts`](../src/features/calendar/calendarDates.ts) ([`test`](../src/features/calendar/calendarDates.test.ts)): Local-day arithmetic of the calendar: day keys, the first day of the week, the range each view shows and the padded range it fetches.
+- [`calendarEntries.ts`](../src/features/calendar/calendarEntries.ts) ([`test`](../src/features/calendar/calendarEntries.test.ts)): Turns the plugin's events into the page's entries: local time, trimming to the shown days, the filters (AND / OR / NOT, unmonitored), collapsing episodes and grouping per local day.
+- [`calendarFormat.ts`](../src/features/calendar/calendarFormat.ts) ([`test`](../src/features/calendar/calendarFormat.test.ts)): Locale formatting of the calendar through Intl in the app's language: day headings, "Today", period titles, times, weekday names and episode codes.
+- [`CalendarHeader.tsx`](../src/features/calendar/CalendarHeader.tsx) ([`styles`](../src/features/calendar/CalendarHeader.module.css)): The Calendar's header: previous/next, the period title and Today on the start side; the view button (its menu) and the filter button (its panel, a sheet on phones) on the end side.
+- [`CalendarLegend.tsx`](../src/features/calendar/CalendarLegend.tsx) ([`styles`](../src/features/calendar/CalendarLegend.module.css)): The legend under the grid: the four type marks named, and the play mark for "In your library".
+- [`CalendarOverlays.tsx`](../src/features/calendar/CalendarOverlays.tsx): Provides the calendar's context and draws what opens over it: the hover bubble (400 ms in, 100 ms out), the right-click menu, the "N more" day list, the details (a sheet on phones) and the notice after a request.
+- [`CalendarPage.tsx`](../src/features/calendar/CalendarPage.tsx) ([`styles`](../src/features/calendar/CalendarPage.module.css)): The release calendar page (/calendar, web only): the header, then Month, Week, Day or Agenda from the Jellyfin Enhanced plugin's events, with every state of the C3 boards.
+- [`calendarShortcuts.ts`](../src/features/calendar/calendarShortcuts.ts): The calendar's keys: D, W, M and A switch the view and T goes to today, when no field has focus and nothing is open.
+- [`calendarUiContext.ts`](../src/features/calendar/calendarUiContext.ts): What every calendar view reaches through context: the shared clock and locale, request state, and the actions that open the details, the right-click menu, the hover bubble and the day list.
+- [`CalIcon.tsx`](../src/features/calendar/CalIcon.tsx): The Calendar's line icons (drawn for the C3 boards): chevrons, filter, play, bell, check, close, info, arrow, episode, warning, plug, link, home, refresh, gear, calendar.
+- [`CalModal.tsx`](../src/features/calendar/CalModal.tsx) ([`styles`](../src/features/calendar/CalModal.module.css)): The Calendar's modal: a centred square dialog on wide screens and a bottom sheet with a grab bar on phones, on top of the app's Dialog (focus trap, Escape, Back, focus return).
+- [`CalPopover.tsx`](../src/features/calendar/CalPopover.tsx) ([`styles`](../src/features/calendar/CalPopover.module.css)): An anchored calendar pop-up (view menu, filter panel, "N more" day list, right-click menu): opens under its button or at the pointer, start- or end-aligned, closes on Escape or a press outside, and gives focus back.
+- [`DayListPopup.tsx`](../src/features/calendar/DayListPopup.tsx) ([`styles`](../src/features/calendar/DayListPopup.module.css)): The "N more" day list: the day marker and full date with a close button, every entry line of the day, and "Open in Day view".
+- [`DayRow.tsx`](../src/features/calendar/DayRow.tsx): One row of the Day view: the time, the mark, the title over the episode line or "Film · 2026", the type and Play.
+- [`DayView.tsx`](../src/features/calendar/DayView.tsx) ([`styles`](../src/features/calendar/DayView.module.css)): The Day view: all-day releases first, a hairline, then timed rows with the time, title and episode line, type and Play; the "Now" line on today.
+- [`DetailsDialog.tsx`](../src/features/calendar/DetailsDialog.tsx) ([`styles`](../src/features/calendar/DetailsDialog.module.css)): The details of a release: poster, title, episode line or "2026 · Film", type and "In your library" / "Requested", the date and time in the person's zone, the overview, and Play / Go to show or film / Request.
+- [`DetailsPoster.tsx`](../src/features/calendar/DetailsPoster.tsx): The poster in the details: Jellyfin's own image when the server matched the title, else the outside image the plugin sent, else the title on a plain block.
+- [`EntryEndMark.tsx`](../src/features/calendar/EntryEndMark.tsx) ([`styles`](../src/features/calendar/EntryEndMark.module.css)): The one mark at the end of a calendar line: the group's count and chevron, the green play mark, "Late", or the bell for a request.
+- [`EntryLine.tsx`](../src/features/calendar/EntryLine.tsx) ([`styles`](../src/features/calendar/EntryLine.module.css)): One line of a month cell or the day list: the type mark, the title cut with an ellipsis, and one end mark; a collapsed group opens its episodes underneath.
+- [`EntryMenu.tsx`](../src/features/calendar/EntryMenu.tsx) ([`styles`](../src/features/calendar/EntryMenu.module.css)): The right-click menu of an entry (long-press on touch): a caption, Play, Details, Go to show or film, Go to episode, then Request; actions that don't apply stay visible, disabled, with the reason.
+- [`EntryMenuItem.tsx`](../src/features/calendar/EntryMenuItem.tsx): One action of the right-click menu: an icon and a label, disabled with its reason when it does not apply.
+- [`entryText.ts`](../src/features/calendar/entryText.ts): Words for an entry that several parts share: the type name, the episode line ("S01E01 · Departure"), the finale label.
+- [`EpisodeLine.tsx`](../src/features/calendar/EpisodeLine.tsx): "S01E01 · Departure": the code as a left-to-right isolate and the name in its own direction, in the page's reading order; or the release type for films.
+- [`FilterPanel.tsx`](../src/features/calendar/FilterPanel.tsx) ([`styles`](../src/features/calendar/FilterPanel.module.css)): The filter panel (a pop-up on wide screens, a bottom sheet on phones): OR / AND / NOT, the sentence in words, release types, status, collapse and unmonitored, and the count; changes apply at once.
+- [`filterText.ts`](../src/features/calendar/filterText.ts): The filter panel's sentences in words ("Shows releases that are an Episode or a Digital release.", "No release this month is both …"), built with Intl.ListFormat in the page language.
+- [`fixtures.ts`](../src/features/calendar/fixtures.ts): Invented calendar answers in the plugin's shape, for the unit tests and the screenshot scene: English and Hebrew titles, a run of episodes, films, an unmonitored item, a finale.
+- [`GroupChild.tsx`](../src/features/calendar/GroupChild.tsx): One episode of an opened group in a month cell: "S01E01 · The Bell", indented, with its own end mark.
+- [`HoverBubble.tsx`](../src/features/calendar/HoverBubble.tsx) ([`styles`](../src/features/calendar/HoverBubble.module.css)): The hover bubble of a calendar line: title, episode line, type with date and time, and "In your library"; never the source.
+- [`LoadingGrid.tsx`](../src/features/calendar/LoadingGrid.tsx) ([`styles`](../src/features/calendar/LoadingGrid.module.css)): The loading state, shown only after 300 ms: the grid's hairlines with faint bars and a thin moving line along the top.
+- [`MonthCell.tsx`](../src/features/calendar/MonthCell.tsx): One day of the desktop month: the day number (a link to Day view, today in the primary square with "Today"), its lines and "N more".
+- [`MonthGrid.tsx`](../src/features/calendar/MonthGrid.tsx) ([`styles`](../src/features/calendar/MonthGrid.module.css)): The desktop month: weekday names, seven equal columns of day cells with up to four lines (three below 1100 wide) and "N more", days of the neighbouring months faded.
+- [`PartialNotice.tsx`](../src/features/calendar/PartialNotice.tsx) ([`styles`](../src/features/calendar/PartialNotice.module.css)): The notice above the calendar when one source failed: "Some releases couldn't be loaded." with Try again and a dismiss cross; it never names the source.
+- [`PhoneDayHeading.tsx`](../src/features/calendar/PhoneDayHeading.tsx): A phone day heading: "Today · Monday, December 7" in the primary colour for today, "Tomorrow · …", else the full date.
+- [`PhoneDayList.tsx`](../src/features/calendar/PhoneDayList.tsx) ([`styles`](../src/features/calendar/PhoneDayList.module.css)): The phone's list of days (Agenda, and Week and Day on a phone): a hairline and a heading per day ("Today · Monday, December 7"), then its rows.
+- [`PhoneMonth.tsx`](../src/features/calendar/PhoneMonth.tsx) ([`styles`](../src/features/calendar/PhoneMonth.module.css)): The phone month: a compact grid (number over up to three type marks, a hollow fourth for "more") and the chosen day's releases under it.
+- [`PhoneRow.tsx`](../src/features/calendar/PhoneRow.tsx) ([`styles`](../src/features/calendar/PhoneRow.module.css)): A phone row (Month's day list, Agenda): the time, the type mark, the title over the episode line, and the green play mark when the file is there.
+- [`playTarget.ts`](../src/features/calendar/playTarget.ts) ([`test`](../src/features/calendar/playTarget.test.ts)): Which Jellyfin item an entry's Play opens: the matched episode or film first, then a provider-id lookup through the plugin.
+- [`RequestNotice.tsx`](../src/features/calendar/RequestNotice.tsx) ([`styles`](../src/features/calendar/RequestNotice.module.css)): The notice after a request: a green check, 'Requested "The Winter Ledger".' and Undo, at the bottom start; it closes after 5 seconds.
+- [`RowPlay.tsx`](../src/features/calendar/RowPlay.tsx) ([`styles`](../src/features/calendar/RowPlay.module.css)): "▶ Play" at the end of an Agenda or Day row when the file is there; the keyboard reaches Play through Enter (details) or the menu.
+- [`StateMessage.tsx`](../src/features/calendar/StateMessage.tsx) ([`styles`](../src/features/calendar/StateMessage.module.css)): A calendar state message, start-aligned under the header: a 28px icon, a heading, one line in the secondary colour, and its buttons.
+- [`TypeMark.tsx`](../src/features/calendar/TypeMark.tsx) ([`styles`](../src/features/calendar/TypeMark.module.css)): The small square in a release's type colour (8x8; 6x6 in the phone grid); hollow for unmonitored releases.
+- [`types.ts`](../src/features/calendar/types.ts): Types of the Jellyfin Enhanced plugin's calendar answers (docs/spec/08-calendar-jellyfin-enhanced.md) and of the page's own model.
+- [`useCalendarLayout.ts`](../src/features/calendar/useCalendarLayout.ts): Which layout the calendar uses at the current window width: phone below 700, the narrower desktop (3 lines per cell, no third Week line) below 1100.
+- [`useCalendarState.ts`](../src/features/calendar/useCalendarState.ts): The calendar page's state: view and day from the address (falling back to the remembered view and today), and the filter preferences of the user.
+- [`useEntryActions.ts`](../src/features/calendar/useEntryActions.ts): What a calendar entry can do (Play, Go to show or film, Go to episode, Request with Undo) and whether each applies, shared by the details dialog, the right-click menu and the rows.
+- [`useEntryProps.ts`](../src/features/calendar/useEntryProps.ts): The props every calendar entry element gets: click or Enter opens the details, right-click / Shift+F10 / the Menu key / a touch long-press opens the menu, hover and keyboard focus drive the bubble.
+- [`useNow.ts`](../src/features/calendar/useNow.ts): The current time for the calendar, moved on once a minute (the Day view's now line, "Late", "aired 4 hours ago").
+- [`useToday.ts`](../src/features/calendar/useToday.ts): Local midnight of today, which moves on by itself when the day changes while the calendar is open.
+- [`ViewMenu.tsx`](../src/features/calendar/ViewMenu.tsx) ([`styles`](../src/features/calendar/ViewMenu.module.css)): The view menu: Day, Week, Month and Agenda with their keys (D, W, M, A) and a check on the current one; List is the only layout.
+- [`WeekItem.tsx`](../src/features/calendar/WeekItem.tsx): One release in a Week column: the mark and title with its end mark, the time and code (or "All day · Cinema release"), and the episode name.
+- [`WeekView.tsx`](../src/features/calendar/WeekView.tsx) ([`styles`](../src/features/calendar/WeekView.module.css)): The Week view: seven columns with the weekday and day number on top and each release as two or three lines (title, time and code, episode name).
+- [`calendar.module.css`](../src/features/calendar/calendar.module.css)
+- [`calendarDom.test.tsx`](../src/features/calendar/calendarDom.test.tsx)
+- [`calendarMarks.test.ts`](../src/features/calendar/calendarMarks.test.ts)
 
 ### src/features/common/
 
@@ -4442,17 +5002,11 @@ Languages: loading the chosen language, right-to-left handling and the text of e
 The English texts that the Android app does not have and that the web version added (keys starting with web_)
 
 - [`en.json`](../src/i18n/extra/en.json)
+- [`he.json`](../src/i18n/extra/he.json)
 
 ### src/i18n/extra/admin/en/
 
-- [`api.json`](../src/i18n/extra/admin/en/api.json)
-- [`kit-display.json`](../src/i18n/extra/admin/en/kit-display.json)
-- [`kit-form.json`](../src/i18n/extra/admin/en/kit-form.json)
-- [`libraries.json`](../src/i18n/extra/admin/en/libraries.json)
-- [`overview.json`](../src/i18n/extra/admin/en/overview.json)
-- [`server.json`](../src/i18n/extra/admin/en/server.json)
-- [`shell.json`](../src/i18n/extra/admin/en/shell.json)
-- [`users.json`](../src/i18n/extra/admin/en/users.json)
+- and 15 other files (json)
 
 ### src/i18n/locales/
 

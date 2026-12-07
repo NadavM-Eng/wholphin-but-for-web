@@ -64,7 +64,8 @@ export function NavDrawerItem({
     'aria-current': selected ? ('page' as const) : undefined,
     'aria-expanded': ariaExpanded,
     'aria-disabled': disabled || undefined,
-    title,
+    // the admin panel's tooltip (its TipLayer), not the browser's title bubble
+    'data-tip': title,
     onPointerEnter: (e: { pointerType: string }) => e.pointerType !== 'touch' && setHovered(true),
     onPointerLeave: () => setHovered(false),
     // One focused item, like the TV: when the mouse really moves over an item while another drawer item

@@ -13,6 +13,8 @@ interface AdminLiveState {
   serverStateAt: number
   /** When a system-info request failed after `serverStateAt` (the server was seen down); null until then. */
   serverDownAt: number | null
+  /** When the server came back from a restart (the restart line says so for a few seconds). */
+  backAt: number | null
 }
 
 export const useAdminLiveStore = create<AdminLiveState>()(() => ({
@@ -21,6 +23,7 @@ export const useAdminLiveStore = create<AdminLiveState>()(() => ({
   serverState: 'running',
   serverStateAt: 0,
   serverDownAt: null,
+  backAt: null,
 }))
 
 export function setAdminLive(patch: Partial<AdminLiveState>): void {
@@ -29,7 +32,7 @@ export function setAdminLive(patch: Partial<AdminLiveState>): void {
 
 /** Back to the initial state: the flags belong to one server session, so a new one (or a sign-out) starts clean. */
 export function resetAdminLive(): void {
-  useAdminLiveStore.setState({ socketUp: false, restartRequired: false, serverState: 'running', serverStateAt: 0, serverDownAt: null })
+  useAdminLiveStore.setState({ socketUp: false, restartRequired: false, serverState: 'running', serverStateAt: 0, serverDownAt: null, backAt: null })
 }
 
 /** What the power state of the server is made of; the machine below moves it. */
@@ -77,7 +80,8 @@ export function dispatchPower(e: PowerEvent): void {
   const s = useAdminLiveStore.getState()
   const next = reducePower({ serverState: s.serverState, serverStateAt: s.serverStateAt, serverDownAt: s.serverDownAt }, e)
   if (next.serverState !== s.serverState || next.serverStateAt !== s.serverStateAt || next.serverDownAt !== s.serverDownAt) {
-    useAdminLiveStore.setState(next)
+    const back = s.serverState === 'restarting' && next.serverState === 'running'
+    useAdminLiveStore.setState(back ? { ...next, backAt: Date.now() } : next)
   }
 }
 

@@ -115,6 +115,17 @@ export function useCreateUser() {
   })
 }
 
+/** Makes the user an administrator or takes it away, saved at once (board S-Overview-Users), through the policy queue. */
+export function useSetAdministrator(userId: string) {
+  const api = useApi()
+  return useAdminMutation<boolean>({
+    mutationFn: async (admin) => {
+      await updateConfig<UserPolicy>(userPolicyResource(api, userId), [{ path: ['IsAdministrator'], value: admin }])
+    },
+    invalidate: [usersKeys.one(userId), usersKeys.list()],
+  })
+}
+
 /** Saves a user's draft: the policy paths through the policy queue, a new name through a fresh copy of the user. */
 export async function saveUser(api: ReturnType<typeof useApi>, userId: string, policyChanges: readonly PathChange[], name: string | null): Promise<void> {
   if (policyChanges.length > 0) await updateConfig<UserPolicy>(userPolicyResource(api, userId), policyChanges)

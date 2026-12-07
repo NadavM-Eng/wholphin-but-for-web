@@ -1,0 +1,96 @@
+/* Week (spec "Week"): seven columns with hairlines, at least 520 high. */
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  min-height: 520px;
+  border-block: 1PX solid var(--cal-line);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px 8px;
+}
+
+.column + .column {
+  border-inline-start: 1PX solid var(--cal-line);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  height: 28px;
+  margin-bottom: 8px;
+  padding-inline: 6px;
+}
+
+.weekday {
+  composes: t-labelMedium from global;
+  color: var(--c-on-surface-variant);
+}
+
+.number {
+  composes: t-titleSmall from global;
+  min-width: 28px;
+  height: 28px;
+  padding-inline: 4px;
+}
+
+.today {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.todayLabel {
+  composes: t-labelMedium from global;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--c-primary);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 8px;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.unmonitored {
+  opacity: 0.5;
+}
+
+.first {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.title {
+  composes: t-titleSmall from global;
+  flex: 1;
+}
+
+.sub {
+  composes: t-bodySmall from global;
+  padding-inline-start: 16px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

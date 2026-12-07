@@ -1,18 +1,18 @@
-/* The folder picker panel: an outlined box with shortcut buttons, then the path fields and the add button on one line. */
+/* The folder picker panel (K-Controls folder picker): a box on the raised surface with shortcut buttons, then the path fields and the add button on one line. */
 .picker {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 14px;
-  border: 1px solid var(--c-surface-variant);
-  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid var(--admin-pop-line);
+  border-radius: 4px;
+  background: var(--admin-pop);
   min-width: 0;
 }
 
 .heading {
-  composes: t-labelLarge from global;
-  font-weight: 500;
-  color: var(--c-primary);
+  composes: label from './AdminType.module.css';
+  color: var(--c-on-surface);
 }
 
 .shortcuts {
@@ -22,7 +22,7 @@
 }
 
 .status {
-  composes: t-bodySmall from global;
+  composes: secondary from './AdminType.module.css';
   min-height: 16px;
   color: var(--c-on-surface-variant);
 }
@@ -46,13 +46,16 @@
   min-width: 0;
 }
 
-.fieldLabel,
+.fieldLabel {
+  composes: label from './AdminType.module.css';
+  color: var(--c-on-surface-variant);
+}
+
 .help {
-  composes: t-bodySmall from global;
+  composes: secondary from './AdminType.module.css';
   color: var(--c-on-surface-variant);
 }
 
 .mono {
-  font-family: ui-monospace, Consolas, monospace;
-  font-size: 13px;
+  font-family: 'Roboto Mono', ui-monospace, monospace;
 }

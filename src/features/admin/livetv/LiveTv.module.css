@@ -1,0 +1,551 @@
+/* The admin Live TV page (boards L-LiveTv, L-LiveTv-empty, L-LiveTv-busy, sheet S-LiveTv): tuner and provider rows with hover actions, the channels-without-guide note, the recording panel beside its note, the empty state, and the dialogs' found-devices box, field pairs and the mapping table. */
+.quiet {
+  color: var(--c-on-surface-variant);
+}
+
+.quietCell {
+  composes: secondary from '../ui/AdminType.module.css';
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--c-on-surface-variant);
+}
+
+.errorText {
+  composes: quietCell;
+  color: var(--c-error);
+}
+
+.mono {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  font-size: 16px;
+  color: var(--c-on-surface-variant);
+}
+
+.headAction {
+  min-height: 32px;
+  margin-block: -4px;
+  margin-inline-end: -12px;
+}
+
+/* ---- rows ---- */
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: grid;
+  gap: 0 14px;
+  align-items: center;
+  min-height: 52px;
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border-radius: 4px;
+  color: var(--c-on-surface);
+}
+
+.row:hover,
+.row:focus-within {
+  background: color-mix(in srgb, var(--c-on-surface) 6%, transparent);
+}
+
+.tunerRow {
+  grid-template-columns: minmax(0, 1fr) 140px minmax(0, 1fr) 110px 300px;
+}
+
+.providerRow {
+  grid-template-columns: minmax(0, 1fr) 140px minmax(0, 1.2fr) 400px;
+}
+
+.rowName {
+  composes: label from '../ui/AdminType.module.css';
+  min-width: 0;
+  min-height: 40px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--c-on-surface);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+}
+
+.rowName:focus-visible {
+  box-shadow: 0 0 0 2px var(--c-border);
+}
+
+.stateCell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rowActions {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.rowAction {
+  composes: label from '../ui/AdminType.module.css';
+  min-height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--c-primary);
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  opacity: 0;
+}
+
+.danger {
+  color: var(--c-error);
+}
+
+.row:hover .rowAction,
+.row:focus-within .rowAction,
+.rowAction:focus-visible {
+  opacity: 1;
+}
+
+.rowAction:hover,
+.rowAction:focus-visible {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.rowAction:focus-visible {
+  box-shadow: 0 0 0 2px var(--c-border);
+}
+
+/* no hover on touch screens: the actions stay visible */
+@media (hover: none) {
+  .rowAction {
+    opacity: 1;
+  }
+}
+
+/* ---- channels without a guide ---- */
+.unguided {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.unguidedWarn {
+  composes: unguided;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fx-admin-warn) 10%, transparent);
+  color: var(--fx-admin-warn);
+}
+
+.inlineLink {
+  composes: label from '../ui/AdminType.module.css';
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--c-primary);
+  cursor: pointer;
+  outline: none;
+}
+
+.inlineLink:hover,
+.inlineLink:focus-visible {
+  text-decoration: underline;
+}
+
+.inlineLink:focus-visible {
+  box-shadow: 0 0 0 2px var(--c-border);
+}
+
+/* ---- recording settings beside their note (7 / 5 of the page) ---- */
+.recordingRow {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.note {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.note > svg {
+  flex: none;
+  margin-block-start: 2px;
+}
+
+.subhead {
+  composes: label from '../ui/AdminType.module.css';
+  margin: 12px 0 0;
+  color: var(--c-on-surface-variant);
+}
+
+.subhead:first-child {
+  margin-top: 4px;
+}
+
+.help {
+  margin-inline-start: 6px;
+  vertical-align: middle;
+}
+
+.minutes {
+  display: inline-flex;
+  inline-size: 70px;
+}
+
+.unit {
+  composes: secondary from '../ui/AdminType.module.css';
+  color: var(--c-on-surface-variant);
+  white-space: nowrap;
+}
+
+/* ---- not set up ---- */
+.banner {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 4px;
+  background: var(--admin-panel);
+}
+
+.banner > svg {
+  flex: none;
+}
+
+.bannerStrong {
+  font-weight: 500;
+}
+
+.halves {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.emptyPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px 16px 18px;
+  border-radius: 4px;
+  background: var(--admin-panel);
+}
+
+.panelTitle {
+  composes: heading from '../ui/AdminType.module.css';
+  margin: 0;
+}
+
+.firstNote {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+  padding-block-end: 4px;
+  text-align: center;
+  color: var(--c-on-surface-variant);
+}
+
+.emptyBlock {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 16px;
+  text-align: center;
+}
+
+.emptyIcon {
+  inline-size: 36px;
+  block-size: 36px;
+  fill: none;
+  stroke: var(--c-on-surface-variant);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.emptyTitle {
+  composes: heading from '../ui/AdminType.module.css';
+}
+
+.emptyBlock > .quiet {
+  max-inline-size: 520px;
+}
+
+.emptyAction {
+  display: inline-flex;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+/* ---- dialogs ---- */
+.found {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: var(--c-surface);
+}
+
+.foundHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.foundTitle {
+  font-weight: 500;
+}
+
+.device {
+  min-block-size: 48px;
+}
+
+.device[data-chosen] {
+  background: color-mix(in srgb, var(--c-on-surface) 6%, transparent);
+}
+
+.deviceName {
+  display: block;
+  font-weight: 500;
+}
+
+.quietLine {
+  display: block;
+  color: var(--c-on-surface-variant);
+}
+
+.withButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.grow {
+  flex: 1;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.checkGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+
+.checkColumn {
+  display: flex;
+  flex-direction: column;
+}
+
+.okLine {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fx-admin-ok);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.summary {
+  composes: label from '../ui/AdminType.module.css';
+  inline-size: max-content;
+  border-radius: 2px;
+  color: var(--c-primary);
+  cursor: pointer;
+  outline: none;
+}
+
+.summary:focus-visible {
+  box-shadow: 0 0 0 2px var(--c-border);
+}
+
+.catGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  padding-top: 8px;
+}
+
+/* the mapping dialog */
+.mapTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.search {
+  position: relative;
+  display: inline-flex;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.searchIcon {
+  position: absolute;
+  inset-block-start: 11px;
+  inset-inline-start: 12px;
+  z-index: 1;
+  display: inline-flex;
+  color: var(--c-on-surface-variant);
+  pointer-events: none;
+}
+
+.searchInput {
+  padding-inline-start: 38px;
+}
+
+.mapTable {
+  display: flex;
+  flex-direction: column;
+  max-block-size: min(52dvh, 520px);
+  overflow-y: auto;
+  margin-inline: -4px;
+  padding-inline: 4px;
+}
+
+.mapHead,
+.mapRow {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.mapHead {
+  composes: label from '../ui/AdminType.module.css';
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  padding-block: 6px;
+  background: var(--admin-dialog);
+  color: var(--c-on-surface-variant);
+}
+
+.mapRow {
+  composes: secondary from '../ui/AdminType.module.css';
+  min-block-size: 56px;
+  border-block-end: 1PX solid var(--admin-grid);
+}
+
+.mapRow > [role='cell']:not([data-mapped]) :is(button, button *) {
+  color: var(--c-on-surface-variant);
+}
+
+.channelName {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mapFoot {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ---- narrower pages ---- */
+@container (max-width: 66rem) {
+  .tunerRow {
+    grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr) auto;
+  }
+
+  .tunerRow > :nth-child(4) {
+    display: none;
+  }
+
+  .providerRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  .providerRow > :nth-child(2) {
+    display: none;
+  }
+
+  .recordingRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 40rem) {
+  /* a phone: the name on its line, the state and the actions under it */
+  .tunerRow,
+  .providerRow {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 6px 8px;
+  }
+
+  .tunerRow > :nth-child(2),
+  .tunerRow > :nth-child(3),
+  .providerRow > :nth-child(3) {
+    display: none;
+  }
+
+  .stateCell {
+    flex-wrap: wrap;
+  }
+
+  .halves {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* the dialogs live outside the page's container: they follow the window */
+@media (max-width: 600px) {
+  .pair,
+  .catGrid,
+  .checkGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

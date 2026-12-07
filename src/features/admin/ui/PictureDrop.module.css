@@ -1,0 +1,74 @@
+/* The picture field (K-Controls): a dashed 1px zone with 4px corners, the icon, a line and "Choose a file"; lit (accent dashes, tint) while a file is over it; the picture filling it once chosen; red dashes and the reason for a wrong file. */
+.field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.zone {
+  composes: secondary from './AdminType.module.css';
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  max-block-size: 220px;
+  padding: 16px;
+  border: 1px dashed var(--c-surface-variant);
+  border-radius: 4px;
+  color: var(--c-on-surface-variant);
+  overflow: hidden;
+}
+
+.zone[data-shape='poster'] {
+  aspect-ratio: 2 / 3;
+  inline-size: 140px;
+}
+
+.zone[data-shape='square'] {
+  aspect-ratio: 1;
+  inline-size: 180px;
+}
+
+.over {
+  border: 1.5px dashed var(--c-primary);
+  background: color-mix(in srgb, var(--c-primary) 10%, transparent);
+  color: var(--c-on-surface);
+}
+
+.set {
+  padding: 0;
+  border-style: solid;
+  border-color: var(--admin-pop-line);
+}
+
+.bad {
+  border-color: var(--c-error);
+}
+
+.prompt {
+  color: var(--c-on-surface);
+}
+
+.preview {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.hint {
+  composes: secondary from './AdminType.module.css';
+  color: var(--c-on-surface-variant);
+}
+
+.error {
+  composes: secondary from './AdminType.module.css';
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--c-error);
+}

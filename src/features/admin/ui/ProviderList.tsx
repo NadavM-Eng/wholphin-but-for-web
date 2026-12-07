@@ -24,7 +24,7 @@ export function ProviderList({ items, onChange, label, upLabel, downLabel }: Pro
   return (
     <ul className={styles.list} aria-label={label}>
       {items.map((it, i) => (
-        <li key={it.name} className={styles.row} data-admin-provider={it.name}>
+        <li key={it.name} className={styles.row} data-admin-provider={it.name} data-admin-row>
           <label className={styles.check}>
             <input type="checkbox" checked={it.on} onChange={(e) => onChange(items.map((x) => (x.name === it.name ? { ...x, on: e.target.checked } : x)))} data-focusable />
             <span dir="auto">{it.name}</span>

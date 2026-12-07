@@ -1,4 +1,4 @@
-/* The number field: a 40px outlined box, same look as the dropdown, with a quiet unit after the text. */
+/* The number field (K-Controls): a 40px outlined box in the text field's states (lighter edge on hover, accent edge while typing, red when out of range), no spinner, a quiet unit after the text. */
 .wrap {
   display: flex;
   align-items: center;
@@ -14,10 +14,24 @@
   color: var(--c-on-surface);
 }
 
-.wrap:hover,
+.wrap:hover {
+  border-color: var(--admin-field-hover);
+}
+
 .wrap:focus-within {
-  border-color: var(--c-border);
-  box-shadow: 0 0 0 1px var(--c-border);
+  border-color: var(--admin-ring);
+  box-shadow: 0 0 0 1px var(--admin-ring);
+}
+
+.wrap:has(.input[aria-invalid='true']) {
+  border-color: var(--c-error);
+  box-shadow: 0 0 0 1px var(--c-error);
+}
+
+.wrap:has(.input:disabled) {
+  opacity: 0.38;
+  border-color: var(--c-surface-variant);
+  box-shadow: none;
 }
 
 .input {
@@ -33,12 +47,9 @@
   text-align: start;
 }
 
-.input[aria-invalid='true'] {
-  color: var(--c-error);
-}
-
-.input:disabled {
-  opacity: 0.5;
+.input::placeholder {
+  color: var(--c-on-surface-variant);
+  opacity: 1;
 }
 
 .unit {

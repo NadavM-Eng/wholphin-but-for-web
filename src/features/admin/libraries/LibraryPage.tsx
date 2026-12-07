@@ -5,10 +5,9 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 import { nav } from '../../../app/nav'
-import { toast } from '../../../app/toast'
+import { notice } from '../ui/notices'
 import { useApi } from '../../../api/session'
-import { ConfirmDialog } from '../../../ui/overlays/ConfirmDialog'
-import { Dialog } from '../../../ui/overlays/Dialog'
+import { AdminConfirm } from '../ui/AdminConfirm'
 import { getLibraryStructureApi } from '@jellyfin/sdk/lib/utils/api/library-structure-api'
 import { updateConfig } from '../api/configQueue'
 import {
@@ -42,7 +41,7 @@ import { DangerStrip } from '../ui/DangerStrip'
 import { FolderBrowser } from '../ui/FolderBrowser'
 import { FormRow, RowAction, RowValue, SwitchRow } from '../ui/FormRow'
 import { LineIcon } from '../ui/LineIcon'
-import { ADMIN_NOTICE_MS } from '../ui/notice'
+import { RadioList } from '../ui/RadioList'
 import { NumberField } from '../ui/NumberField'
 import { DashPage, PageBar } from '../ui/PageBar'
 import { Panel, PanelColumns, PanelNote } from '../ui/Panel'
@@ -50,9 +49,11 @@ import { ProviderList, type ProviderItem } from '../ui/ProviderList'
 import { SaveBar } from '../ui/SaveBar'
 import { Select } from '../ui/Select'
 import { TextInput } from '../ui/TextInput'
+import { LibraryPicturesDialog } from './LibraryPicturesDialog'
 import styles from './Library.module.css'
 import dialogStyles from './LibraryDialogs.module.css'
 import { orderedProviders, typeKey } from './librariesModel'
+import { AdminDialog } from '../ui/AdminDialog'
 
 interface LibraryDraft {
   options: LibraryOptions
@@ -122,11 +123,14 @@ export default function LibraryPage() {
   const refresh = useRefreshLibrary()
   const fetchers = useFolderFetchers()
   const [saving, setSaving] = useState(false)
+  // why the last save failed (the Save bar's "failed" state, K-Tables); cleared by the next try
+  const [saveError, setSaveError] = useState<string | null>(null)
   const [newName, setNewName] = useState<string | null>(null)
   const [metaType, setMetaType] = useState<string | null>(null)
   const [imageType, setImageType] = useState<string | null>(null)
-  const [refreshKind, setRefreshKind] = useState<Exclude<RefreshKind, 'scan'>>('missing')
-  const [dialog, setDialog] = useState<null | 'scan' | 'refresh' | 'addFolder' | 'remove'>(null)
+  const [refreshKind, setRefreshKind] = useState<RefreshKind>('missing')
+  const [refreshImages, setRefreshImages] = useState<string[]>([])
+  const [dialog, setDialog] = useState<null | 'scan' | 'refresh' | 'addFolder' | 'remove' | 'rename' | 'pictures'>(null)
   const [removing, setRemoving] = useState<string | null>(null)
   const [renaming, setRenaming] = useState(false)
 
@@ -249,6 +253,7 @@ export default function LibraryPage() {
 
   const save = async () => {
     setSaving(true)
+    setSaveError(null)
     try {
       const optionChanges = draft.changes.filter((ch) => ch.path[0] === 'options').map((ch) => ({ path: ch.path.slice(1), value: ch.value }))
       if (optionChanges.length) await updateConfig<LibraryOptions>(libraryOptionsResource(api, folder.ItemId ?? itemId), optionChanges)
@@ -258,9 +263,9 @@ export default function LibraryPage() {
       }
       await qc.invalidateQueries({ queryKey: libraryKeys.folders() })
       draft.reset()
-      toast(t('web_admin_library_saved'), { durationMs: ADMIN_NOTICE_MS })
+      notice(t('web_admin_library_saved'))
     } catch (e) {
-      toast(t('web_admin_kit_save_failed', { p1: describeAdminError(e) }), { long: true })
+      setSaveError(describeAdminError(e))
     } finally {
       setSaving(false)
     }
@@ -268,6 +273,36 @@ export default function LibraryPage() {
 
   const nameValue = newName ?? name
   const nameTaken = nameValue.trim() !== name && (folders.data ?? []).some((f) => (f.Name ?? '').toLocaleLowerCase() === nameValue.trim().toLocaleLowerCase())
+  const doRename = () => {
+    // the old id goes away at once: the page waits instead of saying "not found"
+    setRenaming(true)
+    rename.mutate(
+      { name, newName: nameValue.trim() },
+      {
+        onError: () => setRenaming(false),
+        onSuccess: async () => {
+          // a renamed library gets a new id once the server has scanned it (about 2 s): wait for it, then follow
+          const target = nameValue.trim()
+          let id: string | null = null
+          for (let i = 0; i < 15 && !id; i++) {
+            await new Promise((r) => setTimeout(r, 1000))
+            try {
+              const fresh = await getLibraryStructureApi(api).getVirtualFolders()
+              id = normaliseId(fresh.data.find((f) => f.Name === target)?.ItemId)
+            } catch {
+              // the list answers 404 for a moment while the server refreshes: ask again
+            }
+          }
+          await qc.invalidateQueries({ queryKey: libraryKeys.folders() })
+          setRenaming(false)
+          setDialog(null)
+          setNewName(null)
+          notice(t('web_admin_library_renamed'))
+          navigate(id ? nav.admin.library(id) : nav.admin.libraries(), { replace: true })
+        },
+      },
+    )
+  }
   const changeNames = [...changedKeys].map((k) => {
     const key = k === 'network' ? 'web_admin_library_change_network' : k === 'TypeOptions' ? 'web_admin_library_change_metadata' : CHANGE_LABELS[k as keyof LibraryOptions]
     const text = key ? t(key) : k
@@ -307,7 +342,7 @@ export default function LibraryPage() {
               {supportsNetwork && <span role="columnheader">{t('web_admin_libraries_network_path_optional')}</span>}
             </div>
             {locations.map((loc) => (
-              <div key={loc} className={styles.folderRow} role="row" data-admin-folder={loc}>
+              <div key={loc} className={styles.folderRow} role="row" data-admin-folder={loc} data-admin-row>
                 <span role="cell" className={styles.mono} dir="ltr">
                   {loc}
                 </span>
@@ -336,44 +371,18 @@ export default function LibraryPage() {
                   <RowValue>{t('web_admin_library_set_when_added', { p1: t(typeKey(type)) })}</RowValue>
                 </FormRow>
                 <FormRow label={t('web_admin_library_display_name')} field="name">
-                  <TextInput value={nameValue} onChange={setNewName} label={t('web_admin_library_display_name')} width={180} invalid={nameTaken || nameValue.trim() === ''} maxLength={80} />
+                  <RowValue>{name}</RowValue>
                   <RowAction
                     onClick={() => {
-                      // the old id goes away at once: the page waits instead of saying "not found"
-                      setRenaming(true)
-                      rename.mutate(
-                        { name, newName: nameValue.trim() },
-                        {
-                          onError: () => setRenaming(false),
-                          onSuccess: async () => {
-                            // a renamed library gets a new id once the server has scanned it (about 2 s): wait for it, then follow
-                            const target = nameValue.trim()
-                            let id: string | null = null
-                            for (let i = 0; i < 15 && !id; i++) {
-                              await new Promise((r) => setTimeout(r, 1000))
-                              try {
-                                const fresh = await getLibraryStructureApi(api).getVirtualFolders()
-                                id = normaliseId(fresh.data.find((f) => f.Name === target)?.ItemId)
-                              } catch {
-                                // the list answers 404 for a moment while the server refreshes: ask again
-                              }
-                            }
-                            await qc.invalidateQueries({ queryKey: libraryKeys.folders() })
-                            setRenaming(false)
-                            setNewName(null)
-                            toast(t('web_admin_library_renamed'), { durationMs: ADMIN_NOTICE_MS })
-                            navigate(id ? nav.admin.library(id) : nav.admin.libraries(), { replace: true })
-                          },
-                        },
-                      )
+                      setNewName(name)
+                      setDialog('rename')
                     }}
-                    disabled={rename.isPending || renaming || nameTaken || nameValue.trim() === '' || nameValue.trim() === name}
+                    disabled={rename.isPending || renaming}
                     name="rename"
                   >
                     {t('web_admin_library_rename')}
                   </RowAction>
                 </FormRow>
-                {nameTaken && <p className={styles.error}>{t('web_admin_libraries_name_taken')}</p>}
                 {sw('Enabled', 'web_admin_library_enabled')}
                 <FormRow label={t('web_admin_library_language')} changed={changed('PreferredMetadataLanguage')} field="PreferredMetadataLanguage">
                   <Select value={o.PreferredMetadataLanguage ?? ''} onChange={(v) => setO('PreferredMetadataLanguage', v || null)} options={langOptions} label={t('web_admin_library_language')} width={260} />
@@ -429,19 +438,21 @@ export default function LibraryPage() {
             <Panel name="actions" title={t('web_admin_library_actions')}>
               <div>
                 <FormRow label={t('web_admin_library_refresh')} field="refresh">
-                  <Select
-                    value={refreshKind}
-                    onChange={(v) => setRefreshKind(v as typeof refreshKind)}
-                    options={[
-                      { value: 'missing', label: t('web_admin_library_refresh_missing') },
-                      { value: 'replaceMetadata', label: t('web_admin_library_refresh_replace_metadata') },
-                      { value: 'replaceImages', label: t('web_admin_library_refresh_replace_images') },
-                    ]}
-                    label={t('web_admin_library_refresh')}
-                    width={260}
-                  />
-                  <RowAction onClick={() => setDialog('refresh')} disabled={refresh.isPending} name="refresh">
-                    {t('web_admin_library_refresh_go')}
+                  <RowAction
+                    onClick={() => {
+                      setRefreshKind('missing')
+                      setRefreshImages([])
+                      setDialog('refresh')
+                    }}
+                    disabled={refresh.isPending}
+                    name="refresh"
+                  >
+                    {t('web_admin_library_refresh_open')}
+                  </RowAction>
+                </FormRow>
+                <FormRow label={t('web_admin_library_pictures')} field="pictures">
+                  <RowAction onClick={() => setDialog('pictures')} name="pictures">
+                    {t('web_admin_library_pictures_edit')}
                   </RowAction>
                 </FormRow>
               </div>
@@ -552,9 +563,9 @@ export default function LibraryPage() {
 
       <DangerStrip name="remove-library" title={t('web_admin_library_remove_title')} body={t('web_admin_library_remove_body')} action={t('web_admin_library_remove_action')} onAction={() => setDialog('remove')} />
 
-      <SaveBar dirty={draft.dirty} changeCount={changedKeys.size} names={changeNames} saving={saving} onSave={() => void save()} onDiscard={draft.reset} blocker={draft.blocker} />
+      <SaveBar busy={saving} error={saveError} dirty={draft.dirty} changeCount={changedKeys.size} names={changeNames} saving={saving} onSave={() => void save()} onDiscard={draft.reset} blocker={draft.blocker} />
 
-      <ConfirmDialog
+      <AdminConfirm
         open={dialog === 'scan'}
         title={t('web_admin_library_scan_title', { p1: name })}
         body={t('web_admin_library_scan_body')}
@@ -563,79 +574,144 @@ export default function LibraryPage() {
         onCancel={() => setDialog(null)}
         onConfirm={() => {
           setDialog(null)
-          refresh.mutate({ itemId: folder.ItemId ?? itemId, kind: 'scan' }, { onSuccess: () => toast(t('web_admin_library_scan_started'), { durationMs: ADMIN_NOTICE_MS }) })
+          refresh.mutate({ itemId: folder.ItemId ?? itemId, kind: 'scan' }, { onSuccess: () => notice(t('web_admin_library_scan_started'), { kind: 'info' }) })
         }}
       />
-      <ConfirmDialog
+      <AdminConfirm
         open={dialog === 'refresh'}
-        tone={refreshKind === 'missing' ? 'default' : 'danger'}
-        title={t('web_admin_library_refresh_title', { p1: t(`web_admin_library_refresh_${refreshKind === 'missing' ? 'missing' : refreshKind === 'replaceMetadata' ? 'replace_metadata' : 'replace_images'}`), p2: name })}
-        body={t(refreshKind === 'missing' ? 'web_admin_library_refresh_body_missing' : 'web_admin_library_refresh_body_replace')}
+        title={t('web_admin_library_refresh_dialog_title', { p1: name })}
         cancelLabel={t('web_admin_libraries_cancel')}
         confirmLabel={t('web_admin_library_refresh_go')}
         onCancel={() => setDialog(null)}
         onConfirm={() => {
           setDialog(null)
-          refresh.mutate({ itemId: folder.ItemId ?? itemId, kind: refreshKind }, { onSuccess: () => toast(t('web_admin_library_refresh_started'), { durationMs: ADMIN_NOTICE_MS }) })
+          refresh.mutate(
+            { itemId: folder.ItemId ?? itemId, kind: refreshKind, replaceImages: refreshImages.includes('images'), replaceTrickplay: refreshImages.includes('trickplay') },
+            { onSuccess: () => notice(t('web_admin_library_refresh_started'), { kind: 'info' }) },
+          )
         }}
-      />
-      <ConfirmDialog
+        marker="admin-refresh-library"
+      >
+        <RadioList
+          items={[
+            { value: 'scan', label: t('web_admin_library_refresh_scan') },
+            { value: 'missing', label: t('web_admin_library_refresh_missing') },
+            { value: 'replaceMetadata', label: t('web_admin_library_refresh_replace_metadata') },
+          ]}
+          value={refreshKind}
+          onChange={(v) => setRefreshKind(v as RefreshKind)}
+          label={t('web_admin_library_refresh')}
+        />
+        <div className={styles.dialogRule} />
+        <CheckList
+          column
+          items={[
+            { value: 'images', label: t('web_admin_library_refresh_replace_existing_images'), disabled: refreshKind === 'scan' },
+            { value: 'trickplay', label: t('web_admin_library_refresh_replace_trickplay'), disabled: refreshKind === 'scan' },
+          ]}
+          value={refreshImages}
+          onChange={setRefreshImages}
+          label={t('web_admin_library_refresh_images_label')}
+        />
+        <p className={styles.dialogNote}>{t('web_admin_library_refresh_note')}</p>
+      </AdminConfirm>
+      <AdminConfirm
         open={removing != null}
         tone="danger"
         title={t('web_admin_library_remove_folder_title', { p1: removing ?? '', p2: name })}
         body={t('web_admin_library_remove_folder_body')}
         cancelLabel={t('web_admin_libraries_cancel')}
-        confirmLabel={t('web_admin_libraries_remove')}
+        confirmLabel={t('web_admin_library_remove_folder_confirm')}
         onCancel={() => setRemoving(null)}
         onConfirm={() => {
           const path = removing
           setRemoving(null)
-          if (path) removeFolder.mutate({ library: name, path }, { onSuccess: () => toast(t('web_admin_library_folder_removed'), { durationMs: ADMIN_NOTICE_MS }) })
+          if (path) removeFolder.mutate({ library: name, path }, { onSuccess: () => notice(t('web_admin_library_folder_removed')) })
         }}
       />
-      <ConfirmDialog
+      <AdminDialog
+        open={dialog === 'rename'}
+        onClose={() => {
+          setDialog(null)
+          if (!renaming) setNewName(null)
+        }}
+        title={t('web_admin_library_rename_title', { p1: name })}
+        busy={renaming}
+        marker="admin-rename-library"
+        buttons={
+          <>
+            <AdminButton
+              kind="text"
+              disabled={renaming}
+              onClick={() => {
+                setDialog(null)
+                setNewName(null)
+              }}
+            >
+              {t('web_admin_libraries_cancel')}
+            </AdminButton>
+            <AdminButton
+              kind="primary"
+              loading={renaming}
+              disabled={nameTaken || nameValue.trim() === '' || nameValue.trim() === name}
+              onClick={doRename}
+              data-admin-rename-library-go
+            >
+              {t('web_admin_library_rename_go')}
+            </AdminButton>
+          </>
+        }
+      >
+        <label className={styles.dialogField}>
+          <span className={styles.dialogLabel}>{t('web_admin_library_new_name')}</span>
+          <TextInput value={nameValue} onChange={setNewName} label={t('web_admin_library_new_name')} width="full" invalid={nameTaken || nameValue.trim() === ''} maxLength={80} autoFocus name="library-name" />
+          {nameTaken && <span className={styles.error}>{t('web_admin_libraries_name_taken')}</span>}
+        </label>
+        <p className={styles.dialogWarn}>
+          <LineIcon name="warn" size={18} />
+          <span>{t('web_admin_library_rename_scan_note')}</span>
+        </p>
+      </AdminDialog>
+      <LibraryPicturesDialog open={dialog === 'pictures'} itemId={folder.ItemId ?? null} name={name} onClose={() => setDialog(null)} />
+      <AdminConfirm
         open={dialog === 'remove'}
         tone="danger"
         title={t('web_admin_library_remove_confirm_title', { p1: name })}
         body={t('web_admin_library_remove_confirm_body')}
         cancelLabel={t('web_admin_libraries_cancel')}
         confirmLabel={t('web_admin_library_remove_action')}
-        typedConfirm={{ phrase: name, label: t('web_admin_library_remove_type') }}
+        typedConfirm={{ phrase: name, label: t('web_admin_library_remove_type', { p1: name }) }}
         onCancel={() => setDialog(null)}
         onConfirm={() => {
           setDialog(null)
           removeLibrary.mutate(name, {
             onSuccess: () => {
               draft.reset()
-              toast(t('web_admin_library_removed', { p1: name }), { durationMs: ADMIN_NOTICE_MS })
+              notice(t('web_admin_library_removed', { p1: name }))
               navigate(nav.admin.libraries(), { replace: true })
             },
           })
         }}
       />
-      <Dialog open={dialog === 'addFolder'} onClose={() => setDialog(null)} variant="basic" elevation={1} label={t('web_admin_library_add_folder')}>
+      <AdminDialog open={dialog === 'addFolder'} onClose={() => setDialog(null)} label={t('web_admin_library_add_folder')} size="wide">
         {dialog === 'addFolder' && (
           <div className={dialogStyles.dialog} data-admin-add-folder>
-            <div className={dialogStyles.titleRow}>
-              <h2 className={dialogStyles.title}>{t('web_admin_library_add_folder')}</h2>
-              <button type="button" className={dialogStyles.close} aria-label={t('web_admin_libraries_close')} onClick={() => setDialog(null)} data-focusable>
-                ×
-              </button>
-            </div>
+            <h2 className={dialogStyles.title}>{t('web_admin_library_add_folder_to', { p1: name })}</h2>
             <FolderBrowser
               fetchDirectory={fetchers.fetchDirectory}
               fetchDrives={fetchers.fetchDrives}
               initialPath={locations[0] ? (locations[0].replace(/[\\/][^\\/]*$/, '') || '/') : ''}
               networkPath={supportsNetwork}
               actionLabel={t('web_admin_libraries_add_folder')}
+              onCancel={() => setDialog(null)}
               onPick={(path, networkPath) => {
                 setDialog(null)
-                addFolder.mutate({ library: name, path, networkPath }, { onSuccess: () => toast(t('web_admin_library_folder_added'), { durationMs: ADMIN_NOTICE_MS }) })
+                addFolder.mutate({ library: name, path, networkPath }, { onSuccess: () => notice(t('web_admin_library_folder_added')) })
               }}
             />
           </div>
         )}
-      </Dialog>
+      </AdminDialog>
     </DashPage>
   )
 }

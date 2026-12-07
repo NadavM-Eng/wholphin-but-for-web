@@ -2,6 +2,21 @@
 import type { Page } from '@playwright/test'
 import { TAG, expect, test } from '../fixtures'
 
+/** Chooses an option of an admin drop-down (our own list, not a native select): open it, click the option. */
+async function pick(page: Page, name: string, option: string | RegExp) {
+  await page.getByRole('combobox', { name }).click()
+  await page.getByRole('listbox', { name }).getByRole('option', { name: option }).click()
+}
+
+/** Opens the people filter, does something in it, closes it with Escape. */
+async function people(page: Page, act: (list: ReturnType<Page['locator']>) => Promise<void>) {
+  await page.locator('[data-admin-people="person"]').click()
+  const list = page.locator('[data-admin-people-list]')
+  await act(list)
+  await page.keyboard.press('Escape')
+  await expect(list).toHaveCount(0)
+}
+
 const TICKS = 10_000_000
 const REMOTE = { SupportsRemoteControl: true, SupportedCommands: ['DisplayMessage'] }
 
@@ -188,7 +203,7 @@ test.describe('Overview, read-only against the seeded server', () => {
     // the filters
     await expect(root.getByRole('combobox', { name: 'Period' })).toBeVisible()
     await expect(root.getByRole('combobox', { name: 'Library' })).toBeVisible()
-    await expect(root.getByRole('combobox', { name: 'Person' })).toBeVisible()
+    await expect(root.locator('[data-admin-people="person"]')).toHaveText('All people')
     await expect(root.locator('[data-admin-panel="per-day"] svg')).toBeVisible()
     await expect(root.getByRole('alert')).toHaveCount(0)
     await expect(root.locator('[data-admin-quick-actions]').getByRole('button', { name: 'Scan all libraries' })).toBeVisible()
@@ -218,7 +233,7 @@ test.describe('Overview with mocked live data', () => {
 
     const session = root.locator('[data-admin-session="mock-s1"]')
     await expect(session).toContainText('Mock Dana')
-    await expect(session.locator('[title="Mock Client · Mock TV"]')).toHaveCount(1)
+    await expect(session.locator('[data-tip="Mock Client · Mock TV"]')).toHaveCount(1)
     await expect(session).toContainText('Mock Film')
     await expect(session.getByText('Transcoding', { exact: true })).toBeVisible()
     const bar = session.getByRole('progressbar')
@@ -252,8 +267,13 @@ test.describe('Overview with mocked live data', () => {
     const signIns = page.locator('[data-admin-attention-dialog] [data-admin-attention="signins"]')
     await expect(signIns).toContainText('1 failed sign-in in 7 days')
     await expect(signIns).toContainText('Last: Failed login attempt from mockguest')
-    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+    await page.getByRole('dialog').locator('[data-admin-dialog-buttons]').getByRole('button', { name: 'Close' }).click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    // every tile leads somewhere: the streams tile reaches Now playing and outlines it for a moment
+    await root.locator('[data-admin-figure="streams"]').click()
+    await expect(root.locator('[data-admin-panel][data-admin-flash], [data-admin-flash]').first()).toBeAttached()
+    await expect(page.locator('[data-admin-flash]')).toHaveCount(0, { timeout: 4000 })
   })
 
   test('reasons panel: opens after a short hover and on keyboard focus, Escape closes it', { tag: [TAG.admin] }, async ({ page, app }) => {
@@ -315,7 +335,9 @@ test.describe('Overview with mocked live data', () => {
     await app.pageRoot.locator('[data-admin-action="addUser"]').click()
     await expect(page).toHaveURL(/\/admin\/users\?add=1/)
     await expect(page.locator('[data-admin-add-user]')).toBeVisible()
-    expect(calls).toEqual([])
+    // the Users page reads "Last watched" with read-only SELECTs (a POST to the plugin); nothing else may go out
+    const sqlRead = (c: Call) => c.url === '/user_usage_stats/submit_custom_query' && /^SELECT\s/.test(String((c.body as { CustomQueryString?: string } | null)?.CustomQueryString ?? ''))
+    expect(calls.filter((c) => !sqlRead(c))).toEqual([])
   })
 
   test('Restart in the banner: Cancel sends nothing, confirming sends one POST and the banner shows it is restarting', { tag: [TAG.admin] }, async ({ page, app }) => {
@@ -339,11 +361,11 @@ test.describe('Overview with mocked live data', () => {
     await restart.click()
     await page.getByRole('dialog').getByRole('button', { name: 'Restart' }).click()
     await expect.poll(() => adminCalls(calls)).toEqual(['POST /System/Restart'])
-    await expect(page.locator('[data-admin-restart-banner]')).toContainText('The server is restarting')
+    await expect(page.locator('[data-admin-restart-banner]')).toContainText('Restarting…')
     await expect(restart).toHaveCount(0)
   })
 
-  test('quick actions: customise adds Restart and Shut down, the choice survives a reload, shutdown needs the typed phrase', { tag: [TAG.admin] }, async ({ page, app }) => {
+  test('quick actions: customise adds Restart and Shut down, the choice survives a reload, shutdown asks first', { tag: [TAG.admin] }, async ({ page, app }) => {
     const calls = await openMocked(page, app)
     const row = app.pageRoot.locator('[data-admin-quick-actions]')
     await expect(row.locator('[data-admin-action]')).toHaveCount(3) // Scan all libraries, Add user, Customise
@@ -368,19 +390,17 @@ test.describe('Overview with mocked live data', () => {
 
     calls.length = 0
     await row.locator('[data-admin-action="shutdown"]').click()
-    const typed = page.getByRole('dialog')
-    const confirm = typed.getByRole('button', { name: 'Shut down', exact: true })
-    await expect(confirm).toBeDisabled()
-    await typed.getByRole('textbox').fill('shut down')
-    await expect(confirm).toBeEnabled()
-    await typed.getByRole('button', { name: 'Cancel' }).click()
+    const asking = page.getByRole('dialog')
+    // a danger dialog starts on Cancel; it says that this panel cannot start the server again
+    await expect(asking.getByRole('button', { name: 'Cancel' })).toBeFocused()
+    await expect(asking).toContainText('cannot start it again')
+    await asking.getByRole('button', { name: 'Cancel' }).click()
     expect(adminCalls(calls)).toEqual([])
 
     await row.locator('[data-admin-action="shutdown"]').click()
-    await page.getByRole('dialog').getByRole('textbox').fill('shut down')
     await page.getByRole('dialog').getByRole('button', { name: 'Shut down', exact: true }).click()
     await expect.poll(() => adminCalls(calls)).toEqual(['POST /System/Shutdown'])
-    await expect(page.locator('[data-admin-restart-banner]')).toContainText('The server is shutting down')
+    await expect(page.locator('[data-admin-restart-banner]')).toContainText('Shutting down…')
   })
 
   test('session buttons: Pause, Stop (asks first) and Message each send their one request; unsupported and own sessions are limited', { tag: [TAG.admin] }, async ({ page, app }) => {
@@ -393,7 +413,7 @@ test.describe('Overview with mocked live data', () => {
 
     calls.length = 0
     await dana.locator('[data-admin-session-action="stop"]').click()
-    await expect(page.getByRole('dialog')).toContainText('Stop this playback?')
+    await expect(page.getByRole('dialog')).toContainText('Stop Mock Dana’s playback?')
     await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
     expect(adminCalls(calls)).toEqual([])
     await dana.locator('[data-admin-session-action="stop"]').click()
@@ -501,18 +521,30 @@ test.describe('Charts', () => {
     const root = app.pageRoot
     const plays = root.locator('[data-admin-figure="plays"] [data-tile-number]')
     await expect(plays).toHaveText('3')
-    await root.getByRole('combobox', { name: 'Person' }).selectOption({ label: 'Mock A' })
+    // only Mock A: untick "All people" (nobody), then tick them
+    await people(page, async (list) => {
+      await list.locator('[data-admin-people-all]').uncheck()
+      await list.locator(`[data-admin-person-toggle="${USER_A}"]`).check()
+    })
     await expect(plays).toHaveText('2')
     await expect(page).toHaveURL(new RegExp(`person=${USER_A}`))
-    await root.getByRole('combobox', { name: 'Library' }).selectOption({ label: 'Mock Shows' })
+    await pick(page, 'Library', 'Mock Shows')
     await expect(plays).toHaveText('0')
-    await root.getByRole('combobox', { name: 'Person' }).selectOption({ label: 'All people' })
+    // everyone except Mock A: the address says so
+    await people(page, async (list) => {
+      await list.locator('[data-admin-people-all]').check()
+      await list.locator(`[data-admin-person-toggle="${USER_A}"]`).uncheck()
+    })
+    await expect(page).toHaveURL(new RegExp(`(person=${USER_B}|except=${USER_A})`))
     await expect(plays).toHaveText('1')
-    await root.getByRole('combobox', { name: 'Period' }).selectOption({ index: 0 })
+    await people(page, async (list) => list.locator('[data-admin-people-all]').check())
+    await expect(plays).toHaveText('1')
+    await expect(root.locator('[data-admin-people="person"]')).toHaveText('All people')
+    await pick(page, 'Period', /^Last 7 days/)
     await expect(page).toHaveURL(/days=7/)
     await page.reload()
-    await expect(root.getByRole('combobox', { name: 'Library' })).toHaveValue(LIB_SHOWS)
-    await expect(root.getByRole('combobox', { name: 'Period' })).toHaveValue('7')
+    await expect(root.getByRole('combobox', { name: 'Library' })).toHaveText('Mock Shows')
+    await expect(root.getByRole('combobox', { name: 'Period' })).toHaveText(/^Last 7 days/)
     await expect(plays).toHaveText('1')
   })
 })

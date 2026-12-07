@@ -2,7 +2,7 @@
 import type { SessionInfoDto, SystemStorageDto } from '@jellyfin/sdk/lib/generated-client/models'
 import { describe, expect, it } from 'vitest'
 import { toNowPlaying } from './nowPlaying'
-import { buildAttention, diskUsages } from './useAttention'
+import { buildAttention, diskUsages, unmeasuredLibraries } from './useAttention'
 import { hmToTimeOfDayTicks, minutesToTicks, timeOfDayTicksToHm } from './ticks'
 
 const folder = (path: string, used: number, free: number, deviceId: string | null) => ({
@@ -94,6 +94,23 @@ describe('buildAttention', () => {
       CacheFolder: folder('/cache', 95.1, 4.9, 'same'),
     } as SystemStorageDto
     expect(diskUsages(storage).map((d) => d.path)).toEqual(['/config'])
+  })
+
+  it('names every library on a shared disk, Windows paths too (owner: only one of several showed)', () => {
+    const storage = {
+      ProgramDataFolder: folder(String.raw`C:\ProgramData\Jellyfin\Server`, 300, 700, 'c'),
+      Libraries: [
+        { Id: '1', Name: 'Films', Folders: [folder(String.raw`D:\Media\Films`, 940, 60, 'd')] },
+        { Id: '2', Name: 'Series', Folders: [folder(String.raw`D:\Media\Series`, 940, 60, 'd')] },
+        { Id: '3', Name: 'Kids', Folders: [folder(String.raw`D:\Kids`, 940.0001, 59.9999, 'e')] },
+        { Id: '4', Name: 'Archive', Folders: [folder(String.raw`\\nas\archive`, 0, 0, null)] },
+      ],
+    } as SystemStorageDto
+    const disks = diskUsages(storage)
+    expect(disks.map((d) => d.label)).toEqual(['Films, Series, Kids', String.raw`C:\ProgramData\Jellyfin\Server`])
+    expect(disks[0]?.libraries).toEqual(['Films', 'Series', 'Kids'])
+    // a network share the server reports no size for is still listed, apart
+    expect(unmeasuredLibraries(storage)).toEqual([{ name: 'Archive', path: String.raw`\\nas\archive` }])
   })
 
   it('flags broken plugins and an available update', () => {

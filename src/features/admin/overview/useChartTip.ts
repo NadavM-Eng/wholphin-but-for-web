@@ -1,6 +1,7 @@
-// The hover value of a chart: the first show waits the app's hover delay, then the tip follows the mouse from point to point at once; keyboard focus and a tap show it at once; leaving hides it after a short grace so it does not flicker between points.
+// The hover value of a chart: the first show waits the app's hover delay, then the tip follows the mouse from point to point once the pointer rests on a point for a moment (SETTLE_MS, so a quick sweep does not rewrite it every frame; the last point always wins); keyboard focus and a tap show it at once; leaving hides it after a short grace so it does not flicker between points.
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { HOVER_INTENT_MS, isHoverPointer } from '../../common/hoverIntent'
+import { SETTLE_MS } from '../ui/settle'
 
 /** Grace before a tip hides when the pointer leaves a point (a gap between two dots). */
 const HIDE_MS = 150
@@ -39,7 +40,8 @@ export function useChartTip<K>(): ChartTip<K> {
       timer.current = window.setTimeout(() => setTip(null), HIDE_MS)
       return
     }
-    if (shown.current) setTip((cur) => (cur && cur.key === key && cur.x === x && cur.y === y ? cur : { key, x, y }))
+    // already showing: move to the new point once the pointer has rested on it (coalesces a quick sweep)
+    if (shown.current) timer.current = window.setTimeout(() => setTip((cur) => (cur && cur.key === key && cur.x === x && cur.y === y ? cur : { key, x, y })), SETTLE_MS)
     else timer.current = window.setTimeout(() => setTip({ key, x, y }), HOVER_INTENT_MS)
   }, [])
   const tap = useCallback((key: K, x: number, y: number) => {

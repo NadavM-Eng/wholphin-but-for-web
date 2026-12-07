@@ -26,7 +26,7 @@
    - Activity is paged with 30/60/90/120 rows;
    - the plugin screens are finished designs, so only the wiring is left.
 7. Development and tests run only against the throwaway test Jellyfin. Every build for the trial site needs the owner's explicit yes.
-8. Agents are Opus, Sonnet or Haiku only. Sonnet does most building and reviewing, Haiku does exact mechanical edits, and Opus is kept for the hard problems.
+8. Each agent is given a model that fits its task: a small one for exact mechanical edits, a standard one for most building and reviewing, and a large one for the hard problems. The run counts below use these three sizes.
 
 ## 3. Architecture
 
@@ -70,7 +70,7 @@ The admin routes form one nested group under `<AppShell/>`, so the real drawer s
 - All routes, the `nav.admin.*` builders and a placeholder page per route are created in W1, by one package. After that no package edits `routes.tsx` or `nav.ts`.
 - `/admin/maintenance` redirects to tasks.
 - `isDrawerDestination()` and `selectionForPath()` learn `/admin/*`.
-- `subjects.ts` lists each subject with `shipped`. An unshipped subject is missing from the Overview list and the side navigation, and its route shows Overview. Haiku flips the flag at the end of the wave that ships the subject.
+- `subjects.ts` lists each subject with `shipped`. An unshipped subject is missing from the Overview list and the side navigation, and its route shows Overview. A small run flips the flag at the end of the wave that ships the subject.
 
 ### 3.3 Admin gate
 
@@ -135,10 +135,10 @@ The app's `Switch`, `Dialog` shell (set to 560px wide for admin), `toast()`, `Er
 
 | Trial | Question | How it is tried (throwaway server only) | What each outcome changes |
 |---|---|---|---|
-| **T0 mockup copy** (Haiku, first) | Can builders in other worktrees read the design? | Copy the approved mockup's `project/*.dc.html`, `canvas.json` and `kit/KIT.md` into `docs/spec/admin/mockup/`. | Nothing to decide; every later package reads from there. |
-| **T2 transport and API facts** (Sonnet, alone, before W1) | Do CORS preflights pass for POST, DELETE and PUT with Authorization from the app's origin? Does the WebSocket connect with `api_key`? Do the SDK import paths exist for every admin class? What body shapes do these take: `updatePluginConfiguration`, splash upload (base64), user image upload/delete, NetworkShares? Also: the slow-response config fields, activity sort order, the failed-login Type string, whether `GET /Branding/Splashscreen` exists, backup duration and size, whether logs answer a Range request, whether unknown config fields survive a round trip. | A Node script with the test admin session, writing `docs/spec/admin/probe-results.md` (no addresses, no credentials). | CORS fails for writes: stop and ask the owner (a same-origin proxy is outside this plan). Socket fails: polling only, and F3 drops the socket. A missing SDK method: `raw.ts`. A probe result settles the matching rows in section 6. |
-| **T1 plugin page** (Opus, beside W1) | Can a plugin's own configuration page run inside the panel? | Try, in this order: (a) a sandboxed iframe (`srcdoc` or blob) of `/web/ConfigurationPage?name=` with a shim for `ApiClient`, `Dashboard`, the page events and any jQuery or `emby-*` needs, carrying our token; (b) a frame of the Jellyfin-origin page, which needs `frame-src` in `server/security.ts` and Jellyfin's own frame headers; (c) the stock dashboard in a new tab. Test on Open Subtitles, Playback Reporting, Webhook and LDAP where they install on the throwaway server. Also prove how deep and what kind the saved-settings JSON is, and whether secrets come back in clear text. | (a) works for most plugins: W5 P2 builds it (Opus if the shim is complex). Only (b) works: owner question 2. Only (c) works, or stock web is absent: "Open in stock dashboard" where possible, plus the simple editor; P2 is small. |
-| **T3 network lock-out** (Sonnet, beside W1, never parallel with other test runs) | Which network fields need a restart, which can lock admins out, and how is a lock-out recovered? | Save bad bind, port, base URL and HTTPS values on the throwaway server, without and with a restart, and recover with `setup.mjs reset`. | It gives W6 its rules table. If a field locks out and cannot be recovered from a browser, W6 lets that field be saved only behind a typed confirmation that names the recovery. |
+| **T0 mockup copy** (small, first) | Can builders in other worktrees read the design? | Copy the approved mockup's `project/*.dc.html`, `canvas.json` and `kit/KIT.md` into `docs/spec/admin/mockup/`. | Nothing to decide; every later package reads from there. |
+| **T2 transport and API facts** (standard, alone, before W1) | Do CORS preflights pass for POST, DELETE and PUT with Authorization from the app's origin? Does the WebSocket connect with `api_key`? Do the SDK import paths exist for every admin class? What body shapes do these take: `updatePluginConfiguration`, splash upload (base64), user image upload/delete, NetworkShares? Also: the slow-response config fields, activity sort order, the failed-login Type string, whether `GET /Branding/Splashscreen` exists, backup duration and size, whether logs answer a Range request, whether unknown config fields survive a round trip. | A Node script with the test admin session, writing `docs/spec/admin/probe-results.md` (no addresses, no credentials). | CORS fails for writes: stop and ask the owner (a same-origin proxy is outside this plan). Socket fails: polling only, and F3 drops the socket. A missing SDK method: `raw.ts`. A probe result settles the matching rows in section 6. |
+| **T1 plugin page** (large, beside W1) | Can a plugin's own configuration page run inside the panel? | Try, in this order: (a) a sandboxed iframe (`srcdoc` or blob) of `/web/ConfigurationPage?name=` with a shim for `ApiClient`, `Dashboard`, the page events and any jQuery or `emby-*` needs, carrying our token; (b) a frame of the Jellyfin-origin page, which needs `frame-src` in `server/security.ts` and Jellyfin's own frame headers; (c) the stock dashboard in a new tab. Test on Open Subtitles, Playback Reporting, Webhook and LDAP where they install on the throwaway server. Also prove how deep and what kind the saved-settings JSON is, and whether secrets come back in clear text. | (a) works for most plugins: W5 P2 builds it (a large model if the shim is complex). Only (b) works: owner question 2. Only (c) works, or stock web is absent: "Open in stock dashboard" where possible, plus the simple editor; P2 is small. |
+| **T3 network lock-out** (standard, beside W1, never parallel with other test runs) | Which network fields need a restart, which can lock admins out, and how is a lock-out recovered? | Save bad bind, port, base URL and HTTPS values on the throwaway server, without and with a restart, and recover with `setup.mjs reset`. | It gives W6 its rules table. If a field locks out and cannot be recovered from a browser, W6 lets that field be saved only behind a typed confirmation that names the recovery. |
 
 ## 5. The waves
 
@@ -146,15 +146,15 @@ The app's `Switch`, `Dialog` shell (set to 560px wide for admin), `toast()`, `Er
 1. `npm run typecheck`, `test`, `lint` and `map` pass.
 2. The `@admin` e2e project passes on the throwaway server with one worker.
 3. Shots of `--scene 'admin*'` in PURPLE are taken at 1536, 1707 and 2194 wide, at phone width, and once in he (RTL).
-4. A Sonnet review checks the code and shots against the binding Round 2 rules, CLAUDE.md, focus and Tab order, Back restore and the 360px rule.
+4. A standard review checks the code and shots against the binding Round 2 rules, CLAUDE.md, focus and Tab order, Back restore and the 360px rule.
 5. The lead looks at the shots and folds the reports into the docs.
 6. The owner sees the shots and says yes or no. Only a yes deploys.
 
 Builders never edit `docs/*.md`. Their reports list deviations, fixed upstream bugs, decisions and what was verified.
 
-Unless stated otherwise, the review run of a wave also does the Haiku-free mechanical edits for that wave.
+Unless stated otherwise, the review run of a wave also does the small mechanical edits for that wave.
 
-### W0: trials (4 runs: Haiku 1, Sonnet 2, Opus 1)
+### W0: trials (4 runs: small 1, standard 2, large 1)
 T0, then T2 alone. T1 and T3 run beside W1. W1 starts when T2 has reported.
 
 ### W1: foundation and Overview
@@ -163,14 +163,14 @@ T0, then T2 alone. T1 and T3 run beside W1. W1 starts when T2 has reported.
 
 | Package | What | Owns | Model | Depends on |
 |---|---|---|---|---|
-| F1 | routes, nav, drawer, gate, layout, subjects list, placeholders | `src/app/{routes.tsx,nav.ts,shell/*}`, `features/admin/shell/` | Sonnet | T2 |
-| F2a | form kit | `features/admin/ui/` (form files), `src/ui/overlays/ConfirmDialog*`, `src/ui/inputs/TextField*` | Sonnet | T2 |
-| F2b | data-display kit, tokens | `features/admin/ui/` (display files), token source | Sonnet | T2 |
-| F3 | data layer, socket, banner, attention list; unit tests (round trip, changed-path apply, queue order, socket reducer and fallback) | `features/admin/api/`, `shell/RestartBanner*` | Sonnet | T2 |
-| F4 | string generator and its test, lazy loading, notice | `tools/gen-admin-strings*`, `tools/admin-strings/`, `src/i18n/` admin loading | Sonnet | owner question 1 |
-| F5 | test plumbing (below) | `e2e/`, `playwright.config.ts`, `tools/shots/`, `tools/vite-dev-session.ts` | Sonnet | — |
-| O1 | Overview: restart needed, needs attention, running tasks with Stop, recent activity, now playing with `ProgressBar2` and the transcode-reason table, settings list | `features/admin/overview/` | Sonnet | F1, F2a, F2b, F3 |
-| H1 | `where.json` rows, `npm run map`, flags | `tools/code-map/where.json`, `subjects.ts` | Haiku | all |
+| F1 | routes, nav, drawer, gate, layout, subjects list, placeholders | `src/app/{routes.tsx,nav.ts,shell/*}`, `features/admin/shell/` | standard | T2 |
+| F2a | form kit | `features/admin/ui/` (form files), `src/ui/overlays/ConfirmDialog*`, `src/ui/inputs/TextField*` | standard | T2 |
+| F2b | data-display kit, tokens | `features/admin/ui/` (display files), token source | standard | T2 |
+| F3 | data layer, socket, banner, attention list; unit tests (round trip, changed-path apply, queue order, socket reducer and fallback) | `features/admin/api/`, `shell/RestartBanner*` | standard | T2 |
+| F4 | string generator and its test, lazy loading, notice | `tools/gen-admin-strings*`, `tools/admin-strings/`, `src/i18n/` admin loading | standard | owner question 1 |
+| F5 | test plumbing (below) | `e2e/`, `playwright.config.ts`, `tools/shots/`, `tools/vite-dev-session.ts` | standard | — |
+| O1 | Overview: restart needed, needs attention, running tasks with Stop, recent activity, now playing with `ProgressBar2` and the transcode-reason table, settings list | `features/admin/overview/` | standard | F1, F2a, F2b, F3 |
+| H1 | `where.json` rows, `npm run map`, flags | `tools/code-map/where.json`, `subjects.ts` | small | all |
 
 F5 test plumbing:
 - `/dev/login?server=test&admin=1`, with the credentials read server-side only;
@@ -185,7 +185,7 @@ F5 test plumbing:
 - Real: the gate (a non-admin is redirected, an admin sees the entry); Overview against the seeded data; running "Clean Log Directory" and watching its progress.
 - Mocked: now playing and live activity. Restart stops at the confirmation, with no request sent.
 
-**Runs:** Sonnet 8 (7 packages and the review), Haiku 1.
+**Runs:** standard 8 (7 packages and the review), small 1.
 
 ### W2: Users and Server
 - **Goal:** the busiest subject, plus the draft and Save bar on real data early.
@@ -193,10 +193,10 @@ F5 test plumbing:
 
 | Package | What | Owns | Model | Depends on |
 |---|---|---|---|---|
-| U1 | Users list, Add user dialog (create, then a fresh-read policy post, then open the page) | `features/admin/users/` list and dialog files | Sonnet | W1 |
-| U2 | One user: about 45 policy fields, access schedule, tags, channels list, password, picture, delete; **kit owner of W2** | `users/` user page files | Sonnet | W1 |
-| S1 | Server: general, paths and storage, branding, API keys, restart, Shutdown dialog | `features/admin/server/` | Sonnet | W1 |
-| H2 | map, where.json, flags | as H1 | Haiku | all |
+| U1 | Users list, Add user dialog (create, then a fresh-read policy post, then open the page) | `features/admin/users/` list and dialog files | standard | W1 |
+| U2 | One user: about 45 policy fields, access schedule, tags, channels list, password, picture, delete; **kit owner of W2** | `users/` user page files | standard | W1 |
+| S1 | Server: general, paths and storage, branding, API keys, restart, Shutdown dialog | `features/admin/server/` | standard | W1 |
+| H2 | map, where.json, flags | as H1 | small | all |
 
 **Single owners in W2:** locale `en/users.json`: U2 (U1 asks U2). `en/server.json`: S1. Shared UI: U2. Code map: H2.
 
@@ -205,73 +205,73 @@ F5 test plumbing:
 - Stopped at the confirmation: restart and shutdown.
 - Refused in the UI: deleting or demoting yourself.
 
-**Runs:** Sonnet 4, Haiku 1.
+**Runs:** standard 4, small 1.
 
 ### W3: Playback, Transcoding, Devices, Activity
 - **Screens:** Playback, Transcoding, Devices, Clean-up dialog, Activity.
 
 | Package | What | Owns | Model | Depends on |
 |---|---|---|---|---|
-| P1 | Playback (resume, streaming, trickplay) and Transcoding (draft, visibility by acceleration type, VAAPI/QSV device fields); **kit owner of W3** | `features/admin/playback/` | Sonnet | W1 |
-| D1 | Devices grouped by user and app, rename, remove, Clean-up dialog | `features/admin/devices/` | Sonnet | W1 |
-| A1 | Activity: People/System tabs, since-date, pager 30/60/90/120, live prepend on page 1 | `features/admin/activity/` | Sonnet | W1 |
-| H3 | map, where.json, flags | as H1 | Haiku | all |
+| P1 | Playback (resume, streaming, trickplay) and Transcoding (draft, visibility by acceleration type, VAAPI/QSV device fields); **kit owner of W3** | `features/admin/playback/` | standard | W1 |
+| D1 | Devices grouped by user and app, rename, remove, Clean-up dialog | `features/admin/devices/` | standard | W1 |
+| A1 | Activity: People/System tabs, since-date, pager 30/60/90/120, live prepend on page 1 | `features/admin/activity/` | standard | W1 |
+| H3 | map, where.json, flags | as H1 | small | all |
 
 **Tests:**
 - Real: trickplay and resume values changed and restored; one transcoding field saved and restored; rename a device and restore it; page through activity.
 - Mocked: the clean-up DELETE calls. Deleting the current device is refused.
 
-**Runs:** Sonnet 4, Haiku 1.
+**Runs:** standard 4, small 1.
 
 ### W4: Libraries and Maintenance
 - **Screens:** Libraries, Library, Library defaults, Add library dialog, Tasks, Task, Backups, Logs, Log viewer.
 
 | Package | What | Owns | Model | Depends on |
 |---|---|---|---|---|
-| L1 | Libraries list, one library (draft), defaults, Add library dialog | `features/admin/libraries/` | Sonnet | W1 |
-| M1 | Tasks, one task with triggers, backups, logs and their settings, log viewer (client-side levels; above 20 MB, download only); **kit owner of W4** | `features/admin/maintenance/` | Sonnet | W1 |
-| H4 | map, where.json, flags | as H1 | Haiku | all |
+| L1 | Libraries list, one library (draft), defaults, Add library dialog | `features/admin/libraries/` | standard | W1 |
+| M1 | Tasks, one task with triggers, backups, logs and their settings, log viewer (client-side levels; above 20 MB, download only); **kit owner of W4** | `features/admin/maintenance/` | standard | W1 |
+| H4 | map, where.json, flags | as H1 | small | all |
 
 **Tests:**
 - Real: add, rename and remove a library on an empty git-ignored temp folder with `refreshLibrary=false`; add, edit and delete a trigger on a harmless task; create one small backup, check its size, and remove it through the fixture.
 - Stopped at the dialog: restore from backup, and removing a library that holds media.
 
-**Runs:** Sonnet 3, Haiku 1.
+**Runs:** standard 3, small 1.
 
 ### W5: Plugins
 - **Screens:** Installed, Catalog, Repositories, Add repository dialog, One plugin, Install, Plugin settings, Simple plugin editor.
 
 | Package | What | Owns | Model | Depends on |
 |---|---|---|---|---|
-| PL1 | Installed, catalog (client search and paging), repositories with the dialog, one plugin, install with indeterminate progress and the third-party warning | `features/admin/plugins/` except `settings/` | Sonnet | W1 |
-| PL2 | Plugin settings by the T1 outcome, plus the simple editor | `plugins/settings/`, and `server/security.ts` only if owner question 2 is yes | Sonnet (Opus if the shim route) | T1 |
-| H5 | map, where.json, flags | as H1 | Haiku | all |
+| PL1 | Installed, catalog (client search and paging), repositories with the dialog, one plugin, install with indeterminate progress and the third-party warning | `features/admin/plugins/` except `settings/` | standard | W1 |
+| PL2 | Plugin settings by the T1 outcome, plus the simple editor | `plugins/settings/`, and `server/security.ts` only if owner question 2 is yes | standard (a large model if the shim route) | T1 |
+| H5 | map, where.json, flags | as H1 | small | all |
 
 **Tests:**
 - Real: add and remove a repository; read the catalog (an offline failure is allowed by `guard.allow`); enable and disable a bundled plugin, with no restart; save a harmless plugin's settings and restore the snapshot.
 - Mocked: install, uninstall and version change.
 
-**Runs:** Sonnet 3, Haiku 1 (one more Opus if the shim route is chosen).
+**Runs:** standard 3, small 1 (one more large run if the shim route is chosen).
 
 ### W6: Network
 - **Screens:** Network (draft), Review changes dialog.
-- **N1 (Sonnet):** the draft, the field rules from T3, the validators (ports, subnets, URLs, HTTPS needs a certificate, at least one of IPv4/IPv6), the review dialog with warnings and the "I can still reach the server" box. No automatic restart.
-- **Review (Sonnet)** against the T3 rules table. Opus is used only if the T3 rules leave a lock-out case open.
+- **N1 (standard):** the draft, the field rules from T3, the validators (ports, subnets, URLs, HTTPS needs a certificate, at least one of IPv4/IPv6), the review dialog with warnings and the "I can still reach the server" box. No automatic restart.
+- **Review (standard)** against the T3 rules table. A large model is used only if the T3 rules leave a lock-out case open.
 - **Tests:**
   - Unit: the validators and the diff.
   - e2e: open the review, then discard. The save is mocked.
 
-**Runs:** Sonnet 2 (Opus 1 conditional).
+**Runs:** standard 2 (large 1 conditional).
 
 ### W7: Live TV
 - **Screens:** Live TV (tuners, guide providers, channel mapping, recording settings).
-- **LT1 (Sonnet)** builds it, and a Sonnet review checks it.
+- **LT1 (standard)** builds it, and a standard review checks it.
 - **Tests:**
   - Every tuner and provider write is mocked.
   - Recording settings are shown read-only.
   - Never a timer, a recording or a guide refresh.
 
-**Runs:** Sonnet 2.
+**Runs:** standard 2.
 
 ## 6. Mockup versus server
 
@@ -333,10 +333,10 @@ F5 test plumbing:
 
 | Model | Planned runs | Where |
 |---|---|---|
-| Sonnet | 28 | T2, T3, 15 builds, 7 reviews, plus the W6 and W7 reviews |
-| Opus | 1 | T1 (plus up to 2 conditional: the PL2 shim, the Network review) |
-| Haiku | 6 | T0, and the end-of-wave map edits in W1 to W5 |
-| **All** | **35** | plus up to 6 Sonnet fix runs and 2 conditional Opus runs |
+| standard | 28 | T2, T3, 15 builds, 7 reviews, plus the W6 and W7 reviews |
+| large | 1 | T1 (plus up to 2 conditional: the PL2 shim, the Network review) |
+| small | 6 | T0, and the end-of-wave map edits in W1 to W5 |
+| **All** | **35** | plus up to 6 standard fix runs and 2 conditional large runs |
 
 **Biggest risks:**
 1. **Whole-object writes clobbering fields or racing each other** and damaging a server's configuration. Mitigation: the serialized changed-path queue and the round-trip unit tests in W1, and drafts tried on real data in W2.

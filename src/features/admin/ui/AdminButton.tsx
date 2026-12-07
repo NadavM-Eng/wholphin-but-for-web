@@ -1,4 +1,4 @@
-// The admin panel's button (default, primary, danger, outline, and the quiet text kinds; 44px high, no scale on focus), as a button or a link.
+// The admin panel's button (default, primary, danger, outline, and the quiet text kinds; 40px high, a ring on keyboard focus, a spinner while loading), as a button or a link.
 import clsx from 'clsx'
 import type { CSSProperties, MouseEvent, ReactNode, Ref } from 'react'
 import { Link } from 'react-router'
@@ -15,17 +15,21 @@ export type AdminButtonProps = {
   to?: string
   /** Renders a plain link (an address outside the router). */
   href?: string
-  /** Icon-only: square 44px; `label` is then the accessible name. */
+  /** Icon-only: a 40px circle; `label` is then the accessible name. */
   icon?: boolean
   label?: string
   title?: string
   /** Stays focusable (like the app's Button): sets aria-disabled and swallows clicks. */
   disabled?: boolean
+  /** Work in progress: a spinner before the label, aria-busy, and clicks swallowed like `disabled` (not faded). */
+  loading?: boolean
   type?: 'button' | 'submit'
   className?: string
   style?: CSSProperties
   ref?: Ref<HTMLElement>
   [key: `data-${string}`]: string | number | boolean | undefined
+  /** Extra ARIA state (aria-haspopup, aria-expanded…); `label` stays the name. */
+  [key: `aria-${string}`]: string | number | boolean | undefined
 }
 
 export function AdminButton({
@@ -38,46 +42,60 @@ export function AdminButton({
   label,
   title,
   disabled,
+  loading,
   type = 'button',
   className,
   style,
   ref,
   ...rest
 }: AdminButtonProps) {
-  const data = Object.fromEntries(Object.entries(rest).filter(([k]) => k.startsWith('data-')))
+  const data = Object.fromEntries(Object.entries(rest).filter(([k]) => k.startsWith('data-') || k.startsWith('aria-')))
   const common = {
     ...data,
     className: clsx(styles.button, styles[kind], icon && styles.icon, className),
     style,
-    title,
+    // our tooltip (TipLayer), never the browser's title bubble
+    'data-tip': title,
     'aria-label': label,
     'aria-disabled': disabled || undefined,
+    'aria-busy': loading || undefined,
     'data-focusable': true,
     onClick: (e: MouseEvent<HTMLElement>) => {
-      if (disabled) {
+      if (disabled || loading) {
         e.preventDefault()
         return
       }
       onClick?.(e)
     },
   }
+  const content = loading ? (
+    <>
+      <svg className={styles.spinner} viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M21 12a9 9 0 0 0-9-9" />
+      </svg>
+      {!icon && children}
+    </>
+  ) : (
+    children
+  )
   if (to != null && !disabled) {
     return (
       <Link {...common} to={to} ref={ref as Ref<HTMLAnchorElement>}>
-        {children}
+        {content}
       </Link>
     )
   }
   if (href != null && !disabled) {
     return (
       <a {...common} href={href} ref={ref as Ref<HTMLAnchorElement>}>
-        {children}
+        {content}
       </a>
     )
   }
   return (
     <button {...common} type={type} ref={ref as Ref<HTMLButtonElement>}>
-      {children}
+      {content}
     </button>
   )
 }
