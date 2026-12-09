@@ -49,6 +49,9 @@ async function setUp(page: Page, s: Setup) {
       })
     if (/\/request$/.test(url) && method === 'POST') return json(r, { id: 999999, status: 1 }, 201)
     if (/\/request\/\d+$/.test(url) && method === 'DELETE') return json(r, {})
+    // a show's Request opens Request content's seasons dialog, which reads the show's seasons
+    const tv = /\/tv\/(\d+)$/.exec(url)
+    if (tv) return json(r, { id: Number(tv[1]), name: 'Copper Valley', firstAirDate: '2026-01-10', seasons: [1, 2, 3].map((n) => ({ seasonNumber: n, episodeCount: 8 })) })
     return json(r, {})
   })
   await page.evaluate(
@@ -144,6 +147,12 @@ export const calendarScenes: Scene[] = [
     await entry(page, 'The Winter Ledger').click()
     await page.locator('[data-calendar-action="request"]').click()
     await page.locator('[data-calendar-notice]').waitFor()
+  }, popup),
+  // a show's Request: Request content's seasons dialog, the episode's season ticked
+  scene('calendar-request-seasons', '/calendar?view=agenda', linked, async (page) => {
+    await entry(page, 'Copper Valley').click()
+    await page.locator('[data-calendar-action="request"]').click()
+    await page.locator('[data-request-seasons]').waitFor()
   }, popup),
   scene('calendar-group-open', '/calendar?view=month', linked, async (page) => {
     await entry(page, 'Harbor Lights').click()

@@ -1,0 +1,30 @@
+/* Phones only: a centred text link with a finger-sized touch area under the page; wider screens have the top-row link. */
+.row {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0 calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+.link {
+  composes: t-labelLarge from global;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: 22px;
+  color: var(--c-primary);
+  text-decoration: none;
+  outline: none;
+}
+
+.link:hover,
+.link:focus-visible {
+  background: rgb(from var(--c-primary) r g b / 0.14);
+}
+
+@media (min-width: 600px) {
+  .row {
+    display: none;
+  }
+}

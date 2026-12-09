@@ -152,9 +152,8 @@ export class App {
 
   /** Phone top bar menu button that opens the drawer sheet. */
   get menuButton(): Locator {
-    // its label is a web-only string: in a right-to-left language the English text is wrapped in a left-to-right
-    // isolate (U+2066 ... U+2069, src/i18n ltrFallback), which is part of the accessible name
-    return this.page.getByRole('button', { name: /^\u2066?Menu\u2069?$/ })
+    // found by its marker, not its name: the name is translated ("Menu", in Hebrew "\u05ea\u05e4\u05e8\u05d9\u05d8")
+    return this.page.locator('button[data-shell-menu]')
   }
 
   /** A route stub page. None is left since the final merge; specs assert `toHaveCount(0)` on real pages. */

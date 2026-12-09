@@ -7,7 +7,7 @@ import { AdminConfirm } from '../ui/AdminConfirm'
 import { useItemCounts, useLibraryCounts, useVirtualFolders } from '../api/libraries'
 import { useScheduledTasks } from '../api/queries'
 import { useRefreshLibraries, useStopTask } from '../api/serverActions'
-import { BlockError, BlockLoading } from '../overview/BlockStates'
+import { BlockEmpty, BlockError, BlockLoading } from '../overview/BlockStates'
 import { relativeTime, subjectLink } from '../overview/overviewModel'
 import { normaliseId, shortNumber } from '../overview/statsModel'
 import { useNow } from '../overview/useNow'
@@ -18,7 +18,7 @@ import { BarList } from '../ui/BarList'
 import { FormRow } from '../ui/FormRow'
 import { LineIcon } from '../ui/LineIcon'
 import { DashPage, PageBar } from '../ui/PageBar'
-import { Panel, PanelGrid, PanelNote } from '../ui/Panel'
+import { Panel, PanelGrid } from '../ui/Panel'
 import { ProgressBar2 } from '../ui/ProgressBar2'
 import { StatTile, StatTiles, TileIcon } from '../ui/StatTile'
 import { AddLibraryDialog } from './AddLibraryDialog'
@@ -117,16 +117,16 @@ export default function LibrariesPage() {
       <StatTiles label={t('web_admin_libraries_tiles')}>
         <StatTile
           name="libraries"
-          tone="blue"
+         
           icon={<TileIcon>{ICONS.library}</TileIcon>}
           value={num(folders.data?.length)}
           caption={`${t('web_admin_libraries_tile_libraries', { count: folders.data?.length ?? 0 })} · ${t('web_admin_libraries_tile_folders', { count: folderCount, p1: full(folderCount) })}`}
         />
-        {showMovies && <StatTile name="movies" tone="purple" icon={<TileIcon>{ICONS.film}</TileIcon>} value={num(counts.data?.MovieCount)} caption={t('web_admin_libraries_tile_movies')} />}
+        {showMovies && <StatTile name="movies" icon={<TileIcon>{ICONS.film}</TileIcon>} value={num(counts.data?.MovieCount)} caption={t('web_admin_libraries_tile_movies')} />}
         {showShows && (
           <StatTile
             name="episodes"
-            tone="olive"
+           
             icon={<TileIcon>{ICONS.screen}</TileIcon>}
             value={num(counts.data?.EpisodeCount)}
             caption={`${t('web_admin_libraries_tile_episodes')} · ${t('web_admin_libraries_tile_shows', { count: counts.data?.SeriesCount ?? 0, p1: full(counts.data?.SeriesCount ?? 0) })}`}
@@ -135,13 +135,13 @@ export default function LibrariesPage() {
         {showSongs && (
           <StatTile
             name="songs"
-            tone="grey"
+           
             icon={<TileIcon>{ICONS.note}</TileIcon>}
             value={num(counts.data?.SongCount)}
             caption={`${t('web_admin_libraries_tile_songs')} · ${t('web_admin_libraries_tile_albums', { count: counts.data?.AlbumCount ?? 0, p1: full(counts.data?.AlbumCount ?? 0) })}`}
           />
         )}
-        {showHome && <StatTile name="home" tone="grey" icon={<TileIcon>{ICONS.film}</TileIcon>} value={perLibrary.data ? num(homeCount) : '–'} caption={t('web_admin_libraries_tile_home')} />}
+        {showHome && <StatTile name="home" icon={<TileIcon>{ICONS.film}</TileIcon>} value={perLibrary.data ? num(homeCount) : '–'} caption={t('web_admin_libraries_tile_home')} />}
       </StatTiles>
 
       <PanelGrid>
@@ -161,7 +161,7 @@ export default function LibrariesPage() {
                   <span role="columnheader">{t('web_admin_libraries_column_items')}</span>
                 </div>
               )}
-              {folders.data.length === 0 && <PanelNote>{t('web_admin_libraries_none')}</PanelNote>}
+              {folders.data.length === 0 && <BlockEmpty text={t('web_admin_libraries_none')} />}
               {folders.data.map((f) => {
                 const id = normaliseId(f.ItemId) ?? ''
                 const c = perLibrary.data?.get(id)
@@ -217,7 +217,7 @@ export default function LibrariesPage() {
             {!perLibrary.data ? (
               perLibrary.isError ? <BlockError onRetry={() => void perLibrary.refetch()} /> : <BlockLoading />
             ) : bars.length === 0 ? (
-              <PanelNote>{t('web_admin_libraries_none')}</PanelNote>
+              <BlockEmpty text={t('web_admin_libraries_none')} />
             ) : (
               <>
                 <BarList items={allBars ? bars : bars.slice(0, BAR_ROWS)} label={t('web_admin_libraries_items_by')} />

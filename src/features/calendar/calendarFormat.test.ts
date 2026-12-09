@@ -40,6 +40,13 @@ describe('Hebrew', () => {
     expect(formatPeriodTitle('agenda', { start: new Date(2026, 11, 7), end: new Date(2027, 0, 5) }, 'he')).toBe('7 בדצמ׳ – 5 בינו׳')
     expect(formatPeriodTitle('agenda', { start: new Date(2026, 11, 7), end: new Date(2027, 0, 5) }, 'en-US')).toBe('Dec 7 – Jan 5')
   })
+  it('titles a day with the short date on phones', () => {
+    const day = { start: new Date(2026, 11, 8), end: new Date(2026, 11, 8, 23, 59) }
+    const dec = new Date(2026, 11, 8, 10, 0)
+    expect(formatPeriodTitle('day', day, 'en-US', dec, true)).toBe('Tue, Dec 8')
+    expect(formatPeriodTitle('day', day, 'he', dec, true)).toBe('יום ג׳, 8 בדצמ׳')
+    expect(formatPeriodTitle('day', day, 'en-US', dec)).toBe('Tuesday, December 8')
+  })
   it('titles a month and a week', () => {
     expect(formatPeriodTitle('month', { start: new Date(2026, 10, 1), end: new Date(2026, 10, 30) }, 'he')).toBe('נובמבר 2026')
     const week = formatPeriodTitle('week', { start: new Date(2026, 10, 22), end: new Date(2026, 10, 28, 23, 59) }, 'he')

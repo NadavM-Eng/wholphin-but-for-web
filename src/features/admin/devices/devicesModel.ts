@@ -52,9 +52,33 @@ export function filterDevices(rows: readonly DeviceRow[], query: string, userId:
 
 export const isStale = (r: DeviceRow, now: number) => r.lastUsed > 0 && now - r.lastUsed > STALE_DAYS * DAY
 
-/** Devices not used for `days` days, never this browser nor one in use now. */
+/** Days a device counts as recently used (the "Used in the last 30 days" tile). */
+export const RECENT_DAYS = 30
+export const isRecent = (r: DeviceRow, now: number) => r.lastUsed > 0 && now - r.lastUsed <= RECENT_DAYS * DAY
+
+/** The tile filters of the Devices page (`?show=`), as on Users. */
+export const DEVICE_SHOWS = ['all', 'active', 'recent', 'stale'] as const
+export type DeviceShow = (typeof DEVICE_SHOWS)[number]
+
+export const readDeviceShow = (v: string | null): DeviceShow => ((DEVICE_SHOWS as readonly string[]).includes(v ?? '') ? (v as DeviceShow) : 'all')
+
+/** The rows a tile filter keeps. */
+export function byShow(rows: readonly DeviceRow[], show: DeviceShow, now: number): DeviceRow[] {
+  if (show === 'active') return rows.filter((r) => r.active)
+  if (show === 'recent') return rows.filter((r) => isRecent(r, now))
+  if (show === 'stale') return rows.filter((r) => isStale(r, now))
+  return [...rows]
+}
+
+/**
+ * Devices not used for `days` days, never this browser nor one in use now. The server lists one row per sign-in and
+ * removes by device id, which signs out every row of that id; so an id goes only when all its rows qualify (an old
+ * sign-in of a browser someone else used yesterday stays).
+ */
 export function cleanupCandidates(rows: readonly DeviceRow[], days: number, now: number): DeviceRow[] {
-  return rows.filter((r) => !r.own && !r.active && now - r.lastUsed > days * DAY)
+  const old = (r: DeviceRow) => !r.own && !r.active && now - r.lastUsed > days * DAY
+  const kept = new Set(rows.filter((r) => !old(r)).map((r) => r.id))
+  return rows.filter((r) => old(r) && !kept.has(r.id))
 }
 
 export interface PersonDevices {
@@ -76,4 +100,14 @@ export function byPerson(rows: readonly DeviceRow[]): PersonDevices[] {
     map.set(k, g)
   }
   return [...map.values()].sort((a, b) => b.last - a.last)
+}
+
+/**
+ * Everyone signed in on device `id`, in list order, each once. The server lists one row per sign-in and a removal
+ * signs out every one of them, so the confirmation names them all.
+ */
+export function peopleOnDevice(rows: readonly Pick<DeviceRow, 'id' | 'userName'>[], id: string): string[] {
+  const names: string[] = []
+  for (const r of rows) if (r.id === id && r.userName && !names.includes(r.userName)) names.push(r.userName)
+  return names
 }

@@ -21,6 +21,7 @@ import {
   saveTrackSelection,
 } from '../../../stores/playbackChoices'
 import { createBackend, type PlayerBackend } from './backends'
+import { browserDecodePlan } from './browserDecode'
 import { detectCapabilities, type Capabilities } from './capabilities'
 import { buildDeviceProfile, profileOptionsFromPrefs } from './deviceProfile'
 import { describePath, initialLadder, isVideoCopy, restartFlags, stepDown, transcodeReasons, type FallbackLadder } from './fallback'
@@ -48,6 +49,8 @@ import { onItemPatched } from '../../common/itemCache'
 import { episodeLine, itemTitle } from '../ui/text'
 import type { Chapter, ExitReason, PlaybackDestination, PlaybackEngineState, PlaybackError } from './types'
 import { FrameWatchdog, type WatchdogReason } from './watchdog'
+import { canCheckFile, checkFile } from './fileCheck'
+import { requestError, SERVER_ANSWER_TIMEOUT_MS } from './requestErrors'
 
 /** `AppPreference.DEFAULT_BITRATE`: 100 "Mbit" where 1 M = 1,048,576. */
 export const DEFAULT_BITRATE = 100 * 1024 * 1024
@@ -110,7 +113,7 @@ const initialState: PlaybackEngineState = {
   autoSkipped: null,
   nextUp: null,
   showControlsSignal: 0,
-  stats: { droppedFrames: 0, totalFrames: 0, bandwidthEstimate: null },
+  stats: { droppedFrames: 0, totalFrames: 0, bandwidthEstimate: null, pipeline: null },
   lastReport: null,
 }
 
@@ -317,7 +320,7 @@ export class PlaybackEngine {
       if (session !== this.session) return
       const positionMs = dest.kind === 'item' ? (dest.positionMs ?? 0) : 0
       const force = dest.kind === 'item' && !!dest.forceTranscode
-      const item = (await getLibraryApi(ctx.api).getItem({ itemId: dest.itemId, userId: ctx.userId })).data
+      const item = (await getLibraryApi(ctx.api).getItem({ itemId: dest.itemId, userId: ctx.userId }, { timeout: SERVER_ANSWER_TIMEOUT_MS })).data
       if (session !== this.session) return
 
       let entries: QueueEntry[]
@@ -365,7 +368,7 @@ export class PlaybackEngine {
       if (session !== this.session) return
       if (!played) await this.advance(1, session)
     } catch (err) {
-      if (session === this.session) this.fail({ kind: 'load-failed', detail: err instanceof Error ? err.message : String(err) })
+      if (session === this.session) this.fail(requestError(err))
     }
   }
 
@@ -433,7 +436,7 @@ export class PlaybackEngine {
     if (!ctx) return false
     // Queue entries come from list endpoints; fetch the full item (MediaSources, Chapters, Trickplay).
     const item = entry.item.Id
-      ? ((await getLibraryApi(ctx.api).getItem({ itemId: entry.item.Id, userId: ctx.userId }).then((r) => r.data).catch(() => null)) ??
+      ? ((await getLibraryApi(ctx.api).getItem({ itemId: entry.item.Id, userId: ctx.userId }, { timeout: SERVER_ANSWER_TIMEOUT_MS }).then((r) => r.data).catch(() => null)) ??
         entry.item)
       : entry.item
     if (session !== this.session) return true
@@ -580,9 +583,9 @@ export class PlaybackEngine {
           enableDirectStream: req.enableDirectStream,
           userId: ctx.userId,
         }),
-      })
+      }, { timeout: SERVER_ANSWER_TIMEOUT_MS })
     } catch (err) {
-      if (gen === this.gen) this.fail({ kind: 'load-failed', detail: err instanceof Error ? err.message : String(err) })
+      if (gen === this.gen) this.fail(requestError(err))
       return
     }
     if (gen !== this.gen || session !== this.session) return
@@ -592,11 +595,23 @@ export class PlaybackEngine {
       return this.fail(e)
     }
     const caps = this.caps
+    // a direct-played file the element cannot play as asked goes through the library (sound decoded here)
+    const decode =
+      resolved.playMethod === 'DirectPlay' && !resolved.hls
+        ? browserDecodePlan(resolved.source, req.audioIndex, caps, getPrefs().webDecodeAudioInBrowser)
+        : null
     let backend: PlayerBackend
     try {
-      backend = createBackend(this.video, resolved.hls, !!caps?.nativeHls, {
-        onFatal: (e) => this.onFailure(gen, resolved.playMethod, e.type === 'network' ? 'network-error' : 'media-error', e.detail),
-      })
+      backend = createBackend(
+        this.video,
+        resolved.hls,
+        !!caps?.nativeHls,
+        {
+          onFatal: (e) => this.onFailure(gen, resolved.playMethod, e.reason ?? (e.type === 'network' ? 'network-error' : 'media-error'), e.detail),
+          onStartError: () => this.checkFileEarly(gen),
+        },
+        decode,
+      )
     } catch (err) {
       return this.fail({ kind: 'unsupported-browser', detail: err instanceof Error ? err.message : String(err) })
     }
@@ -698,24 +713,61 @@ export class PlaybackEngine {
     })
   }
 
-  /** One step down the fallback ladder, or the final error (spec 05 §B6). Never loops. */
+  /**
+   * A stream failed: first one ranged read of the file itself, because a title deleted from the server stays listed
+   * until the next library scan and would otherwise go down every rung of the ladder (each one failing on the missing
+   * file, the transcode ones after about 30 s of segment retries) behind a spinner. Then the ladder as before.
+   */
   private onFailure(gen: number, method: PlayMethod, reason: string, detail?: string) {
     if (gen !== this.gen || this.failedGen === gen) return
     this.failedGen = gen
+    const ctx = sessionCtx()
+    const source = get().source
+    const itemId = this.request?.item.Id
+    if (!ctx || !itemId || !canCheckFile(source)) return this.stepDownOrFail(gen, method, reason, detail)
+    void checkFile(ctx.baseUrl, ctx.token, itemId, source).then((state) => {
+      if (gen !== this.gen) return
+      if (state === 'missing') this.failFinal(method, 'file-missing', { kind: 'unavailable', detail: 'the file is not on the server' })
+      else this.stepDownOrFail(gen, method, reason, detail)
+    })
+  }
+
+  /** hls.js is still retrying the first segment: if the file is gone, say so now instead of after the retries. */
+  private checkFileEarly(gen: number) {
+    const ctx = sessionCtx()
+    const source = get().source
+    const itemId = this.request?.item.Id
+    if (gen !== this.gen || this.failedGen === gen || !ctx || !itemId || !canCheckFile(source)) return
+    void checkFile(ctx.baseUrl, ctx.token, itemId, source).then((state) => {
+      if (gen !== this.gen || this.failedGen === gen || state !== 'missing') return
+      this.failedGen = gen
+      this.failFinal(get().playMethod ?? 'Transcode', 'file-missing', { kind: 'unavailable', detail: 'the file is not on the server' })
+    })
+  }
+
+  /** The error screen for the current stream, with the stream detached and its session reported stopped. */
+  private failFinal(method: PlayMethod, reason: string, error: PlaybackError, detail?: string) {
+    this.ladder = { ...this.ladder, path: [...this.ladder.path, { method, reason, detail }] }
+    set({ fallbackPath: this.ladder.path })
+    // Detach the player first: a live hls.js instance keeps requesting segments for the killed PlaySessionId,
+    // which makes the server start the encoder again.
+    const positionMs = this.positionMs()
+    this.fail(error)
+    this.backend?.destroy()
+    this.backend = null
+    this.reporter?.release({ failed: true, closeLiveStream: true, positionMs })
+    this.setPendingStart(positionMs)
+    set({ positionMs })
+  }
+
+  /** One step down the fallback ladder, or the final error (spec 05 §B6). Never loops. */
+  private stepDownOrFail(gen: number, method: PlayMethod, reason: string, detail?: string) {
+    if (gen !== this.gen) return
     const req = this.request
     const next = stepDown(this.ladder, { method, reason, detail })
     if (!next || !req) {
-      this.ladder = { ...this.ladder, path: [...this.ladder.path, { method, reason, detail }] }
-      set({ fallbackPath: this.ladder.path })
-      // Detach the player first: a live hls.js instance keeps requesting segments for the killed PlaySessionId,
-      // which makes the server start the encoder again.
-      const positionMs = this.positionMs()
-      this.fail({ kind: 'playback-failed', detail: `${describePath(this.ladder, null)}${detail ? `: ${detail}` : ''}` })
-      this.backend?.destroy()
-      this.backend = null
-      this.reporter?.release({ failed: true, closeLiveStream: true, positionMs })
-      this.setPendingStart(positionMs)
-      set({ positionMs })
+      const path = describePath({ ...this.ladder, path: [...this.ladder.path, { method, reason, detail }] }, null)
+      this.failFinal(method, reason, { kind: 'playback-failed', detail: `${path}${detail ? `: ${detail}` : ''}` }, detail)
       return
     }
     this.ladder = next
@@ -888,6 +940,7 @@ export class PlaybackEngine {
           droppedFrames: q?.droppedVideoFrames ?? 0,
           totalFrames: q?.totalVideoFrames ?? 0,
           bandwidthEstimate: this.backend?.bandwidthEstimate() ?? null,
+          pipeline: this.backend?.pipeline?.() ?? null,
         },
         lastReport: this.reporter?.lastReport ?? get().lastReport,
       })
@@ -1351,7 +1404,8 @@ export class PlaybackEngine {
       if (isCurrent()) this.onEnded()
     })
     v.addEventListener('error', () => {
-      if (!isCurrent() || !this.backend || this.backend.kind === 'hlsjs') return
+      // hls.js and the library own their media source and report their own errors
+      if (!isCurrent() || !this.backend || this.backend.kind === 'hlsjs' || this.backend.kind === 'eac3') return
       // ignore errors from the src being cleared during teardown
       if (!v.getAttribute('src') || v.src !== new URL(this.loadedUrl ?? '', location.href).href) return
       const m = get().playMethod

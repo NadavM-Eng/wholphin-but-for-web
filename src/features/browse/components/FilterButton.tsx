@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { dp } from '../../../theme/scale'
 import { Button, CircularProgress, DropdownMenuItem, FaIcon, MaterialIcon } from '../../../ui'
 import { handleListArrowKeys } from '../../../ui/lib/focus'
-import { MENU_EDGE_MARGIN } from '../../../ui/lib/menuPosition'
+import { MENU_EDGE_MARGIN, submenuBeside } from '../../../ui/lib/menuPosition'
 import { useTranslate } from '../../common/useTranslate'
 import {
   countFilters,
@@ -112,9 +112,28 @@ export function FilterButton({ options, current, onChange, getValues, onShow }: 
     if (placed1) panel1.current?.querySelector<HTMLElement>('[data-first-row] [data-focusable]')?.focus({ preventScroll: true })
   }, [placed1])
 
+  // Web: menu 2 opens beside menu 1, level with the row that opened it (against the window's end edge where there is
+  // no room beside it); upstream's place (80 x 16dp from the button, over menu 1's labels) only without menu 1.
   useLayoutEffect(() => {
-    if (nested && button.current && panel2.current) setPos2(place(button.current, panel2.current, dp(80), dp(16)))
-    else setPos2(null)
+    if (!nested || !button.current || !panel2.current) {
+      setPos2(null)
+      return
+    }
+    const p2 = panel2.current
+    const opener = nestedOpener.current
+    const beside =
+      panel1.current && opener
+        ? submenuBeside(
+            panel1.current.getBoundingClientRect(),
+            opener.getBoundingClientRect().top,
+            { width: p2.offsetWidth, height: p2.offsetHeight },
+            { width: window.innerWidth, height: window.innerHeight },
+            getComputedStyle(document.documentElement).direction === 'rtl',
+            dp(4),
+            parseFloat(getComputedStyle(p2).paddingTop) || 0,
+          )
+        : null
+    setPos2(beside ?? place(button.current, p2, dp(80), dp(16)))
   }, [nested, values])
 
   const placed2 = pos2 != null && !!nested && !!values

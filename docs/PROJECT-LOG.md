@@ -2,7 +2,7 @@
 
 The chronological record of how Wholphin Web was built: who did each phase, what came out of it, what went wrong, and which commits landed it.
 
-Last updated: 2026-12-07 (phases 47 to 51)
+Last updated: 2026-12-08 (phases 47 to 56)
 
 Related documents: [README.md](README.md) (index), [DECISIONS.md](DECISIONS.md) (decisions), [ARCHITECTURE.md](ARCHITECTURE.md) (structure), [DEVIATIONS.md](DEVIATIONS.md) (differences from upstream), [TOOLING.md](TOOLING.md) (tools and commands), [STATUS.md](STATUS.md) (current state), [spec/](spec/) (behavior specs extracted from upstream), [CLAUDE.md](../CLAUDE.md) (working agreement).
 
@@ -2650,6 +2650,148 @@ A check run of nine agents followed: two re-verified the inventories against the
 
 **4. The release.** The tree was written with a temporary index, without changing `main` (T-123). It differs from `main`'s in eleven paths: two working notes left out, the code map without their two rows, three agents' notes and five agents' role files in neutral wording. The release commit itself is made by the lead after this update.
 
+## Phase 52: AC-3 and E-AC-3 sound decoded in the browser, and three releases that went live
+
+**What this phase is.** 2026-12-07. The playback engineer's Part F: the player stops asking the server to convert AC-3 and E-AC-3 sound, and the browser decodes it with the owner's own library, eac3-web-player. The four commits below went live on the owner's server that day, each on the owner's yes (O-45, O-87).
+
+**Who:** the playback engineer (a kept agent), the lead (review, commits).
+
+**1. Part F** (commit `1fb0024`). When the server answers direct play and the `<video>` element cannot play the file as asked (AC-3 or E-AC-3 sound in Matroska that Chromium would play silently; Matroska the browser cannot open; an audio track other than the first), the file is handed to the library instead. The picture is copied into Media Source Extensions, the sound is copied when the browser decodes it or else decoded in WebAssembly and re-packed as FLAC, and both go into the same `<video>`, so volume, speed and picture-in-picture stay the browser's. The library is a vendored tarball (`vendor/`), a new backend `eac3` in `engine/backends.ts`, a pure decision in `engine/browserDecode.ts`, and the device profile grows only its direct-play lists (the HLS profiles are unchanged, so the server path after a fallback is exactly the old one). Any library error takes one step of the fallback ladder to the server path. A new web-only preference, "Decode sound in the browser" (on by default), and four new rows in the debug overlay (Sound, Decoder, Why, Read). DECISIONS T-124, A-175; DEVIATIONS section 23.
+
+**2. The switch moves** (`fe2360c`, live). The owner chose Settings > Video, beside AV1 and HDR, instead of Settings > Audio (O-84). A test for the row followed (`16b4ad2`).
+
+**3. Library 0.1.3** (`08d618b`, live). A fault found in a Chromium-based browser that does not decode AC-3 itself: the picture's buffer window outran the sound's, which made double reads, and a stall restarted the feed in the middle of a group of pictures. Each byte is read once now and a stall no longer restarts mid group.
+
+**4. Admin device clean-up** (`fce9026`, live). Removing several devices stopped at the first 404: now one DELETE per distinct device id, a 404 counts as removed, and the result reads "X of N removed".
+
+**5. Library 1.0.0** (`f3a3edd`, committed the next night, phase 54). After the gate below and two independent reviews the library went to 1.0.0 with Mediabunny as a peer dependency.
+
+**Gate G3.** Two runs of two hours each: no drift of picture against sound, memory growth of 7.6 and 1.3 MB. An Android emulator with Chrome 149 passed. WebKit gives a typed "unsupported" error and falls back. Firefox could not be tested on this machine. A slow start on slow links (about 12 s at 10 Mbit/s) is documented as a known limit; a stream-reader attempt to shorten it was backed out because it read 1.6 times as much.
+
+**Not verified:** the end-to-end specs of the player on the throwaway server (it was not running that day), Safari, a browser with its own AC-3 decoder, E-AC-3 on the real server (the files seen there had AC-3).
+
+**Commits of this phase** (on `main`): `1fb0024`, `fe2360c`, `08d618b`, `fce9026`, `16b4ad2`. After `fce9026` nothing went live.
+
+## Phase 53: The overnight wave, admin panel
+
+**What this phase is.** 2026-12-08, from about 02:00 to 04:00, the owner asleep. The lead briefed kept agents, reviewed and committed; nothing was put live and nothing was pushed to the public repository (the owner's standing rules, O-45, O-47).
+
+**Who:** the admin panel developer, a consistency auditor (a separate agent), the designer (the statistics design), the lead.
+
+**1. Small fixes and links** (`83a92e4`). Remove on a shared device names everyone who uses the device; the chart heads of the Overview link to Activity ("All plays", "All sign-ins", "All devices" on Plays by app); the admin's texts load per language, which prepared the next commit.
+
+**2. The whole admin panel in Hebrew** (`b6d8bcb`). 1,948 texts, using Jellyfin's own Hebrew terms where it has them; a test for it (`adminHebrew.test.ts`); `src/lib/bidi.ts` isolates names put into sentences; `Intl.DurationFormat` and `Intl.ListFormat` for durations and lists. A-177.
+
+**3. The consistency audit** (27 findings by the auditor; `08ebfc2`, `06693ae`, `3768cb6`, `c485769`). One rule for the stat tiles (colour by slot, red for trouble, a corner arrow on every tile that acts, the Devices tiles filter); table headers no longer cut; a person's page counted the devices the person was allowed to use instead of the ones used, a real bug, now fixed; an Install button as a text button; task dates without repeats; Hebrew confirmations, search fields and task categories; icons, units inside fields, Disks wording and TiB, a 12 or 24 hour chart axis, one empty state, one checkbox, row-menu icons, `adminWhen` dates, US spelling. A-175.
+
+**4. Admin on phones** (`5d41fd6`, `c485769`). Below 600 px of container width every DataTable becomes one card per row (title, label and value lines, the row menu as a card menu or the row's buttons as its last line); the Now playing buttons stay on screen; Hebrew names cut at their own end. A-176.
+
+**5. The Statistics page** (`7461c95`, `/admin/statistics`). Two panels: requests and who watched them, and people and their requests, built from Seerr and Playback Reporting after `docs/spec/admin/statistics-research.md`. Definitions the lead chose, pending the owner (T-125): watched means finished and started is shown apart; a 4K copy counts as the same title; names are shown. Differences from the design: the Jellyfin-only extras "titles finished" and "library titles nobody started" are not built (heavy queries); the Arrived cell shows the status instead of spanning; the table is sorted by an Order list. It needs the Seerr right to manage requests, or admin; first plays are known only for movies, through Playback Reporting. DEVIATIONS section 20.
+
+**Not verified:** the Hebrew admin panel by a Hebrew reader; the Statistics page against a Seerr with many requests; a real touch device.
+
+**Commits of this phase** (on `main`): `83a92e4`, `b6d8bcb`, `08ebfc2`, `06693ae`, `3768cb6`, `c485769`, `5d41fd6`, `7461c95`, `83bae4e` (the designer's notes).
+
+## Phase 54: The overnight wave, the app
+
+**What this phase is.** The same night, the same rules. Work in the app outside the admin panel.
+
+**Who:** a builder for Request content, the Android usage engineer and the designer (phone), the playback engineer (voice search, library 1.0.0), the performance engineer (start-up), the designer's 25-item sweep and its fixer, a translator agent for Hebrew, the lead.
+
+**1. Request content** (`9a82eb1`, `/requests`). Films and shows are requested through Seerr from a page inside Wholphin, never on Seerr's own site: a search field, All, Films and Shows, a list with one status and one button per row, "Your requests" when nothing is typed, a seasons dialog, a connect form, and every state (nothing found, service error, no rights, no requests, connection expired). In English and Hebrew. It reuses the calendar's look (T-126). One real request was made with the test account (an obscure film of 1910) and withdrawn at once. The dev tooling's `/__dev/session?probe=1` signed in to the configured Jellyfin on every probe, every 400 ms while the crawler waited: found while testing, fixed, and a contributor to the load of the night (phase 56). DEVIATIONS section 24.
+
+**2. Phone** (`5c06e16`). Dialogs become bottom sheets below 600 px (the shared Dialog's `phoneSheet`; the calendar's own dialog opts out), the actions of a detail page show their labels at phone width, and the browser-tab icons are made from the logo (`tools/gen-icons.mjs`).
+
+**3. Hebrew** (`32860b5`, `ef0871f`, `3d12f1c`). Every `web_` string translated (a test fails when one has no Hebrew), 51 of the 59 upstream strings the generated Hebrew file lacked supplied through `src/i18n/extra/he.json`, 8 left in Latin on purpose (app names, internal keys, HDR10 and HDR10+, ExoPlayer and MPV), and the sound switch's text. A-180.
+
+**4. Voice search** (`f3a3edd`). Brave exposes a speech recognizer with no service behind it (error `network`), and Firefox has none. Both now offer on-device recognition: Whisper base (8-bit) through `@huggingface/transformers` (Apache-2.0, under `LICENSE-EXCEPTION.md`), a download of about 90 MB once after the person agrees, the audio never leaves the device. Chrome and Edge keep their own recognizer with `he-IL` and `en-US`. T-127, A-181; DEVIATIONS section 24.
+
+**5. The interface sweep** (`34c3da4`, the designer's 25 items). Hebrew time ranges and details read in order, text from the server aligns to the page's side (`t-pageAlign`), no cut tabs or channel names, a calm empty Live TV, a real not-found page, a probe cache for the calendar add-on, and more (A-182).
+
+**6. Start-up** (`29aa091`). The performance engineer's measurements on a link with a 60 ms round trip: the Home frame at 1.9 s fell to 1.0 s and the first poster from 1.8 s to 1.0 s, by sending the session check and Home's first requests together, preloading `config.json` and the fonts, and loading Home's rows 12 at a time instead of 4. A loading screen that says "Waiting for the server..." after 5 s and "The server is not answering. You are still signed in." after 20 s, with Retry and "Choose another user"; the call for the current user has a 20 s limit and keeps the sign-in. The icon font was cut from 171 KB to 5 KB (`tools/gen-icon-font.mjs`). An unmerged branch, `perf/exotic`, holds four experiments (T-128). A-183.
+
+**Not verified:** voice search with a real microphone, in Firefox, and in a real Brave window; the Hebrew texts by a Hebrew reader (the translator's unsure choices are listed in A-180); a real phone for the sheets.
+
+**Commits of this phase** (on `main`): `9a82eb1`, `5c06e16`, `32860b5`, `ef0871f`, `3d12f1c`, `f3a3edd`, `34c3da4`, `29aa091`.
+
+## Phase 55: Plans for sign-up, password reset and default settings
+
+**What this phase is.** The same night. Research and plans, no feature code, written for the owner's morning.
+
+**1. Self-registration with approval** (`676badd`). A plan (`docs/spec/auth/registration-plan.md`, with a plain version `registration-for-owner.md`): Jellyfin has no self-registration; the recommended design, B, has the app's own server keep a small approval queue, the owner approves in the admin panel (whose own token creates the user with a random one-time password), and the person then claims the account with a secret ticket and sets a real password straight in Jellyfin, so the app's server never holds an administrator credential or a real password. Eleven questions for the owner. What was built: only the contract, an HTTP client and an in-memory mock (`src/api/signup/`, switched on in development with `VITE_SIGNUP_MOCK=1`). A-184.
+
+**2. Forgot password** (`2b6b6e8`). A second plan (`docs/spec/auth/password-reset-plan.md` and `password-reset-for-owner.md`): Quick Connect first (a device that is still signed in approves the new one), then a reset the owner approves with evidence shown; eight questions.
+
+**3. Default settings** (`676badd`). A study (`docs/spec/settings/default-settings-research.md`): Jellyfin has no defaults for new users and no presets; the recommended design stores a catalogue of presets and applies them to a user's own server-side records; twelve questions.
+
+**4. The sign-in design.** The designer drew the sign-in and registration screens ("design A revised", for 28 people on all devices); the build waits for the owner (Q-45).
+
+**5. The sound library to the public** (`f3a3edd`, library 1.0.0). A script that makes a clean single-commit copy, release notes, a GitHub Release tarball and no npm package (T-129). Not done: renaming the private repository so that the public one can take its name was blocked by the engineer's session guard; the owner is to run it or tell the engineer (Q-54). The licence question (MPL-2.0 Mediabunny and an LGPL-2.1-or-later FFmpeg inside a GPL-2.0-only app) was answered: compatible, through the MPL's secondary-licence clause and the "or later" of the LGPL; the library's `THIRD-PARTY.md` links the FFmpeg source.
+
+**Commits of this phase** (on `main`): `676badd`, `2b6b6e8`.
+
+## Phase 56: The 02:10 incident
+
+**What happened.** About 02:10 on 2026-12-08 the owner's real Jellyfin stopped answering for about a minute (SQLite reported "database busy") and the owner's page waited 57 s on the call for the current user. **Cause:** the disk was over 100 percent busy from many agent jobs at once (the system and project drives are one physical disk), and the dev tool's probe bug of phase 54 added a sign-in every 400 ms to the same server. **What was done:** the start-up now says what is happening and keeps the sign-in (phase 54, item 6), the probe no longer signs in, and the rule since is one heavy job at a time, at low priority, and no test runs against the real Jellyfin (T-130; the standing rule of `CLAUDE.md` "Go easy on the development machine" now has a stated reason).
+
+**Seen the same night, not caused by the project** (the owner's call): Jellyfin restarted itself at 01:56, right after the automatic analysis of an intro-detection plugin, for the third time; a plugin that serves a list of avatars was built for another Jellyfin version and fails with a missing-method error. Jellyfin's own forgot-password answer leaks the data folder's path to anyone who asks: worth reporting to the Jellyfin project (Q-58).
+
+## Phase 57: The accounts wave, the live-updates release, the safe QR sign-in, and the rule of one heavy job
+
+**What this phase is.** 2026-12-08, morning to night. The owner answered the questions of phases 55 and 56, the sign-in and sign-up work was built and put live in steps, and the day ended with a crash of the machine and a new rule.
+
+**1. The morning decisions** (DECISIONS O-88 to O-97). Release `6ac7936`, everything since `fce9026`, went live on the owner's yes (O-88). The owner answered the sign-in, sign-up, forgot-password and default-settings questions (O-89 to O-92), confirmed the lead's choices of the night and the speed branch (O-93), asked for a better way to decide who sees the people on the sign-in page (O-94) and answered the flowcharts' open questions (O-95).
+
+**2. Speed experiments merged** (`018c187`, O-93, T-132). Three of the four experiments of the branch `perf/exotic`: Home's first data requested while start-up still confirms the stored user, assets compressed once at build time and sent as they are, and the last Home shown at once on a repeat visit (a snapshot kept seven days and removed at sign-out). A silent server no longer replaces a Home drawn from the snapshot with the "not answering" screen. The same-origin Jellyfin experiment waits for the sign-in study.
+
+**3. New kept agents.** A security engineer, read-only (O-96, `9eff0b7`, `e9bdf0c`; its first two reviews, O-97) and a status-page keeper (`29762f6`); the owner's live status page, kept in a database and updated by every agent (T-131). Both have role files in `.claude/agents/`.
+
+**4. The flowcharts as a test plan** (T-133). The user journeys drawn as flowcharts were walked by a tester: pass one walked 134 of 174 boxes and found F01 to F19, which were fixed before the sign-in release.
+
+**5. Release `7ef6ba0`, live** (O-98). The accounts wave (`640e314`): the revised sign-in page with "Who's watching?" circles; sign-up with the owner's approval (a store on our server, a bot check by proof of work, limits per address, sealed one-time passwords and tickets); forgot password through Quick Connect first and then a request the owner approves; the admin's waiting list and sign-up settings; "Stay signed in" unticked keeps no token. The fixes of the second flowchart walk followed (`7ef6ba0`). Reviewed by the security engineer. New dependency: altcha-lib (MIT).
+
+**6. Release `a8b1adb`, live, with sign-up switched on but closed** (O-99). A busy Jellyfin no longer fails the user list after 6 s; the supervisor of the Windows hosting passes the sign-up keys on (`2b1fa61`).
+
+**7. The crash and the lock** (O-100). About 21:03 the owner's PC crashed with a memory-related stop code while three agents' heavy jobs ran at once and a test browser was closing. `tools/heavy-lock.mjs` was added (`9363786`): every heavy job waits for a machine-wide lock. The same day: a security fix in password reset (a device counts as the person's only when it is signed in to that very account; `baf3604`). Release `bbd82ca`, live: live updates over one Jellyfin socket per browser, a push channel for sign-up and reset requests, clearer Quick Connect with a QR code, the language switch on the sign-in pages, Request content under Search.
+
+**8. Quick Connect, redone safely** (O-101, O-102, `eec15a0`, `2c2573d`, `c72ffe8`, `ebeb55d`). The QR link no longer carries a code; one tap works only at home, with a short-lived number from our server; the "someone wants to sign in as you" pop-up exists; the language switch lost its globe icon. Release `c72ffe8` live; one tap at home was switched on after the owner confirmed the home address is its own, and a real scan worked.
+
+**9. Gone titles and the redrawn Quick Connect window** (O-103, `ff0ea52`, `6b3f85b`). The owner reported a critical fault: Request content and Discover called a film "in your library" that had left the server. Jellyfin still answers items by id whose folder left every library. Fixed by checking Seerr's answer against the person's own library listing; Play on a missing file shows a calm notice. The Quick Connect window now shows the QR first, centred. Live on the owner's yes.
+
+**10. The sign-in language fix** (`72e5350`, live). The slower start-up call for the signed-out language can no longer undo the person's own interface language: the latest call wins.
+
+**Tooling and records.** The dev sign-ins, the crawler and the Discover spec use the throwaway Jellyfin by default; the real one needs `WW_REAL_JELLYFIN=1` (T-134, `bef5c74`). A licence notice for the Hebrew GPL text says it is unofficial (`fe17299`, O-93). A known problem on the Android TV browser went into STATUS (`615e421`).
+
+**Not verified:** a real phone and a real scan away from home; the whole browser suite did not run once on the combined state (the areas ran through the lock on the two throwaway servers).
+
+**Commits of this phase** (on `main`): `6ac7936` to `72e5350`; the live ones are named above.
+
+## Phase 58: The night of 2026-12-09
+
+**What this phase is.** Four features built in one night, each in its own commit, each off until the owner switches it on, plus the Help guides (`a5e7284`), a clean-up of the owner's Jellyfin and a new reviewer agent. Nothing of this phase is live except what phase 57 already put live.
+
+**1. The text review** (`0cc7e25`, O-106). The whole site was read for text that explains the obvious. Self-explanatory hints, wordy dialogs and development notes were removed; one word per thing, with a glossary (T-138); Hebrew addresses people without slash forms; technical words (the server's product name, transcode, stream) left the viewer screens. The sign-in Quick Connect dialog was left alone. Status of the pass: `dev/local/copy-review.md`.
+
+**2. The item editor** (`3681ee8`, O-109). A new admin-only page `/item/:id/edit` with Details, Images, Identify and Manage (refresh, delete with files behind a typed word). Uploads are checked by their bytes and re-encoded to drop photo location data. A gap list of the admin panel against Jellyfin's dashboard (`dev/local/admin-gap.md`) shows what else is missing: per-title subtitle and lyrics editors, collection editors, timers, backups to download, per-person preferences (the last now built under O-108).
+
+**3. Request content without a Seerr sign-in** (`1e4fd50`, O-105, T-135). The administrator connects Seerr once; our server then acts for each viewer; people without permission send an ask that the administrator approves or declines in the admin panel. Sign-up approval gets a Requests tick. Off until `SEERR_SERVER_MODE`. The security review was ready, with one residual for the owner (STATUS, Q-59).
+
+**4. Settings that follow the person** (`15b5cf5`, O-108, T-135, T-139). 63 portable settings sync through the person's Jellyfin display preferences; the administrator sets defaults for everyone, applies a preset ("Hebrew viewers") and edits one person's settings. Two switches: `SETTINGS_SYNC_ENABLED` and `SETTINGS_DEFAULTS_ENABLED`, both off until set.
+
+**5. The Help picture guides** (O-107, T-136, T-137; `a5e7284`). A Help page in the app with six interactive guides, one action per step, each with a picture and a highlighted spot, in Hebrew and English, plus pictures to send by messaging. Built by `tools/help/`, with real screenshots from the throwaway server where the app can show the screen and drawings elsewhere.
+
+**6. The leftover film records** (O-104, `a492764`). 249 records stayed in the owner's Jellyfin after their folder left every library; removed, database only, by the owner following the lead's steps. Two clicks in Seerr are left for one old record (STATUS).
+
+**7. The Android TV app plan** (O-112, `37845bc`, `docs/spec/tv/android-tv-app-plan.md`). A plan only: a small WebView shell for Google Play, TV only, with a "TV mode" for weak hardware; the Android engineer measured it on a hidden TV emulator. Not started.
+
+**8. The reviewer agent** (O-111). A Ponytail-style reviewer, read-only, in `.claude/agents/ponytail.md`.
+
+**9. Approval of go-lives** (O-113). The owner first let the lead approve go-lives overnight, then took that back before the night ended. Release `72e5350` went live in between; nothing else did.
+
+**Checks** (from the commit messages and agents' notes): the combined tree's unit tests passed in each area's last run (1,872 at `6b3f85b`); the security engineer's reviews 8 and 9 and the settings review said "ready"; the settings and request areas were looked at in a headless browser in Hebrew and at 360 px. **Not verified:** the four new features against the owner's real Jellyfin and Seerr (off there); a real phone; the Hebrew guides read by a Hebrew reader.
+
+**Commits of this phase** (on `main`): `0cc7e25`, `3681ee8`, `1e4fd50`, `15b5cf5`, with `37845bc` and `a492764` for the plan and the record; the Help guides are in `a5e7284`; the reviewer's role file is not committed yet.
+
 ## What comes next
 
 *Updated on 2026-12-07 after phases 47 to 51. Updated on 2026-12-04 after phases 43 to 46. Rewritten on 2026-11-24 after phases 31 to 35. The earlier versions listed stage 2 of the final merge, the comparison pass, the README, merging and landing the comparison pass, the polish round, a small-fix round, the trial behind the reverse proxy, the removal of the merged branches, the question of what the finished desktop version includes and the publication as still to come; they are now phases 18, 23, 19, 25 to 28, 29, 30 and 31.*
@@ -2722,6 +2864,7 @@ Known bugs, deferred findings and what cannot be tested are kept in [STATUS.md](
 *Placeholders for later updates. Fill in each one with the same shape as above (goal, who, what was built, what the reviews found, numbers, what was left open, commits) when the phase happens. The phases recorded since the first version of this log (the end of wave 3a, wave 3b, wave 4, both stages of the final merge, the documents, the comparison pass, its merge, the final check and repair, the backdrop colours, the landing, the polish round, the closing round with the trial, the touch fix and the clean-up, the owner's requests before the release with the privacy sweep, the new player and the publication, the first three maintenance rounds, the second public release, and the new order of Settings) are no longer listed here.*
 
 - **Further maintenance rounds,** as the owner hands over items: desktop browser first (O-35). Named so far for later: a better sign-in and welcome page, defaults set by the owner of a deployment (O-31), search by microphone at low priority.
+- **After the night of 2026-12-07/08:** the owner's morning decisions (DECISIONS Q-45 to Q-58), the go-live of everything since `fce9026` (done on 2026-12-08: release `6ac7936`, DECISIONS O-88), and the seventh public release, whose privacy sweep must cover the sign-up and reset plans and the texts of the new specs.
 - **A later public release,** with its privacy sweep of the difference since the sixth release (T-58, T-123); what is made after phase 51 is on `main` only until then.
 - **The new capture of the TV reference pictures,** before any comparison work (T-57).
 - **Phone and touch interface work,** after the desktop version (O-28).
@@ -2783,3 +2926,10 @@ The final documentation pass of 2026-11-18 is not a phase of its own: it wrote p
 | 49. Pages left behind are released | the performance engineer (kept agent); the lead | Four holders of the last focused or pressed element became weak references; elements left after one visit 215-918 down to 9-60, listeners down to 0-7; unit and end-to-end tests that fail without the fix | `50d8f80`, `6677f9c` |
 | 50. The release calendar | a research agent; the designer; a builder; the lead; the documents agent | `/calendar` over the Jellyfin Enhanced plugin's API (no plugin code copied): Month, Week, Day and Agenda, OR/AND/NOT filters, collapsed episodes, details with Play and Request with Undo, phone layout, Hebrew with per-language extra strings; a right-click fix in `useLongPress`; a backdrop guard test; TheTVDB pictures allowed | `0883c17`, `0d69028`, `91b2ee5` |
 | 51. The documents caught up, a privacy pass, the sixth public release | the documents agent; the lead | Documents up to phase 50; privacy fixes in a spec, the admin build plan, source comments and a research note; agents' notes in neutral wording in the public tree; type checks, unit tests, lint and build pass; the browser suite did not run (no test server); release tree assembled with a temporary index | the lead's documentation commit |
+| 52. AC-3 and E-AC-3 sound decoded in the browser, three releases live | the playback engineer; the lead | Part F: the library plays what the element cannot, the server converts nothing; the switch in Settings > Video (the owner's choice); library 0.1.3; device clean-up no longer stops at a 404; two 2-hour runs without drift | `1fb0024`, `fe2360c`, `08d618b`, `fce9026`, `16b4ad2` |
+| 53. The overnight wave, admin panel | the admin panel developer, an auditor, the designer; the lead | Hebrew admin panel (1,948 texts); the audit's 27 findings; one tile rule; phone cards; the Statistics page | `83a92e4`, `b6d8bcb`, `08ebfc2`, `06693ae`, `3768cb6`, `c485769`, `5d41fd6`, `7461c95` |
+| 54. The overnight wave, the app | a builder, the Android and performance engineers, the playback engineer, the designer, a translator; the lead | Request content; phone sheets; Hebrew complete; on-device voice search; the sweep's 25 items; start-up 1.9 to 1.0 s and a stall message; icon font 171 to 5 KB | `9a82eb1`, `5c06e16`, `32860b5`, `ef0871f`, `3d12f1c`, `f3a3edd`, `34c3da4`, `29aa091` |
+| 55. Plans for sign-up, password reset and default settings | the backend and authentication developer; the designer; the lead | Three plans and a mock of the sign-up API; library 1.0.0 prepared for the public (not published) | `676badd`, `2b6b6e8` |
+| 56. The 02:10 incident | the lead | The real Jellyfin stalled for a minute under disk load and a probe bug; a stall message, the probe fixed, the one-heavy-job rule | none (the fixes are in phase 54) |
+| 57. The accounts wave, live updates, the safe QR sign-in, the one-heavy-job rule | the lead; a security engineer; a tester; the admin panel developer; the playback engineer; the designer; the performance engineer | Morning decisions, six releases live on the owner's yes (`6ac7936`, `7ef6ba0`, `a8b1adb`, `bbd82ca`, `c72ffe8`, `6b3f85b`), the revised sign-in, sign-up with approval, forgot password, Quick Connect redone safely, live updates, gone titles, the lock after a crash | `6ac7936` to `72e5350` |
+| 58. The night of 2026-12-09 | the lead; builders for text, item editor, Seerr access and settings; the designer; the Android engineer | Text review, item editor, Request content without a Seerr sign-in, settings that follow the person, Help guides (`a5e7284`), old film records removed, the TV app plan, a reviewer agent; all new features off until switched on | `0cc7e25`, `3681ee8`, `1e4fd50`, `15b5cf5` |

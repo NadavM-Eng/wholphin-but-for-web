@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { testT } from '../common/testT'
 import {
   buildGuideTimes,
+  channelColumnDp,
+  formatTimeRange,
   hoursBetween,
   mapPrograms,
   MAX_HOURS,
@@ -174,5 +176,40 @@ describe('quick details', () => {
     expect(parts[3]).toBe('TV-PG')
     const fake = map.get('c1')![1]
     expect(quickDetails(fake, g, testT, 'en-US').length).toBe(1)
+  })
+})
+
+describe('formatTimeRange', () => {
+  const LRI = String.fromCharCode(0x2066)
+  const PDI = String.fromCharCode(0x2069)
+  it('puts a same-day range in one left-to-right isolate (Hebrew drew it backwards)', () => {
+    expect(formatTimeRange(local(14, 19), local(14, 49), 'he')).toBe(`${LRI}14:19–14:49${PDI}`)
+    const en = formatTimeRange(local(14, 19), local(14, 49), 'en-US')
+    expect(en.startsWith(LRI) && en.endsWith(PDI)).toBe(true)
+    expect(en.slice(1, -1).replace(/\s/g, ' ')).toBe('2:19 – 2:49 PM')
+  })
+
+  it('keeps a weekday outside the isolate and isolates each time of a range over two days', () => {
+    const he = formatTimeRange(local(14, 19), local(14, 49), 'he', true)
+    expect(he.indexOf(LRI)).toBeGreaterThan(0)
+    expect(he.slice(he.indexOf(LRI))).toBe(`${LRI}14:19–14:49${PDI}`)
+    const twoDays = formatTimeRange(local(23, 30), local(23, 30) + 2 * H, 'he', true)
+    expect(twoDays.split(LRI).length - 1).toBe(2)
+    expect(twoDays).toContain(`${LRI}23:30${PDI}`)
+    expect(twoDays).toContain(`${LRI}1:30${PDI}`)
+  })
+
+  it('formats a single time when the end is not after the start', () => {
+    expect(formatTimeRange(local(9, 5), local(9, 5), 'he')).toBe(`${LRI}9:05${PDI}`)
+  })
+})
+
+describe('channelColumnDp', () => {
+  it('keeps the TV width on narrow guides and grows to 200dp on wide ones', () => {
+    expect(channelColumnDp(0)).toBe(120)
+    expect(channelColumnDp(700)).toBe(120)
+    expect(channelColumnDp(1100)).toBe(165)
+    expect(channelColumnDp(1440)).toBe(200)
+    expect(channelColumnDp(3000)).toBe(200)
   })
 })

@@ -9,14 +9,14 @@ import type {
   TranscodingInfo,
   TrickplayInfoDto,
 } from '@jellyfin/sdk/lib/generated-client/models'
-import type { BackendKind } from './backends'
+import type { BackendKind, PipelineInfo } from './backends'
 import type { FallbackStep } from './fallback'
 import type { QueueEntry, QueueFilter, SortAndDirection } from './queue'
 import type { StreamChoiceReason } from './streamChoice'
 import type { SegmentState } from './segments'
 import type { SubtitleData } from './subtitles/loader'
 
-export type { BackendKind } from './backends'
+export type { BackendKind, PipelineInfo } from './backends'
 export type { FallbackStep } from './fallback'
 export type { QueueEntry, QueueFilter, SortAndDirection } from './queue'
 export type { SegmentState } from './segments'
@@ -73,6 +73,10 @@ export type PlaybackErrorKind =
   | 'playback-failed'
   /** the browser cannot play HLS at all */
   | 'unsupported-browser'
+  /** the server no longer has the title: the item is gone (404) or its file is (the file itself 404) */
+  | 'unavailable'
+  /** the server did not answer, or the stream did not start, in time */
+  | 'timeout'
 
 export interface PlaybackError {
   kind: PlaybackErrorKind
@@ -103,6 +107,8 @@ export interface PlaybackStats {
   totalFrames: number
   /** hls.js bandwidth estimate in bit/s */
   bandwidthEstimate: number | null
+  /** the eac3 backend's diagnostics (sound decoded in the browser), else null */
+  pipeline: PipelineInfo | null
 }
 
 export interface PlaybackEngineState {

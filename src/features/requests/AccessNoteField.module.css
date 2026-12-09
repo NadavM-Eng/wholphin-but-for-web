@@ -1,0 +1,54 @@
+/* The ask's note (board RQ-Access): the label above, a three-line field in the search field's look, the count at the end. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.label {
+  composes: t-labelMedium from global;
+  color: var(--c-on-surface-variant);
+}
+
+.input {
+  composes: t-bodyMedium from global;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 72px;
+  padding: 10px 12px;
+  resize: vertical;
+  border: 1PX solid var(--c-surface-variant);
+  border-radius: 0;
+  background: transparent;
+  color: var(--c-on-surface);
+  font: inherit;
+}
+
+.input::placeholder {
+  color: var(--c-on-surface-variant);
+}
+
+@media (hover: hover) {
+  .input:hover {
+    border-color: var(--req-hover-line);
+  }
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--c-primary);
+  box-shadow: inset 0 0 0 1px var(--c-primary);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--c-border);
+  outline-offset: 2px;
+}
+
+.count {
+  composes: t-bodySmall from global;
+  align-self: flex-end;
+  color: var(--c-on-surface-variant);
+}

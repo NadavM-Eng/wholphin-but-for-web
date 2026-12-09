@@ -39,7 +39,7 @@ upstream behaviour is `docs/spec/05-playback.md`.
 ## Decisions and deviations that bind
 
 - Previous / Next: Next greyed out (aria-disabled, still focusable and present) on the last entry, as upstream;
-  Previous greyed out on the first entry (project owner request; upstream keeps it enabled because it restarts after 3 s).
+  Previous greyed out on the first entry (requested; upstream keeps it enabled because it restarts after 3 s).
 - A move between entries never blanks or fades the page: no page fade on the address follow, the last picture is
   held with the small spinner, the controls keep their state (Next Up click and a queue pick no longer hide them;
   a chapter pick still hides them, as upstream).
@@ -60,7 +60,7 @@ upstream behaviour is `docs/spec/05-playback.md`.
   BEFORE it releases the canvas it already holds; otherwise a second move before the first has a frame drops the
   held picture and the black cover flashes.
 - Changed without being asked (same task): Previous is greyed out on the first queue entry, so on a single movie it
-  no longer restarts the item (upstream keeps it enabled). Reported to the project owner; change it back on request.
+  no longer restarts the item (upstream keeps it enabled). Change it back on request.
 
 ## Measuring in a headless browser
 
@@ -105,6 +105,53 @@ stay intact:
   topmost overlay acts).
 - Text subtitles have a minimum size on that same phone query (`engine/subtitles/style.ts`); ASS and PGS are untouched.
 - `ui/favoriteTarget.ts` was moved out of `FavoriteButton.tsx`.
+
+## Research on file
+
+- `RESEARCH-EAC3.md` (2026-12-05): AC-3 / E-AC-3 sound in browsers without a decoder. The verdict is case B:
+  `@mediabunny/ac3` (FFmpeg WASM) plus Mediabunny's demuxer, with a companion we would write that follows the
+  `<video>` clock. It includes the estimate table. Nothing has been built or measured yet.
+- The AC-3 / E-AC-3 library `eac3-web-player` (zero server conversion) is developed in its own repository.
+  Its tests use a local static server.
+
+## Sound decoded in the browser (Part F of the eac3-web-player plan, 2026-12-07)
+
+- The library is a dependency from a packed tarball, `vendor/eac3-web-player-<version>.tgz` (never a `file:` link to
+  the sibling folder: npm makes that a junction). To update: commit in the library, `npm pack --pack-destination
+  <this repo>/vendor`, delete the old tarball, `npm install --save ./vendor/<new>.tgz`, `npm run gen:licenses`
+  (then `git checkout -- src/features/settings/upstream.gen.json`, which that script rewrites to "HEAD").
+- `engine/browserDecode.ts` decides per direct-play answer: Matroska the element cannot open, AC-3/E-AC-3 it cannot
+  decode (Chromium plays such a Matroska file as a silent film!), or an audio track other than the first without the
+  audioTracks API -> backend `eac3` (`backends.ts` Eac3Backend, library imported lazily). Remote and live sources never.
+- `deviceProfile.ts` grows only the direct-play lists (`withSoft`) and drops IsSecondaryAudio; the HLS profiles are
+  unchanged, so the server path after a fallback is exactly the old one.
+- Any library error -> `onFatal` with reason `eac3-<kind>` -> the ladder drops direct play (debug "Fallback").
+  The library's track list must have as many tracks as the server lists, or `eac3-tracks`.
+- Preference `webDecodeAudioInBrowser` (Settings > Video, beside AV1 and HDR), on by default; `caps.browserDecode` = the library's
+  `canPlayHere()` from `eac3-web-player/support` (no mediabunny loaded).
+- The throwaway-server specs in `e2e/specs/playback-direct.spec.ts` were updated but could not be run in that session;
+  the check was a scratch script, not in the repo.
+
+## Track names (changed by the sweep fixer, 2026-12-08, commit 34c3da4)
+
+- `ui/text.ts` (and `detail/common/streams.ts`): the forced, external and default flags of a track use our own strings
+  (`forced_track`, `external_track`, `default_track`), not the server's `Localized*` words: those follow the server's
+  language and broke Hebrew track names. Keep it that way.
+
+## A title the server no longer has (2026-12-09)
+
+- A file deleted without a library scan leaves the item listed: the item and PlaybackInfo answer normally (Jellyfin
+  10.11), only the file fails: the direct stream 404 at once, every HLS segment 500 after ~150 ms. hls.js retries a
+  segment for ~30 s before its fatal error, so the ladder (direct -> remux -> transcode) spun for a minute or more.
+- Now: every stream failure first reads one byte of the file (`engine/fileCheck.ts`, `?static=true`, Range 0-0);
+  404/410 -> error kind `unavailable` at once, no ladder. hls.js tells the engine about the first failed segment
+  (`onStartError` in `backends.ts`) so the check runs without waiting for its retries. 200/206/other -> the ladder
+  as before. A removed item (GET /Items 404, PlaybackInfo 404) is `unavailable` too; `no-media-sources` shows the
+  same notice. The item and PlaybackInfo calls time out after 30 s (`requestErrors.ts`) with kind `timeout`.
+- `ui/UnavailableNotice.tsx`: calm notice (title, message, hint, Back; "Request it" when the address has
+  `?req=movie:<tmdbId>`, set by `nav.play(id, { req })` from Request content; it replaces the player with the Seerr
+  page). Test: `e2e/specs/playback-unavailable.spec.ts` (the missing file is simulated in the browser).
+- Jellyfin answers 500 (not 404) for an all-zero item id; a normal unknown id is 404.
 
 ## Unverified
 

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import {
   canRequestMovies,
   canUserCancelRequest,
+  hasOpenRequest,
   createImageUrl,
   fromCredit,
   fromMovie,
@@ -97,6 +98,7 @@ export function DiscoverMovieDetails({ id }: { id: number }) {
         <DiscoverButtons
           availability={availabilityFrom(movie.mediaInfo?.status)}
           canRequest={canRequestMovies(seerr.user)}
+          openRequest={hasOpenRequest(movie.mediaInfo?.requests)}
           canCancel={canUserCancelRequest(seerr.user, movie.mediaInfo?.requests)}
           trailers={trailersOf(movie.relatedVideos)}
           onRequest={actions.openDialog}

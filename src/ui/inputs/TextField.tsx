@@ -27,6 +27,8 @@ export type TextFieldProps = {
   /** false also turns autocorrect off (upstream autoCorrectEnabled = false). */
   spellCheck?: boolean
   name?: string
+  /** Text direction of the input; an address or a code is 'ltr' even in a right-to-left page. */
+  dir?: 'ltr' | 'rtl' | 'auto'
   /**
    * Web-only (admin panel): `box` is a plain 8px-corner field with an outline, 44px high, as the admin kit draws
    * it. The default is the TV look above.
@@ -63,6 +65,7 @@ export function TextField({
   autoCapitalize,
   spellCheck,
   name,
+  dir,
   variant = 'pill',
   className,
   style,
@@ -87,6 +90,7 @@ export function TextField({
     autoComplete,
     autoFocus,
     name,
+    dir,
     'data-focusable': true,
     className: styles.input,
   }

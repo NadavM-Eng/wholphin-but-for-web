@@ -5,7 +5,7 @@ Read first in every task; update after every task. Tracked file: no private data
 ## What exists (as of 2026-12-04)
 
 - Phase 1 (commits `539f4af`, `8aca450`): the Admin entry in the side menu (administrators only, above Settings), the admin gate `RequireAdmin`, the admin side menu (Back to media, Overview, nine subjects; unshipped ones disabled), the restart banner, quick actions with a Customise dialog (localStorage `wholphin.admin.quickActions.v1`, per server and user), the admin kit in `src/features/admin/ui/`, the data layer in `src/features/admin/api/` (queries, server actions with confirmations, live updates over one socket per browser with an `ApiKey` (see the live socket section below), a power state machine for restart/shutdown). Read `src/features/admin/api/README.md`.
-- Overview: A2 (commit `7b7c91d`, live since 2026-11-30) was **replaced by design D, "Charts style"** (built 2026-12-04, uncommitted until the lead commits; D approved by the project owner the same day). A2's layout files are deleted (git has them).
+- Overview: A2 (commit `7b7c91d`, live since 2026-11-30) was **replaced by design D, "Charts style"** (built 2026-12-04, uncommitted until the lead commits; D approved the same day). A2's layout files are deleted (git has them).
 - Shipped: Overview, Server, Users, Libraries (see below). Playback, Devices and activity, Plugins, Maintenance, Live TV and Network are placeholders; the plan for them is `docs/spec/admin/build-plan.md` (waves W2 to W7). The card mockup of all 33 screens in `docs/spec/admin/mockup/` still lists what each page must contain; its look is rejected.
 
 ## The Overview (design D) as built
@@ -35,7 +35,7 @@ Read first in every task; update after every task. Tracked file: no private data
 - The Save bar keeps the focused field above itself (scrolls the window on appearing and on focus change); being the last block of the page, it never covers the last rows at the end of the scroll. e2e checks it on the user page.
 - Before every report: `npm run map`, then the full `npm run test` (the code-map check runs in it), as the lead requires.
 
-## The owner's eleven fixes (2026-12-04, after the owner's review)
+## Eleven fixes (2026-12-04, after a review on a real server)
 
 - Alignment is measured, not eyeballed: scenes `admin-audit-*` (compareOnly, `tools/shots/scenes/admin-audit.ts`) write `shots/out/admin-audit/<viewport>.json`; before: clock baseline 12px above the title's (10 on pages without controls), clock 16px past the panels' right edge, panel heading/link baselines off by 3-15px. After: clock baseline = title baseline (44), clock text ends on the panels' right edge, every heading/link pair 0. How: `Clock.tsx` carries `data-placement`, AdminLayout.module.css pads the overlay clock (28px top, 40px end) while an admin page is open; page and Overview titles get `padding-block: 1px` (row always 40px); `Panel` head aligns to baseline; quiet `AdminButton` kinds take their baseline from the text (icon `align-self: center`, padding 10px).
 - Volumes: disks are grouped by device or equal bytes and named after ALL their libraries ("Films, Series, Kids"); libraries whose folders report 0 bytes (network shares) are listed under the bars as "· size not reported" (`unmeasuredLibraries`). Unit test uses Windows (`D:\...`) and UNC paths (write them with `String.raw`: a plain JS string eats the backslashes).
@@ -50,7 +50,7 @@ Read first in every task; update after every task. Tracked file: no private data
 
 ## Devices and activity (built 2026-12-04, boards P-Activity*, P-Devices, P-Device, P-CleanDevices)
 
-- Subject `devices` shipped; the side menu opens `/admin/activity` (owner's wish: what each person watched and when); tabs Activity / Devices in the top bar (`DevicesBar`); device page `/admin/devices/:deviceId` (route + `nav.admin.device` added).
+- Subject `devices` shipped; the side menu opens `/admin/activity` (decision: what each person watched and when); tabs Activity / Devices in the top bar (`DevicesBar`); device page `/admin/devices/:deviceId` (route + `nav.admin.device` added).
 - API facts (10.11.11 on 8098): activity entries carry NO device; `SessionStarted`/`SessionEnded` are ~75% of a log (left out, as are play stops); the log filters only by date (and hasUserId), so person/device/kind are filtered client-side on the whole period read (60,000-row cap, then a note). Playback Reporting columns: DateCreated, UserId, ItemId, ItemType, ItemName, PlaybackMethod, ClientName, DeviceName, PlayDuration; a play's device is matched to `/Devices` by `Name` + `AppName` (`deviceKey`). `/Devices` returns `AccessToken` too: never shown. Rename = `POST /Devices/Options?id=` `{CustomName}` (GET 404 until set); remove = `DELETE /Devices?id=` one id per call.
 - How far = time watched / item length (finished from 90%), worded "Watched 27 of 42 min" (not "stopped at": a resumed play counts only its own minutes); "Playing now" from the live session (newest play of that person and item). Without the plugin: no device column data, no time watched, a note says so; the Watched tile becomes "People who watched".
 - Log reads live under `adminKey('log', …)`, not `'activity'` (the socket refetches that area on every event); refetch every 2 min and on new activity at most once a minute.
@@ -59,7 +59,7 @@ Read first in every task; update after every task. Tracked file: no private data
 - Panel heads now wrap (`.titles` keeps its width), so filters drop under the title on a phone.
 - Scenes `admin-activity*`, `admin-device*` (`tools/shots/scenes/admin-devices.ts`, invented household and 412-person busy mock); e2e `admin-devices.spec.ts` (device writes answered in the browser).
 
-## Spreadsheet tables (2026-12-04, the owner's choice: a spreadsheet-like table)
+## Spreadsheet tables (2026-12-04, decision)
 
 - `ui/DataTable` is now the one admin table (it was an unused plain wrapper): `useDataTable(id, label, columns, defaultSort)` + `useSortedRows(table, rows)` (sort BEFORE paging) + `<DataTable table rows rowKey rowProps>` + `<ColumnsMenu table>` (put it in the panel head). Columns: `header`, `cell`, `width` (dp), `sortValue`, `firstDesc`, `hidden` (by default), `fixed` (row actions: always shown, not movable, after the filler column), `align`.
 - Behaviour: real `<table>` (fixed layout, colgroup widths in rem via `dpCss`, a filler column takes the spare width), header row sticky (the wrapper scrolls both ways, max 72dvh), first column pinned (sticky inline-start), click header = sort (again reverses; `aria-sort`), Enter/Space on the header button, edge handle = resize (pointer drag, or ArrowLeft/Right ±16 when focused, `role=separator`), drag a header onto another = move, Columns menu = show/hide (never the last), move earlier/later, Reset columns.
@@ -110,12 +110,23 @@ Read first in every task; update after every task. Tracked file: no private data
 - TMDb's image-size lists show no choice on 10.11: the server drops null `PosterSize` etc. from the plugin settings and the page sets `select.value = undefined`. Same in jellyfin-web; the options are there.
 - Production needs a host-path CSP before the pages ship (today's `frame-ancestors 'none'` blocks the frame).
 
-## The live socket and a Jellyfin crash bug (2026-12-05)
-- Jellyfin 10.11 can crash with `SynchronizationLockException` in `WebSocketController.DisposeAsync`: two sockets of one Jellyfin session closing on two threads at once (the first disposes the lock while the second still waits on it). Same code in 10.11.11, 12.4 and master; upstream issues jellyfin/jellyfin#16457 and #18053 open, fix PR #18028 open, not merged.
+## The live socket and a Jellyfin crash (2026-12-05)
+- A Jellyfin 10.11 server crashed with `SynchronizationLockException` in `WebSocketController.DisposeAsync`: two sockets of one Jellyfin session closing on two threads at once (the first disposes the lock while the second still waits on it). Same code in 10.11.11, 12.4 and master; upstream issues jellyfin/jellyfin#16457 and #18053 open, fix PR #18028 open, not merged.
 - Every tab of a browser shares the device id, so to Jellyfin all tabs are ONE session. The old code (SDK `api.subscribe`) opened one socket per admin tab: two admin tabs = two sockets of one session.
 - Now: `api/liveSocket.ts` is our own socket (Start/Stop, keep-alive, one reconnect at a time, `stop()` closes with 1000 and waits for the close). `api/adminSocket.ts` takes a Web Lock `wholphin-admin-socket:<server>:<user>`: one tab holds the socket and relays messages and status over a BroadcastChannel; it hands the lock on only after its socket closed. pagehide closes at once; pageshow from the cache reopens. Without Web Locks (plain http:// on a LAN address) each tab keeps its own socket.
 - Do not go back to `api.subscribe` for the admin socket, and do not open a second socket anywhere else in the app without going through this lock.
 - Probe on 8098: e2e probe with `page.on('websocket')` misses closes of reloaded/closed pages; read the server log (WS request/closed lines) instead.
+
+- Devices (10.11): GET /Devices has one row per sign-in, `Id` = the app's device id, so ids repeat (one browser, several people). DELETE /Devices?id= signs out EVERY sign-in of that id and 404s when none is left. Remove by distinct id, take 404 as removed (`removeDevices`), and clean up an id only when all its rows are old (`cleanupCandidates`). maintainer hit the 404 on 2026-12-07.
+
+- Admin texts can have other languages: `src/i18n/extra/admin/<lang>/<area>.json` loads into that language (`languageOf` in `adminTexts.ts`); missing keys fall back to English. Only `he/devices.json` (the Remove dialog) exists so far.
+- Statistics page: research and the data shape are in `docs/spec/admin/statistics-research.md` (Seerr `media.jellyfinMediaId` + `requestedBy.jellyfinUserId` link requests to Jellyfin; Seerr's watch_data is Tautulli-only; Streamystats not used). Waiting for the designer.
+
+- Hebrew (2026-12-08): every area file has a `he/` twin; `src/i18n/adminHebrew.test.ts` fails when a key, a plural form (one/two/other) or a placeholder is missing. Admin texts load English plus the current language only.
+- RTL pitfalls paid for: the text chevron `›` is mirrored by the browser in RTL text, so never also flip it with CSS (only SVG chevrons get `scaleX(-1)`); number fields are `dir="ltr"` (else "-1" shows "1-"); a translated sentence with names inside gets `isolate()` from `src/lib/bidi.ts` around each value and no `dir="auto"` (auto turns the whole line LTR when a Latin name comes first); a quoted English phrase inside Hebrew text sits in LRI…PDI; durations use `Intl.DurationFormat` outside English.
+- Writing `⁦`-style escapes through a Bash heredoc turns them into the raw characters: write such files with the Write tool.
+
+- Statistics (2026-12-08, board "Statistics (admin)"): `src/features/admin/statistics/`. Seerr requests through the proxy need the linked Seerr account to have MANAGE_REQUESTS (or ADMIN); otherwise the page shows Jellyfin's part (JellyfinOnlyStats). Watch state = each person's UserData on the requested items (finished = Played, started = progress); first plays only from Playback Reporting and only for movies (its ItemId is the episode for shows). e2e mocks all of Seerr in the browser (no Seerr test instance). Phone tables are DataTable cards (`rowMenu` for the ⋮).
 
 ## Research for the next pages
 
@@ -123,9 +134,9 @@ Read first in every task; update after every task. Tracked file: no private data
 
 ## Decisions to keep
 
-- The app's clock stays FIXED at the top right on admin pages while the page scrolls, even where it lies over panel content (owner's decision, 2026-12-05). Do not make it scroll away or reserve a column for it. Scenes `admin-scrolled-*` show every page scrolled.
+- The app's clock stays FIXED at the top right on admin pages while the page scrolls, even where it lies over panel content (decision). Do not make it scroll away or reserve a column for it. Scenes `admin-scrolled-*` show every page scrolled.
 - Live sessions are listed by person, then device, then session id (`sessionOrder` in `api/nowPlaying.ts`), never in the server's /Sessions order (that is by last activity: every progress report moved its session to the top, 39 swaps a minute with two players). Devices and people in use now sort by name the same way. Reproduce with `admin-motion-nowplaying` (it needs the real clock: the shots run's fixed 20:00 makes every live session look stale) while two test users send Playing/Progress reports.
-- Fast-changing text waits SETTLE_MS (30 ms, `ui/settle.ts`): chart tips move once the pointer rests; the people picker reports its choice once after the last tick (owner's choice: about 30 ms). Frame recordings: `admin-motion-*` scenes.
+- Fast-changing text waits SETTLE_MS (30 ms, `ui/settle.ts`): chart tips move once the pointer rests; the people picker reports its choice once after the last tick (decision). Frame recordings: `admin-motion-*` scenes.
 
 ## Pitfalls paid for (2026-12-04)
 
@@ -137,7 +148,7 @@ Read first in every task; update after every task. Tracked file: no private data
 - Text inside a flex row loses edge spaces; a `width: 100%` input inside a flex control pushes its neighbours to the next line (`TextInput` uses `width` + `maxWidth: 100%`).
 - A scratch Playwright config outside the repo needs `webServer.cwd`; `npx prettier` is not installed here (it fetched one; the project has no formatter check).
 
-## Deviations of the built Overview from D (to report to the project owner)
+## Deviations of the built Overview from D
 
 - Quick actions (Scan all libraries, Add user, Customise) are not in D; they sit at the end of the top bar with the restart line, which wraps to a second bar line at 1440–1920 (the app's clock also needs that corner).
 - No server name/version under "Admin"; no Recent activity list (D has neither). Needs attention is a dialog behind the red tile.
@@ -181,3 +192,23 @@ Read first in every task; update after every task. Tracked file: no private data
 ## Unverified
 
 - D on a real production server (real plugin history, real transcode labels, a long activity log), behaviour on Jellyfin 12, themes other than PURPLE, a real touch device, screens wider than 2400 px, half-hour time zones and the hour grid across a daylight-saving change.
+
+## Sign-up approval (2026-12-08, uncommitted at time of writing)
+- Folder `src/features/admin/signups/`; the panel sits on the Users page under the tiles. It renders nothing unless `signupApi.admin.list()` returns an array: with no sign-up server, the SPA fallback answers index.html with 200 and the client resolves to null.
+- `approval.ts` `runApproval()`: begin → one-time password made in the browser → create (or, for an unfinished approval, set a password on the recorded id) → progress → fresh policy read → `buildPolicy` (EnableAllFolders false, only the ticked ids, the `SAFE_POLICY` values last, IsHidden true) → read back and `policyMismatch` → approve. A policy or verify failure deletes the account and abandons; `ApprovalError.account` says removed / left / safe / none.
+- The rules (2026-12-08): nothing pre-ticked, no "usual choice" (settings.defaultAccess is not read), no presets yet, no mail yet (reject always sends notify false unless canNotify), new accounts hidden.
+- Deleting a user that is already gone: Jellyfin answers 404, or 400 for an id it cannot parse (the mock's `fx-jf-*` ids); both count as gone.
+- e2e `admin-signups.spec.ts` needs the dev server started with `VITE_SIGNUP_MOCK=1` (and no other server already on the port, since Playwright reuses it); without it the tests skip. It makes a real account on 8098 named wholphin-e2e-signup-…, which is deleted in teardown.
+- Boards: SA-* replaced RA-* (no email column, nothing ticked with a gold notice then a summary, Reject without email, "Sign-ups" + lock line while closed and empty). Settings page /admin/users/signups (SignupSettingsPage.tsx): open, maxPending, resetOpen, maxPendingResets; the rest is fixed text.
+- Password reset (same list, row.kind 'reset'): ResetDialog + runReset(): begin → progress(existing id) → POST /Users/Password {NewPw} (never ResetPassword) → unlock if Policy.IsDisabled → approve. Remove on an unfinished reset only abandons; it never deletes the person's account. Administrators and unknown names get no Approve.
+- The mock now has reset fixtures (fx-reset-*) and control.add({kind, username, deviceId, …}); the list refreshes on remount after its 10 s staleTime (or every 60 s), so e2e waits 11 s and goes to the settings page and back.
+- Formatting: there is no prettier config in the repo; plain `npx prettier` writes double quotes and semicolons. Use `--single-quote --no-semi --print-width 200 --trailing-comma all` or don't run it.
+- Quick Connect: the Server page switch (QuickConnectAvailable) flips /QuickConnect/Enabled at once (e2e admin-server.spec.ts, 2026-12-08).
+- Reset unlock rule (from the auth developer's reading of Jellyfin 10.11.11): a lockout = IsDisabled with InvalidLoginAttemptCount at LoginAttemptsBeforeLockout (0 = 3, -1 = none); only that is unlocked automatically, writing IsDisabled false AND InvalidLoginAttemptCount 0 (the policy write copies the count). An account disabled on purpose needs the "Also enable" tick. Unfinished reset: Cancel (abandon only), never delete.
+- Signup API is asked only when signupAvailable(): the dev mock, or /config.json `signup: true` (AppConfig.signup, set by server/app.ts when the sign-up routes are mounted). Otherwise every Users page visit 404s and the e2e guard fails all Users tests.
+- Add user goes through users/createUser.ts createUserSafely(): throwaway password → policy → read back → real password (or ResetPassword for none); any failure deletes the account.
+- O-95: wrong passwords never lock by default. Jellyfin: -1 = never (stored null), 0 = 3, n = n (UserManager.cs:815-830). New accounts get SignupSettings.lockoutAfter (default -1) via useNewAccountLockout(); the user page field shows empty = Never and never writes 0. Add user starts with nothing ticked (decision).
+- Expired link asked again (row.linkAskedAt, kind 'asked', in the decide group and the badge): sign-ups get one-click "Send new link" = renewLink() (admin sets a fresh password, then renew on the SAME ticket); resets keep Copy set-up link as the main action and put "Send to the device that asked" behind RenewResetDialog (security review F3).
+- e2e with mock state: put rows in through `import('/src/api/signup/mock.ts')` → sharedMockSignupApi().control BEFORE the Users page first loads (start on /admin, then click the Users link). A reload starts a fresh mock; waiting for the 60 s poll or navigating away and back was flaky.
+- F03 (2026-12-08): Jellyfin 10.11.x never saves the wrong-password lock (AuthenticateUser loads the user via UserQuery = AsNoTracking, SetPermission(IsDisabled) + SaveChangesAsync writes nothing; the counter goes up by ExecuteUpdate). Fixed upstream from v12.0 (`dbContext.Update(user)`). users/lockout.ts lockoutEnforced(version) drives an honest help line on the user page and Sign-up settings; e2e admin-users "Wrong-password limit" expects lock on >=12, count only on 10.11.
+- F12: every admin switch is ui/AdminSwitch (grey off state); never import ui/inputs/Switch directly in the admin panel.

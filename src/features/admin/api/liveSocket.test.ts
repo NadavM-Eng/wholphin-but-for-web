@@ -1,6 +1,6 @@
-// Tests for the admin panel's one WebSocket: Start/Stop and keep-alive messages, one reconnect at a time, and a stop that completes the close handshake.
+// Tests for the app's one Jellyfin WebSocket (src/api/live/socket.ts, first written for the admin panel): Start/Stop and keep-alive messages, one reconnect at a time, and a stop that completes the close handshake.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { CLOSE_WAIT_MS, openLiveSocket, reconnectDelay, RECONNECT_MAX_MS } from './liveSocket'
+import { CLOSE_WAIT_MS, openLiveSocket, reconnectDelay, RECONNECT_MAX_MS } from '../../../api/live/socket'
 
 class FakeSocket {
   readyState = 0

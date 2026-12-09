@@ -7,6 +7,21 @@ export const TICKS_PER_HOUR = 3600 * 1000 * TICKS_PER_MS
 /** Task categories of the server itself; any other category is a plugin's. */
 const CORE_CATEGORIES = new Set(['Application', 'Library', 'Maintenance', 'Live TV'])
 
+/** Our own words for the server's four task categories (the server sends them in English whatever its language). */
+const CATEGORY_KEYS: Record<string, string> = {
+  Application: 'web_admin_maint_cat_application',
+  Library: 'web_admin_maint_cat_library',
+  Maintenance: 'web_admin_maint_cat_maintenance',
+  'Live TV': 'web_admin_maint_cat_livetv',
+}
+
+/** A task category to show: ours for the core four, a plugin's own name as it comes. */
+export function categoryLabel(category: string | null | undefined, t: (key: string) => string): string {
+  if (!category) return ''
+  const key = CATEGORY_KEYS[category]
+  return key ? t(key) : category
+}
+
 export type TaskResult = 'running' | 'completed' | 'failed' | 'cancelled' | 'never'
 
 export interface TaskRow {
@@ -49,15 +64,27 @@ export function taskRow(task: TaskInfo): TaskRow {
   }
 }
 
-/** "12 s", "26 min", "1 min 4 s", "2 h 5 min"; under a second "< 1 s". */
-export function tookText(ms: number): string {
+/** Intl.DurationFormat (2025 browsers; not in this TypeScript's lib yet). */
+const DurationFormat = (Intl as unknown as { DurationFormat?: new (lang: string, o: { style: 'short' }) => { format: (d: Record<string, number>) => string } }).DurationFormat
+
+/**
+ * How long a task took: in English "12 s", "26 min", "1 min 4 s", "2 h 5 min", under a second "< 1 s" (as the boards
+ * show); in other languages the browser's own short duration words (Hebrew "12 שנ׳"), so no Latin unit lands in a
+ * right-to-left line.
+ */
+export function tookText(ms: number, lang = 'en'): string {
   const s = Math.round(ms / 1000)
+  const m = Math.floor(s / 60)
+  const h = Math.floor(m / 60)
+  const parts: Record<string, number> = s < 60 ? { seconds: Math.max(s, 1) } : m < 10 && s % 60 ? { minutes: m, seconds: s % 60 } : m < 60 ? { minutes: m } : m % 60 ? { hours: h, minutes: m % 60 } : { hours: h }
+  if (!lang.toLowerCase().startsWith('en') && DurationFormat) {
+    const text = new DurationFormat(lang, { style: 'short' }).format(parts)
+    return s < 1 ? `< ${text}` : text
+  }
   if (s < 1) return '< 1 s'
   if (s < 60) return `${s} s`
-  const m = Math.floor(s / 60)
   if (m < 10 && s % 60) return `${m} min ${s % 60} s`
   if (m < 60) return `${m} min`
-  const h = Math.floor(m / 60)
   return m % 60 ? `${h} h ${m % 60} min` : `${h} h`
 }
 
@@ -124,6 +151,23 @@ export function nextRun(triggers: readonly TaskTriggerInfo[] | null | undefined,
 }
 
 /** "Today 2:00 PM", "Yesterday 3:00 AM", or the date ("Nov 28"). */
+/**
+ * A moment in full on the task page: "Today, Dec 8 · 4:35 AM" (also Yesterday and Tomorrow), else "Dec 4 · 4:35 AM",
+ * with the year when it is not this year. The date is said once (audit F03: "Dec 4, Dec 4 · 4:35 AM").
+ */
+export function fullWhenText(ms: number, now: number, lang: string): string {
+  const d = new Date(ms)
+  const n = new Date(now)
+  const days = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86_400_000)
+  const date = new Intl.DateTimeFormat(lang, { month: 'short', day: 'numeric', ...(d.getFullYear() !== n.getFullYear() ? { year: 'numeric' } : {}) }).format(d)
+  const time = new Intl.DateTimeFormat(lang, { hour: 'numeric', minute: '2-digit' }).format(d)
+  if (Math.abs(days) <= 1) {
+    const word = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(-days, 'day')
+    return `${word.charAt(0).toLocaleUpperCase(lang) + word.slice(1)}, ${date} · ${time}`
+  }
+  return `${date} · ${time}`
+}
+
 export function whenText(ms: number, now: number, lang: string, withTime = true): string {
   const d = new Date(ms)
   const n = new Date(now)

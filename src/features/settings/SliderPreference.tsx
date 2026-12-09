@@ -1,6 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Slider } from '../../ui'
 import styles from './Preference.module.css'
+import { usePrefRowExtras } from './PrefRowContext'
+import { PrefMoreButton } from './PrefMoreButton'
+import { contextMenuPoint } from '../../ui/lib/contextMenu'
+import { useTranslation } from 'react-i18next'
 
 export type SliderPreferenceProps = {
   id: string
@@ -36,6 +40,8 @@ export function SliderPreference({ id, title, summary, value, min, max, step, on
   const row = useRef<HTMLDivElement>(null)
   const bar = useRef<HTMLDivElement>(null)
   const [dragged, setDragged] = useState<number | null>(null)
+  const extras = usePrefRowExtras()
+  const { t } = useTranslation()
   // where the bar was on the screen when a value that re-lays out the page was applied, and the value it had
   const applied = useRef<{ y: number; from: number } | null>(null)
   const shown = dragged !== null && dragSummary ? dragSummary(dragged) : summary
@@ -62,8 +68,26 @@ export function SliderPreference({ id, title, summary, value, min, max, step, on
   })
 
   return (
-    <div ref={row} className={styles.slider} data-pref-id={id}>
-      <span className={styles.sliderTitle}>{title}</span>
+    <div
+      ref={row}
+      className={styles.slider}
+      data-pref-id={id}
+      onContextMenu={
+        extras?.openMenu
+          ? (e) => {
+              e.preventDefault()
+              extras.openMenu?.(contextMenuPoint(e))
+            }
+          : undefined
+      }
+    >
+      <span className={styles.sliderHead}>
+        <span className={styles.sliderTitle}>
+          {title}
+          {extras?.mark}
+        </span>
+        {extras?.openMenu && <PrefMoreButton label={t('web_pref_more', { p1: title })} onOpen={() => extras.openMenu?.(null)} />}
+      </span>
       <div ref={bar} className={styles.sliderRow}>
         <Slider
           className={styles.sliderBar}

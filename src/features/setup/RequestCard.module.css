@@ -1,0 +1,78 @@
+/* Board SU-Entry: 460 wide, surface-1 with the 1PX line and a 3px edge at the start in the state's colour. */
+.card {
+  --tone: var(--c-primary);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 460px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 1PX solid var(--c-surface-variant);
+  border-inline-start: 3px solid var(--tone);
+  background: var(--c-surface-1);
+  color: var(--c-on-surface);
+  text-decoration: none;
+  text-align: start;
+  transition:
+    background-color 120ms linear,
+    color 120ms linear;
+}
+
+.primary {
+  --tone: var(--c-primary);
+}
+
+.green {
+  --tone: var(--fx-admin-ok);
+}
+
+.muted {
+  --tone: var(--c-on-surface-variant);
+}
+
+.icon {
+  color: var(--tone);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  composes: t-titleSmall from global;
+}
+
+.line {
+  composes: t-bodySmall from global;
+  color: var(--c-on-surface-variant);
+}
+
+.chevron {
+  color: var(--c-on-surface-variant);
+}
+
+:global([dir='rtl']) .chevron {
+  transform: scaleX(-1);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    background: var(--c-inverse-surface);
+    color: var(--c-inverse-on-surface);
+  }
+
+  .card:hover .line,
+  .card:hover .chevron,
+  .card:hover .icon {
+    color: inherit;
+  }
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--c-border);
+  outline-offset: 2px;
+}

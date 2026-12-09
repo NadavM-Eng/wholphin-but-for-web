@@ -1,0 +1,82 @@
+/* Search field (R-Controls): 48 high, at most 640 wide, 1PX outline, padding 0 6 0 14, gap 10; hover: the light
+   outline; typing: a 2px --c-primary line; keyboard focus: the ring 2 outside. */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 1 640px;
+  width: 640px;
+  max-width: 100%;
+  min-width: 0;
+  height: 48px;
+  box-sizing: border-box;
+  padding-inline: 14px 6px;
+  border: 1PX solid var(--c-surface-variant);
+  color: var(--c-on-surface);
+  transition: border-color var(--cal-ease);
+}
+
+@media (hover: hover) {
+  .field:hover {
+    border-color: var(--req-hover-line);
+  }
+}
+
+.field:focus-within {
+  border-color: var(--c-primary);
+  box-shadow: inset 0 0 0 1px var(--c-primary);
+}
+
+.field[data-ring] {
+  outline: 2px solid var(--c-border);
+  outline-offset: 2px;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--c-on-surface-variant);
+}
+
+/* The typed words: their own direction (dir="auto"), aligned to the page's side. */
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-on-surface);
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: left;
+  outline: none;
+  appearance: none;
+}
+
+:global(:root[dir='rtl']) .input {
+  text-align: right;
+}
+
+.input::placeholder {
+  color: var(--c-on-surface-variant);
+  opacity: 1;
+}
+
+/* our own × instead of the browser's */
+.input::-webkit-search-cancel-button,
+.input::-webkit-search-decoration {
+  appearance: none;
+  display: none;
+}
+
+.clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}

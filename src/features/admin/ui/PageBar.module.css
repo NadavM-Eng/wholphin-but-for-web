@@ -57,9 +57,7 @@
   color: var(--c-on-surface-variant);
 }
 
-:global([dir='rtl']) .chevron {
-  transform: scaleX(-1);
-}
+/* the chevron is the text character ›, which right-to-left text already shows mirrored: no flip here */
 
 .title {
   composes: big from './AdminType.module.css';

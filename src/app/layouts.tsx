@@ -22,7 +22,9 @@ import { PAGE_ROOT_ATTR, useFocusRestore } from './shell/useFocusRestore'
 import { usePageFade, usePublishShellLayout } from './shell/useShellLayout'
 import { ToastContainer } from './ToastContainer'
 import { installSearchDiscoverProvider } from '../features/discover/searchProvider'
+import { HelpFooterLink } from '../features/help/HelpFooterLink'
 import { MusicHost } from '../features/music/MusicHost'
+import { QcRequestHost } from '../features/settings/QcRequestHost'
 import { useSetupTarget } from './useSetupTarget'
 
 /**
@@ -36,7 +38,7 @@ export function RootLayout() {
   useEffect(() => installModalityTracking(), [])
   return (
     <>
-      {status === 'ready' ? <Outlet /> : <LoadingScreen />}
+      {status === 'ready' ? <Outlet /> : <LoadingScreen startup />}
       <ScrollRestoration getKey={(location) => location.key} />
       <ToastContainer />
     </>
@@ -53,7 +55,8 @@ export function RequireSession() {
   const target = useSetupTarget()
   const location = useLocation()
   if (!current) {
-    const next = leftUserDeliberately() ? '/' : location.pathname + location.search
+    // the whole address, fragment included, is reopened after sign-in
+    const next = leftUserDeliberately() ? '/' : location.pathname + location.search + location.hash
     const to = target === 'users' ? nav.users(next === '/' ? null : next) : nav.servers(next === '/' ? null : next)
     return <Navigate to={to} replace />
   }
@@ -68,6 +71,7 @@ function SignedIn() {
       <DiscoverDrawerFlag />
       <MusicHost />
       <Outlet />
+      <QcRequestHost />
     </>
   )
 }
@@ -92,6 +96,8 @@ export function SetupLayout() {
   return (
     <main data-setup>
       <Outlet />
+      {/* web: the picture guides, under the page on phones (the top row has the link on wider screens) */}
+      <HelpFooterLink />
     </main>
   )
 }

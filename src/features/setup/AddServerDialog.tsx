@@ -66,6 +66,8 @@ export function AddServerDialog({ open, onClose, onAdded }: AddServerDialogProps
         autoCapitalize="none"
         spellCheck={false}
         name="server-url"
+        // an address reads left to right, also in Hebrew (flow test F17)
+        dir="ltr"
       />
       {state.kind === 'error' && (
         <div className={styles.errors} role="alert" data-testid="add-server-error">

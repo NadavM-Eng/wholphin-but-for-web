@@ -1,4 +1,5 @@
 // Under one person's activity (board P-Activity-person): their plays per day, the devices they use (to the device list) and how often they signed in (to their user page).
+import { BlockEmpty } from '../overview/BlockStates'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { nav } from '../../../app/nav'
@@ -7,7 +8,7 @@ import { useSessions } from '../api/queries'
 import { useUserDevices } from '../api/users'
 import { relativeTime } from '../overview/overviewModel'
 import { normaliseId } from '../overview/statsModel'
-import { Panel, PanelNote } from '../ui/Panel'
+import { Panel } from '../ui/Panel'
 import { playsPerDay, type ActivityEvent } from './activityModel'
 import styles from './Devices.module.css'
 
@@ -60,7 +61,7 @@ export function PersonPanels({ userId, name, events, days, now }: { userId: stri
         }
       >
         {list.length === 0 ? (
-          <PanelNote>{t('web_admin_devices_no_devices')}</PanelNote>
+          <BlockEmpty text={t('web_admin_devices_no_devices')} />
         ) : (
           <ul className={styles.miniList}>
             {list.slice(0, DEVICE_ROWS).map((d) => (

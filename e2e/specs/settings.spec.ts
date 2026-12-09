@@ -149,7 +149,7 @@ test('every subject shows its rows, and the addresses of the upstream screens th
     playback: ['SkipForward', 'SkipBack', 'SkipBackOnResume', 'OneClickPause', 'ControllerTimeout', 'WebPlayerDimVideo', 'GlobalContentScale', 'DpadSeekModePref', 'CinemaMode', 'SkipSegments', 'ShowNextUpTiming', 'AutoPlayNextUp', 'AutoPlayNextDelay', 'PassOutProtection'],
     subtitles: ['PreferredSubtitleLang', 'SubtitleModePref', 'SubtitleStyle', 'AssSubtitleMode', 'DirectPlayPgs'],
     audio: ['PreferredAudioLang', 'DownMixStereo', 'Ac3Supported'],
-    video: ['MaxBitrate', 'MaxResolutionPref', 'DecodeAv1', 'HdrFormatSettings'],
+    video: ['MaxBitrate', 'MaxResolutionPref', 'DecodeAv1', 'HdrFormatSettings', 'WebDecodeAudioInBrowser'],
     screensaver: ['ScreensaverSettings', 'SlideshowDuration', 'SlideshowPlayVideos'],
     about: ['InstalledVersion', 'OssLicenseInfo', 'PlaybackDebugInfo', 'DebugLogging', 'SendAppLogs', 'ClearImageCache', 'ExperimentalEnable', 'WebResetPreferences'],
   }

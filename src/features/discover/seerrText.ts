@@ -8,6 +8,7 @@ export type T = (k: string, o?: Record<string, unknown>) => string
 export function seerrUserLine(link: SeerrLink | null, t: T): string {
   if (!link) return ''
   if (link.method === 'apiKey') return t('web_seerr_username_line', { p1: t('api_key') })
+  if (link.method === 'server') return t('web_seerr_via_server')
   const kind = t(link.method === 'jellyfin' ? 'seerr_jellyfin_user' : 'seerr_local_user')
   return t('web_seerr_username_line', {
     p1: `${link.username ?? t('unknown')} (${kind})`,

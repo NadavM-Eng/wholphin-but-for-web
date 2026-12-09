@@ -2,7 +2,7 @@
 import clsx from 'clsx'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Switch } from '../../../ui/inputs/Switch'
+import { AdminSwitch } from './AdminSwitch'
 import styles from './FormRow.module.css'
 
 export type FormRowProps = {
@@ -69,7 +69,7 @@ export function SwitchRow({
 }) {
   return (
     <FormRow label={label} help={help} changed={changed} indent={indent} field={field}>
-      <Switch checked={checked} onChange={onChange} label={label} disabled={disabled} />
+      <AdminSwitch checked={checked} onChange={onChange} label={label} disabled={disabled} />
     </FormRow>
   )
 }

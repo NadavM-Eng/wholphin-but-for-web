@@ -1,10 +1,12 @@
 // Tests of the Overview's pure mappings: attention links and tones, running tasks, activity rows and the last hour, relative and short ages, clock text and transcode reasons.
+import { ALL_PEOPLE } from '../ui/peopleChoice'
 import { describe, expect, it } from 'vitest'
 import en from '../../../i18n/extra/admin/en/overview.json'
 import type { NowPlayingRow } from '../api/nowPlaying'
 import type { AttentionItem } from '../api/useAttention'
 import { SUBJECTS, type Subject } from '../shell/subjects'
 import {
+  activityLink,
   KNOWN_REASONS,
   activityRows,
   attentionHref,
@@ -196,5 +198,22 @@ describe('attentionTagKey', () => {
   it('names the area', () => {
     expect(attentionTagKey('diskFull')).toBe('web_admin_overview_tag_storage')
     expect(attentionTagKey('signIn')).toBe('web_admin_overview_tag_signin')
+  })
+})
+
+describe('activityLink', () => {
+  it('leads a watching chart to the log of its kind, period and people', () => {
+    expect(activityLink('play', 7, ALL_PEOPLE)).toBe('/admin/activity?kind=play')
+    expect(activityLink('play', 30, { kind: 'only', ids: ['a', 'b'] })).toBe('/admin/activity?days=30&user=a%2Cb&kind=play')
+    expect(activityLink('signin', 1, { kind: 'except', ids: ['c'] })).toBe('/admin/activity?days=1&except=c&kind=signin')
+  })
+
+  it('takes the shortest log period that covers the chart, 90 days at most', () => {
+    expect(activityLink('play', 14, ALL_PEOPLE)).toBe('/admin/activity?days=30&kind=play')
+    expect(activityLink('play', 365, ALL_PEOPLE)).toBe('/admin/activity?days=90&kind=play')
+  })
+
+  it('is null while Activity is not shipped', () => {
+    expect(activityLink('play', 7, ALL_PEOPLE, [{ id: 'devices', path: '/admin/devices', labelKey: 'k', shipped: false }])).toBeNull()
   })
 })

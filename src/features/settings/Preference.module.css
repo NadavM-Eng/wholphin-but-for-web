@@ -37,6 +37,58 @@
   min-height: 64px;
 }
 
+/* Web: a row with a menu (PrefRowFrame) has a quiet "more" button at its end (board ST-App-Rows). */
+.withMore {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.withMore > .item {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.more {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-on-surface-variant);
+  cursor: pointer;
+}
+
+.more:hover,
+.more:focus-visible {
+  background: var(--c-surface-variant);
+  color: var(--c-on-surface);
+}
+
+.more:focus-visible {
+  outline: 2px solid var(--c-border);
+  outline-offset: 1px;
+}
+
+/* with a mouse: only while the row is pointed at or has focus (the space stays, so nothing moves) */
+@media (hover: hover) and (pointer: fine) {
+  .more {
+    opacity: 0;
+    transition: opacity 120ms linear;
+  }
+
+  .withMore:hover .more,
+  .withMore:focus-within .more,
+  .slider:hover .more,
+  .slider:focus-within .more {
+    opacity: 1;
+  }
+}
+
 /* SeerrSettingsEntry (features/discover) renders the ListItem's own titleMedium headline; upstream draws this row
    with ClickPreference (PreferencesContent.kt), so the headline is PreferenceTitle: titleSmall. The ListItem slots
    already trim themselves (margins from --t-font-height); trimming them again here would pull the summary up. */
@@ -81,6 +133,19 @@
     background: var(--c-inverse-surface);
     color: var(--c-inverse-on-surface);
   }
+}
+
+/* Web: the slider's title line also holds the row's "more" button (PrefRowFrame) at its end. */
+.sliderHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 20px;
+}
+
+.sliderHead > .more {
+  margin-block: -10px;
 }
 
 .sliderTitle {

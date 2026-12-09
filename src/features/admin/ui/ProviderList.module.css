@@ -27,7 +27,6 @@
   inline-size: 18px;
   block-size: 18px;
   margin: 0;
-  accent-color: var(--c-primary-container);
 }
 
 .moves {

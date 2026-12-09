@@ -25,6 +25,23 @@ test.describe('Server page', () => {
     await expect(root.locator('[data-admin-save-bar]')).toHaveCount(0)
   })
 
+  test('the Quick Connect switch really turns Quick Connect on and off (/QuickConnect/Enabled)', { tag: [TAG.admin] }, async ({ app, adminApi }) => {
+    await adminApi.snapshotConfig('system')
+    const enabled = () => adminApi.request<boolean>('GET', '/QuickConnect/Enabled')
+    const before = await enabled()
+    await app.goto('/admin/server')
+    const root = app.pageRoot
+    const toggle = root.locator('[data-admin-field="QuickConnectAvailable"] [role="switch"]')
+    const bar = root.locator('[data-admin-save-bar]')
+    for (const want of [!before, before]) {
+      await expect(toggle).toHaveAttribute('aria-checked', String(!want))
+      await toggle.click()
+      await bar.locator('[data-admin-save]').click()
+      await expect(bar).toHaveCount(0)
+      await expect.poll(enabled).toBe(want)
+    }
+  })
+
   test('server name and login disclaimer: saved together through the bar, then restored', { tag: [TAG.admin] }, async ({ app, adminApi }) => {
     await adminApi.snapshotConfig('system')
     await adminApi.snapshotConfig('branding')

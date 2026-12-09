@@ -2,7 +2,7 @@
 // session restore on reload.
 import { E2E_BASE_URL, testServerEnv } from '../fixtures/env'
 import { SIGNED_OUT, TAG, expect, test } from '../fixtures'
-import { addServer, addServerDialog, loginDialog, openPasswordLogin, serverList, submitPassword, userCircle, userList } from '../flows/setup'
+import { addServer, addServerDialog, openPasswordLogin, passwordPanel, serverList, submitPassword, userCircle, userList } from '../flows/setup'
 
 test.describe('signed out', () => {
   test.use(SIGNED_OUT)
@@ -45,10 +45,10 @@ test.describe('signed out', () => {
     await expect(userList(page)).toBeVisible({ timeout: 20_000 })
     await expect(page).toHaveURL(/\/setup\/users$/)
 
-    // the test server hides its users: only Add User is listed
+    // the test server hides its users: only "Another account" is listed
     await openPasswordLogin(app)
     await submitPassword(app, env.user, `${env.password}-wrong`)
-    await expect(loginDialog(page).getByRole('alert')).toContainText('Invalid username or password')
+    await expect(passwordPanel(page).getByRole('alert')).toContainText('Invalid username or password')
     await expect(page).toHaveURL(/\/setup\/login/)
 
     await submitPassword(app, env.user, env.password)
@@ -59,7 +59,7 @@ test.describe('signed out', () => {
     await expect.poll(() => page.evaluate(() => (history.state as { idx?: number } | null)?.idx)).toBe(0)
   })
 
-  test('a user the server lists without a password is signed in by the click, with no dialog; one with a password gets the dialog (users mocked)', { tag: [TAG.desktop, TAG.phone, TAG.engines] }, async ({ page, app, api }) => {
+  test('a user the server lists without a password is signed in by the click, with no panel; one with a password gets the password panel (users mocked)', { tag: [TAG.desktop, TAG.phone, TAG.engines] }, async ({ page, app, api }) => {
     const env = testServerEnv()
     // The test server hides its users and every account has a password: the list is mocked, and the sign-in the
     // app sends without a password is passed on with the account's real one.
@@ -82,11 +82,11 @@ test.describe('signed out', () => {
 
     await app.goto('/')
     await addServer(app)
-    // with a password: the login dialog, as before
+    // with a password: the password panel under the circle
     await app.activate(userCircle(page, 'Locked'))
-    await expect(loginDialog(page)).toBeVisible()
+    await expect(passwordPanel(page)).toBeVisible()
     await page.keyboard.press('Escape')
-    await expect(loginDialog(page)).toHaveCount(0)
+    await expect(passwordPanel(page)).toHaveCount(0)
     await expect(page).toHaveURL(/\/setup\/users/)
     expect(sent).toEqual([])
 
@@ -131,21 +131,18 @@ test.describe('signed out', () => {
 
     await expect(userList(page)).toBeVisible({ timeout: 20_000 })
     // a server without saved users: nothing has the focus on arrival (UserList.kt requests it only when there
-    // are users); the first arrow key lands on Add User
-    // (the card shows once the server's user list has answered; before that only "Switch servers" is there)
-    await expect(page.getByRole('button', { name: 'Add User' })).toBeVisible()
+    // are users); the first arrow key lands on "Another account"
+    // (the circle shows once the server's user list has answered)
+    await expect(page.getByRole('button', { name: 'Another account', exact: true })).toBeVisible()
     await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true)
     await page.keyboard.press('ArrowDown')
-    await expect(app.focused).toHaveAccessibleName('Add User')
+    await expect(app.focused).toHaveAccessibleName('Another account')
     await page.keyboard.press('Enter')
-    // Quick Connect first; its "Use username/password" button has focus
-    const switchButton = loginDialog(page).getByRole('button', { name: 'Use username/password' })
-    await expect(switchButton).toBeFocused()
-    await page.keyboard.press('Enter')
-    await expect(loginDialog(page).getByRole('textbox', { name: 'Username' })).toBeFocused()
+    // the name and password panel opens under it, the name box focused
+    await expect(passwordPanel(page).getByRole('textbox', { name: 'Username' })).toBeFocused()
     await page.keyboard.type(env.user)
     await page.keyboard.press('Enter') // Enter in the username box moves to the password box
-    await expect(loginDialog(page).getByRole('textbox', { name: 'Password' })).toBeFocused()
+    await expect(passwordPanel(page).getByLabel('Password', { exact: true })).toBeFocused()
     await page.keyboard.type(env.password)
     await page.keyboard.press('Enter')
     await app.expectHome()

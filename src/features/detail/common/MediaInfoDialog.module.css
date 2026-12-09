@@ -10,6 +10,7 @@
 }
 
 .title {
+  composes: t-pageAlign from global;
   composes: t-headlineSmall from global;
   composes: t-trim from global;
 }
@@ -25,6 +26,7 @@
 }
 
 .overview {
+  composes: t-pageAlign from global;
   composes: t-bodyMedium from global;
   composes: t-trim from global;
   white-space: pre-line;
@@ -94,4 +96,33 @@
   .grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/*
+ * Web: a fade over the dialog's bottom edge while more text is below (MediaInfoDialog.tsx, useMoreBelow). A sticky
+ * marker of no height at the end of the content (its negative margin takes back the panel's 8dp gap); the gradient
+ * reaches down over the panel's 16dp padding to its edge, in the panel's own colour (elevation 3).
+ */
+.fade {
+  position: sticky;
+  bottom: 0;
+  flex: none;
+  height: 0;
+  margin-top: -8px;
+  pointer-events: none;
+}
+
+.fade::before {
+  content: '';
+  position: absolute;
+  inset-inline: -16px;
+  bottom: -16px;
+  height: 56px;
+  background: linear-gradient(to top, var(--c-surface-3) 16px, transparent);
+  opacity: 0;
+  transition: opacity 120ms linear;
+}
+
+.fade[data-more]::before {
+  opacity: 1;
 }

@@ -1,11 +1,11 @@
-// Tests of the live layer: the message reducer, the polling fallback, and the ref-counted socket shared by the tabs of one browser.
+// Tests of the admin live layer: the message reducer, the polling fallback, and the admin panel's ref-counted share of the app's live connection.
 import type { Api } from '@jellyfin/sdk'
 import { QueryClient } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { acquireAdminSocket, ADMIN_SOCKET_TYPES, type LiveEnv } from './adminSocket'
-import { adminKeys } from './keys'
+import type { LiveListener } from '../../../api/live/connection'
+import { acquireAdminSocket, ADMIN_TOPICS, type AdminLiveEnv } from './adminSocket'
+import { adminKeys, liveTargets } from './keys'
 import { activeSessions, applyLiveMessage, type LiveMessage, type LiveSink } from './liveReducer'
-import type { LiveSocket, LiveSocketOptions } from './liveSocket'
 import { pollInterval, POLL_MS, resetAdminLive, useAdminLiveStore } from './liveStore'
 
 function fakeSink() {
@@ -37,11 +37,44 @@ describe('applyLiveMessage', () => {
     expect(cache.get(k(adminKeys.tasks()))).toEqual([{ Id: 't1', State: 'Running' }])
   })
 
-  it('treats ActivityLogEntry as "refetch" and never reads its data', () => {
+  it('treats ActivityLogEntry as "refetch" of the log and of every page about people, and never reads its data', () => {
     const { sink, cache, invalidated, k } = fakeSink()
     applyLiveMessage(msg({ MessageType: 'ActivityLogEntry', Data: [] }), sink)
-    expect(invalidated).toEqual([k(adminKeys.activityArea())])
+    expect(invalidated).toEqual([adminKeys.activityArea(), ...liveTargets.people()].map(k))
+    expect(invalidated).toContain(k([null, null, 'admin', 'users', 'list']))
     expect(cache.size).toBe(0)
+  })
+
+  it('reads the device lists again only when a session list brings or drops a device', () => {
+    const { sink, invalidated, k } = fakeSink()
+    const s = (...ids: string[]) => msg({ MessageType: 'Sessions', Data: ids.map((d) => ({ Id: `s-${d}`, DeviceId: d })) })
+    applyLiveMessage(s('a'), sink)
+    expect(invalidated).toEqual(liveTargets.devices().map(k))
+    invalidated.length = 0
+    applyLiveMessage(s('a'), sink)
+    applyLiveMessage(s('a'), sink)
+    expect(invalidated).toEqual([])
+    applyLiveMessage(s('a', 'b'), sink)
+    expect(invalidated).toEqual(liveTargets.devices().map(k))
+  })
+
+  it('refreshes libraries on LibraryChanged and after a task, users on a pushed user, Live TV on timers', () => {
+    const cases: [string, readonly (readonly unknown[])[]][] = [
+      ['LibraryChanged', liveTargets.libraries()],
+      ['UserUpdated', liveTargets.users()],
+      ['UserDeleted', liveTargets.users()],
+      ['TimerCreated', liveTargets.liveTv()],
+      ['SeriesTimerCancelled', liveTargets.liveTv()],
+    ]
+    for (const [type, keys] of cases) {
+      const { sink, cache, invalidated, k } = fakeSink()
+      applyLiveMessage(msg({ MessageType: type, Data: {} }), sink)
+      expect(invalidated, type).toEqual(keys.map(k))
+      expect(cache.size).toBe(0)
+    }
+    const { sink, invalidated, k } = fakeSink()
+    applyLiveMessage(msg({ MessageType: 'ScheduledTaskEnded', Data: { Key: 'RefreshLibrary' } }), sink)
+    expect(invalidated).toEqual([adminKeys.tasks(), ...liveTargets.afterTask()].map(k))
   })
 
   it('marks a task idle with its result when ScheduledTaskEnded arrives', () => {
@@ -87,7 +120,8 @@ describe('applyLiveMessage', () => {
 
   it('ignores message types it does not know', () => {
     const { sink, cache, invalidated } = fakeSink()
-    applyLiveMessage(msg({ MessageType: 'LibraryChanged', Data: {} }), sink)
+    applyLiveMessage(msg({ MessageType: 'UserDataChanged', Data: {} }), sink)
+    applyLiveMessage(msg({ MessageType: 'SomethingNew', Data: {} }), sink)
     expect(cache.size + invalidated.length).toBe(0)
   })
 })
@@ -122,98 +156,39 @@ describe('polling fallback', () => {
   })
 })
 
-/** A pretend browser: Web Locks (first come, first served), BroadcastChannels between its tabs, and the sockets each tab opens. */
-function fakeBrowser(withLocks = true) {
-  type Waiter = { name: string; cb: () => Promise<unknown>; resolve: (v: unknown) => void; reject: (e: unknown) => void }
-  const queue: Waiter[] = []
-  const held = new Set<string>()
-  const pump = (name: string) => {
-    if (held.has(name)) return
-    const i = queue.findIndex((q) => q.name === name)
-    if (i < 0) return
-    const [w] = queue.splice(i, 1)
-    held.add(name)
-    void w!.cb().then((v) => {
-      held.delete(name)
-      w!.resolve(v)
-      pump(name)
-    })
+/** A pretend shared connection: who listens, which Start types are held, and an up/down switch. */
+function fakeConnection(upAtStart = false) {
+  const listeners = new Set<LiveListener>()
+  const topics = new Map<string, number>()
+  let up = upAtStart
+  const env: AdminLiveEnv = {
+    subscribe: (l) => {
+      listeners.add(l)
+      return () => void listeners.delete(l)
+    },
+    acquireTopics: (types) => {
+      for (const t of types) topics.set(t, (topics.get(t) ?? 0) + 1)
+      return () => {
+        for (const t of types) topics.set(t, (topics.get(t) ?? 1) - 1)
+      }
+    },
+    isUp: () => up,
   }
-  const locks = {
-    request: (name: string, opts: { signal?: AbortSignal }, cb: () => Promise<unknown>) =>
-      new Promise((resolve, reject) => {
-        const w: Waiter = { name, cb, resolve, reject }
-        opts.signal?.addEventListener('abort', () => {
-          const i = queue.indexOf(w)
-          if (i >= 0) {
-            queue.splice(i, 1)
-            reject(new DOMException('aborted', 'AbortError'))
-          }
-        })
-        queue.push(w)
-        pump(name)
-      }),
+  return {
+    env,
+    listeners,
+    held: () => [...topics].filter(([, n]) => n > 0).map(([t]) => t),
+    status: (next: boolean) => {
+      up = next
+      for (const l of listeners) l.status?.(next)
+    },
+    send: (m: unknown) => {
+      for (const l of listeners) l.message?.(m as never)
+    },
   }
-  type Chan = { name: string; open: boolean; listeners: ((e: { data: unknown }) => void)[] }
-  const chans: Chan[] = []
-  const channel = (name: string) => {
-    const c: Chan = { name, open: true, listeners: [] }
-    chans.push(c)
-    return {
-      postMessage: (data: unknown) => {
-        for (const o of chans) if (o !== c && o.open && o.name === name) queueMicrotask(() => o.open && o.listeners.forEach((l) => l({ data })))
-      },
-      close: () => void (c.open = false),
-      addEventListener: (_t: string, l: (e: { data: unknown }) => void) => void c.listeners.push(l),
-    }
-  }
-  interface Sock {
-    opts: LiveSocketOptions
-    stopped: boolean
-    closed: boolean
-    finishClose: () => void
-  }
-  const sockets: Sock[] = []
-  const openSocket = (opts: LiveSocketOptions): LiveSocket => {
-    let finish: () => void = () => {}
-    const done = new Promise<void>((r) => (finish = r))
-    const s: Sock = { opts, stopped: false, closed: false, finishClose: () => finish() }
-    void done.then(() => (s.closed = true))
-    sockets.push(s)
-    return {
-      opened: 1,
-      stop: () => {
-        s.stopped = true
-        return done
-      },
-    }
-  }
-  /** Sockets that are open or still closing: never more than one per browser. */
-  const live = () => sockets.filter((s) => !s.closed)
-  const tab = () => {
-    const listeners = new Map<string, (e: Event) => void>()
-    const win = {
-      addEventListener: (t: string, l: (e: Event) => void) => void listeners.set(t, l),
-      removeEventListener: (t: string) => void listeners.delete(t),
-    }
-    const env: LiveEnv = {
-      locks: withLocks ? (locks as unknown as LiveEnv['locks']) : undefined,
-      channel: channel as unknown as LiveEnv['channel'],
-      openSocket,
-      window: win as unknown as LiveEnv['window'],
-    }
-    return { env, fire: (t: string, persisted = false) => listeners.get(t)?.(Object.assign(new Event(t), { persisted })) }
-  }
-  return { tab, sockets, live }
 }
 
-const flush = async () => {
-  for (let i = 0; i < 20; i++) await Promise.resolve()
-}
-
-function fakeApi(n = 1) {
-  return { getUri: (path: string, p: { ApiKey: string }) => `http://server.invalid${path}?ApiKey=${p.ApiKey}`, accessToken: `token${n}` } as unknown as Api
-}
+const fakeApi = () => ({}) as Api
 
 describe('acquireAdminSocket', () => {
   beforeEach(() => {
@@ -224,43 +199,63 @@ describe('acquireAdminSocket', () => {
     vi.useRealTimers()
   })
 
-  it('opens one socket for several pages, follows its status, and closes it after the grace period', async () => {
+  it('holds the admin Start types and one listener for several pages, follows the status, and lets go after the grace period', () => {
     const qc = new QueryClient()
     const invalidate = vi.spyOn(qc, 'invalidateQueries')
-    const b = fakeBrowser()
-    const { env } = b.tab()
+    const c = fakeConnection()
     const api = fakeApi()
-    const { sink } = fakeSink()
+    const { sink, cache, k } = fakeSink()
 
-    const leaveA = acquireAdminSocket(api, qc, 'srv:usr', sink, 1000, env)
-    const leaveB = acquireAdminSocket(api, qc, 'srv:usr', sink, 1000, env)
-    await flush()
-    expect(b.sockets).toHaveLength(1)
-    expect(b.sockets[0]!.opts.url).toBe('ws://server.invalid/socket?ApiKey=token1')
-    expect(b.sockets[0]!.opts.types).toEqual([...ADMIN_SOCKET_TYPES])
+    const leaveA = acquireAdminSocket(api, qc, sink, 1000, c.env)
+    const leaveB = acquireAdminSocket(api, qc, sink, 1000, c.env)
+    expect(c.listeners.size).toBe(1)
+    expect(c.held()).toEqual([...ADMIN_TOPICS])
 
-    b.sockets[0]!.opts.onStatus(true)
+    c.status(true)
     expect(useAdminLiveStore.getState().socketUp).toBe(true)
     expect(invalidate).toHaveBeenCalled()
-    b.sockets[0]!.opts.onStatus(false)
+    c.send({ MessageType: 'Sessions', Data: [{ Id: 's1' }] })
+    expect(cache.get(k(adminKeys.sessions()))).toEqual([{ Id: 's1' }])
+    c.status(false)
     expect(useAdminLiveStore.getState().socketUp).toBe(false)
 
     leaveA()
     leaveB()
     vi.advanceTimersByTime(900)
-    expect(b.sockets[0]!.stopped).toBe(false)
+    expect(c.held()).toEqual([...ADMIN_TOPICS])
     vi.advanceTimersByTime(200)
-    expect(b.sockets[0]!.stopped).toBe(true)
+    expect(c.held()).toEqual([])
+    expect(c.listeners.size).toBe(0)
   })
 
-  it('starts clean when the socket comes up, and resets the store when the last page leaves', async () => {
+  it('starts up when the connection is already open (the viewer side opened it)', () => {
+    const c = fakeConnection(true)
+    const leave = acquireAdminSocket(fakeApi(), new QueryClient(), fakeSink().sink, 1000, c.env)
+    expect(useAdminLiveStore.getState().socketUp).toBe(true)
+    leave()
+  })
+
+  it('reads the people and library pages again after a gap, not on the first connect', () => {
     const qc = new QueryClient()
-    const b = fakeBrowser()
-    const { sink } = fakeSink()
+    const invalidate = vi.spyOn(qc, 'invalidateQueries')
+    const c = fakeConnection()
+    const leave = acquireAdminSocket(fakeApi(), qc, fakeSink().sink, 1000, c.env)
+    const keys = () => invalidate.mock.calls.map((call) => JSON.stringify(call[0]?.queryKey))
+    c.status(true)
+    expect(keys()).not.toContain(JSON.stringify(liveTargets.people()[0]))
+    invalidate.mockClear()
+    c.status(false)
+    c.status(true)
+    expect(keys()).toContain(JSON.stringify(liveTargets.people()[0]))
+    expect(keys()).toContain(JSON.stringify(liveTargets.libraries()[0]))
+    leave()
+  })
+
+  it('starts clean when the socket comes up, and resets the store when the last page leaves', () => {
+    const c = fakeConnection()
     useAdminLiveStore.setState({ restartRequired: true, serverState: 'restarting' })
-    const leave = acquireAdminSocket(fakeApi(), qc, 'k', sink, 1000, b.tab().env)
-    await flush()
-    b.sockets[0]!.opts.onStatus(true)
+    const leave = acquireAdminSocket(fakeApi(), new QueryClient(), fakeSink().sink, 1000, c.env)
+    c.status(true)
     expect(useAdminLiveStore.getState()).toMatchObject({ socketUp: true, restartRequired: false, serverState: 'running' })
     useAdminLiveStore.setState({ restartRequired: true, serverState: 'shuttingDown' })
     leave()
@@ -268,90 +263,29 @@ describe('acquireAdminSocket', () => {
     expect(useAdminLiveStore.getState()).toMatchObject({ socketUp: false, restartRequired: false, serverState: 'running' })
   })
 
-  it('stays open when a page comes back inside the grace period (moving between admin pages)', async () => {
-    const qc = new QueryClient()
-    const b = fakeBrowser()
-    const { env } = b.tab()
+  it('keeps the types when a page comes back inside the grace period (moving between admin pages)', () => {
+    const c = fakeConnection()
     const api = fakeApi()
     const { sink } = fakeSink()
-    const leave = acquireAdminSocket(api, qc, 'k', sink, 1000, env)
+    const leave = acquireAdminSocket(api, new QueryClient(), sink, 1000, c.env)
     leave()
     vi.advanceTimersByTime(500)
-    const again = acquireAdminSocket(api, qc, 'k', sink, 1000, env)
+    const again = acquireAdminSocket(api, new QueryClient(), sink, 1000, c.env)
     vi.advanceTimersByTime(5000)
-    await flush()
-    expect(b.sockets).toHaveLength(1)
-    expect(b.sockets[0]!.stopped).toBe(false)
+    expect(c.held()).toEqual([...ADMIN_TOPICS])
+    expect(c.listeners.size).toBe(1)
     again()
     vi.advanceTimersByTime(1100)
-    expect(b.sockets[0]!.stopped).toBe(true)
+    expect(c.held()).toEqual([])
   })
 
-  it('two tabs of one browser (one Jellyfin session) share one socket, and the second opens only after the first has closed', async () => {
-    const b = fakeBrowser()
-    const one = b.tab()
-    const two = b.tab()
-    const sinkOne = fakeSink()
-    const sinkTwo = fakeSink()
-    const leaveOne = acquireAdminSocket(fakeApi(1), new QueryClient(), 'srv:usr', sinkOne.sink, 1000, one.env)
-    await flush()
-    acquireAdminSocket(fakeApi(2), new QueryClient(), 'srv:usr', sinkTwo.sink, 1000, two.env)
-    await flush()
-    expect(b.sockets).toHaveLength(1)
-
-    // the second tab hears what the first one's socket receives
-    b.sockets[0]!.opts.onStatus(true)
-    b.sockets[0]!.opts.onMessage({ MessageType: 'RestartRequired' })
-    await flush()
-    expect(sinkOne.flags).toMatchObject({ restartRequired: true })
-    expect(sinkTwo.flags).toMatchObject({ restartRequired: true })
-
-    // the first tab leaves: its socket closes, and nothing new opens until that close has finished
-    leaveOne()
-    vi.advanceTimersByTime(1100)
-    await flush()
-    expect(b.sockets[0]!.stopped).toBe(true)
-    expect(b.sockets).toHaveLength(1)
-    b.sockets[0]!.finishClose()
-    await flush()
-    expect(b.sockets).toHaveLength(2)
-    expect(b.live()).toHaveLength(1)
-    expect(b.sockets[1]!.opts.url).toContain('token2')
-  })
-
-  it('a tab that leaves before its turn never opens a socket', async () => {
-    const b = fakeBrowser()
-    const leaveOne = acquireAdminSocket(fakeApi(1), new QueryClient(), 'k', fakeSink().sink, 1000, b.tab().env)
-    const leaveTwo = acquireAdminSocket(fakeApi(2), new QueryClient(), 'k', fakeSink().sink, 1000, b.tab().env)
-    await flush()
-    leaveTwo()
-    vi.advanceTimersByTime(1100)
-    leaveOne()
-    vi.advanceTimersByTime(1100)
-    b.sockets[0]!.finishClose()
-    await flush()
-    expect(b.sockets).toHaveLength(1)
-  })
-
-  it('closes the socket at once when the page is hidden for good, and reopens it when the page comes back from the cache', async () => {
-    const b = fakeBrowser()
-    const t = b.tab()
-    acquireAdminSocket(fakeApi(), new QueryClient(), 'k', fakeSink().sink, 1000, t.env)
-    await flush()
-    t.fire('pagehide')
-    expect(b.sockets[0]!.stopped).toBe(true)
-    b.sockets[0]!.finishClose()
-    t.fire('pageshow', true)
-    await flush()
-    expect(b.sockets).toHaveLength(2)
-    expect(b.live()).toHaveLength(1)
-  })
-
-  it('without Web Locks (an http:// address) each tab keeps its own socket', async () => {
-    const b = fakeBrowser(false)
-    acquireAdminSocket(fakeApi(1), new QueryClient(), 'k', fakeSink().sink, 1000, b.tab().env)
-    acquireAdminSocket(fakeApi(2), new QueryClient(), 'k', fakeSink().sink, 1000, b.tab().env)
-    await flush()
-    expect(b.sockets).toHaveLength(2)
+  it('hears nothing more once it has left', () => {
+    const c = fakeConnection()
+    const { sink, cache } = fakeSink()
+    const leave = acquireAdminSocket(fakeApi(), new QueryClient(), sink, 0, c.env)
+    leave()
+    vi.advanceTimersByTime(1)
+    c.send({ MessageType: 'Sessions', Data: [{ Id: 's1' }] })
+    expect(cache.size).toBe(0)
   })
 })

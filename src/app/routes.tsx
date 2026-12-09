@@ -7,6 +7,8 @@
  * | /setup/servers [?next]            | setup/ServerListPage                  | SetupDestination.ServerList             | setup      |
  * | /setup/users [?next]              | setup/UserListPage                    | SetupDestination.UserList(server)       | setup      |
  * | /setup/login [?username&mode&next]| setup/LoginPage                       | login dialog (SwitchUserContent)        | setup      |
+ * | /signup, /signup/finish#t=        | setup/SignUpPage                      | (web: sign-up with approval; the link of an approved request) | setup |
+ * | /reset [?name]                    | setup/ForgotPasswordPage              | (web: forgot password: the phone first, then a request) | setup |
  * | /                                 | home/HomePage                         | Home                                    | shell      |
  * | /home/row/:rowId [?position]      | home/MoreHomeRowPage                  | MoreHomeRow                             | shell      |
  * | /search [?q]                      | search/SearchPage                     | Search(query)                           | shell      |
@@ -22,6 +24,8 @@
  * | /discover/more/:type              | discover/DiscoverMorePage             | DiscoverMoreResult                      | shell      |
  * | /discover/:mediaType/:tmdbId      | discover/DiscoveredItemPage           | DiscoveredItem                          | shell      |
  * | /calendar [?view&date]            | calendar/CalendarPage                 | (web: Jellyfin Enhanced release calendar) | shell    |
+ * | /requests [?q&kind]               | requests/RequestsPage                 | (web: Request content, through Seerr)   | shell      |
+ * | /quick-connect                    | settings/QuickConnectPage             | (web: QuickConnectDialog as a drawer page) | shell   |
  * | /home/settings                    | home/HomeSettingsPage                 | HomeSettings                            | fullscreen |
  * | /settings                         | settings/SettingsPage                 | Settings(BASIC)                         | fullscreen |
  * | /settings/subtitles [?hdr]        | settings/SubtitleSettingsPage         | SubtitleSettings(hdr)                   | fullscreen |
@@ -95,6 +99,29 @@ export const routes: RouteObject[] = [
             ],
           },
           {
+            // web: sign-up with approval (docs/spec/auth/registration-plan.md); the set-up link is /signup/finish#t=…
+            path: 'signup',
+            element: <SetupLayout />,
+            children: [
+              { index: true, ...page(() => import('../features/setup/SignUpPage')) },
+              { path: 'finish', ...page(() => import('../features/setup/SignUpPage')) },
+            ],
+          },
+          {
+            path: 'reset',
+            element: <SetupLayout />,
+            children: [{ index: true, ...page(() => import('../features/setup/ForgotPasswordPage')) }],
+          },
+          {
+            // web: the picture guides for new users, open signed in or not
+            path: 'help',
+            element: <SetupLayout />,
+            children: [
+              { index: true, ...page(() => import('../features/help/HelpPage')) },
+              { path: ':guideId', ...page(() => import('../features/help/GuidePage')) },
+            ],
+          },
+          {
             element: <RequireSession />,
             children: [
               {
@@ -105,6 +132,7 @@ export const routes: RouteObject[] = [
                   { path: 'search', ...page(() => import('../features/search/SearchPage')) },
                   { path: 'favorites', ...page(() => import('../features/browse/FavoritesPage')) },
                   { path: 'item/:itemId', ...page(() => import('../features/detail/MediaItemPage')) },
+                  { path: 'item/:itemId/edit', ...page(() => import('../features/itemEdit/ItemEditPage')) },
                   { path: 'series/:itemId', ...page(() => import('../features/detail/SeriesOverviewPage')) },
                   { path: 'library/:itemId', ...page(() => import('../features/browse/CollectionFolderPage')) },
                   { path: 'library/:itemId/filtered', ...page(() => import('../features/browse/FilteredCollectionPage')) },
@@ -115,13 +143,19 @@ export const routes: RouteObject[] = [
                   { path: 'discover/more/:type', ...page(() => import('../features/discover/DiscoverMorePage')) },
                   { path: 'discover/:mediaType/:tmdbId', ...page(() => import('../features/discover/DiscoveredItemPage')) },
                   { path: 'calendar', ...page(() => import('../features/calendar/CalendarPage')) },
+                  { path: 'requests', ...page(() => import('../features/requests/RequestsPage')) },
+                  { path: 'quick-connect', ...page(() => import('../features/settings/QuickConnectPage')) },
                   {
                     path: 'admin',
                     lazy: { Component: async () => (await import('../features/admin/shell/RequireAdmin')).RequireAdmin },
                     children: [
                       { index: true, ...adminPage('overview', () => import('../features/admin/overview/OverviewPage')) },
                       { path: 'server', ...adminPage('server', () => import('../features/admin/server/ServerPage')) },
+                      { path: 'server/requests', ...adminPage('server', () => import('../features/admin/seerrAccess/SeerrConnectionPage')) },
                       { path: 'users', ...adminPage('users', () => import('../features/admin/users/UsersPage')) },
+                      { path: 'users/signups', ...adminPage('users', () => import('../features/admin/signups/SignupSettingsPage')) },
+                      { path: 'users/settings', ...adminPage('users', () => import('../features/admin/settingsDefaults/DefaultsPage')) },
+                      { path: 'users/:userId/settings', ...adminPage('users', () => import('../features/admin/settingsDefaults/PersonSettingsPage')) },
                       { path: 'users/:userId', ...adminPage('users', () => import('../features/admin/users/UserPage')) },
                       { path: 'libraries', ...adminPage('libraries', () => import('../features/admin/libraries/LibrariesPage')) },
                       { path: 'libraries/defaults', ...adminPage('libraries', () => import('../features/admin/libraries/LibraryDefaultsPage')) },
@@ -131,6 +165,7 @@ export const routes: RouteObject[] = [
                       { path: 'devices', ...adminPage('devices', () => import('../features/admin/devices/DevicesPage')) },
                       { path: 'devices/:deviceId', ...adminPage('devices', () => import('../features/admin/devices/DevicePage')) },
                       { path: 'activity', ...adminPage('devices', () => import('../features/admin/devices/ActivityPage')) },
+                      { path: 'statistics', ...adminPage('statistics', () => import('../features/admin/statistics/StatisticsPage')) },
                       { path: 'plugins', ...adminPage('plugins', () => import('../features/admin/plugins/PluginsPage')) },
                       { path: 'plugins/catalog', ...adminPage('plugins', () => import('../features/admin/plugins/PluginCatalogPage')) },
                       { path: 'plugins/catalog/:packageGuid', ...adminPage('plugins', () => import('../features/admin/plugins/PluginInstallPage')) },

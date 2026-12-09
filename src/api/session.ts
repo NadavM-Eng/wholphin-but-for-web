@@ -22,6 +22,7 @@ import {
   getUser,
   isProtected,
   patchUser,
+  storedForm,
   upsertServer,
   upsertUser,
   userKey,
@@ -31,11 +32,18 @@ import {
   type SavedUser,
 } from '../stores/session'
 import { getAppConfig, loadAppConfig } from './config'
+import { queryClient } from './queryClient'
+import { loadSnapshot, restoreSnapshot } from './sessionSnapshot'
 
 export type { CurrentSession, SavedServer, SavedUser } from '../stores/session'
 
 /** Timeout for reachability probes and setup calls (upstream: 6 s request/connect/socket). */
 export const PROBE_TIMEOUT_MS = 6000
+/**
+ * How long the sign-in and reset pages wait for the people list and the server's public state. Web: a Jellyfin busy
+ * with a library scan answered `/Users/Public` after 4 to 20 s; Jellyfin's own page simply waits.
+ */
+export const BUSY_SERVER_TIMEOUT_MS = 30_000
 /** Quick Connect state polling interval (SwitchUserViewModel). */
 export const QUICK_CONNECT_POLL_MS = 5000
 
@@ -208,7 +216,7 @@ export function handleUnauthorized() {
   patchUser(cur.server.id, cur.user.id, { accessToken: null })
   useSessionStore.setState((s) => ({
     current: null,
-    authExpired: true,
+    signedOut: { serverId: cur.server.id, userId: cur.user.id, name: cur.user.name ?? cur.userDto?.Name ?? null },
     selectedServerId: cur.server.id,
     mostRecent: { ...s.mostRecent, userId: null },
   }))
@@ -276,9 +284,9 @@ export async function connectToServer(input: string): Promise<{ server: SavedSer
 }
 
 /** Probe a known server (picker status), 6 s timeout. */
-export async function getPublicSystemInfo(url: string): Promise<PublicSystemInfo> {
+export async function getPublicSystemInfo(url: string, timeout = PROBE_TIMEOUT_MS): Promise<PublicSystemInfo> {
   try {
-    const res = await getSystemApi(jellyfin.createApi(url)).getPublicSystemInfo({ timeout: PROBE_TIMEOUT_MS })
+    const res = await getSystemApi(jellyfin.createApi(url)).getPublicSystemInfo({ timeout })
     return res.data
   } catch (err) {
     throw toSessionError(err)
@@ -303,20 +311,19 @@ export function clearSelectedServer() {
 // ---------------------------------------------------------------------------------------------
 // Users
 
-export async function getPublicUsers(server: SavedServer): Promise<UserDto[]> {
+/** The sign-in page's list of people: waits for a busy server (`BUSY_SERVER_TIMEOUT_MS`). */
+export async function getPublicUsers(server: SavedServer, timeout = BUSY_SERVER_TIMEOUT_MS): Promise<UserDto[]> {
   try {
-    const res = await getUserApi(jellyfin.createApi(server.url)).getPublicUsers({ timeout: PROBE_TIMEOUT_MS })
+    const res = await getUserApi(jellyfin.createApi(server.url)).getPublicUsers({ timeout })
     return res.data
   } catch (err) {
     throw toSessionError(err)
   }
 }
 
-export async function getQuickConnectEnabled(server: SavedServer): Promise<boolean> {
+export async function getQuickConnectEnabled(server: SavedServer, timeout = PROBE_TIMEOUT_MS): Promise<boolean> {
   try {
-    const res = await getAuthenticationApi(jellyfin.createApi(server.url)).getQuickConnectEnabled({
-      timeout: PROBE_TIMEOUT_MS,
-    })
+    const res = await getAuthenticationApi(jellyfin.createApi(server.url)).getQuickConnectEnabled({ timeout })
     return res.data === true
   } catch {
     return false
@@ -324,24 +331,43 @@ export async function getQuickConnectEnabled(server: SavedServer): Promise<boole
 }
 
 /**
+ * How long `GET /Users/Me` may take. Web: a Jellyfin whose database is busy answered after almost a minute, with
+ * nothing but the loading screen meanwhile. Longer than the probes (PROBE_TIMEOUT_MS): a slow answer is still a
+ * good one, and the loading screen offers Retry well before this.
+ */
+export const CURRENT_USER_TIMEOUT_MS = 20_000
+
+const fetchCurrentUser = (api: Api): Promise<UserDto> => getUserApi(api).getCurrentUser({ timeout: CURRENT_USER_TIMEOUT_MS }).then((r) => r.data)
+
+/**
  * `changeUser(server, user)` (ServerRepository.kt:94-130): validate the token with `GET /Users/Me`,
  * refresh server name/version, persist both, remember as most recent and publish the session.
+ * Web: both requests go out at once (each is a round trip plus a CORS preflight over the internet), and a caller
+ * that already has them in flight passes them in (`pre`: start-up asks before the server's identity is confirmed).
  */
-export async function changeUser(server: SavedServer, user: SavedUser): Promise<CurrentSession> {
+export async function changeUser(
+  server: SavedServer,
+  user: SavedUser,
+  pre: { me?: Promise<UserDto>; info?: PublicSystemInfo | null } = {},
+): Promise<CurrentSession> {
   if (!user.accessToken) throw new SessionError('expired')
   const api = jellyfin.createApi(server.url, user.accessToken)
+  const infoAsked =
+    pre.info !== undefined
+      ? Promise.resolve(pre.info)
+      : getSystemApi(api)
+          .getPublicSystemInfo({ timeout: PROBE_TIMEOUT_MS })
+          .then((r) => r.data)
+          .catch(() => null)
   let me: UserDto
   try {
-    me = (await getUserApi(api).getCurrentUser()).data
+    me = await (pre.me ?? fetchCurrentUser(api))
   } catch (err) {
     const e = toSessionError(err)
     if (e.kind === 'expired') patchUser(server.id, user.id, { accessToken: null })
     throw e
   }
-  const info = await getSystemApi(api)
-    .getPublicSystemInfo({ timeout: PROBE_TIMEOUT_MS })
-    .then((r) => r.data)
-    .catch(() => null)
+  const info = await infoAsked
   const now = Date.now()
   const srv: SavedServer = {
     ...server,
@@ -358,19 +384,23 @@ export async function changeUser(server: SavedServer, user: SavedUser): Promise<
     lastUsed: now,
   }
   upsertServer(srv)
-  upsertUser(usr)
+  upsertUser(storedForm(usr))
   const current: CurrentSession = { server: srv, user: usr, userDto: me, api }
   useSessionStore.setState({
     current,
     selectedServerId: srv.id,
-    authExpired: false,
+    signedOut: null,
     mostRecent: { serverId: srv.id, userId: usr.id },
   })
   return current
 }
 
 /** Builds/updates the saved user from an AuthenticationResult and becomes that user. */
-async function adoptAuthResult(server: SavedServer, result: AuthenticationResult): Promise<CurrentSession> {
+/**
+ * `remember`: false = "Stay signed in on this device" unticked: the profile asks for its password next time and no
+ * token is written to storage (F6). Missing = the profile keeps the protection it had.
+ */
+async function adoptAuthResult(server: SavedServer, result: AuthenticationResult, remember?: boolean): Promise<CurrentSession> {
   const token = result.AccessToken
   const userId = normalizeId(result.User?.Id)
   if (!token || !userId || (result.ServerId && !isUuid(result.ServerId))) {
@@ -387,16 +417,16 @@ async function adoptAuthResult(server: SavedServer, result: AuthenticationResult
     primaryImageTag: result.User?.PrimaryImageTag ?? null,
     // "if the server authenticated, always remove the PIN" (ServerRepository)
     pin: null,
-    requireLogin: existing?.requireLogin ?? false,
+    requireLogin: remember === undefined ? (existing?.requireLogin ?? false) : !remember,
     lastUsed: Date.now(),
   }
   upsertServer(srv)
-  upsertUser(user)
+  upsertUser(storedForm(user))
   return changeUser(srv, user)
 }
 
 /** `POST /Users/AuthenticateByName`. 401 -> SessionError('invalid-credentials'). */
-export async function loginWithPassword(server: SavedServer, username: string, password: string): Promise<CurrentSession> {
+export async function loginWithPassword(server: SavedServer, username: string, password: string, opts: { remember?: boolean } = {}): Promise<CurrentSession> {
   let result: AuthenticationResult
   try {
     const res = await getAuthenticationApi(jellyfin.createApi(server.url)).authenticateUserByName({
@@ -407,7 +437,7 @@ export async function loginWithPassword(server: SavedServer, username: string, p
     if (httpStatus(err) === 401) throw new SessionError('invalid-credentials', undefined, { status: 401 })
     throw toSessionError(err)
   }
-  return adoptAuthResult(server, result)
+  return adoptAuthResult(server, result, opts.remember)
 }
 
 export interface QuickConnectRequest {
@@ -504,6 +534,16 @@ export async function signInWithToken(serverUrl: string, info: PublicSystemInfo,
  * Upstream also forgets the most recent server; the web keeps it so a reload lands on that server's user list.
  */
 export function leaveUser() {
+  // A session whose token was never stored (F6) cannot be opened again from this browser: end it on the server too.
+  const cur = useSessionStore.getState().current
+  const stored = cur ? getUser(cur.server.id, cur.user.id) : null
+  if (cur?.user.accessToken && !stored?.accessToken) {
+    void getSessionApi(cur.api).reportSessionEnded({ timeout: PROBE_TIMEOUT_MS }).catch(() => undefined)
+    // ... and its Seerr session (Discover), whose cookie would outlive it (security review N7). Loaded on demand.
+    const { id: serverId } = cur.server
+    const { id: userId } = cur.user
+    void import('./seerr/session').then((m) => m.endSeerrSessionOf(serverId, userId)).catch(() => undefined)
+  }
   useSessionStore.setState((s) => ({
     current: null,
     selectedServerId: s.current?.server.id ?? s.selectedServerId,
@@ -571,8 +611,13 @@ export function removeServer(serverId: string) {
 
 /** Preset mode (/config.json `serverUrl`): resolve the server once; returns null when unreachable. */
 export async function ensurePresetServer(): Promise<SavedServer | null> {
+  return (await presetServer()).server
+}
+
+/** ensurePresetServer, with the server's public info when it answered (start-up reuses it). */
+async function presetServer(): Promise<{ server: SavedServer | null; info: PublicSystemInfo | null }> {
   const cfg = getAppConfig()
-  if (!cfg.serverUrl) return null
+  if (!cfg.serverUrl) return { server: null, info: null }
   const url = normalizeServerInput(cfg.serverUrl)
   const known = Object.values(useSessionStore.getState().servers).find((s) => s.url === url)
   try {
@@ -581,15 +626,58 @@ export async function ensurePresetServer(): Promise<SavedServer | null> {
     if (!isUuid(info.Id)) throw new SessionError('invalid-response')
     upsertServer(server)
     useSessionStore.setState({ presetServerId: server.id, selectedServerId: server.id })
-    return server
+    return { server, info }
   } catch {
     if (known) {
       useSessionStore.setState({ presetServerId: known.id, selectedServerId: known.id })
-      return known
+      return { server: known, info: null }
     }
     useSessionStore.setState({ presetServerId: null })
-    return null
+    return { server: null, info: null }
   }
+}
+
+/**
+ * Web: the stored user's `GET /Users/Me`, sent alongside the preset server's check instead of after it (each is a
+ * round trip plus a CORS preflight over the internet). Used only when start-up then picks that same server, user
+ * and token; otherwise it is dropped.
+ */
+/** What start-up knows before the stored user is confirmed: listeners may send that user's first requests early. */
+export interface SessionCandidate {
+  serverId: string
+  userId: string
+  api: Api
+}
+const candidateListeners: ((c: SessionCandidate) => void)[] = []
+
+/**
+ * Experiment (perf/exotic): `fn` runs once start-up has picked the stored user it is about to confirm, so it can
+ * send that user's first requests alongside `GET /Users/Me` (query keys: `[serverId, userId, ...]`, as `qk()`
+ * gives once the session is set). Nothing runs for a user who must sign in again.
+ */
+export function onSessionCandidate(fn: (c: SessionCandidate) => void) {
+  candidateListeners.push(fn)
+}
+
+function earlyCurrentUser(serverUrl: string | undefined) {
+  const { servers, mostRecent } = useSessionStore.getState()
+  const url = serverUrl ? normalizeServerInput(serverUrl) : null
+  const server = url ? Object.values(servers).find((s) => s.url === url) : getServer(mostRecent.serverId)
+  if (!server || !mostRecent.userId || mostRecent.serverId !== server.id) return null
+  const user = getUser(server.id, mostRecent.userId)
+  if (!user || isProtected(user) || !user.accessToken) return null
+  const api = jellyfin.createApi(server.url, user.accessToken)
+  const me = fetchCurrentUser(api)
+  // awaited later or never: its failure is changeUser's to report, not an unhandled rejection
+  me.catch(() => {})
+  for (const fn of candidateListeners) {
+    try {
+      fn({ serverId: server.id, userId: user.id, api })
+    } catch {
+      // an early request is only a head start
+    }
+  }
+  return { serverId: server.id, url: server.url, userId: user.id, token: user.accessToken, me, server, user, api }
 }
 
 export interface StartupOptions {
@@ -602,25 +690,80 @@ export interface StartupOptions {
  * restore the most recent unprotected user when auto sign-in is on; otherwise preselect the most
  * recent server so the user list shows.
  */
+let startupOptions: StartupOptions | null = null
+let startupRun = 0
+
+/** The loading screen's Retry: start-up again, from the beginning (an older run still waiting may answer first). */
+export function retryStartup(): void {
+  if (!startupOptions) return
+  useSessionStore.setState({ startupStalled: false })
+  void initSession(startupOptions)
+}
+
+/** The loading screen's way out when the server stays silent: the user list, with every sign-in kept. */
+export function giveUpStartup(): void {
+  startupRun++
+  useSessionStore.setState({ startupStalled: false, status: 'ready' })
+}
+
 export async function initSession(opts: StartupOptions): Promise<void> {
+  startupOptions = opts
+  const run = ++startupRun
+  const latest = () => run === startupRun
+  let stalled = false
   installUnauthorizedInterceptor()
   try {
     await loadAppConfig()
-    const preset = getAppConfig().serverUrl ? await ensurePresetServer() : null
+    const serverUrl = getAppConfig().serverUrl
+    const early = opts.signInAutomatically ? earlyCurrentUser(serverUrl) : null
+    // Experiment (perf/exotic): a repeat visit starts from this user's last snapshot (sessionSnapshot.ts) at once;
+    // the checks below then confirm it and every page refreshes what it shows.
+    const snap = early ? loadSnapshot(early.serverId, early.userId) : null
+    if (early && snap) {
+      restoreSnapshot(queryClient, snap, early.serverId, early.userId)
+      useSessionStore.setState({
+        current: { server: early.server, user: early.user, userDto: snap.userDto, api: early.api },
+        selectedServerId: early.serverId,
+        status: 'ready',
+      })
+    }
+    // the snapshot's session ends unless the checks below confirm it (or the server could not be asked)
+    const dropSnapshotSession = () => {
+      if (snap && early && useSessionStore.getState().current?.api === early.api) useSessionStore.setState({ current: null })
+    }
+    const presetResult = serverUrl ? await presetServer() : null
+    const preset = presetResult?.server ?? null
     const { mostRecent } = useSessionStore.getState()
     const server = preset ?? getServer(mostRecent.serverId)
-    if (!server) return
+    if (!server) return dropSnapshotSession()
     useSessionStore.setState({ selectedServerId: server.id })
-    if (!opts.signInAutomatically || !mostRecent.userId || mostRecent.serverId !== server.id) return
+    if (!opts.signInAutomatically || !mostRecent.userId || mostRecent.serverId !== server.id) return dropSnapshotSession()
     const user = getUser(server.id, mostRecent.userId)
-    if (!user || isProtected(user) || !user.accessToken) return
+    if (!user || isProtected(user) || !user.accessToken) return dropSnapshotSession()
+    const sameAsEarly = early && early.serverId === server.id && early.url === server.url && early.userId === user.id && early.token === user.accessToken
+    if (!sameAsEarly) dropSnapshotSession()
     try {
-      await changeUser(server, user)
+      await changeUser(server, user, {
+        ...(sameAsEarly ? { me: early.me } : {}),
+        // the preset check just read the server's public info: no need to ask again
+        ...(presetResult?.info && presetResult.server?.id === server.id ? { info: presetResult.info } : {}),
+      })
     } catch (err) {
       const e = toSessionError(err)
-      if (e.kind === 'expired') useSessionStore.setState({ authExpired: true })
+      if (e.kind === 'expired' || e.kind === 'forbidden') {
+        // revoked, or the account disabled or locked: the user list says so (a 403 keeps the token, see `signedOut`)
+        useSessionStore.setState({ signedOut: { serverId: server.id, userId: user.id, name: user.name } })
+        dropSnapshotSession()
+      }
+      // No answer (timeout, network): the saved sign-in stays. A session started from the snapshot keeps showing
+      // its pages (they ask again when they can); otherwise the loading screen offers Retry, instead of the user
+      // list as if the user had been signed out.
+      else if (e.kind === 'unreachable' && !(snap && early && useSessionStore.getState().current?.api === early.api)) stalled = true
     }
   } finally {
-    useSessionStore.setState({ status: 'ready' })
+    // any run that got an answer finishes start-up (an older one may answer before a Retry's); only the newest
+    // may report that the server is silent
+    if (!stalled) useSessionStore.setState({ status: 'ready', startupStalled: false })
+    else if (latest()) useSessionStore.setState({ startupStalled: true })
   }
 }

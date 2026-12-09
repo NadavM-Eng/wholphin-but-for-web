@@ -1,4 +1,5 @@
 // An ordered list of providers (metadata or image fetchers, subtitle downloaders...): a checkbox to use each, and up/down buttons for the order, as board P-Library draws them.
+import { CheckInput } from './CheckInput'
 import styles from './ProviderList.module.css'
 
 export type ProviderItem = { name: string; on: boolean }
@@ -26,7 +27,7 @@ export function ProviderList({ items, onChange, label, upLabel, downLabel }: Pro
       {items.map((it, i) => (
         <li key={it.name} className={styles.row} data-admin-provider={it.name} data-admin-row>
           <label className={styles.check}>
-            <input type="checkbox" checked={it.on} onChange={(e) => onChange(items.map((x) => (x.name === it.name ? { ...x, on: e.target.checked } : x)))} data-focusable />
+            <CheckInput checked={it.on} onChange={(on) => onChange(items.map((x) => (x.name === it.name ? { ...x, on } : x)))} />
             <span dir="auto">{it.name}</span>
           </label>
           {items.length > 1 && (

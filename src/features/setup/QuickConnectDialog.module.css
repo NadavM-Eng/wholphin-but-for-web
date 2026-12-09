@@ -1,0 +1,262 @@
+/* The Quick Connect dialog (designer, boards QC-*, redrawn): one centred column, 560 wide (TV: ×1.3 by the board, the app
+   scales by 1.25 there), square, surface-1 with a hairline and a deep shadow; the QR large first, then a hairline with
+   "or type a code", the quiet typed part, and the footer; square text buttons, no pills. */
+.dialog.dialog {
+  width: 560px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 0;
+  border: 1PX solid var(--c-surface-variant);
+  border-radius: 0;
+  box-shadow: 0 24px 64px rgb(from var(--fx-black) r g b / 60%);
+}
+
+@media (min-width: 1600px) {
+  .dialog.dialog {
+    width: 582px;
+  }
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+  padding: 28px 28px 18px;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.title {
+  composes: t-headlineSmall from global;
+  margin: 0;
+  color: var(--c-on-surface);
+}
+
+.showsAs {
+  composes: t-bodySmall from global;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+/* the label from the closed list, as on the phone's question */
+.device {
+  color: var(--c-on-surface);
+}
+
+/* slanted only where the label runs left to right: Hebrew has no true italics, and the browser's slanted Hebrew letters
+   look broken; the quote marks already say these are the device's own words (designer) */
+.device[dir='ltr'] {
+  font-style: italic;
+}
+
+.scan {
+  display: flex;
+  justify-content: center;
+}
+
+/* "or type a code" in the middle of a hairline */
+.orType {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rule {
+  flex: 1;
+  height: 1PX;
+  background: var(--c-surface-variant);
+}
+
+.orWord {
+  composes: t-labelMedium from global;
+  color: var(--c-on-surface-variant);
+}
+
+/* the typed code: the quiet second way, centred */
+.typed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.steps {
+  composes: t-bodyMedium from global;
+  max-width: 420px;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+/* the shown code, smaller here than the QR's emphasis (36, board QC-Desktop) */
+.codeBoxes span {
+  width: 36px;
+  height: 44px;
+  font-size: 22px;
+}
+
+.starting {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.waiting {
+  composes: t-bodySmall from global;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 440px;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.problem {
+  composes: t-bodyMedium from global;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.problem strong {
+  color: var(--c-on-surface);
+  font-weight: 600;
+}
+
+/* New code: square and outlined; the main (filled) button once the code ran out */
+.newCode {
+  composes: t-labelLarge from global;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 2px 16px 0;
+  border: 1PX solid var(--c-surface-variant);
+  background: transparent;
+  color: var(--c-on-surface);
+  cursor: pointer;
+}
+
+.main {
+  border-color: var(--c-primary);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.newCode:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+/* the app's focused look: light surface, dark text (focus = hover) */
+@media (hover: hover) {
+  .newCode:not(:disabled):hover,
+  .password:hover,
+  .close:hover,
+  .link:hover {
+    border-color: var(--c-inverse-surface);
+    background: var(--c-inverse-surface);
+    color: var(--c-inverse-on-surface);
+  }
+}
+
+.newCode:focus-visible,
+.password:focus-visible,
+.close:focus-visible,
+.link:focus-visible {
+  border-color: var(--c-inverse-surface);
+  background: var(--c-inverse-surface);
+  color: var(--c-inverse-on-surface);
+  outline: none;
+}
+
+.link {
+  composes: t-labelLarge from global;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--c-primary);
+  cursor: pointer;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1PX solid var(--c-surface-variant);
+}
+
+/* quiet text buttons: the accent colour with a key, and grey Close; square hover, no fill */
+.password,
+.close {
+  composes: t-labelLarge from global;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 2px 8px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.password {
+  margin-inline-start: -8px;
+  color: var(--c-primary);
+}
+
+.close {
+  margin-inline-end: -8px;
+  color: var(--c-on-surface-variant);
+}
+
+/* signed in: the dialog becomes a check, as whom, and "Opening Home…" (QC-States 4) */
+.signedIn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 28px;
+  text-align: center;
+}
+
+.check {
+  color: var(--fx-admin-ok);
+}
+
+.signedInTitle {
+  composes: t-headlineSmall from global;
+  margin: 0;
+  color: var(--c-on-surface);
+}
+
+.opening {
+  composes: t-bodyMedium from global;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+@media (max-width: 599px) {
+  .inner {
+    padding: 20px 18px 14px;
+    gap: 16px;
+  }
+}

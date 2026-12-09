@@ -101,7 +101,7 @@ test('Settings > Subtitle style in the player: a sample line shows, colour and s
   // the sheet says so, and no sample line pretends otherwise
   type Hook = { __playback: { store: { setState(p: unknown): void } } }
   await page.evaluate(() => (window as unknown as Hook).__playback.store.setState({ subtitle: { kind: 'burn-in', streamIndex: 3 }, subtitleIndex: 3 }))
-  await expect(page.locator('[data-subtitle-style-note="burned"]')).toContainText('do not change them')
+  await expect(page.locator('[data-subtitle-style-note="burned"]')).toContainText("can't be restyled")
   await expect(sample).toHaveCount(0)
   await page.evaluate(() => (window as unknown as Hook).__playback.store.setState({ subtitle: null, subtitleIndex: null }))
   await expect(page.locator('[data-subtitle-style-note]')).toHaveCount(0)

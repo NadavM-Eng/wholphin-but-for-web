@@ -47,6 +47,10 @@
   text-align: start;
 }
 
+:global([dir='rtl']) .input {
+  text-align: right;
+}
+
 .input::placeholder {
   color: var(--c-on-surface-variant);
   opacity: 1;

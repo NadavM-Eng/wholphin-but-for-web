@@ -24,6 +24,11 @@
   font-family: 'Roboto Mono', ui-monospace, monospace;
 }
 
+/* the placeholder is words ("Server default"), not a path: the page's font, so Hebrew is not spaced out in a monospace face */
+.mono::placeholder {
+  font-family: 'Roboto Variable', Roboto, system-ui, 'Segoe UI', 'Noto Sans', 'Noto Sans Hebrew', Arial, sans-serif;
+}
+
 .input:hover {
   border-color: var(--admin-field-hover);
 }
@@ -68,6 +73,14 @@
 .clearWrap .withClear {
   width: 100%;
   padding-inline-end: 40px;
+}
+
+.unit {
+  composes: secondary from './AdminType.module.css';
+  justify-self: end;
+  margin-inline-end: 12px;
+  color: var(--c-on-surface-variant);
+  pointer-events: none;
 }
 
 .clear {

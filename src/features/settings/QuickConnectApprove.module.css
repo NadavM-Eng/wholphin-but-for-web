@@ -1,0 +1,32 @@
+/* The approve form: explanation, the code field, the answer, the button, and the trust line under it. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.intro {
+  composes: t-bodyMedium from global;
+  margin: 0;
+  color: var(--c-on-surface);
+}
+
+.error {
+  composes: t-bodySmall from global;
+  margin: 0;
+  color: var(--c-error);
+}
+
+.approved {
+  composes: t-bodyMedium from global;
+  margin: 0;
+  color: var(--c-on-surface);
+  font-weight: 600;
+}
+
+.trust {
+  composes: t-bodySmall from global;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+

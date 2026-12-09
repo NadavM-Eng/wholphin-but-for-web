@@ -10,6 +10,8 @@ import {
   libraryDrawerId,
   libraryIcon,
   isDrawerDestination,
+  QUICK_CONNECT_ID,
+  REQUESTS_ID,
   selectionForPath,
   selectionForStack,
 } from './drawerItems'
@@ -66,6 +68,31 @@ describe('builtinItems', () => {
     expect(cal.path).toBe('/calendar')
     expect(isDrawerDestination('/calendar', buildDrawerState(builtinItems(false, true), {}))).toBe(true)
   })
+
+  it('puts Request content first whenever the deployment has Seerr, linked or not (web only: right below Search)', () => {
+    expect(builtinItems(true, true, true).map((i) => i.id)).toEqual([REQUESTS_ID, FAVORITES_ID, DISCOVER_ID, CALENDAR_ID])
+    expect(builtinItems(false, false, true).map((i) => i.id)).toEqual([REQUESTS_ID, FAVORITES_ID])
+    const req = builtinItems(false, false, true)[0]
+    expect(req.path).toBe('/requests')
+    expect(req.icon).toEqual({ kind: 'fa', name: 'square_plus' })
+    const state = buildDrawerState(builtinItems(false, false, true), {})
+    expect(selectionForPath('/requests?q=harbor', state)).toBe(REQUESTS_ID)
+    expect(isDrawerDestination('/requests', state)).toBe(true)
+  })
+
+  it('keeps a person’s own order: only a drawer never reordered gets Request content first', () => {
+    const all = [...builtinItems(false, false, true), ...librariesFromViews(VIEWS, new Set())]
+    // never customised: first (NavDrawer draws it right below Search)
+    expect(buildDrawerState(all, {}).items[0].id).toBe(REQUESTS_ID)
+    // saved in the pins dialog with Favorites first and Request content second: stays second
+    const saved = { [FAVORITES_ID]: { type: 'PINNED' as const, order: 0 }, [REQUESTS_ID]: { type: 'PINNED' as const, order: 1 } }
+    expect(buildDrawerState(all, saved).items.map((i) => i.id).slice(0, 2)).toEqual([FAVORITES_ID, REQUESTS_ID])
+    // unpinned by the person: under "More", not at the top
+    const unpinned = { [REQUESTS_ID]: { type: 'UNPINNED' as const, order: 0 } }
+    const s = buildDrawerState(all, unpinned)
+    expect(s.items.map((i) => i.id)).not.toContain(REQUESTS_ID)
+    expect(s.moreItems.map((i) => i.id)).toContain(REQUESTS_ID)
+  })
 })
 
 describe('buildDrawerState', () => {
@@ -102,6 +129,8 @@ describe('selection', () => {
     expect(selectionForPath('/', state)).toBe('home')
     expect(selectionForPath('/search?q=x', state)).toBe('search')
     expect(selectionForPath('/favorites', state)).toBe(FAVORITES_ID)
+    // the Quick Connect entry beside Admin (web, owner)
+    expect(selectionForPath('/quick-connect', state)).toBe(QUICK_CONNECT_ID)
     expect(selectionForPath(`/library/${ID(1)}?tab=2`, state)).toBe(libraryDrawerId(ID(1)))
     expect(selectionForPath(`/recordings/${ID(6)}`, state)).toBe(libraryDrawerId(ID(6)))
     expect(selectionForPath('/livetv', state)).toBe(libraryDrawerId(ID(4)))

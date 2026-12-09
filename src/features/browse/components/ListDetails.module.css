@@ -44,6 +44,7 @@
 }
 
 .overview {
+  composes: t-pageAlign from global;
   composes: t-bodyMedium t-trim from global;
   color: var(--c-on-surface);
   overflow: hidden;

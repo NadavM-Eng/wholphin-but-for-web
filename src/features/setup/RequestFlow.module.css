@@ -1,0 +1,46 @@
+/* Board SU-States, "Request sent": the waiting row (bell, "Waiting for approval", how long ago) in a 1PX box. */
+.waitingRow {
+  composes: t-bodyMedium from global;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1PX solid var(--c-surface-variant);
+  color: var(--c-on-surface);
+}
+
+.bell {
+  color: var(--c-primary);
+}
+
+.waitingText {
+  flex: 1;
+  font-weight: 500;
+}
+
+.ago {
+  composes: t-bodySmall from global;
+  color: var(--c-on-surface-variant);
+  white-space: nowrap;
+}
+
+.withdraw {
+  color: var(--c-error);
+}
+
+.start {
+  align-self: flex-start;
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+}
+
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}

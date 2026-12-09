@@ -1,4 +1,4 @@
-// The Overview's "Media volumes" panel: one line per disk the server reports, named by every library on it (· free space, bar, percent; the error colour from 90% full), libraries on shares the server cannot measure listed after, four lines, then "+N more volumes".
+// The Overview's "Disks" panel: one line per disk the server reports, named by every library on it (· free of total, bar, percent; the error colour from 90% full), libraries on shares the server cannot measure listed after, four lines, then "+N more disks"; its link leads to Server › Paths and storage.
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { nav } from '../../../app/nav'
@@ -34,7 +34,7 @@ export function VolumesSection() {
       end={
         manage ? (
           <AdminButton kind="text" to={manage} className={dash.headLink}>
-            {t('web_admin_overview_storage_manage')}
+            {t('web_admin_server_paths')}
           </AdminButton>
         ) : undefined
       }

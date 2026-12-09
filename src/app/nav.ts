@@ -52,8 +52,17 @@ export const nav = {
   // setup
   servers: (next?: string | null) => withQuery('/setup/servers', { next }),
   users: (next?: string | null) => withQuery('/setup/users', { next }),
-  login: (opts: { username?: string; password?: boolean; next?: string | null } = {}) =>
-    withQuery('/setup/login', { username: opts.username, mode: opts.password ? 'password' : undefined, next: opts.next }),
+  login: (opts: { username?: string; password?: boolean; pin?: boolean; next?: string | null } = {}) =>
+    withQuery('/setup/login', { username: opts.username, mode: opts.pin ? 'pin' : opts.password ? 'password' : undefined, next: opts.next }),
+  /** Web: sign-up with approval, and the page of the request this browser waits on. */
+  signup: () => '/signup',
+  /** Web: "Forgot your password?" for a name (the circle's, or the one typed). */
+  /** "Forgot your password?"; the person's id when a circle was pressed (the sign-in pop-up matches on it: security review 4, Q4). */
+  reset: (name?: string | null, id?: string | null) => withQuery('/reset', { name: name || undefined, id: id || undefined }),
+  /** Web: the picture guides (open signed in or not; `fromSignIn` adds the sign-in page's extras), and one guide at a step (1-based). */
+  help: (fromSignIn?: boolean) => withQuery('/help', { from: fromSignIn ? 'signin' : undefined }),
+  helpGuide: (id: string, step?: number, fromSignIn?: boolean) =>
+    withQuery(`/help/${seg(id)}`, { step: step && step > 1 ? step : undefined, from: fromSignIn ? 'signin' : undefined }),
 
   // shell
   home: () => '/',
@@ -63,6 +72,8 @@ export const nav = {
   search: (query?: string) => withQuery('/search', { q: query }),
   favorites: () => '/favorites',
   item: (itemId: string, opts: { song?: string } = {}) => withQuery(`/item/${seg(itemId)}`, { song: opts.song }),
+  /** Web, administrators: the item editor (features/itemEdit); `tab` = details (default), images, identify or manage. */
+  itemEdit: (itemId: string, opts: { tab?: 'details' | 'images' | 'identify' | 'manage' } = {}) => withQuery(`/item/${seg(itemId)}/edit`, { tab: opts.tab === 'details' ? undefined : opts.tab }),
   /** SeriesOverview; season/episode are item ids (SeasonEpisodeIds) */
   series: (seriesId: string, opts: { season?: string | null; episode?: string | null } = {}) =>
     withQuery(`/series/${seg(seriesId)}`, { season: opts.season, episode: opts.episode }),
@@ -86,11 +97,23 @@ export const nav = {
   /** Release calendar (features/calendar, web only). `date` is a local day `YYYY-MM-DD`; both default to the remembered view and today. */
   calendar: (opts: { view?: 'agenda' | 'day' | 'week' | 'month'; date?: string } = {}) =>
     withQuery('/calendar', { view: opts.view, date: opts.date }),
+  /** Request content (features/requests, web only): ask Seerr for films and shows. `q` = the search text, `kind` = films or shows only. */
+  requests: (opts: { q?: string; kind?: 'movie' | 'tv' } = {}) => withQuery('/requests', { q: opts.q, kind: opts.kind }),
+  /** web: approve another device's Quick Connect code (the drawer's Quick Connect item) */
+  quickConnect: () => '/quick-connect',
 
   // full screen
-  /** Playback; t = start position in ms */
-  play: (itemId: string, opts: { t?: number; transcode?: boolean; shuffle?: boolean } = {}) =>
-    withQuery(`/play/${seg(itemId)}`, { t: opts.t ? Math.round(opts.t) : undefined, transcode: opts.transcode, shuffle: opts.shuffle }),
+  /**
+   * Playback; t = start position in ms. `req` (web): the title's Seerr identity when Play was pressed in Request
+   * content or Discover, so the player can offer "Request it" if the server no longer has the title.
+   */
+  play: (itemId: string, opts: { t?: number; transcode?: boolean; shuffle?: boolean; req?: { type: 'movie' | 'tv'; tmdbId: number } } = {}) =>
+    withQuery(`/play/${seg(itemId)}`, {
+      t: opts.t ? Math.round(opts.t) : undefined,
+      transcode: opts.transcode,
+      shuffle: opts.shuffle,
+      req: opts.req ? `${opts.req.type}:${opts.req.tmdbId}` : undefined,
+    }),
   /** PlaybackList (play/shuffle a series, season, box set, playlist, genre...) */
   playList: (
     itemId: string,
@@ -130,8 +153,15 @@ export const nav = {
   admin: {
     overview: () => '/admin',
     server: () => '/admin/server',
+    /** Admin › Server › Request service: the Seerr key that lets people request content without signing in to Seerr. */
+    requestService: () => '/admin/server/requests',
     users: () => '/admin/users',
     user: (userId: string) => `/admin/users/${seg(userId)}`,
+    signupSettings: () => '/admin/users/signups',
+    /** Admin › Users › Default settings: the defaults for everyone and the presets (src/features/admin/settingsDefaults). */
+    settingsDefaults: () => '/admin/users/settings',
+    /** Admin › Users › one person › Settings: that person's app settings and Jellyfin settings; `apply` opens a preset's dialog. */
+    userSettings: (userId: string, opts: { apply?: string } = {}) => withQuery(`/admin/users/${seg(userId)}/settings`, { apply: opts.apply }),
     libraries: () => '/admin/libraries',
     libraryDefaults: () => '/admin/libraries/defaults',
     library: (itemId: string) => `/admin/libraries/${seg(itemId)}`,
@@ -140,6 +170,7 @@ export const nav = {
     devices: () => '/admin/devices',
     device: (deviceId: string) => `/admin/devices/${seg(deviceId)}`,
     activity: () => '/admin/activity',
+    statistics: () => '/admin/statistics',
     plugins: () => '/admin/plugins',
     pluginCatalog: () => '/admin/plugins/catalog',
     pluginInstall: (packageGuid: string) => `/admin/plugins/catalog/${seg(packageGuid)}`,

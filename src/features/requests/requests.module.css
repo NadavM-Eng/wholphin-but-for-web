@@ -1,0 +1,31 @@
+/* Request content's own tokens on top of the Calendar's C3 look (put with the Calendar's .cal on the page root and on every
+   pop-up's root, which are portals outside the page). */
+.req {
+  /* "Approved · on its way" (R-Controls, Statuses) */
+  --req-approved: #7fd3e8;
+  /* the search field's hover outline and the checkbox outline (C3 #958DA5) */
+  --req-hover-line: #958da5;
+  /* a locked (already requested or available) season's ticked box */
+  --req-locked: #5a5266;
+}
+
+/* A poster of a row or of the seasons dialog: a plain block until (or instead of) the picture. */
+.poster {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  background: var(--c-surface-1);
+}
+
+.poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A bar of the loading rows. */
+.bar {
+  display: block;
+  background: var(--c-surface-3);
+}

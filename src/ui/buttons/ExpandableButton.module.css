@@ -85,3 +85,88 @@
   width: 24px;
   height: 24px;
 }
+
+/*
+ * Web, phones (below 600px of width): in a detail page's button row (PlayButtons, data-play-buttons) an icon alone does
+ * not say what the button does and there is no hover or focus to reveal the label, so every button shows it: the
+ * icon in its round pill, the label under it in labelSmall, at most two lines. The column itself has no background;
+ * keyboard focus and hover still light the whole column.
+ */
+@media (max-width: 599.98px) {
+  :global([data-play-buttons]) .button {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 4px;
+    /* the columns share the row: six fit a 360px phone; more scroll (or wrap where the page wraps the row) */
+    flex: 1 1 0;
+    width: auto;
+    min-width: 52px;
+    max-width: 76px;
+    height: auto;
+    min-height: 0;
+    padding: 4px 2px 6px;
+    border-radius: 14px;
+    background: transparent;
+  }
+
+  :global([data-play-buttons]) .button :is(.iconBox, .faBox) {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    background: rgb(from var(--c-surface-variant) r g b / 0.8);
+  }
+
+  :global([data-play-buttons]) .reveal {
+    grid-template-columns: 1fr;
+    width: 100%;
+    opacity: 1;
+    transition: none;
+  }
+
+  :global([data-play-buttons]) .revealInner {
+    justify-content: center;
+  }
+
+  :global([data-play-buttons]) .label {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    padding: 0;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: 0.2px;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  /* the focused or hovered look goes to the round pill, so the label under it stays readable */
+  :where(:root:not([data-pointer])) :global([data-play-buttons]) .button:is(:focus-visible, [data-focus-held]),
+  :global([data-play-buttons]) .button:active:not([aria-disabled='true']) {
+    background: transparent;
+    color: rgb(from var(--c-on-surface) r g b / 0.8);
+  }
+
+  :where(:root:not([data-pointer])) :global([data-play-buttons]) .button:is(:focus-visible, [data-focus-held]) :is(.iconBox, .faBox),
+  :global([data-play-buttons]) .button:active:not([aria-disabled='true']) :is(.iconBox, .faBox) {
+    background: var(--c-on-surface);
+    color: var(--c-inverse-on-surface);
+  }
+}
+
+@media (max-width: 599.98px) and (hover: hover) {
+  :where(:root[data-pointer]) :global([data-play-buttons]) .button:hover {
+    background: transparent;
+    color: rgb(from var(--c-on-surface) r g b / 0.8);
+  }
+
+  :where(:root[data-pointer]) :global([data-play-buttons]) .button:hover :is(.iconBox, .faBox) {
+    background: var(--c-on-surface);
+    color: var(--c-inverse-on-surface);
+  }
+}

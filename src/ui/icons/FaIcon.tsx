@@ -14,7 +14,10 @@ export type FaIconProps = {
   style?: CSSProperties
 }
 
-/** A Font Awesome Solid glyph rendered from the bundled `fa_solid_900.ttf`, like upstream `Text(fontFamily = FontAwesome)`. */
+/**
+ * A Font Awesome Solid glyph rendered from the bundled icon font (the glyphs of faCodepoints.ts cut from
+ * `fa_solid_900.ttf` by tools/gen-icon-font.mjs), like upstream `Text(fontFamily = FontAwesome)`.
+ */
 export function FaIcon({ name, size, color, label, className, style }: FaIconProps) {
   return (
     <span

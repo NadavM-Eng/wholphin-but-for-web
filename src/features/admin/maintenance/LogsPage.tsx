@@ -84,7 +84,7 @@ export default function LogsPage() {
   const serverColumns = useMemo(
     (): TableColumn<FileRow>[] => [
       { id: 'file', header: t('web_admin_maint_col_file'), width: 300, sortValue: (r) => r.name, cell: fileLink },
-      { id: 'changed', header: t('web_admin_maint_col_changed'), width: 160, sortValue: (r) => r.changed, firstDesc: true, cell: (r) => <span className={styles.muted}>{r.changed ? whenText(r.changed, now, lang, now - r.changed < 2 * 86_400_000 && new Date(r.changed).getDate() === new Date(now).getDate()) : '—'}</span> },
+      { id: 'changed', header: t('web_admin_maint_col_changed'), width: 160, sortValue: (r) => r.changed, firstDesc: true, cell: (r) => <span className={styles.muted}>{r.changed ? whenText(r.changed, now, lang, now - r.changed < 2 * 86_400_000 && new Date(r.changed).getDate() === new Date(now).getDate()) : '–'}</span> },
       { id: 'size', header: t('web_admin_maint_col_size'), width: 100, align: 'end', sortValue: (r) => r.size, cell: (r) => <span className={styles.muted}>{adminBytes(r.size, lang)}</span> },
     ],
     // fileLink follows the language
@@ -94,8 +94,8 @@ export default function LogsPage() {
   const transcodeColumns = useMemo(
     (): TableColumn<FileRow>[] => [
       { id: 'file', header: t('web_admin_maint_col_file'), width: 470, sortValue: (r) => r.name, cell: fileLink },
-      { id: 'date', header: t('web_admin_maint_col_date'), width: 120, sortValue: (r) => r.at, firstDesc: true, cell: (r) => <span className={styles.muted}>{r.at ? whenText(r.at, now, lang, false) : '—'}</span> },
-      { id: 'time', header: t('web_admin_maint_col_time'), width: 100, sortValue: (r) => (r.at ? new Date(r.at).getHours() * 60 + new Date(r.at).getMinutes() : null), cell: (r) => <span className={styles.muted}>{r.at ? time.format(r.at) : '—'}</span> },
+      { id: 'date', header: t('web_admin_maint_col_date'), width: 120, sortValue: (r) => r.at, firstDesc: true, cell: (r) => <span className={styles.muted}>{r.at ? whenText(r.at, now, lang, false) : '–'}</span> },
+      { id: 'time', header: t('web_admin_maint_col_time'), width: 100, sortValue: (r) => (r.at ? new Date(r.at).getHours() * 60 + new Date(r.at).getMinutes() : null), cell: (r) => <span className={styles.muted}>{r.at ? time.format(r.at) : '–'}</span> },
       { id: 'kind', header: t('web_admin_maint_col_kind'), width: 150, sortValue: (r) => r.kind, cell: (r) => <Badge tone={r.kind === 'Transcode' ? 'warn' : 'neutral'}>{kindLabel(r.kind ?? '')}</Badge> },
       { id: 'size', header: t('web_admin_maint_col_size'), width: 100, align: 'end', sortValue: (r) => r.size, cell: (r) => <span className={styles.muted}>{adminBytes(r.size, lang)}</span> },
     ],

@@ -1,0 +1,160 @@
+/* The sign-in request card and its short notes: calm, beside the page (no scrim), in the calm-notice family: surface-3 with the 1PX line
+   and a 3px primary edge at the start. Desktop: under the clock at the top end, 380 wide; phones: across the top, under the bar. */
+.host {
+  position: fixed;
+  top: 72px;
+  inset-inline-end: 24px;
+  z-index: 800;
+  width: 380px;
+  max-width: calc(100vw - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 599px) {
+  .host {
+    top: 64px;
+    inset-inline: 12px;
+    width: auto;
+    max-width: none;
+  }
+}
+
+.card,
+.note {
+  box-sizing: border-box;
+  padding: 16px 16px 14px;
+  padding-inline-start: 18px;
+  border: 1PX solid var(--c-surface-variant);
+  border-inline-start: 3px solid var(--c-primary);
+  background: var(--c-surface-3);
+  color: var(--c-on-surface);
+  box-shadow: 0 12px 32px rgb(from var(--fx-black) r g b / 50%);
+  text-align: start;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* the QR icon, the title, and the countdown at the end */
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.icon {
+  display: inline-flex;
+  margin-top: 2px;
+  color: var(--c-primary);
+}
+
+.title {
+  composes: t-titleMedium from global;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.ends {
+  composes: t-labelMedium from global;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: var(--c-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.says,
+.when {
+  composes: t-bodySmall from global;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+/* the device's own claim: its name in quotes, in the text colour (board QP-States) */
+.device {
+  color: var(--c-on-surface);
+}
+
+/* slanted only where the label runs left to right: Hebrew has no true italics, and the browser's slanted Hebrew letters
+   look broken; the quote marks already say these are the device's own words (designer) */
+.device[dir='ltr'] {
+  font-style: italic;
+}
+
+.rule {
+  height: 1PX;
+  background: var(--c-surface-variant);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ask {
+  composes: t-bodyMedium from global;
+  margin: 0;
+}
+
+.problem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.problemText {
+  composes: t-bodySmall from global;
+  margin: 0;
+  color: var(--c-error);
+}
+
+.tries {
+  composes: t-bodySmall from global;
+  margin: 0;
+  color: var(--c-on-surface);
+}
+
+.warning {
+  composes: t-bodySmall from global;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+/* Not me at the start, Approve (the main action) at the end, as in the app's dialogs */
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+/* A short note after the card: approved, ended on another device, or paused. */
+.note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.noteText {
+  composes: t-bodyMedium from global;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}

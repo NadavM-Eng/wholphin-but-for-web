@@ -37,6 +37,17 @@ describe('gen-preferences', () => {
     expect(scopeOf(byId('ThemeColors'))).toBe('app')
   })
 
+  it('splits portable and device-only keys (research section 2: 63 portable, 47 device-only)', () => {
+    const out = generate(spec)
+    const block = out.slice(out.indexOf('export const PREFERENCE_PORTABILITY'), out.indexOf('/** Subtitle style keys'))
+    expect((block.match(/: 'device',/g) ?? []).length).toBe(47)
+    expect((block.match(/: 'portable',/g) ?? []).length).toBe(63)
+    expect(block).toContain("themeColors: 'portable'")
+    expect(block).toContain("maxBitrate: 'device'")
+    expect(block).toContain("hdrSubFontSize: 'device'")
+    expect(block).toContain("userInterfaceLanguage: 'portable'")
+  })
+
   it('omits android-only preferences from the type', () => {
     const out = generate(spec)
     const typeBlock = out.slice(out.indexOf('export interface Preferences'), out.indexOf('export type PreferenceKey'))

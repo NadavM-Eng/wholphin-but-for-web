@@ -1,0 +1,21 @@
+/* The decline dialog (board SA-Access-Decline): the facts line, the labelled note field and the small help under it. */
+.facts {
+  composes: secondary from '../ui/AdminType.module.css';
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-block-start: 16px;
+}
+
+.label {
+  composes: heading from '../ui/AdminType.module.css';
+}
+
+.help {
+  composes: label from '../ui/AdminType.module.css';
+  margin: 12px 0 0;
+  color: var(--c-on-surface-variant);
+}

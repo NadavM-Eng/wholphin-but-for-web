@@ -2,6 +2,7 @@
 // browser can decode (instead of ExoPlayer/MediaCodec tables), display/HDR, preferences, server and user
 // (tokens redacted). Everything here is safe to copy into a bug report.
 import { CLIENT_NAME, CLIENT_VERSION, deviceNameFromUserAgent, getDeviceId } from '../../api/session'
+import { APP_BUILD } from '../../lib/buildInfo'
 import { detectCapabilities } from '../playback/engine/capabilities'
 import type { CurrentSession } from '../../stores/session'
 import upstream from './upstream.gen.json'
@@ -30,6 +31,7 @@ export function appInfo(): Section {
     title: 'App Information',
     rows: [
       ['Client', `${CLIENT_NAME} ${CLIENT_VERSION}`],
+      ['Release', `${APP_BUILD.commit}${APP_BUILD.date ? ` (${APP_BUILD.date})` : ''}`],
       ['Upstream', upstreamLabel() ?? 'unknown'],
       ['Build', import.meta.env.MODE],
       ['Device id', getDeviceId()],

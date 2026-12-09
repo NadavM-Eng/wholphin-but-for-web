@@ -10,6 +10,19 @@
   display: none;
 }
 
+/* Web: an edge that hides more tabs fades out over 32dp (TabRow.tsx sets the attributes from the scroll position). */
+.row[data-more-left] {
+  mask-image: linear-gradient(to right, transparent, black 32px);
+}
+
+.row[data-more-right] {
+  mask-image: linear-gradient(to left, transparent, black 32px);
+}
+
+.row[data-more-left][data-more-right] {
+  mask-image: linear-gradient(to right, transparent, black 32px, black calc(100% - 32px), transparent);
+}
+
 .tab {
   display: flex;
   flex-direction: column;

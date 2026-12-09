@@ -65,6 +65,8 @@ describe('quick details', () => {
   it('season / box set / program', () => {
     expect(quickDetailsBasic(t, { Type: 'Season', ChildCount: 6, ProductionYear: 2022 })).toEqual(['6 Episodes', '2022'])
     expect(quickDetailsBasic(t, { Type: 'BoxSet', ChildCount: 3, ProductionYear: 2001 })).toEqual(['2001', '3 items'])
+    // the translated plural (upstream: literal English), so "1 item" and Hebrew "5 פריטים"
+    expect(quickDetailsBasic(t, { Type: 'BoxSet', ChildCount: 1 })).toEqual(['1 item'])
     expect(quickDetailsBasic(t, { Type: 'Program', ChannelName: 'Movie Zoo', RunTimeTicks: 30 * MIN })).toEqual(['Movie Zoo', '30m'])
   })
 

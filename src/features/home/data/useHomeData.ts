@@ -12,8 +12,11 @@ import { rowDataKey, SUPPORTED_HOME_PAGE_SETTINGS_VERSION, type HomeRowConfig } 
 import { resolveHomeSettings, saveLocal, setSource, type ResolvedHomeSettings, type HomeSettingsSource } from '../model/homeSettings'
 import { configTitle, fetchHomeRow, type HomeRowData } from './rowFetchers'
 
-/** Rows load at most 4 at a time (HomeViewModel `Semaphore(4)`). */
-const rowLimiter = createLimiter(4)
+/**
+ * Rows load at most 12 at a time. Upstream HomeViewModel uses `Semaphore(4)`; on the web each row is a round trip plus
+ * a CORS preflight over HTTP/2 to a possibly distant server, and 4 made a default Home load in three waves.
+ */
+const rowLimiter = createLimiter(12)
 
 /** Prefix of every home row query (for refetch / reset). */
 export const homeRowsKey = () => qk('home', 'row')
@@ -30,11 +33,14 @@ export function useHomeSettings(): UseQueryResult<ResolvedHomeSettings> {
     staleTime: Infinity,
     queryFn: async ({ signal }) => {
       const user = session!.userDto
-      const libraries = await qc.ensureQueryData(librariesQuery(qc, api, user))
       // `getFilteredUserLibraries`: the default rows skip libraries unpinned from the drawer.
-      const pins = getNavPins()
-      const pinned = libraries.filter((l) => pins[libraryDrawerId(l.id)]?.type !== 'UNPINNED')
-      return resolveHomeSettings({ api, serverId: session!.server.id, user, defaultLibraries: pinned, allLibraries: libraries, signal })
+      const libraries = qc.ensureQueryData(librariesQuery(qc, api, user)).then((all) => {
+        const pins = getNavPins()
+        return { all, defaults: all.filter((l) => pins[libraryDrawerId(l.id)]?.type !== 'UNPINNED') }
+      })
+      // awaited only when rows are built from libraries: a failure is reported there, not as an unhandled rejection
+      libraries.catch(() => {})
+      return resolveHomeSettings({ api, serverId: session!.server.id, user, libraries, signal })
     },
   })
 }

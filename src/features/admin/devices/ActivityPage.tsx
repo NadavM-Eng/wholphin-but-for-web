@@ -127,25 +127,25 @@ export default function ActivityPage() {
   const personDevices = new Set(plays.map((e) => deviceKey(e.device, e.client)))
   const tiles = p.userId ? (
     <>
-      <StatTile name="plays" tone="purple" icon={<TileIcon>{ICONS.play}</TileIcon>} value={has ? num(counts.play) : dash} caption={t('web_admin_devices_tile_person_plays', { p1: personName ?? '', p2: inPeriod(p.days) })} {...kindTile('play')} />
+      <StatTile name="plays" icon={<TileIcon>{ICONS.play}</TileIcon>} value={has ? num(counts.play) : dash} caption={t('web_admin_devices_tile_person_plays', { p1: personName ?? '', p2: inPeriod(p.days) })} {...kindTile('play')} />
       {plugin ? (
-        <StatTile name="watched" tone="blue" icon={<TileIcon>{ICONS.clock}</TileIcon>} value={has ? hours : dash} caption={t('web_admin_devices_tile_watched', { p1: inPeriod(p.days) })} />
+        <StatTile name="watched" icon={<TileIcon>{ICONS.clock}</TileIcon>} value={has ? hours : dash} caption={t('web_admin_devices_tile_watched', { p1: inPeriod(p.days) })} />
       ) : (
-        <StatTile name="signins" tone="blue" icon={<TileIcon>{ICONS.signin}</TileIcon>} value={has ? num(counts.signin) : dash} caption={t('web_admin_devices_tile_signins')} {...kindTile('signin')} />
+        <StatTile name="signins" icon={<TileIcon>{ICONS.signin}</TileIcon>} value={has ? num(counts.signin) : dash} caption={t('web_admin_devices_tile_signins')} {...kindTile('signin')} />
       )}
-      <StatTile name="devices" tone="olive" icon={<TileIcon>{ICONS.devices}</TileIcon>} value={has && plugin ? num(personDevices.size) : dash} caption={t('web_admin_devices_tile_devices_used')} anchor="person-devices" />
+      <StatTile name="devices" icon={<TileIcon>{ICONS.devices}</TileIcon>} value={has && plugin ? num(personDevices.size) : dash} caption={t('web_admin_devices_tile_devices_used')} anchor="person-devices" />
       <LastSeenTile userId={p.userId} now={now} />
     </>
   ) : (
     <>
-      <StatTile name="plays" tone="purple" icon={<TileIcon>{ICONS.play}</TileIcon>} value={has ? num(counts.play) : dash} caption={t('web_admin_devices_tile_plays', { p1: inPeriod(p.days) })} {...kindTile('play')} />
+      <StatTile name="plays" icon={<TileIcon>{ICONS.play}</TileIcon>} value={has ? num(counts.play) : dash} caption={t('web_admin_devices_tile_plays', { p1: inPeriod(p.days) })} {...kindTile('play')} />
       {plugin ? (
-        <StatTile name="watched" tone="blue" icon={<TileIcon>{ICONS.clock}</TileIcon>} value={has ? hours : dash} caption={t('web_admin_devices_tile_watched', { p1: inPeriod(p.days) })} />
+        <StatTile name="watched" icon={<TileIcon>{ICONS.clock}</TileIcon>} value={has ? hours : dash} caption={t('web_admin_devices_tile_watched', { p1: inPeriod(p.days) })} />
       ) : (
-        <StatTile name="people" tone="blue" icon={<TileIcon>{ICONS.people}</TileIcon>} value={has ? num(new Set(plays.map((e) => e.userId)).size) : dash} caption={t('web_admin_devices_tile_people_watched')} />
+        <StatTile name="people" icon={<TileIcon>{ICONS.people}</TileIcon>} value={has ? num(new Set(plays.map((e) => e.userId)).size) : dash} caption={t('web_admin_devices_tile_people_watched')} />
       )}
-      <StatTile name="signins" tone="olive" icon={<TileIcon>{ICONS.signin}</TileIcon>} value={has ? num(counts.signin) : dash} caption={t('web_admin_devices_tile_signins')} {...kindTile('signin')} />
-      <StatTile name="failed" tone="red" icon={<TileIcon>{ICONS.failed}</TileIcon>} value={has ? num(counts.failed) : dash} caption={t('web_admin_devices_tile_failed')} {...kindTile('failed')} />
+      <StatTile name="signins" icon={<TileIcon>{ICONS.signin}</TileIcon>} value={has ? num(counts.signin) : dash} caption={t('web_admin_devices_tile_signins')} {...kindTile('signin')} />
+      <StatTile name="failed" problem icon={<TileIcon>{ICONS.failed}</TileIcon>} value={has ? num(counts.failed) : dash} caption={t('web_admin_devices_tile_failed')} {...kindTile('failed')} />
     </>
   )
 
@@ -255,7 +255,7 @@ function LastSeenTile({ userId, now }: { userId: string; now: number }) {
   const active = (sessions.data ?? []).some((s) => normaliseId(s.UserId) === userId)
   const last = Math.max(0, ...(devices.data ?? []).filter((d) => normaliseId(d.LastUserId) === userId).map((d) => Date.parse(d.DateLastActivity ?? '') || 0))
   const value = active ? t('web_admin_devices_now') : last ? shortAgo(now - last, i18n.language) : '–'
-  return <StatTile name="last-seen" tone="grey" icon={<TileIcon>{ICONS.signin}</TileIcon>} value={value} caption={t('web_admin_devices_tile_last_seen')} />
+  return <StatTile name="last-seen" icon={<TileIcon>{ICONS.signin}</TileIcon>} value={value} caption={t('web_admin_devices_tile_last_seen')} />
 }
 
 /** "2 min", "3 h", "5 days": the size of a gap, for a tile. */

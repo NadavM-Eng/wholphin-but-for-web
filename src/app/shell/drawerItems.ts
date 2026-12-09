@@ -17,14 +17,14 @@ export type NavPins = Record<string, NavPin>
 export type DrawerIcon =
   | {
       kind: 'fa'
-      name: 'heart' | 'ellipsis' | 'magnifying_glass_plus' | 'calendar_days' | 'film' | 'tv' | 'video' | 'music' | 'open_folder' | 'list_ul'
+      name: 'heart' | 'ellipsis' | 'magnifying_glass_plus' | 'calendar_days' | 'square_plus' | 'film' | 'tv' | 'video' | 'music' | 'open_folder' | 'list_ul'
     }
   | { kind: 'drawable'; name: 'gf_dvr' }
 
 export interface DrawerItem {
-  /** `a_favorites`, `a_discover`, `a_calendar` (web only), or `s_<uuid32>` for libraries */
+  /** `a_favorites`, `a_discover`, `a_calendar` and `a_requests` (web only), or `s_<uuid32>` for libraries */
   id: string
-  kind: 'favorites' | 'discover' | 'calendar' | 'library'
+  kind: 'favorites' | 'discover' | 'calendar' | 'requests' | 'library'
   /** library display name (built-ins are translated by the drawer) */
   name: string | null
   /** library id (32-hex) */
@@ -45,9 +45,13 @@ export const FAVORITES_ID = 'a_favorites'
 export const DISCOVER_ID = 'a_discover'
 /** The release calendar (web only, Jellyfin Enhanced plugin). */
 export const CALENDAR_ID = 'a_calendar'
+/** Request content (web only): shown whenever the deployment has Seerr, linked or not (the page offers to connect). */
+export const REQUESTS_ID = 'a_requests'
 export const MORE_ID = 'a_more'
 /** Selection key of the pinned Admin entry (web only; every /admin/* page selects it). */
 export const ADMIN_ID = 'admin'
+/** The Quick Connect entry beside Admin (web only, for everyone signed in when the server has Quick Connect on). */
+export const QUICK_CONNECT_ID = 'quick_connect'
 
 /** True for /admin and everything under it. */
 export const isAdminPath = (path: string): boolean => /^\/admin(\/|$)/.test(path.split('?')[0])
@@ -125,8 +129,11 @@ export function librariesFromViews(views: readonly BaseItemDto[], recordingFolde
   return out
 }
 
-/** Favorites, Discover when Seerr is active, then the release calendar (web only) when the plugin offers it. */
-export function builtinItems(discoverActive: boolean, calendarActive = false): DrawerItem[] {
+/**
+ * Favorites, Discover when Seerr is active, the release calendar (web only) when the plugin offers it, then Request
+ * content (web only) when the deployment has Seerr at all.
+ */
+export function builtinItems(discoverActive: boolean, calendarActive = false, requestsAvailable = false): DrawerItem[] {
   const fav: DrawerItem = {
     id: FAVORITES_ID,
     kind: 'favorites',
@@ -157,7 +164,19 @@ export function builtinItems(discoverActive: boolean, calendarActive = false): D
     icon: { kind: 'fa', name: 'calendar_days' },
     path: nav.calendar(),
   }
-  return [fav, ...(discoverActive ? [disc] : []), ...(calendarActive ? [cal] : [])]
+  const req: DrawerItem = {
+    id: REQUESTS_ID,
+    kind: 'requests',
+    name: null,
+    itemId: null,
+    collectionType: null,
+    isRecordingFolder: false,
+    icon: { kind: 'fa', name: 'square_plus' },
+    path: nav.requests(),
+  }
+  // Request content comes first, so the drawer shows it right below Search (NavDrawer) for everyone who never
+  // reordered their drawer; saved orders keep their own positions (buildDrawerState sorts by the saved order first)
+  return [...(requestsAvailable ? [req] : []), fav, ...(discoverActive ? [disc] : []), ...(calendarActive ? [cal] : [])]
 }
 
 /**
@@ -197,6 +216,7 @@ export function selectionForPath(path: string, state: DrawerState): DrawerSelect
   if (p === '/search') return 'search'
   if (p === '/now-playing') return 'nowPlaying'
   if (isAdminPath(p)) return ADMIN_ID
+  if (p === '/quick-connect') return QUICK_CONNECT_ID
   const all = [...state.items, ...state.moreItems]
   for (const it of all) {
     const target = it.path.split('?')[0]
@@ -224,6 +244,7 @@ const ADMIN_DESTINATIONS = new Set([
   nav.admin.playback(),
   nav.admin.devices(),
   nav.admin.activity(),
+  nav.admin.statistics(),
   nav.admin.plugins(),
   // the other tabs of a subject are destinations too (as Activity is)
   nav.admin.pluginCatalog(),
@@ -243,7 +264,7 @@ export function isDrawerDestination(path: string, state: DrawerState): boolean {
   if ((path.split('?')[0].replace(/\/+$/, '') || '/') === nav.calendar()) return true
   if (state.items.length + state.moreItems.length > 0) return false
   const p = path.split('?')[0].replace(/\/+$/, '') || '/'
-  return p === nav.favorites() || p === nav.discover() || p === nav.calendar() || /^\/(livetv|(library|recordings)\/[^/]+)$/.test(p)
+  return p === nav.favorites() || p === nav.discover() || p === nav.calendar() || p === nav.requests() || /^\/(livetv|(library|recordings)\/[^/]+)$/.test(p)
 }
 
 /** Walks the stack from the top down; first match wins. */

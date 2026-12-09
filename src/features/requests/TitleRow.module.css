@@ -1,0 +1,142 @@
+/* Result rows (R-Search): at least 88 high, 8 above and below, a 1PX line on top; poster 48x72, then the title and
+   "Film · 2025", the status column 270 wide and the button column 200 wide. "Your requests" rows (R-Home): at least 72,
+   poster 40x60, a 170 date column, status 250, button 170. Below 720 of list width (phones, R-Phone-*): the status
+   goes under the title and the button sits at the top end. */
+.row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 270px 200px;
+  grid-template-areas: 'poster text status action';
+  align-items: center;
+  column-gap: 16px;
+  min-height: 88px;
+  box-sizing: border-box;
+  padding-block: 8px;
+  border-top: 1PX solid var(--cal-line);
+}
+
+.request {
+  grid-template-columns: 40px minmax(0, 1fr) 170px 250px 170px;
+  grid-template-areas: 'poster text date status action';
+  min-height: 72px;
+}
+
+.poster {
+  grid-area: poster;
+  width: 48px;
+  height: 72px;
+}
+
+.request .poster {
+  width: 40px;
+  height: 60px;
+}
+
+.text {
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* The title: its own direction (dir="auto"), the page's side, the ellipsis at its own end (calendar.module.css .title);
+   only as wide as its text, so the hover line and the focus ring hug it. */
+.title {
+  composes: t-titleMedium from global;
+  width: fit-content;
+  max-width: 100%;
+  color: var(--c-on-surface);
+  text-decoration: none;
+  outline: none;
+}
+
+@media (hover: hover) {
+  .title:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.title:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  outline: 2px solid var(--c-border);
+  outline-offset: 2px;
+}
+
+.sub {
+  composes: t-bodyMedium from global;
+  color: var(--c-on-surface-variant);
+}
+
+.date {
+  composes: t-bodyMedium from global;
+  grid-area: date;
+  color: var(--c-on-surface-variant);
+}
+
+.status {
+  grid-area: status;
+  min-width: 0;
+}
+
+.action {
+  grid-area: action;
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+@container requests (max-width: 719.98px) {
+  .row,
+  .request {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'poster text action'
+      'poster status action';
+    align-items: start;
+    column-gap: 12px;
+    row-gap: 4px;
+    min-height: 84px;
+    padding-block: 10px;
+  }
+
+  .poster,
+  .request .poster {
+    width: 44px;
+    height: 66px;
+  }
+
+  /* t-titleSmall and t-bodySmall (composes cannot sit in a container rule) */
+  .title {
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.1px;
+  }
+
+  .sub {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.2px;
+  }
+
+  .date {
+    display: none;
+  }
+
+  .action {
+    padding-top: 2px;
+  }
+
+  /* phone row buttons: 36 high, 10 side padding (R-Phone-Search) */
+  .action :global(button) {
+    height: 36px;
+    padding-inline: 10px;
+  }
+
+  /* the status's second line is left out on phones */
+  .status :global([data-request-sub]) {
+    display: none;
+  }
+}

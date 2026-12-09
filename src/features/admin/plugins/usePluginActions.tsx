@@ -11,7 +11,6 @@ import { AdminButton } from '../ui/AdminButton'
 import { AdminConfirm } from '../ui/AdminConfirm'
 import { AdminDialog } from '../ui/AdminDialog'
 import { CheckBox } from '../ui/CheckBox'
-import { LineIcon } from '../ui/LineIcon'
 import { notice } from '../ui/notices'
 import { normaliseId } from '../overview/statsModel'
 import { PluginIcon } from './PluginIcon'
@@ -170,10 +169,6 @@ export function usePluginActions(): { install: (entry: PluginEntry, version: Ver
         }
       >
         <p className={styles.dialogText}>{people > 0 ? t('web_admin_plugins_installed_body_playing', { count: people }) : t('web_admin_plugins_installed_body')}</p>
-        <p className={styles.note}>
-          <LineIcon name="info" size={16} />
-          {t('web_admin_plugins_restart_later')}
-        </p>
       </AdminDialog>
     )
   } else if (pending?.kind === 'disable') {

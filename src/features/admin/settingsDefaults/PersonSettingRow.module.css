@@ -1,0 +1,85 @@
+/* A person's setting rows (boards ST-Person, ST-Phone-Person): name | control 240 | chip | action on a wide panel;
+   name, control, then chip and action on a narrow one. */
+.rows {
+  container: personrows / inline-size;
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(140px, 180px) 240px auto 1fr;
+  align-items: center;
+  gap: 8px 16px;
+  min-block-size: 50px;
+  padding-block: 7px;
+  padding-inline: 13px 0;
+  border-block-end: 1PX solid var(--admin-grid);
+  border-inline-start: 3px solid transparent;
+}
+
+.row:last-child {
+  border-block-end: none;
+}
+
+.row[data-changed] {
+  border-inline-start-color: var(--fx-golden-yellow);
+  background: color-mix(in srgb, var(--fx-golden-yellow) 6%, transparent);
+}
+
+.name {
+  composes: primary from '../ui/AdminType.module.css';
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.chip {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.action {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.below {
+  grid-column: 1 / -1;
+}
+
+@container personrows (max-width: 600px) {
+  .row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'name name'
+      'control control'
+      'chip action';
+  }
+
+  .name {
+    grid-area: name;
+    font-weight: 500;
+  }
+
+  .control {
+    grid-area: control;
+  }
+
+  .chip {
+    grid-area: chip;
+  }
+
+  .action {
+    grid-area: action;
+  }
+
+  .below {
+    grid-column: 1 / -1;
+  }
+}

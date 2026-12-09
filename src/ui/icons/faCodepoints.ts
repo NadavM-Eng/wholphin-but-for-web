@@ -14,6 +14,8 @@ export const FA_CODEPOINTS = {
   magnifying_glass_plus: 0xf00e,
   /** web only: the release calendar's drawer entry */
   calendar_days: 0xf073,
+  /** web only: Request content's drawer entry */
+  square_plus: 0xf0fe,
   magnifying_glass_minus: 0xf010,
   caret_up: 0xf0d8,
   caret_down: 0xf0d7,

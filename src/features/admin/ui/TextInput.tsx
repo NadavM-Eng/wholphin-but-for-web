@@ -26,6 +26,8 @@ export type TextInputProps = {
   id?: string
   /** A clear button at the end while there is text (K-Controls "search · typing"); on by default for name="search". */
   clearable?: boolean
+  /** A quiet unit inside the field at its end ("px"), as the number field has. */
+  unit?: string
   [key: `data-${string}`]: string | number | boolean | undefined
 }
 
@@ -47,6 +49,7 @@ export function TextInput({
   name,
   id,
   clearable = name === 'search',
+  unit,
   ...rest
 }: TextInputProps) {
   const { t } = useTranslation()
@@ -54,7 +57,7 @@ export function TextInput({
   // a password field has an eye button that shows what was typed (board S-Overview-Users)
   const password = type === 'password'
   const [shown, setShown] = useState(false)
-  const wrapped = clearable || password
+  const wrapped = clearable || password || !!unit
   const data = Object.fromEntries(Object.entries(rest).filter(([k]) => k.startsWith('data-')))
   const size = { width: width === 'full' ? '100%' : width, maxWidth: '100%' }
   const input = (
@@ -76,7 +79,8 @@ export function TextInput({
       autoFocus={autoFocus}
       name={name}
       spellCheck={false}
-      dir="auto"
+      // what was typed takes its own direction; an empty field keeps the page's, so its placeholder sits by the search icon (audit F24)
+      dir={value ? 'auto' : undefined}
       data-focusable
       className={clsx(styles.input, mono && styles.mono, wrapped && styles.withClear, className)}
       style={wrapped ? undefined : size}
@@ -103,6 +107,11 @@ export function TextInput({
             {shown && <path d="M4 4l16 16" />}
           </svg>
         </button>
+      )}
+      {unit && (
+        <span className={styles.unit} aria-hidden="true">
+          {unit}
+        </span>
       )}
       {clearable && value !== '' && !disabled && !readOnly && (
         <button

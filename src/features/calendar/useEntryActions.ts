@@ -1,10 +1,14 @@
-// What a calendar entry can do (Play, Go to show or film, Go to episode, Request with Undo) and whether each applies, shared by the details dialog, the right-click menu and the rows.
+// What a calendar entry can do (Play, Go to show or film, Go to episode, Request with Undo: a film in one press, a show through Request content's seasons dialog) and whether each applies, shared by the details dialog, the right-click menu and the rows.
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNav, nav } from '../../app/nav'
 import { toast } from '../../app/toast'
-import { invalidateSeerr, seerrApi, useSeerrSession } from '../../api/seerr'
+import { buildItemImageUrl } from '../../api/images'
+import { invalidateSeerr, seerrApi, useSeerrSession, type MediaRequest } from '../../api/seerr'
+import { useSession } from '../../api/session'
+import { dp } from '../../theme/scale'
+import type { SeasonsTarget } from '../requests/requestsUi'
 import { useProviderLookup } from './api'
 import { isRequested, requestKey } from './calendarEntries'
 import { canPlay, providerLookups, resolvePlayTarget } from './playTarget'
@@ -17,6 +21,13 @@ export interface RequestNoticeState {
   title: string
   requestId: number
   key: string
+}
+
+/** The show whose seasons dialog is open (a show's Request), with the episode's season ticked. */
+export interface SeasonsRequest {
+  target: SeasonsTarget
+  key: string
+  preselect: number[]
 }
 
 export interface EntryActions {
@@ -34,6 +45,11 @@ export interface EntryActions {
   dismissNotice: () => void
   /** Requests sent from this page, so "Requested" shows before Seerr's list is read again. */
   sent: ReadonlySet<string>
+  /** A show's Request opens the same seasons dialog as Request content. */
+  seasons: SeasonsRequest | null
+  closeSeasons: () => void
+  seasonsSent: (r: MediaRequest) => void
+  seasonsFailed: () => void
 }
 
 export function useEntryActions(): EntryActions {
@@ -41,9 +57,11 @@ export function useEntryActions(): EntryActions {
   const go = useNav()
   const lookup = useProviderLookup()
   const seerr = useSeerrSession()
+  const session = useSession()
   const client = useQueryClient()
   const [notice, setNotice] = useState<RequestNoticeState | null>(null)
   const [sent, setSent] = useState<ReadonlySet<string>>(new Set())
+  const [seasons, setSeasons] = useState<SeasonsRequest | null>(null)
 
   const play = useCallback(
     async (e: CalendarEntry) => {
@@ -102,12 +120,24 @@ export function useEntryActions(): EntryActions {
       const ev = e.event
       const key = requestKey(ev)
       if (!key || ev.tmdbId == null) return
+      // a show: choose the seasons (the episode's own season ticked), as on Request content
+      if (ev.type === 'Series') {
+        setSeasons({
+          // the seasons dialog's poster: the show's picture as the details show it (the server's own, else the
+          // plugin's); without either the dialog asks Seerr for the show's poster
+          target: {
+            id: ev.tmdbId,
+            title: ev.title,
+            posterUrl: (ev.itemId ? buildItemImageUrl(session?.api.basePath, ev.itemId, 'Primary', { maxWidth: Math.round(dp(64) * 2) }) : null) || ev.posterUrl || null,
+            year: null,
+          },
+          key,
+          preselect: ev.seasonNumber != null && ev.seasonNumber > 0 ? [ev.seasonNumber] : [],
+        })
+        return
+      }
       try {
-        const res = await seerrApi.createRequest(
-          ev.type === 'Series'
-            ? { mediaType: 'tv', mediaId: ev.tmdbId, seasons: ev.seasonNumber != null ? [ev.seasonNumber] : undefined }
-            : { mediaType: 'movie', mediaId: ev.tmdbId },
-        )
+        const res = await seerrApi.createRequest({ mediaType: 'movie', mediaId: ev.tmdbId })
         setSent((s) => new Set(s).add(key))
         setNotice({ title: ev.title, requestId: res.id, key })
         void invalidateSeerr(client)
@@ -115,7 +145,7 @@ export function useEntryActions(): EntryActions {
         toast(t('web_calendar_request_failed'))
       }
     },
-    [client, t],
+    [client, t, session?.api.basePath],
   )
 
   const undo = useCallback(async () => {
@@ -136,6 +166,18 @@ export function useEntryActions(): EntryActions {
   }, [notice, client, t])
 
   const dismissNotice = useCallback(() => setNotice(null), [])
+  const closeSeasons = useCallback(() => setSeasons(null), [])
+  const seasonsSent = useCallback(
+    (r: MediaRequest) => {
+      if (!seasons) return
+      const { key, target } = seasons
+      setSent((s) => new Set(s).add(key))
+      setNotice({ title: target.title, requestId: r.id, key })
+      void invalidateSeerr(client)
+    },
+    [seasons, client],
+  )
+  const seasonsFailed = useCallback(() => toast(t('web_calendar_request_failed')), [t])
 
   return {
     canPlay,
@@ -149,5 +191,9 @@ export function useEntryActions(): EntryActions {
     notice,
     dismissNotice,
     sent,
+    seasons,
+    closeSeasons,
+    seasonsSent,
+    seasonsFailed,
   }
 }

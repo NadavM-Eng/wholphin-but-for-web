@@ -51,12 +51,12 @@ export default function PluginsPage() {
   const menu = (e: PluginEntry): RowMenuItem[] => {
     const s = pluginState(e)
     return [
-      { id: 'settings', label: t('web_admin_plugins_settings'), run: () => void go(nav.admin.plugin(e.id)) },
-      { id: 'versions', label: t('web_admin_plugins_versions_changelog'), run: () => void go(`${nav.admin.plugin(e.id)}#versions`) },
+      { id: 'settings', label: t('web_admin_plugins_settings'), icon: 'settings', run: () => void go(nav.admin.plugin(e.id)) },
+      { id: 'versions', label: t('web_admin_plugins_versions_changelog'), icon: 'clock', run: () => void go(`${nav.admin.plugin(e.id)}#versions`) },
       s === 'disabled'
-        ? { id: 'enable', label: t('web_admin_plugins_enable'), run: () => actions.enable(e) }
-        : { id: 'disable', label: t('web_admin_plugins_disable'), disabled: s === 'restart', run: () => actions.disable(e) },
-      { id: 'uninstall', label: t('web_admin_plugins_uninstall'), danger: true, disabled: e.builtIn, reason: e.builtIn ? t('web_admin_plugins_built_in_reason') : undefined, run: () => actions.uninstall(e) },
+        ? { id: 'enable', label: t('web_admin_plugins_enable'), icon: 'ok', run: () => actions.enable(e) }
+        : { id: 'disable', label: t('web_admin_plugins_disable'), icon: 'block', disabled: s === 'restart', run: () => actions.disable(e) },
+      { id: 'uninstall', label: t('web_admin_plugins_uninstall'), icon: 'trash', danger: true, disabled: e.builtIn, reason: e.builtIn ? t('web_admin_plugins_built_in_reason') : undefined, run: () => actions.uninstall(e) },
     ]
   }
   const columns: TableColumn<PluginEntry>[] = [
@@ -124,10 +124,10 @@ export default function PluginsPage() {
     <DashPage name="plugins">
       <PluginsBar />
       <StatTiles label={t('web_admin_plugins_tiles')}>
-        <StatTile name="installed" tone="blue" icon={<TileIcon>{ICONS.plugin}</TileIcon>} value={n(installed.length)} caption={t('web_admin_plugins_tile_installed', { count: installed.filter((e) => e.builtIn).length })} onClick={() => setFilter('')} pressed={filter === ''} />
-        <StatTile name="updates" tone="purple" icon={<TileIcon>{ICONS.download}</TileIcon>} value={n(installed.filter((e) => e.update).length)} caption={t('web_admin_plugins_tile_updates')} onClick={() => setFilter(filter === 'update' ? '' : 'update')} pressed={filter === 'update'} />
-        <StatTile name="restart" tone="olive" icon={<TileIcon>{ICONS.warn}</TileIcon>} value={n(installed.filter((e) => pluginState(e) === 'restart').length)} caption={t('web_admin_plugins_tile_restart')} onClick={() => setFilter(filter === 'restart' ? '' : 'restart')} pressed={filter === 'restart'} />
-        <StatTile name="broken" tone="red" icon={<TileIcon>{ICONS.failed}</TileIcon>} value={n(installed.filter((e) => BROKEN.includes(pluginState(e))).length)} caption={t('web_admin_plugins_tile_broken')} onClick={() => setFilter(filter === 'broken' ? '' : 'broken')} pressed={filter === 'broken'} />
+        <StatTile name="installed" icon={<TileIcon>{ICONS.plugin}</TileIcon>} value={n(installed.length)} caption={t('web_admin_plugins_tile_installed', { count: installed.filter((e) => e.builtIn).length })} onClick={() => setFilter('')} pressed={filter === ''} />
+        <StatTile name="updates" icon={<TileIcon>{ICONS.download}</TileIcon>} value={n(installed.filter((e) => e.update).length)} caption={t('web_admin_plugins_tile_updates')} onClick={() => setFilter(filter === 'update' ? '' : 'update')} pressed={filter === 'update'} />
+        <StatTile name="restart" icon={<TileIcon>{ICONS.warn}</TileIcon>} value={n(installed.filter((e) => pluginState(e) === 'restart').length)} caption={t('web_admin_plugins_tile_restart')} onClick={() => setFilter(filter === 'restart' ? '' : 'restart')} pressed={filter === 'restart'} />
+        <StatTile name="broken" problem icon={<TileIcon>{ICONS.failed}</TileIcon>} value={n(installed.filter((e) => BROKEN.includes(pluginState(e))).length)} caption={t('web_admin_plugins_tile_broken')} onClick={() => setFilter(filter === 'broken' ? '' : 'broken')} pressed={filter === 'broken'} />
       </StatTiles>
       <Panel
         name="installed"
@@ -136,7 +136,7 @@ export default function PluginsPage() {
           <div className={devices.filters} role="group" aria-label={t('web_admin_plugins_filters')}>
             <span className={devices.search}>
               <LineIcon name="search" className={devices.searchIcon} />
-              <TextInput value={query} onChange={setQuery} label={t('web_admin_plugins_search_installed')} placeholder={t('web_admin_plugins_search_installed')} width={240} className={devices.searchInput} name="search" />
+              <TextInput value={query} onChange={setQuery} label={t('web_admin_plugins_search_installed')} placeholder={t('web_admin_plugins_search_installed')} width={280} className={devices.searchInput} name="search" />
             </span>
             <Select
               value={filter}
@@ -165,6 +165,7 @@ export default function PluginsPage() {
                 'data-state': pluginState(e),
                 onContextMenu: (ev) => context.open(ev, menu(e)),
               })}
+              rowMenu={(e) => ({ items: menu(e), label: t('web_admin_plugins_more_for', { p1: e.name }) })}
             />
             {context.menu}
           </div>

@@ -53,10 +53,13 @@
   "dependencies": {
     "@fontsource-variable/roboto": "^5.3.0",
     "@hono/node-server": "^2.1.9",
+    "@huggingface/transformers": "^4.3.2",
     "@jellyfin/sdk": "^1.0.2",
     "@tanstack/react-query": "^5.107.2",
     "@tanstack/react-virtual": "^3.14.26",
+    "altcha-lib": "2.10.0",
     "clsx": "^2.1.1",
+    "eac3-web-player": "file:vendor/eac3-web-player-1.0.0.tgz",
     "hls.js": "^1.7.4",
     "hono": "^4.13.19",
     "i18next": "^27.1.4",
@@ -67,6 +70,7 @@
     "react-i18next": "^18.0.2",
     "react-router": "^8.5.1",
     "rvfc-polyfill": "file:vendor/rvfc-polyfill",
+    "uqr": "^0.1.3",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
@@ -88,6 +92,8 @@
   "license": "GPL-2.0-only",
   "description": "Unofficial web port of Wholphin, the Android TV client for Jellyfin",
   "overrides": {
-    "rvfc-polyfill": "$rvfc-polyfill"
+    "rvfc-polyfill": "$rvfc-polyfill",
+    "onnxruntime-node": "file:vendor/node-only-stub",
+    "sharp": "file:vendor/node-only-stub"
   }
 }

@@ -31,7 +31,7 @@ import { useSystemInfo } from '../api/queries'
 import { useFolderFetchers } from '../api/server'
 import { describeAdminError } from '../api/useAdminMutation'
 import { useDraft } from '../api/useDraft'
-import { BlockError, BlockLoading } from '../overview/BlockStates'
+import { BlockEmpty, BlockError, BlockLoading } from '../overview/BlockStates'
 import { normaliseId, shortNumber } from '../overview/statsModel'
 import { isForbiddenError } from '../shell/gate'
 import { AdminButton } from '../ui/AdminButton'
@@ -316,10 +316,16 @@ export default function LibraryPage() {
         parent={{ label: t('web_admin_libraries_title'), to: nav.admin.libraries() }}
         sub={sub}
         end={
-          <AdminButton kind="text" onClick={() => setDialog('scan')} disabled={refresh.isPending} data-admin-action="scan-library">
-            <LineIcon name="refresh" />
-            {t('web_admin_library_scan')}
-          </AdminButton>
+          <>
+            <AdminButton kind="text" to={nav.itemEdit(folder.ItemId ?? itemId)} data-admin-action="edit-library">
+              <LineIcon name="edit" />
+              {t('web_admin_library_edit')}
+            </AdminButton>
+            <AdminButton kind="text" onClick={() => setDialog('scan')} disabled={refresh.isPending} data-admin-action="scan-library">
+              <LineIcon name="refresh" />
+              {t('web_admin_library_scan')}
+            </AdminButton>
+          </>
         }
       />
 
@@ -334,7 +340,7 @@ export default function LibraryPage() {
         }
       >
         {locations.length === 0 ? (
-          <PanelNote>{t('web_admin_libraries_no_folders_yet')}</PanelNote>
+          <BlockEmpty text={t('web_admin_libraries_no_folders_yet')} />
         ) : (
           <div className={styles.folders} role="table" aria-label={t('web_admin_library_folders')}>
             <div className={styles.folderHead} role="row">

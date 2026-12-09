@@ -15,6 +15,7 @@ import { invalidateAllDatePlayed } from '../common/datePlayed'
 import { isPlayKeyType } from '../common/itemKinds'
 import { resumeMs } from '../common/itemMenu'
 import { useLibraries } from '../common/libraries'
+import { useQuietRefreshing } from '../common/liveUpdates'
 import { useItemContextMenu } from '../common/useItemContextMenu'
 import { useTranslate } from '../common/useTranslate'
 import { homeRowsKey, useHomeRows, useHomeSettings, type HomeRowState } from './data/useHomeData'
@@ -83,6 +84,7 @@ export default function HomePage() {
   const settings = useHomeSettings()
   const libraries = useLibraries()
   const rows = useHomeRows(settings.data?.rows, libraries.data)
+  const quietRefresh = useQuietRefreshing()
   const showLogo = usePrefs('showLogos')
   const toggles = usePrefs('displayToggles')
   const showClock = usePrefs('showClock')
@@ -116,14 +118,8 @@ export default function HomePage() {
     seenHomeReload = homeReload
   }, [homeReload, qc])
 
-  // ---- refresh triggers: tab visible again (rows older than 5 s); return to Home is refetchOnMount ----
-  useEffect(() => {
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') void qc.refetchQueries({ queryKey: homeRowsKey(), type: 'active', stale: true })
-    }
-    document.addEventListener('visibilitychange', onVisible)
-    return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [qc])
+  // ---- refresh triggers: tab or window back in front (rows older than 5 s) is the app-wide refresh on return
+  // (src/api/refreshOnReturn.ts); return to Home is refetchOnMount ----
 
   // ---- header + backdrop ----
   const headerPos = headerPosition(rows, pos)
@@ -273,7 +269,8 @@ export default function HomePage() {
     )
   }
 
-  const refreshing = rows.some((r) => r.query.isFetching && r.query.data !== undefined)
+  // a live update (src/features/common/liveUpdates.ts) refreshes without the spinner
+  const refreshing = !quietRefresh && rows.some((r) => r.query.isFetching && r.query.data !== undefined)
   const focusPos = pos ?? headerPos
 
   return (

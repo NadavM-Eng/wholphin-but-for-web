@@ -7,8 +7,7 @@ import { useLastWatched, type Watched } from '../api/lastWatched'
 import { useSessions } from '../api/queries'
 import { useStatsEvents, useStatsLibraries } from '../api/statsQueries'
 import { useUsersList } from '../api/users'
-import { BlockError, BlockLoading } from '../overview/BlockStates'
-import { relativeTime } from '../overview/overviewModel'
+import { BlockEmpty, BlockError, BlockLoading } from '../overview/BlockStates'
 import { SignInsChart } from '../overview/SignInsChart'
 import { buildStats, normaliseId } from '../overview/statsModel'
 import { useNow } from '../overview/useNow'
@@ -19,13 +18,20 @@ import { Avatar } from '../ui/Avatar'
 import { LineIcon } from '../ui/LineIcon'
 import { BarList } from '../ui/BarList'
 import { DashPage, PageBar } from '../ui/PageBar'
-import { Panel, PanelGrid, PanelNote } from '../ui/Panel'
+import { Panel, PanelGrid } from '../ui/Panel'
 import { Select } from '../ui/Select'
 import { StatTile, StatTiles, TileIcon } from '../ui/StatTile'
 import { TextInput } from '../ui/TextInput'
+import { SignupsPanel } from '../signups/SignupsPanel'
+import { DefaultSettingsLink } from '../settingsDefaults/DefaultSettingsLink'
 import { AddUserDialog } from './AddUserDialog'
 import { WatchedLine } from './WatchedLine'
 import { personActivity } from '../devices/useActivityParams'
+import { activityLink } from '../overview/overviewModel'
+import { shortNumber } from '../overview/statsModel'
+import { ALL_PEOPLE } from '../ui/peopleChoice'
+import { PanelLink } from '../ui/PanelLink'
+import { adminWhen } from '../ui/adminWhen'
 import styles from './Users.module.css'
 import { activeUserIds, countUsers, selectUsers, toUserRow, USER_FILTERS, USER_SORTS, USERS_PAGE, type UserFilter, type UserRow, type UserSort } from './usersModel'
 
@@ -148,25 +154,32 @@ export default function UsersPage() {
       </PageBar>
 
       <StatTiles label={t('web_admin_users_tiles')}>
-        <StatTile name="users" tone="blue" icon={<TileIcon>{ICONS.users}</TileIcon>} value={users.data ? String(counts.total) : dash} caption={t('web_admin_users_tile_users')} onClick={() => pick('all')} pressed={filter === 'all'} />
-        <StatTile name="active" tone="purple" icon={<TileIcon>{ICONS.play}</TileIcon>} value={users.data ? String(counts.active) : dash} caption={t('web_admin_users_tile_active')} onClick={() => pick('active')} pressed={filter === 'active'} />
-        <StatTile name="admins" tone="olive" icon={<TileIcon>{ICONS.shield}</TileIcon>} value={users.data ? String(counts.admins) : dash} caption={t('web_admin_users_tile_admins', { count: counts.admins })} onClick={() => pick('admins')} pressed={filter === 'admins'} />
-        <StatTile name="disabled" tone="red" icon={<TileIcon>{ICONS.blocked}</TileIcon>} value={users.data ? String(counts.disabled) : dash} caption={t('web_admin_users_tile_disabled')} onClick={() => pick('disabled')} pressed={filter === 'disabled'} />
+        <StatTile name="users" icon={<TileIcon>{ICONS.users}</TileIcon>} value={users.data ? shortNumber(counts.total, i18n.language) : dash} caption={t('web_admin_users_tile_users')} onClick={() => pick('all')} pressed={filter === 'all'} />
+        <StatTile name="active" icon={<TileIcon>{ICONS.play}</TileIcon>} value={users.data ? shortNumber(counts.active, i18n.language) : dash} caption={t('web_admin_users_tile_active')} onClick={() => pick('active')} pressed={filter === 'active'} />
+        <StatTile name="admins" icon={<TileIcon>{ICONS.shield}</TileIcon>} value={users.data ? shortNumber(counts.admins, i18n.language) : dash} caption={t('web_admin_users_tile_admins', { count: counts.admins })} onClick={() => pick('admins')} pressed={filter === 'admins'} />
+        <StatTile name="disabled" problem icon={<TileIcon>{ICONS.blocked}</TileIcon>} value={users.data ? shortNumber(counts.disabled, i18n.language) : dash} caption={t('web_admin_users_tile_disabled')} onClick={() => pick('disabled')} pressed={filter === 'disabled'} />
       </StatTiles>
+
+      <SignupsPanel />
 
       <PanelGrid>
         <Panel
           name="users"
           span={8}
           title={t('web_admin_users_list')}
-          end={users.data ? <span className={styles.count}>{t('web_admin_users_list_count', { count: counts.total, p1: counts.active })}</span> : undefined}
+          end={
+            <>
+              {users.data && <span className={styles.count}>{t('web_admin_users_list_count', { count: counts.total, p1: counts.active })}</span>}
+              <DefaultSettingsLink />
+            </>
+          }
         >
           {users.isError && !users.data ? (
             <BlockError onRetry={() => void users.refetch()} />
           ) : !users.data ? (
             <BlockLoading />
           ) : list.length === 0 ? (
-            <PanelNote>{t('web_admin_users_none_match')}</PanelNote>
+            <BlockEmpty text={t('web_admin_users_none_match')} icon="search" />
           ) : (
             <div className={styles.table} role="table" aria-label={t('web_admin_users_list')}>
               <div className={styles.head} role="row">
@@ -194,18 +207,18 @@ export default function UsersPage() {
           )}
         </Panel>
         <div className={styles.side}>
-          <Panel name="most-active" title={t('web_admin_users_most_active')} sub={events.data ? t(events.data.source === 'plugin' ? 'web_admin_users_most_active_plugin' : 'web_admin_users_most_active_core') : undefined}>
+          <Panel name="most-active" title={t('web_admin_users_most_active')} end={<PanelLink to={activityLink('play', 30, ALL_PEOPLE)}>{t('web_admin_overview_plays_all')}</PanelLink>} sub={events.data ? t(events.data.source === 'plugin' ? 'web_admin_users_most_active_plugin' : 'web_admin_users_most_active_core') : undefined}>
             {events.isError && !events.data ? (
               <BlockError onRetry={() => void events.refetch()} />
             ) : !events.data ? (
               <BlockLoading />
             ) : mostActive.length === 0 ? (
-              <PanelNote>{t('web_admin_users_no_plays')}</PanelNote>
+              <BlockEmpty text={t('web_admin_users_no_plays')} />
             ) : (
               <BarList items={mostActive} label={t('web_admin_users_most_active')} />
             )}
           </Panel>
-          <Panel name="sign-ins" title={t('web_admin_users_signins')}>
+          <Panel name="sign-ins" title={t('web_admin_users_signins')} end={<PanelLink to={activityLink('signin', 30, ALL_PEOPLE)}>{t('web_admin_overview_signins_all')}</PanelLink>}>
             {!stats ? (
               events.isError ? <BlockError onRetry={() => void events.refetch()} /> : <BlockLoading />
             ) : (
@@ -259,9 +272,7 @@ function UserLine({ row, libraryCount, now, lang, watched }: { row: UserRow; lib
     ? null
     : !row.lastSeen || Number.isNaN(seenDate)
       ? t('web_admin_users_never_seen')
-      : now - seenDate < 7 * 86_400_000
-        ? relativeTime(row.lastSeen, now, lang)
-        : new Intl.DateTimeFormat(lang, { month: 'short', day: 'numeric' }).format(seenDate)
+      : adminWhen(seenDate, now, lang)
   return (
     <div className={styles.row} role="row" data-admin-user={row.id} data-admin-row>
       <span role="cell" className={styles.nameCell}>

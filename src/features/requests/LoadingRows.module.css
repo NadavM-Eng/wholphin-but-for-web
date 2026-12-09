@@ -1,0 +1,38 @@
+/* Loading rows (R-States): 88 high with a 1PX line on top, a 48x72 block, a bar at 40 % x 14 and one at 25 % x 10. */
+.rows {
+  display: flex;
+  flex-direction: column;
+  max-width: 1080px;
+  min-height: 88px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 88px;
+  border-top: 1PX solid var(--cal-line);
+}
+
+.poster {
+  width: 48px;
+  height: 72px;
+}
+
+.lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  width: 40%;
+  height: 14px;
+}
+
+.sub {
+  width: 25%;
+  height: 10px;
+  background: var(--c-surface-1);
+}

@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { nav } from '../../../app/nav'
 import { usePluginList, useRepositories } from '../api/plugins'
 import { BlockEmpty, BlockError, BlockLoading } from '../overview/BlockStates'
+import { AdminButton } from '../ui/AdminButton'
 import { Badge } from '../ui/Badge'
 import { Chip } from '../ui/Chip'
 import { LineIcon } from '../ui/LineIcon'
@@ -50,10 +51,10 @@ export default function PluginCatalogPage() {
     const newest = newestCompatible(e.pkg ?? undefined, serverVersion)
     if (!newest) return <Badge>{t('web_admin_plugins_not_for', { p1: ver })}</Badge>
     return (
-      <button type="button" className={devices.rowAction} style={{ opacity: 1 }} onClick={() => actions.install(e, newest)} data-focusable data-admin-plugin-install={e.id}>
+      <AdminButton kind="text" onClick={() => actions.install(e, newest)} data-admin-plugin-install={e.id}>
         <LineIcon name="plus" />
         {t('web_admin_plugins_install')}
-      </button>
+      </AdminButton>
     )
   }
 

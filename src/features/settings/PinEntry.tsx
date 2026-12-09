@@ -84,7 +84,6 @@ export function PinEntry({ title, onChange, onConfirm }: PinEntryProps) {
           <span key={i} className={styles.dot} />
         ))}
       </div>
-      {onConfirm && <p className={styles.confirmHint}>{t('web_pin_confirm_hint')}</p>}
       <div className={styles.pad} data-focus-group dir="ltr">
         <div className={styles.arrows}>
           {arrows.map((a) => (

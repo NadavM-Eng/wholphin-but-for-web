@@ -69,3 +69,50 @@
     transform: scale(0.95);
   }
 }
+
+/*
+ * Web, phones (below 600px of width, the shell's phone width): a dialog is a sheet along the bottom edge, as phone
+ * apps show them. Full width; the top of the page stays in view above it; it stands on the safe area at the bottom
+ * and on an on-screen keyboard (--dialog-keyboard, set by Dialog.tsx); long content scrolls inside. The rules win
+ * over a caller's own size, margin and position (some set them inline), which only make sense for the centred box.
+ * A dialog that lays itself out on phones opts out (phoneSheet={false}: no data-phone-sheet).
+ */
+@media (max-width: 599.98px) {
+  .backdrop[data-phone-sheet] {
+    align-items: flex-end;
+    padding: env(safe-area-inset-top, 0px) 0 var(--dialog-keyboard, 0px);
+  }
+
+  .backdrop[data-phone-sheet] > .panel {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    max-height: calc(100% - 24px) !important;
+    margin: 0 !important;
+    border-radius: 16px 16px 0 0 !important;
+    box-shadow: 0 -2px 12px rgb(from var(--fx-black) r g b / 0.45);
+    animation: sheet-up 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .backdrop[data-phone-sheet] > .popup {
+    border-radius: 28px 28px 0 0 !important;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .backdrop[data-phone-sheet] > .basic {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .backdrop[data-phone-sheet] > .scrollable {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+}

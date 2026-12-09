@@ -1,0 +1,24 @@
+/* The row menu's two-line items and the "· only on this device" summary suffix (board ST-App-Rows). */
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: 6px;
+  /* the menu keeps an item to one line; these two lines wrap inside its width instead of being cut */
+  white-space: normal;
+}
+
+.sub {
+  composes: t-bodySmall from global;
+  opacity: 0.8;
+}
+
+.suffix {
+  white-space: nowrap;
+}
+
+.suffixIcon {
+  vertical-align: -1px;
+  margin-inline-end: 3px;
+  color: color-mix(in srgb, var(--fx-admin-app-1) 50%, white);
+}

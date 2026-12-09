@@ -60,6 +60,8 @@ export function AdminButton({
     'aria-disabled': disabled || undefined,
     'aria-busy': loading || undefined,
     'data-focusable': true,
+    // lets a container line up text buttons (a panel head ends them on one edge)
+    'data-admin-button': kind,
     onClick: (e: MouseEvent<HTMLElement>) => {
       if (disabled || loading) {
         e.preventDefault()

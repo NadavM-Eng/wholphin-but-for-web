@@ -1,0 +1,63 @@
+/* Board SU-States: 420 to 520 wide, surface-1 with the 1PX line, 28 inside (16 and 20 on phones), 18 between parts. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 440px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 28px 28px 24px;
+  border: 1PX solid var(--c-surface-variant);
+  background: var(--c-surface-1);
+  text-align: start;
+}
+
+.wide {
+  width: 520px;
+}
+
+.icon {
+  display: block;
+}
+
+.primary {
+  color: var(--c-primary);
+}
+
+.green {
+  /* the admin panel's calm green, not the pure --fx-green */
+  color: var(--fx-admin-ok);
+}
+
+.muted {
+  color: var(--c-on-surface-variant);
+}
+
+.gold {
+  color: var(--fx-golden-yellow);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  composes: t-headlineSmall from global;
+  margin: 0;
+  color: var(--c-on-surface);
+}
+
+.body {
+  composes: t-bodyMedium from global;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 599px) {
+  .card {
+    padding: 20px 16px;
+  }
+}

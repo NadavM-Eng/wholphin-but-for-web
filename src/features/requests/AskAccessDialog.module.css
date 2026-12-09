@@ -1,0 +1,35 @@
+/* The ask dialog (board RQ-No-Permission): 480 wide, 22 24 18 padding, 14 between parts, the buttons at the end. */
+.dialog {
+  width: 480px;
+  max-width: 100%;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px 18px;
+}
+
+.title {
+  composes: t-headlineSmall from global;
+  margin: 0;
+}
+
+.text {
+  composes: t-bodyMedium from global;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.error {
+  composes: t-bodySmall from global;
+  margin: 0;
+  color: var(--c-error);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

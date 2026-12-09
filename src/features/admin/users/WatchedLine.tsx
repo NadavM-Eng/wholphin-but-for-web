@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { nav } from '../../../app/nav'
 import type { Watched } from '../api/lastWatched'
-import { relativeTime } from '../overview/overviewModel'
+import { adminWhen } from '../ui/adminWhen'
 import styles from './Users.module.css'
 
 /** A watched title (a link to it while it is on the server) and when. */
@@ -11,7 +11,7 @@ import styles from './Users.module.css'
 export function WatchedLine({ watched, now, lang, activity }: { watched: Watched; now: number; lang: string; activity?: string }) {
   const { t } = useTranslation()
   const title = watched.title ?? t('web_admin_users_watched_gone')
-  const when = now - watched.at < 7 * 86_400_000 ? relativeTime(new Date(watched.at).toISOString(), now, lang) : new Intl.DateTimeFormat(lang, { month: 'short', day: 'numeric' }).format(watched.at)
+  const when = adminWhen(watched.at, now, lang)
   return (
     <span className={styles.watched}>
       {watched.exists && watched.itemId ? (

@@ -2,7 +2,7 @@
 import type { ListingsProviderInfo, TunerHostInfo } from '@jellyfin/sdk/lib/generated-client/models'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Switch } from '../../../ui/inputs/Switch'
+import { AdminSwitch } from '../ui/AdminSwitch'
 import { useDefaultProvider, useFileFetchers, useRemoveProvider, useSaveProvider, useSdCountries, useSdLineups } from '../api/livetv'
 import { AdminButton } from '../ui/AdminButton'
 import { AdminDialog } from '../ui/AdminDialog'
@@ -319,7 +319,7 @@ function ProviderForm({ target, tuners, save, onClose }: { target: ListingsProvi
         <>
           <div className={dialog.switchRow}>
             <span>{t('web_admin_livetv_for_all_tuners')}</span>
-            <Switch checked={allTuners} onChange={setAllTuners} label={t('web_admin_livetv_for_all_tuners')} />
+            <AdminSwitch checked={allTuners} onChange={setAllTuners} label={t('web_admin_livetv_for_all_tuners')} />
           </div>
           {!allTuners && (
             <CheckList items={tuners.filter((x) => x.Id).map((x) => ({ value: x.Id as string, label: x.FriendlyName || x.Url || (x.Id as string) }))} value={chosen} onChange={setChosen} label={t('web_admin_livetv_tuners')} column />

@@ -72,7 +72,7 @@ function PictureForm({ name, busy, onClose, onSave }: { name: string; busy: bool
     <div className={styles.dialog} data-admin-picture-dialog>
       <h2 className={styles.title}>{t('web_admin_user_picture_title', { p1: name })}</h2>
       {!url || !crop || !size ? (
-        <PictureDrop onFile={choose} shape="wide" hint={t('web_admin_user_picture_hint')} marker="user" />
+        <PictureDrop onFile={choose} shape="wide" marker="user" />
       ) : (
         <div className={styles.place}>
           <div
@@ -80,7 +80,7 @@ function PictureForm({ name, busy, onClose, onSave }: { name: string; busy: bool
             style={{ inlineSize: VIEW, blockSize: VIEW }}
             tabIndex={0}
             role="img"
-            aria-label={t('web_admin_user_picture_place')}
+            aria-label={t('web_admin_user_picture_how')}
             onKeyDown={onKey}
             onWheel={(e) => {
               const r = e.currentTarget.getBoundingClientRect()

@@ -1,0 +1,80 @@
+/* After a scan (designer, board QC-Scan): A, the one-tap question (the device in the title, a check with "On your home
+   network", the code in boxes to compare, the main button and Not now, both full width, and the warning line); B, the
+   typed form (why on a note card, the six boxes, the same buttons). */
+.tap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.question {
+  composes: t-titleMedium from global;
+  margin: 0;
+  color: var(--c-on-surface);
+}
+
+/* the device's label from our server, as on the sign-in pop-up */
+/* slanted only where the label runs left to right: Hebrew has no true italics, and the browser's slanted Hebrew letters
+   look broken; the quote marks already say these are the device's own words (designer) */
+.device[dir='ltr'] {
+  font-style: italic;
+}
+
+.home {
+  composes: t-bodyMedium from global;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--fx-admin-ok);
+}
+
+.homeCheck {
+  flex: none;
+}
+
+.compare {
+  composes: t-bodyMedium from global;
+  margin: 0;
+  color: var(--c-on-surface);
+}
+
+/* B: why one tap was not possible, on a plain note card */
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1PX solid var(--c-surface-variant);
+  background: var(--c-surface);
+}
+
+.noteIcon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--c-on-surface-variant);
+}
+
+.noteText {
+  composes: t-bodyMedium from global;
+  margin: 0;
+  color: var(--c-on-surface);
+}
+
+.problem {
+  composes: t-bodySmall from global;
+  margin: 0;
+  color: var(--c-error);
+}
+
+.warning {
+  composes: t-bodySmall from global;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.checking {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}

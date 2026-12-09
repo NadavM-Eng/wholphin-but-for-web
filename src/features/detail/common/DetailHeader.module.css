@@ -47,6 +47,7 @@
 
 /* SeriesName: headlineMedium SemiBold, 2 lines. */
 .seriesName {
+  composes: t-pageAlign from global;
   composes: t-headlineMedium from global;
   composes: t-trim from global;
   font-weight: 600;
@@ -115,6 +116,7 @@
 }
 
 .tagline {
+  composes: t-pageAlign from global;
   composes: t-bodyLarge from global;
   composes: t-trim from global;
   font-style: italic;
@@ -145,6 +147,7 @@
 }
 
 .directed {
+  composes: t-pageAlign from global;
   composes: t-bodyMedium from global;
   composes: t-trim from global;
   color: var(--c-on-surface);

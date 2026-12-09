@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { setUserProtection, type SavedUser } from '../../stores/session'
+import { signOut } from '../../api/session'
+import { getServer, setUserProtection, useSessionStore, type SavedUser } from '../../stores/session'
 import { DialogPopup, SelectedDot } from '../../ui'
 import { PinEntryDialog } from './PinEntryDialog'
 import { profileProtectionOf, type ProfileProtection } from './pin'
@@ -30,7 +31,15 @@ export function ProfileProtectionDialog({ user, onClose, verifyPin = false, onSe
 
   const apply = (p: ProfileProtection) => {
     if (p === 'NONE') setUserProtection(user.serverId, user.id, { pin: null, requireLogin: false })
-    if (p === 'LOGIN') setUserProtection(user.serverId, user.id, { pin: null, requireLogin: true })
+    if (p === 'LOGIN') {
+      // "Require login" keeps no token in storage (security review F6). A profile that is not the open session would
+      // leave its stored token alive on the server: sign it out there first.
+      const cur = useSessionStore.getState().current
+      const server = getServer(user.serverId)
+      const isOpen = !!cur && cur.server.id === user.serverId && cur.user.id === user.id
+      if (!isOpen && server && user.accessToken) void signOut({ server, user })
+      setUserProtection(user.serverId, user.id, { pin: null, requireLogin: true })
+    }
     onClose()
   }
   const choose = (p: ProfileProtection) => {

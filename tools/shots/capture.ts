@@ -119,11 +119,25 @@ function outStorage(theme: ThemeName, extra: Record<string, unknown> = {}): Loca
 /** Signs in through /dev/login once and returns the profile plus a Jellyfin client for scene resolution. */
 export async function obtainSession(browser: Browser, origin: string, server: 'real' | 'test', as: 'user' | 'admin' = 'user'): Promise<Session> {
   if (as === 'admin' && server !== 'test') throw new Error('--as admin works only with --server test (the throwaway server)')
+  // Tests and tools use the throwaway servers only; the real Jellyfin needs an explicit opt-in (every sign-in shows in its activity log)
+  if (server === 'real') {
+    if (process.env.WW_REAL_JELLYFIN !== '1') throw new Error('--server real needs WW_REAL_JELLYFIN=1 (the default, --server test, uses the throwaway server on port 8097)')
+    console.warn('[shots] WARNING: signing in to the REAL Jellyfin (WW_REAL_JELLYFIN=1); read-only scenes only')
+  }
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } })
+  // One device record per crawler (and dev-server port) instead of a new random one each run: the id is seeded before the app first reads it
+  const deviceId = `wholphin-shots-${new URL(origin).port || 'default'}`
+  await ctx.addInitScript((id) => {
+    try {
+      if (!localStorage.getItem('wholphin.deviceId')) localStorage.setItem('wholphin.deviceId', id)
+    } catch {
+      // about:blank has no storage
+    }
+  }, deviceId)
   const page = await ctx.newPage()
   // TESTSRV_INSTANCE=admin: the admin panel's own throwaway server (port 8098) instead of the shared one
   const testServer = process.env.TESTSRV_INSTANCE === 'admin' ? 'test-admin' : 'test'
-  const q = server === 'test' ? (as === 'admin' ? `?server=${testServer}&admin=1&next=/` : `?server=${testServer}&next=/`) : '?next=/'
+  const q = server === 'test' ? (as === 'admin' ? `?server=${testServer}&admin=1&next=/` : `?server=${testServer}&next=/`) : '?server=real&next=/'
   await page.goto(`${origin}/dev/login${q}`, { waitUntil: 'domcontentloaded' })
   try {
     await page.waitForFunction(() => !location.pathname.startsWith('/dev/login') && !!localStorage.getItem('wholphin.session.v1'), undefined, {

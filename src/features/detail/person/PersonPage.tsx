@@ -81,6 +81,7 @@ export function PersonPage({ item }: { item: BaseItemDto }) {
   const dates = useMemo(() => personDates(t, item, new Date(now), locale), [t, item, now, locale])
   const birthplace = item.ProductionLocations?.[0]
   const image = item.ImageTags?.Primary ? getItemImageUrl(baseUrl, item, 'Primary', { fillHeight: 960 }) : null
+  const overview = item.Overview?.trim() ? item.Overview : null
 
   useEffect(() => clearBackdrop(), [])
 
@@ -112,6 +113,10 @@ export function PersonPage({ item }: { item: BaseItemDto }) {
     <div className={styles.page}>
       <div
         className={styles.header}
+        // Web: without a photo the panel takes the whole row, and without a biography it hugs its text (upstream keeps
+        // an empty photo cell and a wide empty panel with a blank, focusable overview box: PersonPage.kt)
+        data-no-photo={image ? undefined : ''}
+        data-no-overview={overview ? undefined : ''}
         data-focus-scroll-anchor
         onFocus={(e) => {
           // PersonPage.kt brings the header into view from LaunchedEffect(focused), focused = overview OR button:
@@ -122,9 +127,8 @@ export function PersonPage({ item }: { item: BaseItemDto }) {
           e.currentTarget.toggleAttribute('data-focus-scroll-anchor', !(from instanceof Node && e.currentTarget.contains(from)))
         }}
       >
-        {/* Upstream AsyncImage(model = null) draws nothing: the space stays empty. */}
-        <div className={styles.photoBox}>
-          {image && (
+        {image && (
+          <div className={styles.photoBox}>
             <img
               className={styles.photo}
               src={image}
@@ -135,8 +139,8 @@ export function PersonPage({ item }: { item: BaseItemDto }) {
                 if (w > 0 && h > 0) setPhotoAspect(w / h)
               }}
             />
-          )}
-        </div>
+          </div>
+        )}
         <div className={styles.infoCell}>
           <div className={styles.info} ref={infoRef}>
             <h1 className={styles.name} dir="auto">
@@ -147,7 +151,9 @@ export function PersonPage({ item }: { item: BaseItemDto }) {
               <p className={styles.line} dir="auto">{`${t('birthplace')}: ${birthplace}`}</p>
             )}
             {dates.died && <p className={styles.line}>{dates.died}</p>}
-            <OverviewText text={item.Overview ?? ''} maxLines={3} onClick={() => setShowOverview(true)} label={t('media_information')} className={styles.overview} dir="auto" />
+            {overview && (
+              <OverviewText text={overview} maxLines={3} onClick={() => setShowOverview(true)} label={t('media_information')} className={styles.overview} dir="auto" />
+            )}
             <div className={styles.favorite}>
               <ExpandableButton
                 icon={<FaIcon name="heart" />}

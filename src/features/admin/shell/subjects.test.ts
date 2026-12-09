@@ -5,15 +5,15 @@ import { isShipped, shippedSubjects, SUBJECTS, subjectForPath, type Subject } fr
 
 describe('subjects', () => {
   it('ships the subjects whose pages are built', () => {
-    expect(shippedSubjects().map((s) => s.id)).toEqual(['overview', 'server', 'users', 'libraries', 'playback', 'devices', 'plugins', 'maintenance', 'livetv', 'network'])
+    expect(shippedSubjects().map((s) => s.id)).toEqual(['overview', 'server', 'users', 'libraries', 'playback', 'devices', 'statistics', 'plugins', 'maintenance', 'livetv', 'network'])
     expect(isShipped('overview')).toBe(true)
     expect(isShipped('plugins')).toBe(true)
   })
 
-  it('has Overview and nine subjects, each with a distinct path and label', () => {
-    expect(SUBJECTS).toHaveLength(10)
-    expect(new Set(SUBJECTS.map((s) => s.path)).size).toBe(10)
-    expect(new Set(SUBJECTS.map((s) => s.labelKey)).size).toBe(10)
+  it('has Overview and ten subjects, each with a distinct path and label', () => {
+    expect(SUBJECTS).toHaveLength(11)
+    expect(new Set(SUBJECTS.map((s) => s.path)).size).toBe(11)
+    expect(new Set(SUBJECTS.map((s) => s.labelKey)).size).toBe(11)
   })
 
   it('maps every admin path to its subject', () => {

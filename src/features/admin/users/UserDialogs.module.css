@@ -97,3 +97,8 @@
   align-items: flex-end;
   gap: 10px 12px;
 }
+
+/* nothing ticked yet: Add stays off (the same gold notice as the sign-up Approve dialog) */
+.nothingTicked {
+  composes: nothingTicked from '../signups/Signups.module.css';
+}

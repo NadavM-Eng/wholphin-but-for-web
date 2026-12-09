@@ -28,6 +28,17 @@
   background: var(--admin-pop);
 }
 
+/* a box on its own (CheckInput) inside a row that brings its own label */
+.alone {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.alone > .box {
+  inset: 0;
+}
+
 /* the real checkbox lies over the drawn one: clicks, keyboard and screen readers use it */
 .box {
   position: absolute;

@@ -22,6 +22,7 @@
  * ellipsis, 32.8dp tall (the font height, not the 36dp line height).
  */
 .title {
+  composes: t-pageAlign from global;
   composes: t-headlineMedium from global;
   composes: t-line from global;
   font-weight: 600;

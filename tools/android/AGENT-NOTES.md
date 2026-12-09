@@ -9,8 +9,29 @@ Working notes of the Android agent (`.claude/agents/android.md`). Read first in 
   installed; nothing was downloaded). 1080x2424 at 420 dpi = 411 CSS px wide in Chrome. 2 cores, 2 GB, no audio.
 - About 1.4 GB on disk (user data). `emulator.mjs stop` removes `snapshots/`; the start flag
   `-feature -QuickbootFileBacked` keeps the emulator from writing a 2-4 GB RAM file there.
-- Set `ANDROID_HOME` to the Android SDK folder of this machine first. Git Bash: also
+- Set `ANDROID_HOME` to the Android SDK folder of your machine first. Git Bash: also
   `MSYS_NO_PATHCONV=1`, or `/data/...` paths given to adb get rewritten.
+
+## The TV (2026-12-08)
+
+- AVD `wholphin_tv` of the reference-pictures tool (`refshots/out/avd`, Android 16 TV image already installed, WebView
+  143, 1920x1080 at 320 dpi = 960x540 CSS px, no browser at all). Started by the scratch script
+  `shots/out/android/scratch/tv/hold.mjs` on port 5590 (`-no-window -no-audio -cores 2 -dns-server 127.0.0.1`), always
+  through `node tools/heavy-lock.mjs run "android: ..." -- node .../hold.mjs [steps.mjs]`; it boots, sets volume 0,
+  installs the throwaway shell, maps 5173/8097, starts Vite, runs the steps (or waits for `STOP`), then uninstalls,
+  stops Vite and the emulator. Lower the qemu process to BelowNormal after boot.
+- Throwaway WebView shell: `shots/out/android/tv-shell/` (built with aapt2, javac, d8, apksigner; no Gradle). Back is
+  forwarded as Escape; WebView debugging on, so `tv.mjs` reads the page over CDP
+  (`localabstract:webview_devtools_remote_<pid>`) and presses real remote keys with `adb input keyevent`.
+- Facts: Menu (82) never reaches the page; media keys do (MediaPlayPause...); `navigator.mediaSession` is undefined in
+  WebView; no SharedArrayBuffer; AC-3 not in MSE; sign-in survives app restarts. The plan:
+  `docs/spec/tv/android-tv-app-plan.md`.
+- Speed and formats (2026-12-09): `TV_CORES=1|2 TV_SERVE=preview|both TV_LABEL=x node .../hold.mjs .../tvperf.mjs
+  [.../formats.mjs]` (production build in `shots/out/android/tv-dist`, built with `npx vite build --outDir ...` under the
+  lock). Sign-in via `tools/perf/lib.mjs` (device `wholphin-perf-tv`); WebView writes localStorage lazily: load a page
+  and wait before `am start -S`, or the session is lost. `window.__playback` exists only in dev builds (formats use
+  5173). Cross-origin images show 0 bytes in resource timing: count them with CDP Network. Results in
+  `shots/out/android/tv/perf-*.json`, `formats.json`; shared with the performance engineer.
 
 ## Procedure
 
@@ -70,7 +91,7 @@ Back returns to the place you came from; RTL mirrors.
   scroll/drag, pull-down, Back gesture. Pictures in `shots/out/android/walk/` and `repair/`.
 
 - 2026-11-25, fixes above checked on the emulator with real Back key, adb taps and Chrome-input double taps;
-  pictures in `shots/out/android/owner/`.
+  pictures in `shots/out/android/pictures/`.
 - 2026-11-24, video formats (portrait, Play from the detail page, ~9 s each, Back to stop): all 18 kinds on the
   test server show a moving picture (videoWidth > 0, ~200 frames decoded in 8.3 s, screenshot pixels not black,
   audio bytes decoded). Direct: H.264 MP4/MKV, HEVC 8-bit 4K, AV1/Opus WebM, VP9/Vorbis WebM, PGS/VobSub/multi-track
@@ -95,8 +116,10 @@ Back returns to the place you came from; RTL mirrors.
 | Text subtitles ~10-12 px in portrait | fixed (uncommitted): phone floor = 2/3 of the size setting (16 px default); guard `logic.test.ts` |
 | No web app manifest (address bar always there) | fixed (uncommitted): `public/manifest.webmanifest`, `public/icons/`; guards `tools/web-manifest.test.ts`, `server.test.ts`; Chrome reports no installability errors |
 | Back from Home after a fresh sign-in returned to the server list | fixed (uncommitted): `setupRunLength` + SwitchUserScreen `finish()`; guard `signin.spec.ts` cold start |
-| Address bar never hides in a browser tab (pages scroll inner boxes) | open: decision for the project owner (document scrolling is a restructure) |
-| Dialogs are centred boxes on phones | open: recommendation (bottom sheets) |
+| Address bar never hides in a browser tab (pages scroll inner boxes) | open: decision for the project maintainer (document scrolling is a restructure) |
+| Dialogs are centred boxes on phones | fixed (uncommitted, 2026-12-08): bottom sheet below 600px (`Dialog.module.css`, `data-phone-sheet`, keyboard inset `src/ui/lib/useKeyboardInset.ts`); guards `Dialog.test.tsx`, `phone-sheets.spec.ts` |
+| Detail action buttons icon-only on phones | fixed (uncommitted, 2026-12-08): labels under icons below 600px (`ExpandableButton.module.css`, `data-play-buttons`); guard `phone-sheets.spec.ts` |
+| Browser-tab icon was Vite's logo | fixed (uncommitted, 2026-12-08): `tools/gen-icons.mjs` renders favicons and home-screen icons from the app logo; guard `tools/web-manifest.test.ts` |
 
 ## Gotchas found while fixing
 
@@ -111,13 +134,19 @@ Back returns to the place you came from; RTL mirrors.
 - An async jump per letter while sliding races: the grids keep only the last answer (jumpSeq), and the slide maps the
   finger against the letters' places taken when it landed.
 - Chrome sends `dblclick` (no pointer type) after a finger double tap.
+- Headless Edge (e2e phone project) never goes Back on a sideways swipe (0/42 drags, any speed) and a muted headless
+  Edge playing media does not show up in Windows' media controls (media keys cannot reach it). Checked 2026-12-08 for
+  a one-off "player left as the swipe ended" in a full run (player-touch.spec.ts), not reproduced in 5 runs since.
+- Chrome shows its "notifications" prompt on every fresh start: tap "No thanks" (its coordinates depend on the AVD) before
+  calibrating, or calibrate() fails.
 
 ## Known limits and recommendations (not built)
 
 - The manifest's theme and background colour are the Purple theme's (#15121C) whatever theme is chosen.
-- Recommendations: dialogs as bottom sheets on phones; labels on the detail page's action buttons on touch; an ellipsis
-  on cut card titles; replace `public/favicon.svg` (still Vite's default logo); address bar hiding in a browser tab
-  needs document scrolling (a restructure).
+- Recommendations: an ellipsis on cut card titles; address bar hiding in a browser tab needs document scrolling (a
+  restructure). Bottom sheets, phone button labels and the tab icon were built on 2026-12-08.
+- At 360px a detail page with six actions wraps the sixth (More) to a second line: six columns would need ~50px and
+  labels like "Unfavorite" would break mid-word.
 
 ## Unverified
 

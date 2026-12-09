@@ -69,9 +69,8 @@ function ConfirmBody({ open, title, body, cancelLabel, confirmLabel, onCancel, o
       }
     >
       {body != null && body !== '' && (
-        <p className={styles.body} dir="auto">
-          {body}
-        </p>
+        // the page's direction: a sentence that starts with a Latin name stays a Hebrew sentence (audit F22)
+        <p className={styles.body}>{body}</p>
       )}
       {children}
       {typedConfirm && (

@@ -190,7 +190,7 @@ export const HELP = `Wholphin Web screenshot crawler
                      (compare mode uses msedge by default, the player references need H.264)
   --theme t,..       PURPLE BLUE GREEN ORANGE BOLD_BLUE OLED_BLACK RED BROWN | all (default all eight)
   --rtl              Hebrew locale (default run name gets an -rtl suffix)
-  --server real|test which Jellyfin /dev/login signs in to (default test)
+  --server real|test which Jellyfin /dev/login signs in to (default test; real needs WW_REAL_JELLYFIN=1)
   --as user|admin    who /dev/login signs in as: the seeded user (default) or the test server's administrator (admin panel scenes; needs --server test)
   --run <name>       output folder name under shots/out (default timestamp)
   --strict           exit 1 when any picture has an error-level issue

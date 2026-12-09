@@ -2,7 +2,7 @@
 
 This document lists every tool, script, command and environment key that a developer or a reviewer of Wholphin Web needs: what each one is for, how to run it, and what is known to work.
 
-Last updated: 2026-12-07 (sections 11, 20, 24 and 25)
+Last updated: 2026-12-08 (new section 26; earlier, 2026-12-07: sections 11, 20, 24 and 25)
 
 Related documents: [README.md](README.md) (index), [PROJECT-LOG.md](PROJECT-LOG.md) (chronology), [DECISIONS.md](DECISIONS.md) (decisions), [ARCHITECTURE.md](ARCHITECTURE.md) (structure), [DEVIATIONS.md](DEVIATIONS.md) (differences from upstream), [STATUS.md](STATUS.md) (current state), [deploy.md](deploy.md) (deployment guide), [spec/](spec/) (behavior specs extracted from upstream), [CLAUDE.md](../CLAUDE.md) (working agreement). Tool-level READMEs: [e2e/README.md](../e2e/README.md), [tools/shots/README.md](../tools/shots/README.md), [tools/testserver/README.md](../tools/testserver/README.md), [tools/refshots/README.md](../tools/refshots/README.md).
 
@@ -1288,3 +1288,46 @@ npm run native:status
 ## 25. Performance engineer's notes
 
 The performance engineer (DECISIONS O-77, T-105) keeps `tools/perf/AGENT-NOTES.md`: how the browser side, the production server and playback are measured, the baselines with date and commit, and what is still unmeasured. Its measuring scripts and their results (in the git-ignored `shots/out/perf/`) are not described here: they were not committed when this document was written (2026-12-07). The notes also record how the memory leaks of phase 49 were found (heap snapshots, detached elements and their retainers) and how to count leftover elements in a browser test (`Runtime.queryObjects` through the Chrome DevTools Protocol).
+
+## 26. Tools, commands and settings added on 2026-12-07/08
+
+| What | What it does | Notes |
+|---|---|---|
+| `node tools/gen-icons.mjs` | Makes the browser-tab and installable-app icons from the logo | Run after the logo changes. |
+| `node tools/gen-icon-font.mjs` | Writes `src/theme/fonts/wholphin-icons.woff2`, a subset of the Font Awesome Free (Solid) font holding only the icons in `src/ui/icons/faCodepoints.ts` (5 KB instead of 171 KB). Run it after adding an icon | **Needs Python 3 with `pip install fonttools brotli`.** The script honours `PYTHON` and `PYTHONPATH`; on Windows, where `python` may be the Microsoft Store alias, set `PYTHON` to the real `python.exe`. Only this script needs Python: nothing else in the project does, and the generated font is committed. The OFL 1.1 notice stays in the font's name records and in the third-party notices. |
+| `tools/gen-icon-font.test.ts` | Decodes the committed WOFF2 itself and fails when the code uses an icon the font lacks | Part of `npm run test`; the failure names the missing icon. |
+| `tools/perf/startup.mjs` | Measures time to the first poster of Home in a headless browser (median of runs) | Used with `wanproxy.mjs`. Results go to the git-ignored `shots/out/perf/`. |
+| `tools/perf/slowrows.mjs` | Records every 250 ms what Home shows while some row requests take seconds | Used with `PERF_SLOW`. |
+| `tools/perf/wanproxy.mjs` | Local HTTPS and HTTP/2 proxies that add a round trip to every request, preflights included. `PERF_SLOW="/Users/Me=25000,/UserItems/Resume=6700"` adds server time to the Jellyfin requests whose path ends with the given text | Start it with `MSYS_NO_PATHCONV=1` in Git Bash, or the paths are rewritten. |
+| `VITE_SIGNUP_MOCK=1` | Development only: the sign-up API (`src/api/signup/`) answers from an in-memory mock | Never set in a production build. |
+| `vendor/node-only-stub/` and the overrides in `package.json` | Replace `onnxruntime-node` and `sharp`, which the on-device voice recognizer's package pulls in but never uses in a browser | Not a dependency to update by hand. |
+| `vendor/eac3-web-player-1.0.0.tgz` | The in-browser sound decoder, installed from a file | A new version is a new tarball and a changed line in `package.json`. |
+| Browser storage keys | `sessionStorage` `wholphin.enhancedConfig.v1` (the calendar add-on probe, 30 minutes); `localStorage` `wholphin.voice.onDevice.v1` (consent to download the voice model) | Cleared by the browser, not by the app. |
+| The dev server's `/__dev/session?probe=1` | Answers whether a development session exists without signing in | It used to sign in to the configured Jellyfin on every probe (every 400 ms while the crawler waited): fixed. |
+| Branch `perf/exotic` (not merged) | Environment variables `JELLYFIN_API_PROXY` and `JELLYFIN_INTERNAL_URL` (the app's server forwards the Jellyfin API), Brotli and gzip copies of the build's assets, a snapshot of the last Home | Q-55. Its worktree needs a junction at `node_modules/rvfc-polyfill` removed with `cmd /c rmdir` before `git worktree remove` (section 14). |
+
+**The load rule since the incident of 2026-12-08** (DECISIONS T-130): one heavy job at a time and at low priority; no test run against the real Jellyfin; the throwaway servers are the place for tests. The measurement scripts of the performance engineer are described in its notes (`tools/perf/AGENT-NOTES.md`).
+
+## 27. Tools, commands and settings added on 2026-12-08/09
+
+| What | What it does | Notes |
+|---|---|---|
+| `node tools/heavy-lock.mjs run "<who>: <what>" -- <command> [args]` | Runs a command only when no other heavy job holds the machine-wide lock; waits quietly otherwise. `node tools/heavy-lock.mjs status` shows the holder | Every heavy job goes through it: browser tests, builds, crawls, measurements, the emulator. The lock is a git-ignored file under `dev/local/`; a holder whose process is gone, or that is older than its time limit, is replaced. Added after the crash of 2026-12-08 (DECISIONS O-100). |
+| `WW_REAL_JELLYFIN=1` | Lets the dev sign-in routes (`/dev/login`, `/__dev/session`), the crawler and the Discover spec use the real Jellyfin from `.env.local` | Without it they use the throwaway server (`server=test`), the account of `TEST_JELLYFIN_*`. Tools use fixed device ids: `wholphin-e2e-<run>-<project>`, `wholphin-shots-<port>`, `wholphin-perf-*` (DECISIONS T-134). |
+| `localStorage['wholphin.prefs.sync']='off'` | Stops the settings sync in a browser | Set by `e2e/auth.setup.ts`; `e2e/global-setup.ts` empties the e2e accounts' synced documents at the start of each run (throwaway server only). |
+| `SEERR_SERVER_MODE`, `SEERR_API_KEY` | Request content without a Seerr sign-in: on when set to a true value; the key the server acts with | Off unless set. Needs `SEERR_URL` (`https`, or an address inside the network), `DATA_DIR`, `JELLYFIN_INTERNAL_URL` or `JELLYFIN_URL`, and the key from `SEERR_API_KEY` or one set in the admin panel (kept sealed under `SIGNUP_SECRET`). `/config.json` then says `seerrServer: true` (plan: `docs/spec/auth/seerr-no-sign-in-plan.md`). |
+| `SETTINGS_SYNC_ENABLED` | Settings follow the person (63 portable settings in the person's Jellyfin display preferences) | Off unless set; `/config.json` says `settingsSync`. The dev server and the e2e runs have it off. |
+| `SETTINGS_DEFAULTS_ENABLED` | The administrator's defaults and presets, kept in `DATA_DIR/settings.json` | Off unless set; needs an absolute `DATA_DIR`; `/config.json` says `settingsDefaults`. |
+| `SIGNUP_ENABLED`, `SIGNUP_SECRET`, `SIGNUP_PUBLIC_URL`, `DATA_DIR`, `JELLYFIN_INTERNAL_URL` | Sign-up with approval and password resets (DECISIONS O-90, O-91) | Closed unless `SIGNUP_ENABLED` is set. `SIGNUP_SECRET` seals one-time passwords, tickets and the Seerr key, and lives in `server.env`, not in `DATA_DIR`. |
+| `QC_ONE_TAP`, `QC_HOME_INTERFACES`, `QC_HOME_NAME`, `QC_POPUP_ENABLED` | The one-tap QR sign-in at home and the "someone wants to sign in as you" pop-up | Off unless set. "Home" is the PC's own network or the public address the site's name resolves to; `QC_HOME_INTERFACES` names the adapters that count (DECISIONS O-101, O-102). |
+| `WW_BUILD_COMMIT`, `WW_BUILD_DATE` | Shown in Settings > About | Set by `build-release.ps1`. |
+| **`SERVER_KEYS` in `tools/windows/native-lib.mjs`** | The list of server settings the Windows supervisor passes on to the server | **Every server key must be listed there**, or the supervisor drops it and the feature stays off on a native host (this happened to sign-up, `2b1fa61`). Add a key there whenever `server/config.ts` reads a new one. The list now includes the keys above. |
+| `/wh-api/...` | The app's own server routes: sign-up (`/wh-api/signup`, with push events), Seerr access (`/wh-api/seerr-access`), settings (`/wh-api/settings`) | Each route group is off until its switch is set. |
+| Precompressed assets | `vite.config.ts` writes `.br` and `.gz` copies of the hashed assets (where they save at least 10 percent); `server/static.ts` sends the best one the browser accepts | A server test covers the choice of copy. |
+| `node tools/heavy-lock.mjs run "help: guide screenshots" -- node tools/help/shots.mjs [--lang he,en] [--guide <id>]` | Takes the Help guides' screenshots on a phone-sized page from the throwaway server and records each step's tap spot in `src/features/help/shots.gen.json` | Starts its own dev server on its own port and stops it; signs out at the end. Scenes: `tools/help/scenes.mjs`. Drawn screens (the designer's) come from `tools/help/drawn-screens.mjs`; `copy-drawings.mjs` refreshes them after a design change. |
+| `node tools/heavy-lock.mjs run "help: guide pictures" -- node tools/help/export.mjs [--lang he,en] [--guide <id>]` | Draws each guide as one 1080 by 1350 picture per step, to send by a messaging app | Output in the git-ignored `shots/out/help/`. Guides with a step that has no picture are skipped and named. `tools/help/seerr-stage.mjs` answers as a stand-in for Seerr (never the real one) with invented films, so the Request guide's pictures can be taken. |
+| `.claude/agents/ponytail.md` | The read-only reviewer that asks whether code needs to exist (DECISIONS O-111) | Reads its rules from the public Ponytail repository at the start of every task; never installs it or runs its scripts. |
+| Flow-walk scripts | The tester's scripts that walk the flowcharts | In a git-ignored folder under `shots/out/`; not part of the repository. |
+| `tools/android/` (the TV) | A hidden Android TV emulator with a throwaway WebView shell, for the TV app plan | Always started through the lock; its scripts are in the git-ignored `shots/out/android/`; the notes are in `tools/android/AGENT-NOTES.md`. |
+
+**Where the agents' notes are:** `tools/settings/AGENT-NOTES.md` (the settings model, the storage keys, what is switched how), `tools/design/AGENT-NOTES.md` (the design decisions of the night, including the guides and the settings boards), `tools/perf/AGENT-NOTES.md` (the TV WebView measurements), `src/features/playback/AGENT-NOTES.md` (a title the server no longer has).

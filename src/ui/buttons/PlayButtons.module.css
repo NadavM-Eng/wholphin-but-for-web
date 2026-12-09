@@ -12,3 +12,11 @@
 .row::-webkit-scrollbar {
   display: none;
 }
+
+/* Web, phones: the buttons stand closer, each a column with its label (ExpandableButton.module.css). */
+@media (max-width: 599.98px) {
+  .row {
+    align-items: flex-start;
+    gap: 4px;
+  }
+}

@@ -75,7 +75,8 @@ export function PluginDetail({ id }: { id: string }) {
       <PageBar
         title={
           <span className={styles.titleRow}>
-            <PluginIcon id={entry.id} name={entry.name} image={entry.pkg?.imageUrl} size={40} />
+            {/* 28px keeps the bar at every other page's 40px title row (audit F17) */}
+            <PluginIcon id={entry.id} name={entry.name} image={entry.pkg?.imageUrl} size={28} />
             <bdi dir="auto">{entry.name}</bdi>
             {isInstalled && <StateBadge state={state} />}
           </span>
@@ -169,10 +170,10 @@ export function PluginDetail({ id }: { id: string }) {
           <Panel name="about" title={t('web_admin_plugins_about')}>
             <div>
               <FormRow label={t('web_admin_plugins_version')}>
-                <RowValue>{entry.installed?.Version ?? newest?.version ?? '—'}</RowValue>
+                <RowValue>{entry.installed?.Version ?? newest?.version ?? '–'}</RowValue>
               </FormRow>
               <FormRow label={t('web_admin_plugins_by_label')}>
-                <RowValue>{entry.owner ?? '—'}</RowValue>
+                <RowValue>{entry.owner ?? '–'}</RowValue>
               </FormRow>
               {repo && (
                 <FormRow label={t('web_admin_plugins_from')}>

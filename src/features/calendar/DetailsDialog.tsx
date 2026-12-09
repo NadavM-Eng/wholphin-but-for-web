@@ -32,7 +32,7 @@ export function DetailsDialog({ entry, onClose }: DetailsDialogProps) {
   const finale = finaleLabel(t, entry.finale)
   const when = formatWhen(entry.at, entry.allDay, ui.locale)
   const note = entry.allDay
-    ? t('web_calendar_film_date_only')
+    ? null
     : t(entry.at <= ui.now ? 'web_calendar_your_time_past' : 'web_calendar_your_time_future', { when: formatRelative(entry.at, ui.now, ui.locale) })
   const run = (fn: () => unknown) => () => {
     onClose()
@@ -71,7 +71,7 @@ export function DetailsDialog({ entry, onClose }: DetailsDialogProps) {
       ) : (
         <div>
           <p className={styles.when}>{when}</p>
-          <p className={clsx(cal.secondary, styles.note)}>{note}</p>
+          {note && <p className={clsx(cal.secondary, styles.note)}>{note}</p>}
         </div>
       )}
       {e.overview && (
@@ -99,7 +99,7 @@ export function DetailsDialog({ entry, onClose }: DetailsDialogProps) {
             size={ui.phone ? 48 : 40}
             fullWidth={ui.phone}
             disabled={block === 'requested'}
-            icon={<CalIcon name="bell" size={16} />}
+            icon={<CalIcon name="request" size={16} />}
             onClick={() => void a.request(entry)}
             data-calendar-action="request"
           >

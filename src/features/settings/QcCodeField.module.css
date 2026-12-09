@@ -1,0 +1,97 @@
+/* Six boxes, 40 x 48, 24 tabular digits, 6 apart with a wider gap after the third (like the code on the other screen);
+   the page colour inside a hairline box; the next box to fill in the primary colour, all of them in the error colour after
+   a wrong code. The real input lies over them, invisible. Boards QP-States, QP-Rtl-Phone-Typing. */
+.row {
+  display: flex;
+}
+
+.field {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.slots {
+  display: flex;
+  gap: 6px;
+}
+
+.slot {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 48px;
+  box-sizing: border-box;
+  border: 1PX solid var(--c-surface-variant);
+  background: var(--c-surface);
+  color: var(--c-on-surface);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.slot:nth-child(4) {
+  margin-inline-start: 10px;
+}
+
+.empty {
+  color: var(--c-on-surface-variant);
+  opacity: 0.6;
+}
+
+.field:hover .slot {
+  border-color: var(--c-on-surface-variant);
+}
+
+.current {
+  border-color: var(--c-primary) !important;
+  box-shadow: inset 0 0 0 1PX var(--c-primary);
+}
+
+.selected {
+  background: rgb(from var(--c-primary) r g b / 28%);
+}
+
+.bad .slot,
+.bad:hover .slot {
+  border-color: var(--c-error);
+  box-shadow: inset 0 0 0 1PX var(--c-error);
+}
+
+/* keyboard focus: the app's focus colour around the whole field */
+.field:has(.input:focus-visible) {
+  outline: 2px solid var(--c-border);
+  outline-offset: 3px;
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  /* 16 or more: phones do not zoom in on focus */
+  font-size: 16px;
+  cursor: text;
+}
+
+.input::selection {
+  background: transparent;
+}
+
+.input:disabled {
+  cursor: default;
+}
+
+/* a shown code that ran out: dimmed and struck through */
+.spent .slot {
+  opacity: 0.4;
+  text-decoration: line-through;
+}

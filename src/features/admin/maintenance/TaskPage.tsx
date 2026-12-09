@@ -6,7 +6,7 @@ import { Link, useParams } from 'react-router'
 import { nav } from '../../../app/nav'
 import { useSetTriggers, useTask } from '../api/maintenance'
 import { useStartTask, useStopTask } from '../api/serverActions'
-import { BlockError, BlockLoading } from '../overview/BlockStates'
+import { BlockEmpty, BlockError, BlockLoading } from '../overview/BlockStates'
 import { useNow } from '../overview/useNow'
 import { isForbiddenError } from '../shell/gate'
 import { AdminButton } from '../ui/AdminButton'
@@ -21,7 +21,7 @@ import { Panel, PanelColumns, PanelNote } from '../ui/Panel'
 import { ProgressBar2 } from '../ui/ProgressBar2'
 import devices from '../devices/Devices.module.css'
 import styles from './Maintenance.module.css'
-import { nextRun, taskRow, toDraft, tookText, whenText, type TriggerDraft } from './maintenanceModel'
+import { categoryLabel, fullWhenText, nextRun, taskRow, toDraft, tookText, type TriggerDraft } from './maintenanceModel'
 import { TriggerDialog } from './TriggerDialog'
 
 /** "log_20261205.log": the server's log file of the day a run started. */
@@ -82,7 +82,7 @@ export default function TaskPage() {
   const triggers: TaskTriggerInfo[] = info.Triggers ?? []
   const lastEnd = info.LastExecutionResult?.EndTimeUtc ? Date.parse(info.LastExecutionResult.EndTimeUtc) : null
   const next = nextRun(triggers, now, lastEnd)
-  const fullWhen = (ms: number) => `${whenText(ms, now, lang, false)}, ${new Intl.DateTimeFormat(lang, { month: 'short', day: 'numeric' }).format(ms)} · ${new Intl.DateTimeFormat(lang, { hour: 'numeric', minute: '2-digit' }).format(ms)}`
+  const fullWhen = (ms: number) => fullWhenText(ms, now, lang)
   const save = (list: TaskTriggerInfo[], done: string) => setTriggers.mutate(list, { onSuccess: () => notice(done) })
 
   return (
@@ -97,7 +97,7 @@ export default function TaskPage() {
             </AdminButton>
           ) : (
             <AdminButton kind="text" onClick={() => start.mutate(taskId)} loading={start.isPending} data-admin-action="run-task">
-              <LineIcon name="play" size={14} />
+              <LineIcon name="play" />
               {t('web_admin_maint_run_now')}
             </AdminButton>
           )
@@ -120,7 +120,7 @@ export default function TaskPage() {
                     <RowValue>{fullWhen(row.lastRan)}</RowValue>
                   </FormRow>
                   <FormRow label={t('web_admin_maint_col_took')}>
-                    <RowValue>{row.took != null ? tookText(row.took) : '—'}</RowValue>
+                    <RowValue>{row.took != null ? tookText(row.took, i18n.language) : '–'}</RowValue>
                   </FormRow>
                   <FormRow label={t('web_admin_maint_col_result')}>
                     {row.result === 'failed' ? <Badge tone="err">{t('web_admin_maint_failed')}</Badge> : <RowValue>{t(row.result === 'cancelled' ? 'web_admin_maint_cancelled' : 'web_admin_maint_completed')}</RowValue>}
@@ -151,7 +151,7 @@ export default function TaskPage() {
             >
               <p className={styles.help}>{t('web_admin_maint_triggers_help')}</p>
               {triggers.length === 0 ? (
-                <PanelNote>{t('web_admin_maint_no_triggers')}</PanelNote>
+                <BlockEmpty text={t('web_admin_maint_no_triggers')} />
               ) : (
                 <ul className={styles.triggers}>
                   {triggers.map((tr, i) => {
@@ -184,7 +184,7 @@ export default function TaskPage() {
             <div>
               {info.Description && <p className={styles.help}>{info.Description}</p>}
               <FormRow label={t('web_admin_maint_col_category')}>
-                <RowValue>{row.category}</RowValue>
+                <RowValue>{categoryLabel(row.category, t)}</RowValue>
                 {row.fromPlugin && <Badge>{t('web_admin_maint_from_plugin')}</Badge>}
               </FormRow>
               <FormRow label={t('web_admin_maint_key')}>

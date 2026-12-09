@@ -91,8 +91,16 @@ export interface PrimaryButtonState {
   showPartialRequest: boolean
 }
 
-/** `ExpandableDiscoverButtons` first button. */
-export function primaryButton(a: Availability, canRequest: boolean): PrimaryButtonState {
+/**
+ * `ExpandableDiscoverButtons` first button. Deleted (gone from the library, by Seerr's own sync or the Jellyfin check
+ * in libraryCheck.ts) offers Request, as Seerr's own web page does, unless a request for it is already open:
+ * upstream shows a disabled "Deleted" button, which leaves no way to ask for the title again.
+ */
+export function hasOpenRequest(requests: readonly MediaRequest[] | null | undefined): boolean {
+  return (requests ?? []).some((r) => r.status === RequestStatus.PENDING || r.status === RequestStatus.APPROVED)
+}
+
+export function primaryButton(a: Availability, canRequest: boolean, openRequest = false): PrimaryButtonState {
   switch (a) {
     case 'UNKNOWN':
       return {
@@ -108,7 +116,9 @@ export function primaryButton(a: Availability, canRequest: boolean): PrimaryButt
     case 'AVAILABLE':
       return { kind: 'goTo', enabled: true, showPartialRequest: false }
     case 'DELETED':
-      return { kind: 'deleted', enabled: false, showPartialRequest: false }
+      return openRequest
+        ? { kind: 'pending', enabled: true, showPartialRequest: false }
+        : { kind: 'request', enabled: canRequest, showPartialRequest: false }
     case 'BLOCKLISTED':
       return { kind: 'blocklisted', enabled: false, showPartialRequest: false }
   }

@@ -1,0 +1,68 @@
+/* The notice (R-Film): 460 wide (560 for a failure), at least 48 high, bottom start 24 from the edges, on --c-surface-3
+   with a 1PX outline; the check in green, a failure's warning in --c-error with the outline at 50 % of it. */
+.notice {
+  position: fixed;
+  bottom: 24px;
+  inset-inline-start: 24px;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: min(460px, calc(100vw - 48px));
+  min-height: 48px;
+  padding-block: 6px;
+  padding-inline: 16px 6px;
+  border: 1PX solid var(--c-surface-variant);
+  background: var(--c-surface-3);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.5);
+}
+
+.failed {
+  width: min(560px, calc(100vw - 48px));
+  border-color: rgb(from var(--c-error) r g b / 0.5);
+}
+
+.mark {
+  display: inline-flex;
+  flex: none;
+  color: var(--cal-available);
+}
+
+.failed .mark {
+  color: var(--c-error);
+}
+
+.text {
+  composes: t-bodyMedium from global;
+  flex: 1;
+  min-width: 0;
+}
+
+/* A refusal has no button at the end. */
+.notice:not(:has(button)) {
+  padding-inline-end: 16px;
+}
+
+/* Why Seerr refused, under the sentence. */
+.reason {
+  composes: t-bodySmall from global;
+  display: block;
+  margin-block-start: 2px;
+  color: var(--c-on-surface-variant);
+}
+
+/* Beside the rail (72) with 8 to spare, where the page's content starts (R-Film draws it at 80). */
+@media (min-width: 600px) {
+  .notice {
+    inset-inline-start: 80px;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .notice {
+    inset-inline: 16px;
+    bottom: 16px;
+    width: auto;
+  }
+}

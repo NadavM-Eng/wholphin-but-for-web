@@ -4,6 +4,15 @@
   place-items: center;
 }
 
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding-inline: 24px;
+  text-align: center;
+}
+
 .spinner {
   width: 48px;
   height: 48px;
@@ -11,6 +20,20 @@
   border: 4px solid color-mix(in srgb, var(--c-border) 25%, transparent);
   border-top-color: var(--c-border);
   animation: spin 1s linear infinite;
+}
+
+.text {
+  composes: t-bodyLarge from global;
+  margin: 0;
+  color: var(--c-on-surface);
+  max-width: 420px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
 }
 
 @keyframes spin {

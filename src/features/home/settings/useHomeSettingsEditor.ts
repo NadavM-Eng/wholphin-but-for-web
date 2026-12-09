@@ -2,7 +2,6 @@
 // copy of the row list; only Save writes it (spec 02 §5.5). The 4 global preferences persist on change.
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo, useState } from 'react'
-import { qk } from '../../../api/queryKeys'
 import { useApi, useSession } from '../../../api/session'
 import { libraryDrawerId } from '../../../app/shell/drawerItems'
 import { getNavPins } from '../../../app/shell/navPins'
@@ -13,7 +12,7 @@ import { homeSettingsKey, useHomeSettings } from '../data/useHomeData'
 import { SUPPORTED_HOME_PAGE_SETTINGS_VERSION, type HomeRowConfig, type HomeRowViewOptions } from '../model/homeRowConfig'
 import { applyPreset, createDefaultRows, type HomeRowPresets } from '../model/homeRowPresets'
 import {
-  isServerPluginInstalled,
+  serverPluginQuery,
   loadFromPlugin,
   loadFromServer,
   parseFromWebConfig,
@@ -53,12 +52,7 @@ export function useHomeSettingsEditor(t: Translate) {
   /** Upstream `loading`: Loading while a source load / reset runs (the preview spinner). */
   const [busy, setBusy] = useState(false)
 
-  const plugin = useQuery({
-    queryKey: qk('home', 'serverPlugin'),
-    staleTime: 5 * 60_000,
-    queryFn: ({ signal }) => isServerPluginInstalled(api, signal),
-    enabled: !!session,
-  })
+  const plugin = useQuery({ ...serverPluginQuery(api), enabled: !!session })
 
   // Init once from the current settings (upstream waits for HomeSettingsService.currentSettings).
   // (a guarded state update during render: React re-renders at once, no effect round trip)

@@ -24,6 +24,8 @@ const activates = (el: HTMLElement) => el.matches('a[href], button, input, selec
 function readTip(el: HTMLElement, pinned: boolean): Shown | null {
   const text = el.dataset.tip ?? ''
   if (!text.trim()) return null
+  // a button whose menu or list is open says nothing over it (audit F18: "Display" covered its own menu's title)
+  if (el.getAttribute('aria-expanded') === 'true') return null
   if (el.dataset.tipWhen === 'overflow' && !isCut(el)) return null
   return { anchor: el, text, title: el.dataset.tipTitle ?? '', arrow: el.dataset.tipArrow !== 'none', pinned }
 }

@@ -45,7 +45,7 @@ Headings:
 [Playlist page](#playlist-page) · [Person page](#person-page) · [Player](#player) · [Player control strip](#player-control-strip) · [Player top bar](#player-top-bar) · [Player menus](#player-menus) ·
 [Player keys](#player-keys) · [Player overlays](#player-overlays) · [Subtitles](#subtitles) · [Player engine](#player-engine) · [Settings](#settings) · [Subtitle style editor](#subtitle-style-editor) ·
 [Debug page](#debug-page) · [License page](#license-page) · [Discover](#discover) · [Live TV](#live-tv) · [Music](#music) · [Photos](#photos) ·
-[Calendar](#calendar)
+[Calendar](#calendar) · [Request content](#request-content) · [Browse](#browse) · [Help](#help) · [Server](#server)
 
 ### Admin
 
@@ -322,6 +322,104 @@ Headings:
   - [`src/features/admin/livetv/MappingDialog.tsx`](../src/features/admin/livetv/MappingDialog.tsx) (what is shown and when)
   - [`src/features/admin/api/livetv.ts`](../src/features/admin/api/livetv.ts) (the rules behind it)
   - Find it: liveTvModel.ts (counts, mapping); never sends Timers or Recordings calls
+- **The small links in the Overview's chart heads: "All plays" and "All sign-ins" (the Activity log for the same period and people), "All devices" on Plays by app**
+  - [`src/features/admin/overview/OverviewPage.tsx`](../src/features/admin/overview/OverviewPage.tsx) (what is shown and when)
+  - [`src/features/admin/overview/overviewModel.ts`](../src/features/admin/overview/overviewModel.ts) (the rules behind it)
+  - [`src/features/admin/ui/PanelLink.tsx`](../src/features/admin/ui/PanelLink.tsx) (what is shown and when)
+  - Find it: activityLink() in overviewModel.ts; PanelLink in ui/PanelLink.tsx (also on Users: All plays, All sign-ins)
+- **"Remove <device>?" naming everyone signed in on that device (removing signs them all out), and "X of N devices removed" after a removal**
+  - [`src/features/admin/devices/deviceMutations.ts`](../src/features/admin/devices/deviceMutations.ts) (the rules behind it)
+  - [`src/features/admin/devices/devicesModel.ts`](../src/features/admin/devices/devicesModel.ts) (the rules behind it)
+  - [`src/features/admin/api/activity.ts`](../src/features/admin/api/activity.ts) (the rules behind it)
+  - Find it: removeDeviceBody(), reportRemoval(), peopleOnDevice()
+- **Admin texts in a language other than English (Hebrew so far, partial; English fills the rest)**
+  - [`src/i18n/adminTexts.ts`](../src/i18n/adminTexts.ts) (the rules behind it)
+  - [`src/i18n/extra/admin/he/devices.json`](../src/i18n/extra/admin/he/devices.json) (data)
+  - [`src/i18n/extra/admin/he/overview.json`](../src/i18n/extra/admin/he/overview.json) (data)
+  - Find it: src/i18n/extra/admin/<lang>/<area>.json
+- **Admin tables on a phone: one card per row (the first column as its title, the others as label and value lines, empty ones left out, the row's actions in a ⋮ menu or as the card's last line)**
+  - [`src/features/admin/ui/DataTable.tsx`](../src/features/admin/ui/DataTable.tsx) (what is shown and when)
+  - [`src/features/admin/ui/DataTable.module.css`](../src/features/admin/ui/DataTable.module.css) (the look: size, colour, spacing, see-through, motion)
+  - [`src/features/admin/ui/RowMenu.tsx`](../src/features/admin/ui/RowMenu.tsx) (what is shown and when)
+  - Find it: @container admin-table in DataTable.module.css; the rowMenu prop of DataTable (Devices, Plugins)
+- **When something happened in the admin lists: "5 minutes ago", "Yesterday 9:00 AM", "Dec 4", the year only for another year**
+  - [`src/features/admin/ui/adminWhen.ts`](../src/features/admin/ui/adminWhen.ts) (the rules behind it)
+  - Find it: adminWhen(); task pages keep fullWhenText() and whenText() in maintenance/maintenanceModel.ts
+- **The admin checkbox (the drawn box with a tick or a dash) in lists and in rows that bring their own label (Columns menu, people picker, provider lists)**
+  - [`src/features/admin/ui/CheckInput.tsx`](../src/features/admin/ui/CheckInput.tsx) (what is shown and when)
+  - [`src/features/admin/ui/CheckBox.tsx`](../src/features/admin/ui/CheckBox.tsx) (what is shown and when)
+  - [`src/features/admin/ui/CheckList.tsx`](../src/features/admin/ui/CheckList.tsx) (what is shown and when)
+  - [`src/features/admin/ui/CheckList.module.css`](../src/features/admin/ui/CheckList.module.css) (the look: size, colour, spacing, see-through, motion)
+  - Find it: CheckInput for a box on its own; CheckBox and CheckList for labelled ones
+- **The coloured tiles under an admin page's top bar: colour by place (blue, purple, olive, slate), red for trouble, a corner arrow on every tile that does something; Devices tiles filter the list**
+  - [`src/features/admin/ui/StatTile.tsx`](../src/features/admin/ui/StatTile.tsx) (what is shown and when)
+  - [`src/features/admin/ui/StatTile.module.css`](../src/features/admin/ui/StatTile.module.css) (the look: size, colour, spacing, see-through, motion)
+  - [`src/features/admin/devices/devicesModel.ts`](../src/features/admin/devices/devicesModel.ts) (the rules behind it)
+  - Find it: StatTile problem prop; byShow() and ?show= for the Devices tiles
+- **Admin › Statistics: who asked for what in Seerr and who watched it (four tiles that filter, the requests with the requester's and others' watching, "Nobody watched" by age, each person's requests); Jellyfin's part only when Seerr's requests are out of reach**
+  - [`src/features/admin/statistics/StatisticsPage.tsx`](../src/features/admin/statistics/StatisticsPage.tsx) (what is shown and when)
+  - [`src/features/admin/statistics/RequestsPanel.tsx`](../src/features/admin/statistics/RequestsPanel.tsx) (what is shown and when)
+  - [`src/features/admin/statistics/PeoplePanel.tsx`](../src/features/admin/statistics/PeoplePanel.tsx) (what is shown and when)
+  - [`src/features/admin/statistics/JellyfinOnlyStats.tsx`](../src/features/admin/statistics/JellyfinOnlyStats.tsx) (what is shown and when)
+  - [`src/features/admin/statistics/useStatistics.ts`](../src/features/admin/statistics/useStatistics.ts) (the rules behind it)
+  - [`src/features/admin/statistics/statsModel.ts`](../src/features/admin/statistics/statsModel.ts) (the rules behind it)
+  - Find it: /admin/statistics; data in useStatistics(), figures in statsModel.ts; research in docs/spec/admin/statistics-research.md
+- **Admin › Users › "Waiting for approval" ("Sign-ups" while closed and empty): sign-up requests with a count badge, the "Sign-ups open" switch, Approve (libraries and rights, nothing ticked), Reject, Copy set-up link, and Finish or Remove for an approval that stopped half-way; hidden when the server has no sign-up; Admin › Users › Sign-up settings (open, waiting list limit, the fixed choices); "Forgot password?" requests in the same list (a key, "Password reset") and their dialog: the account found or not, locked, last sign-in, "used this device before", Approve sets a one-time password and unlocks; a person whose link expired and who asked again ("Asked for a new link", Send new link / Send to the device that asked)**
+  - [`src/features/admin/signups/SignupsPanel.tsx`](../src/features/admin/signups/SignupsPanel.tsx) (what is shown and when)
+  - [`src/features/admin/signups/SignupLine.tsx`](../src/features/admin/signups/SignupLine.tsx) (what is shown and when)
+  - [`src/features/admin/signups/ApproveDialog.tsx`](../src/features/admin/signups/ApproveDialog.tsx) (what is shown and when)
+  - [`src/features/admin/signups/RejectDialog.tsx`](../src/features/admin/signups/RejectDialog.tsx) (what is shown and when)
+  - [`src/features/admin/signups/SetupLinkDialog.tsx`](../src/features/admin/signups/SetupLinkDialog.tsx) (what is shown and when)
+  - [`src/features/admin/signups/RemoveUnfinishedDialog.tsx`](../src/features/admin/signups/RemoveUnfinishedDialog.tsx) (what is shown and when)
+  - [`src/features/admin/signups/approval.ts`](../src/features/admin/signups/approval.ts) (the rules behind it)
+  - [`src/features/admin/signups/signupQueries.ts`](../src/features/admin/signups/signupQueries.ts) (the rules behind it)
+  - [`src/features/admin/signups/SignupSettingsPage.tsx`](../src/features/admin/signups/SignupSettingsPage.tsx) (what is shown and when)
+  - [`src/features/admin/signups/ResetDialog.tsx`](../src/features/admin/signups/ResetDialog.tsx) (what is shown and when)
+  - [`src/features/admin/signups/RenewResetDialog.tsx`](../src/features/admin/signups/RenewResetDialog.tsx) (what is shown and when)
+  - Find it: data-admin-panel="signups" and "signup-settings" (/admin/users/signups), data-admin-signup=<id>; the account is made and its policy set and checked in approval.ts runApproval(); try it with VITE_SIGNUP_MOCK=1 (src/api/signup/); resets: data-request="reset", runReset() in approval.ts; renewLink() in approval.ts, row kind "asked"
+  - Note: docs/spec/auth/registration-plan.md 6.4-6.5 and the owner's answers in section 10
+- **People asking to request content in the Users page's "Waiting for approval" list: the "Request content" tag, why they ask with their note, "Decline…" (with a note for them) and "Approve", and the line under the list on what each does**
+  - [`src/features/admin/signups/SignupsPanel.tsx`](../src/features/admin/signups/SignupsPanel.tsx) (what is shown and when)
+  - [`src/features/admin/seerrAccess/AccessLine.tsx`](../src/features/admin/seerrAccess/AccessLine.tsx) (what is shown and when)
+  - [`src/features/admin/seerrAccess/DeclineAccessDialog.tsx`](../src/features/admin/seerrAccess/DeclineAccessDialog.tsx) (what is shown and when)
+  - [`src/features/admin/seerrAccess/accessQueries.ts`](../src/features/admin/seerrAccess/accessQueries.ts) (the rules behind it)
+  - [`src/features/admin/seerrAccess/accessModel.ts`](../src/features/admin/seerrAccess/accessModel.ts) (the rules behind it)
+  - Find it: Inspect: data-admin-access rows (data-kind="access"), data-admin-access-action, data-admin-access-explain
+  - Note: Shown where the server offers Seerr access (src/api/seerrAccess); live through its own events stream (createLiveChannel in signups/signupLive.ts)
+- **Admin › Server › Request service: the "Request service (Seerr)" card (address, Connected with version and Seerr users, Replace key / Disconnect, or the write-only API key field with Show, Test and Save), and its summary panel on the Server page**
+  - [`src/features/admin/seerrAccess/SeerrConnectionPage.tsx`](../src/features/admin/seerrAccess/SeerrConnectionPage.tsx) (what is shown and when)
+  - [`src/features/admin/seerrAccess/SeerrConnection.module.css`](../src/features/admin/seerrAccess/SeerrConnection.module.css) (the look: size, colour, spacing, see-through, motion)
+  - [`src/features/admin/seerrAccess/RequestServiceSummary.tsx`](../src/features/admin/seerrAccess/RequestServiceSummary.tsx) (what is shown and when)
+  - Find it: Route /admin/server/requests; data-admin-seerr-state, data-admin-seerr-action, data-admin-seerr-key
+  - Note: The key is never read back from the server, not even a part of it
+- **Admin › Users › Default settings: every setting with its default in place ("Who gets …?" before saving), and the presets beside the list ("Hebrew viewers", Apply to a person)**
+  - [`src/features/admin/settingsDefaults/DefaultsPage.tsx`](../src/features/admin/settingsDefaults/DefaultsPage.tsx) (what is shown and when)
+  - [`src/features/admin/settingsDefaults/PersonSettingRow.tsx`](../src/features/admin/settingsDefaults/PersonSettingRow.tsx) (what is shown and when)
+  - [`src/features/admin/settingsDefaults/PrefValueEditor.tsx`](../src/features/admin/settingsDefaults/PrefValueEditor.tsx) (what is shown and when)
+  - [`src/features/admin/settingsDefaults/settingsQueries.ts`](../src/features/admin/settingsDefaults/settingsQueries.ts) (the rules behind it)
+  - [`server/settings/routes.ts`](../server/settings/routes.ts) (the rules behind it)
+  - [`server/settings/catalog.ts`](../server/settings/catalog.ts) (the rules behind it)
+  - Find it: Address /admin/users/settings; inspect data-settings-default (rows), data-settings-who-gets, data-settings-preset; our server keeps DATA_DIR/settings.json when SETTINGS_DEFAULTS_ENABLED
+- **Admin › Users › a person › Settings: each app setting with its value and a source chip (built-in, your default, set by you, their choice), changes waiting in one save bar, their Jellyfin languages and subtitle mode, a preset's Now → After, resetting their app settings**
+  - [`src/features/admin/settingsDefaults/PersonSettingsPage.tsx`](../src/features/admin/settingsDefaults/PersonSettingsPage.tsx) (what is shown and when)
+  - [`src/features/admin/settingsDefaults/SourceChip.tsx`](../src/features/admin/settingsDefaults/SourceChip.tsx) (what is shown and when)
+  - [`src/features/admin/settingsDefaults/PersonSettingRow.tsx`](../src/features/admin/settingsDefaults/PersonSettingRow.tsx) (what is shown and when)
+  - [`src/features/admin/settingsDefaults/ApplyPresetDialog.tsx`](../src/features/admin/settingsDefaults/ApplyPresetDialog.tsx) (what is shown and when)
+  - [`src/features/admin/settingsDefaults/JellyfinSettingsPanel.tsx`](../src/features/admin/settingsDefaults/JellyfinSettingsPanel.tsx) (what is shown and when)
+  - [`src/features/admin/settingsDefaults/settingsQueries.ts`](../src/features/admin/settingsDefaults/settingsQueries.ts) (the rules behind it)
+  - Find it: Address /admin/users/<id>/settings (?apply=<preset> opens the preset dialog); inspect data-person-setting, data-changed, data-source-chip
+  - Note: every write runs on the owner's click with the owner's own Jellyfin token, straight to Jellyfin; our server never writes anyone's settings
+- **The item editor for one title (administrators only): Edit in the title's More menu, then Details, Images, Identify, and Manage (refresh, delete with files)**
+  - [`src/features/itemEdit/ItemEditPage.tsx`](../src/features/itemEdit/ItemEditPage.tsx) (what is shown and when)
+  - [`src/features/itemEdit/MetadataTab.tsx`](../src/features/itemEdit/MetadataTab.tsx) (what is shown and when)
+  - [`src/features/itemEdit/ImagesTab.tsx`](../src/features/itemEdit/ImagesTab.tsx) (what is shown and when)
+  - [`src/features/itemEdit/IdentifyTab.tsx`](../src/features/itemEdit/IdentifyTab.tsx) (what is shown and when)
+  - [`src/features/itemEdit/ManageTab.tsx`](../src/features/itemEdit/ManageTab.tsx) (what is shown and when)
+  - [`src/features/itemEdit/DeletePanel.tsx`](../src/features/itemEdit/DeletePanel.tsx) (what is shown and when)
+  - [`src/features/itemEdit/itemEditApi.ts`](../src/features/itemEdit/itemEditApi.ts) (the rules behind it)
+  - [`src/features/common/itemMenu.tsx`](../src/features/common/itemMenu.tsx) (what is shown and when)
+  - Find it: Route /item/:itemId/edit in src/app/routes.tsx; nav.itemEdit in src/app/nav.ts; strings web_item_edit_* in src/i18n/extra/en.json
+  - Note: the menu entry shows only for administrators; every call is in itemEditApi.ts
 
 ### Sidebar and shell
 
@@ -499,10 +597,11 @@ Headings:
 - **Page chosen for a given library item (which page opens when you click a movie, series, album, folder)**
   - [`src/app/nav.ts`](../src/app/nav.ts) (the rules behind it)
   - Find it: function itemDestination in nav.ts
-- **The "Page not found" screen with "Go to home"**
+- **The "Page not found" screen: the logo, a sentence, "Go to home" and "Back"**
   - [`src/app/NotFoundPage.tsx`](../src/app/NotFoundPage.tsx) (what is shown and when)
+  - [`src/app/NotFoundPage.module.css`](../src/app/NotFoundPage.module.css) (the look: size, colour, spacing, see-through, motion)
   - [`src/app/routes.tsx`](../src/app/routes.tsx) (what is shown and when)
-  - Find it: String keys web_not_found ("Page not found") and web_go_home ("Go to home")
+  - Find it: String keys web_not_found ("Page not found"), web_not_found_message, web_go_home ("Go to home") and web_back
 - **Developer-only sign-in page for local testing**
   - [`src/app/dev/DevLoginPage.tsx`](../src/app/dev/DevLoginPage.tsx) (what is shown and when)
   - [`src/app/routes.tsx`](../src/app/routes.tsx) (what is shown and when)
@@ -565,15 +664,20 @@ Headings:
   - [`src/app/startup.ts`](../src/app/startup.ts) (the rules behind it)
   - [`src/stores/playbackChoices.ts`](../src/stores/playbackChoices.ts) (the rules behind it)
   - Find it: setItemMenuHandlers(...) in startup.ts
-- **The installable web app: the manifest, the home-screen icons and the browser theme colour**
+- **The installable web app and the app's icons: the manifest, the browser-tab icons, the home-screen icons and the browser theme colour**
   - [`public/manifest.webmanifest`](../public/manifest.webmanifest) (the rules behind it)
   - [`public/icons/icon-192.png`](../public/icons/icon-192.png) (the rules behind it)
   - [`public/icons/icon-512.png`](../public/icons/icon-512.png) (the rules behind it)
   - [`public/icons/icon-maskable-512.png`](../public/icons/icon-maskable-512.png) (the rules behind it)
   - [`public/icons/apple-touch-icon.png`](../public/icons/apple-touch-icon.png) (the rules behind it)
   - [`index.html`](../index.html) (the rules behind it)
+  - [`public/favicon.ico`](../public/favicon.ico) (the rules behind it)
+  - [`public/icons/favicon-16.png`](../public/icons/favicon-16.png) (the rules behind it)
+  - [`public/icons/favicon-32.png`](../public/icons/favicon-32.png) (the rules behind it)
+  - [`public/icons/favicon-48.png`](../public/icons/favicon-48.png) (the rules behind it)
+  - [`tools/gen-icons.mjs`](../tools/gen-icons.mjs) (the rules behind it)
   - Find it: Inspect: <link rel="manifest"> and <meta name="theme-color"> in index.html
-  - Note: installed from a phone's home screen it runs without the address bar (display: standalone); checked by tools/web-manifest.test.ts
+  - Note: icons are rendered from the app logo by node tools/gen-icons.mjs; installed from a phone's home screen the app runs without the address bar (display: standalone); checked by tools/web-manifest.test.ts
 
 ### Themes and size
 
@@ -1029,6 +1133,12 @@ Headings:
   - [`src/features/playback/ui/PlayerSheet.tsx`](../src/features/playback/ui/PlayerSheet.tsx) (what is shown and when)
   - Find it: Search for useCloseOnBack
   - Note: uses the browser's CloseWatcher (Chromium); history is not touched; Escape stays with each overlay
+- **Dialogs on a phone: a sheet along the bottom edge, full width, standing on the on-screen keyboard and the safe area, scrolling inside**
+  - [`src/ui/overlays/Dialog.tsx`](../src/ui/overlays/Dialog.tsx) (shared part: what it is made of)
+  - [`src/ui/overlays/Dialog.module.css`](../src/ui/overlays/Dialog.module.css) (the look: size, colour, spacing, see-through, motion)
+  - [`src/ui/lib/useKeyboardInset.ts`](../src/ui/lib/useKeyboardInset.ts) (the rules behind it)
+  - Find it: Inspect: the dialog backdrop carries data-phone-sheet; @media (max-width: 599.98px) in Dialog.module.css; --dialog-keyboard on the backdrop
+  - Note: below 600px of width (the shell's phone width); a dialog that lays itself out on phones passes phoneSheet={false} (the calendar's CalModal)
 
 ### Inputs
 
@@ -1244,39 +1354,163 @@ Headings:
   - [`src/ui/overlays/Dialog.tsx`](../src/ui/overlays/Dialog.tsx) (shared part: what it is made of)
   - Find it: CSS classes dialog, dialogWide, dialogCompact, dialogColumn in setup.module.css; the background colour is computed in function elevated() in SetupDialog.tsx
   - Note: Used by the add-server, login and PIN dialogs. Not the same as the shared DialogPopup list menu.
-- **The page that lists the users of a server as circles, 'Select User', with 'Add User' and the 'Switch servers' button**
+- **The page that lists the people of a server as circles, "Who's watching?", with the server line and 'Change server', the people count, 'Another account', 'Create an account' and 'Quick Connect'**
   - [`src/features/setup/SwitchUserScreen.tsx`](../src/features/setup/SwitchUserScreen.tsx) (what is shown and when)
-  - [`src/features/setup/setup.module.css`](../src/features/setup/setup.module.css) (the look: size, colour, spacing, see-through, motion)
-  - [`src/ui/cards/UserCircleCard.tsx`](../src/ui/cards/UserCircleCard.tsx) (shared part: what it is made of)
+  - [`src/features/setup/SwitchUserScreen.module.css`](../src/features/setup/SwitchUserScreen.module.css) (the look: size, colour, spacing, see-through, motion)
+  - [`src/features/setup/PeopleGrid.tsx`](../src/features/setup/PeopleGrid.tsx) (what is shown and when)
+  - [`src/features/setup/PersonCircle.tsx`](../src/features/setup/PersonCircle.tsx) (what is shown and when)
   - [`src/features/setup/UserListPage.tsx`](../src/features/setup/UserListPage.tsx) (what is shown and when)
-  - Find it: routes /setup/users and /setup/login; data-testid="user-card" (data-user-name, data-known), data-testid="add-user"; string keys select_user = 'Select User', add_user = 'Add User', switch_servers
-  - Note: /setup/login is the same screen with the login dialog open (LoginPage.tsx only re-exports UserListPage.tsx)
-- **The menu on a user circle (right-click or 'more'): 'Switch user', 'Profile protection', 'Sign out', 'Delete'**
+  - Find it: routes /setup/users and /setup/login; data-who-is-watching (the page), data-people-grid, data-testid="user-card" (data-user-id, data-user-name, data-known), data-testid="add-user" ('Another account'), data-change-server, data-quick-connect; string keys web_login_whos_watching, web_login_people_count, web_login_another, web_login_change_server, web_login_wordmark
+  - Note: /setup/login?username=…&mode=password is the same screen with the password panel open; /setup/login without mode opens the Quick Connect dialog (LoginPage.tsx only re-exports UserListPage.tsx). Circle sizes are in PeopleGrid.module.css
+- **Which people the sign-in page shows (saved in this browser plus the server's public users) and the small lock on a circle**
+  - [`src/features/setup/useSignInPeople.ts`](../src/features/setup/useSignInPeople.ts) (the rules behind it)
+  - [`src/features/setup/signInPeople.ts`](../src/features/setup/signInPeople.ts) (the rules behind it)
+  - Find it: useSignInPeople (the one place the list comes from); mergeSignInPeople, asksForSecret (the lock) in signInPeople.ts
+  - Note: A future rule about who may be seen there (docs/spec/auth/hidden-users-plan.md) belongs in useSignInPeople
+- **The password panel that opens under a person's row (or under 'Another account', with a name field): show/hide password, 'Stay signed in on this device', 'Sign in', 'Back'**
+  - [`src/features/setup/PasswordPanel.tsx`](../src/features/setup/PasswordPanel.tsx) (what is shown and when)
+  - [`src/features/setup/PasswordPanel.module.css`](../src/features/setup/PasswordPanel.module.css) (the look: size, colour, spacing, see-through, motion)
+  - [`src/features/setup/PeopleGrid.tsx`](../src/features/setup/PeopleGrid.tsx) (what is shown and when)
+  - Find it: data-password-panel (person / another), data-panel-row (its grid row with the notch), data-sign-in, data-sign-in-back, data-testid="login-error"; string keys web_login_password_for, web_login_stay, web_login_sign_in, web_login_back; data-account-locked (the gold "Your account is locked. Ask the owner." for a disabled or locked account)
+  - Note: Unticking 'Stay signed in' sets the TV app's 'Require login' profile protection for that person in this browser
+- **The 'Type a name' box above the circles (from 12 people on), 'Start typing anywhere to find someone' and 'Nobody called …'**
+  - [`src/features/setup/NameFilter.tsx`](../src/features/setup/NameFilter.tsx) (what is shown and when)
+  - [`src/features/setup/useTypeToFind.ts`](../src/features/setup/useTypeToFind.ts) (the rules behind it)
+  - [`src/features/setup/signInPeople.ts`](../src/features/setup/signInPeople.ts) (the rules behind it)
+  - Find it: data-name-filter; filterPeople and FILTER_FROM in signInPeople.ts; string keys web_login_find, web_login_find_hint, web_login_no_match
+- **'Create an account' on the sign-in page: 'Coming soon' while this server has no sign-up, hidden while sign-ups are closed or while a request card shows (requestCardShows), the form when open**
+  - [`src/features/setup/SwitchUserScreen.tsx`](../src/features/setup/SwitchUserScreen.tsx) (what is shown and when)
+  - [`src/features/setup/SignUpSoonNotice.tsx`](../src/features/setup/SignUpSoonNotice.tsx) (what is shown and when)
+  - [`src/features/setup/CalmNotice.tsx`](../src/features/setup/CalmNotice.tsx) (what is shown and when)
+  - [`src/api/signup/index.ts`](../src/api/signup/index.ts) (the rules behind it)
+  - [`src/features/setup/useSignupQueries.ts`](../src/features/setup/useSignupQueries.ts) (the rules behind it)
+  - Find it: data-create-account (the button), data-signup-soon (the notice); signupAvailable() and signupEntry() in src/api/signup/index.ts (/config.json signup: true, or VITE_SIGNUP_MOCK=1); open or closed comes from useSignupInfo
+- **The עברית | English switch (with a globe) in the top row of the sign-in, sign-up and reset pages, before the clock; on phones it takes the clock's place; applies at once, remembered in this browser; a signed-in person's own language setting wins**
+  - [`src/features/setup/PageLanguageSwitch.tsx`](../src/features/setup/PageLanguageSwitch.tsx) (what is shown and when)
+  - [`src/features/setup/Wordmark.tsx`](../src/features/setup/Wordmark.tsx) (what is shown and when)
+  - [`src/i18n/index.ts`](../src/i18n/index.ts) (the rules behind it)
+  - [`src/features/setup/LanguageSwitch.module.css`](../src/features/setup/LanguageSwitch.module.css) (the look: size, colour, spacing, see-through, motion)
+  - Find it: data-page-language; chooseLanguage / chosenLanguage (localStorage wholphin.language.v1) in src/i18n/index.ts, used by setLanguage(null); string web_page_language
+- **'One request at a time' on the reset page: this browser already waits on another reset or sign-up, said plainly with Cancel right there**
+  - [`src/features/setup/OtherRequestNotice.tsx`](../src/features/setup/OtherRequestNotice.tsx) (what is shown and when)
+  - [`src/features/setup/ForgotPasswordPage.tsx`](../src/features/setup/ForgotPasswordPage.tsx) (what is shown and when)
+  - [`src/features/setup/signupStore.ts`](../src/features/setup/signupStore.ts) (the rules behind it)
+  - Find it: data-other-request (the notice), data-other-request-cancel; strings web_request_busy_*
+- **Sign-up and reset status update live: the waiting page and the request card switch the moment the owner acts (the admin panel’s list too), over one Server-Sent Events channel; polling every 60 s stays as the fallback**
+  - [`server/signup/events.ts`](../server/signup/events.ts) (the rules behind it)
+  - [`server/signup/routes.ts`](../server/signup/routes.ts) (the rules behind it)
+  - [`src/api/signup/events.ts`](../src/api/signup/events.ts) (the rules behind it)
+  - [`src/api/signup/client.ts`](../src/api/signup/client.ts) (the rules behind it)
+  - [`src/api/signup/mock.ts`](../src/api/signup/mock.ts) (the rules behind it)
+  - [`src/features/setup/useSignupQueries.ts`](../src/features/setup/useSignupQueries.ts) (the rules behind it)
+  - Find it: POST /wh-api/signup/events (ticket in the body), GET /wh-api/signup/admin/events; createSignupEvents (pools, L1 re-check by ticket, ping re-check of the admin), followEvents / readEventStream, signupApi.events and signupApi.admin.events, followRequest in useSignupQueries; design docs/spec/auth/live-status-channel-plan.md
+- **The 'Signed out' notice on the sign-in page after the server ended someone's sign-in (revoked, or the account disabled or locked); stays until OK or the next sign-in**
+  - [`src/features/setup/SwitchUserScreen.tsx`](../src/features/setup/SwitchUserScreen.tsx) (what is shown and when)
+  - [`src/features/setup/CalmNotice.tsx`](../src/features/setup/CalmNotice.tsx) (what is shown and when)
+  - [`src/stores/session.ts`](../src/stores/session.ts) (the rules behind it)
+  - [`src/api/session.ts`](../src/api/session.ts) (the rules behind it)
+  - Find it: data-signed-out; signedOut in the session store, set by handleUnauthorized (a 401 mid-session) and initSession (401 or 403 at start-up), cleared by adoptAuthResult; strings web_signed_out_*
+- **A slow server on the sign-in page: the people list waits up to 30 s, 'Jellyfin is busy, still loading…' after 3 s, saved people, 'Another account' and Quick Connect usable meanwhile; plain words when it fails**
+  - [`src/features/setup/SwitchUserScreen.tsx`](../src/features/setup/SwitchUserScreen.tsx) (what is shown and when)
+  - [`src/features/setup/useSignInPeople.ts`](../src/features/setup/useSignInPeople.ts) (the rules behind it)
+  - [`src/features/setup/useStillWaiting.ts`](../src/features/setup/useStillWaiting.ts) (the rules behind it)
+  - [`src/features/setup/setupHelpers.ts`](../src/features/setup/setupHelpers.ts) (the rules behind it)
+  - [`src/api/session.ts`](../src/api/session.ts) (the rules behind it)
+  - Find it: BUSY_SERVER_TIMEOUT_MS and getPublicUsers in src/api/session.ts; useStillWaiting; peopleListError; .listStatus; strings web_login_busy, web_login_list_no_answer, web_login_list_failed
+- **Quick Connect for everyone signed in: the drawer's 'Quick Connect' item in the pinned footer (Admin, Quick Connect, Settings; only when the server has it on) and its approve page, code field focused; the same form in Settings**
+  - [`src/app/shell/NavDrawer.tsx`](../src/app/shell/NavDrawer.tsx) (what is shown and when)
+  - [`src/app/shell/drawerItems.ts`](../src/app/shell/drawerItems.ts) (the rules behind it)
+  - [`src/app/shell/QuickConnectIcon.tsx`](../src/app/shell/QuickConnectIcon.tsx) (what is shown and when)
+  - [`src/app/shell/NavDrawer.module.css`](../src/app/shell/NavDrawer.module.css) (the look: size, colour, spacing, see-through, motion)
+  - [`src/features/settings/QuickConnectPage.tsx`](../src/features/settings/QuickConnectPage.tsx) (what is shown and when)
+  - [`src/features/settings/QuickConnectApprove.tsx`](../src/features/settings/QuickConnectApprove.tsx) (what is shown and when)
+  - [`src/features/settings/QuickConnectPreference.tsx`](../src/features/settings/QuickConnectPreference.tsx) (what is shown and when)
+  - [`src/features/settings/useQuickConnectEnabled.ts`](../src/features/settings/useQuickConnectEnabled.ts) (the rules behind it)
+  - Find it: QUICK_CONNECT_ID, nav.quickConnect() (/quick-connect), footerRef and data-over (the hairline) in NavDrawer, .footer (sticky, static under 420 high), data-quick-connect-page, data-quick-connect-approve; strings quick_connect, web_quick_connect_approve*
+- **The Quick Connect wording on the device that wants to sign in: the sign-in page's Quick Connect dialog and Forgot password's 'Sign in from another device'**
+  - [`src/features/setup/QuickConnectDialog.tsx`](../src/features/setup/QuickConnectDialog.tsx) (what is shown and when)
+  - [`src/features/setup/PhoneFirst.tsx`](../src/features/setup/PhoneFirst.tsx) (what is shown and when)
+  - [`src/i18n/extra/en.json`](../src/i18n/extra/en.json) (data)
+  - [`src/i18n/extra/he.json`](../src/i18n/extra/he.json) (data)
+  - Find it: web_quick_connect_instructions, web_quick_connect_then, web_reset_phone_*, web_reset_step1-3; Hebrew uses the owner’s term התחברות מהירה (quick_connect overridden in extra/he.json)
+- **The QR code beside a Quick Connect code (sign-in dialog, Forgot password's box): at home, a signed-in phone that scans it asks once, with one tap ('Sign in “Chrome on a TV” as you?'), and the TV then says who signed in; anywhere else the phone opens Quick Connect and the code is typed**
+  - [`src/features/setup/QuickConnectQr.tsx`](../src/features/setup/QuickConnectQr.tsx) (what is shown and when)
+  - [`src/features/setup/useQrNonce.ts`](../src/features/setup/useQrNonce.ts) (the rules behind it)
+  - [`src/features/settings/quickConnectLink.ts`](../src/features/settings/quickConnectLink.ts) (the rules behind it)
+  - [`src/features/settings/QuickConnectPage.tsx`](../src/features/settings/QuickConnectPage.tsx) (what is shown and when)
+  - [`src/features/settings/QuickConnectTap.tsx`](../src/features/settings/QuickConnectTap.tsx) (what is shown and when)
+  - [`src/features/settings/QuickConnectApprove.tsx`](../src/features/settings/QuickConnectApprove.tsx) (what is shown and when)
+  - [`server/qcPopup/qrRoutes.ts`](../server/qcPopup/qrRoutes.ts) (the rules behind it)
+  - [`server/qcPopup/home.ts`](../server/qcPopup/home.ts) (the rules behind it)
+  - [`src/app/startup.ts`](../src/app/startup.ts) (the rules behind it)
+  - Find it: data-quick-connect-qr (the link), data-quick-connect-qr-device, data-quick-connect-tap, data-quick-connect-fallback; /wh-api/qc/qr and /qr/check; QC_ONE_TAP, QC_HOME_NAME; config.json qcQr; captureQuickConnectTap at start-up; strings web_qc_scan*, web_qc_tap_*, web_qc_signed_in_as; library uqr
+  - Note: one tap only when our server says both devices are at home (its own networks, or exactly the site's public IPv4; never loopback) and the person is no administrator; off unless QC_ONE_TAP; the number lives 60 s, works once, and our server never sees the code (option E of docs/spec/auth/qr-sign-in-research.md; security review 8)
+- **"Someone wants to sign in as you": the card at the top end of every signed-in page (not in the player) when a new device starts 'Sign in with your phone' for this person; type the code shown on that device, Approve or Not me; the short notes after it; the paused line on the Quick Connect page**
+  - [`src/features/settings/QcRequestHost.tsx`](../src/features/settings/QcRequestHost.tsx) (what is shown and when)
+  - [`src/features/settings/QcRequestCard.tsx`](../src/features/settings/QcRequestCard.tsx) (what is shown and when)
+  - [`src/features/settings/QcCodeField.tsx`](../src/features/settings/QcCodeField.tsx) (what is shown and when)
+  - [`src/features/settings/QcNote.tsx`](../src/features/settings/QcNote.tsx) (what is shown and when)
+  - [`src/features/settings/useQcRequests.ts`](../src/features/settings/useQcRequests.ts) (the rules behind it)
+  - [`src/features/settings/qcPopupText.ts`](../src/features/settings/qcPopupText.ts) (the rules behind it)
+  - [`src/features/setup/PhoneFirst.tsx`](../src/features/setup/PhoneFirst.tsx) (what is shown and when)
+  - [`src/api/qcPopup/client.ts`](../src/api/qcPopup/client.ts) (the rules behind it)
+  - [`server/qcPopup/routes.ts`](../server/qcPopup/routes.ts) (the rules behind it)
+  - Find it: data-qc-host, data-qc-request, data-qc-code (six boxes over one input), data-qc-note, data-qc-paused; /wh-api/qc (announce, pending, activity); QC_POPUP_ENABLED; strings web_qc_popup_*, web_qc_device*, web_qc_browser_*, web_qc_system_*
+  - Note: off unless the server sets QC_POPUP_ENABLED (config.json qcPopup); administrators never get it; the asking device is named only from a closed list (server/qcPopup/match.ts); design: docs/spec/auth/quick-connect-popup-plan.md and security review 4
+- **The sign-up and reset forms' bot check: solved from the moment the form opens; Send waits with 'Sending…' for the puzzle and the minimum fill time**
+  - [`src/features/setup/botCheck.ts`](../src/features/setup/botCheck.ts) (the rules behind it)
+  - [`src/features/setup/SignUpForm.tsx`](../src/features/setup/SignUpForm.tsx) (what is shown and when)
+  - [`src/features/setup/ResetAskForm.tsx`](../src/features/setup/ResetAskForm.tsx) (what is shown and when)
+  - [`src/api/signup/solveBotCheck.ts`](../src/api/signup/solveBotCheck.ts) (the rules behind it)
+  - Find it: useBotCheck, createBotCheckRunner; MIN_FILL_MS in src/api/signup/types.ts; string web_signup_sending
+- **The sign-up page 'Ask for an account': name to sign in with, 'Who are you?', Send with the bot check, and 'Sign-ups are closed' (the request's language is the page's, from the switch in the top row)**
+  - [`src/features/setup/SignUpPage.tsx`](../src/features/setup/SignUpPage.tsx) (what is shown and when)
+  - [`src/features/setup/SignUpForm.tsx`](../src/features/setup/SignUpForm.tsx) (what is shown and when)
+  - [`src/features/setup/formFields.module.css`](../src/features/setup/formFields.module.css) (the look: size, colour, spacing, see-through, motion)
+  - [`src/api/signup/solveBotCheck.ts`](../src/api/signup/solveBotCheck.ts) (the rules behind it)
+  - Find it: route /signup (and /signup/finish#t=… for set-up links); data-signup-page, data-signup-view="form" / "closed", data-signup-send, data-signup-banner; string keys web_signup_*
+  - Note: The email field appears only when the owner switches askEmail on (off for now)
+- **The person's request page after sending: 'Request sent' (waiting, Withdraw), 'Not approved', 'No answer yet', 'Link expired' with 'Ask for a new one'**
+  - [`src/features/setup/RequestFlow.tsx`](../src/features/setup/RequestFlow.tsx) (what is shown and when)
+  - [`src/features/setup/SetupCard.tsx`](../src/features/setup/SetupCard.tsx) (what is shown and when)
+  - [`src/features/setup/signupView.ts`](../src/features/setup/signupView.ts) (the rules behind it)
+  - [`src/features/setup/signupStore.ts`](../src/features/setup/signupStore.ts) (the rules behind it)
+  - [`src/features/setup/useSignupQueries.ts`](../src/features/setup/useSignupQueries.ts) (the rules behind it)
+  - Find it: data-signup-view="waiting" / "rejected" / "no-answer" / "link-expired", data-signup-withdraw, data-signup-ask-link; the ticket is kept in localStorage wholphin.signup.v1 until done
+- **'You are in!': choosing your own password after approval (twice, any length), the 'Continue without a password?' warning, and the name the owner gave**
+  - [`src/features/setup/ChoosePassword.tsx`](../src/features/setup/ChoosePassword.tsx) (what is shown and when)
+  - [`src/features/setup/PasswordField.tsx`](../src/features/setup/PasswordField.tsx) (what is shown and when)
+  - [`src/features/setup/EmptyPasswordDialog.tsx`](../src/features/setup/EmptyPasswordDialog.tsx) (what is shown and when)
+  - [`src/api/signup/finish.ts`](../src/api/signup/finish.ts) (the rules behind it)
+  - Find it: data-signup-view="choose-password", data-signup-finish, data-empty-password, data-empty-continue; finishWithPassword: claim, sign in, set password, then done
+- **'Your account request' card on the sign-in page (waiting, approved, not approved, no answer)**
+  - [`src/features/setup/RequestCard.tsx`](../src/features/setup/RequestCard.tsx) (what is shown and when)
+  - [`src/features/setup/useSignupQueries.ts`](../src/features/setup/useSignupQueries.ts) (the rules behind it)
+  - Find it: data-request-card (its state); asks the status every minute while the page is open
+- **'Forgot your password?': sign in with your phone (Quick Connect code and three steps), then 'Ask for a new password'**
+  - [`src/features/setup/ForgotPasswordPage.tsx`](../src/features/setup/ForgotPasswordPage.tsx) (what is shown and when)
+  - [`src/features/setup/PhoneFirst.tsx`](../src/features/setup/PhoneFirst.tsx) (what is shown and when)
+  - [`src/features/setup/ResetAskForm.tsx`](../src/features/setup/ResetAskForm.tsx) (what is shown and when)
+  - Find it: route /reset?name=…; data-reset-page, data-reset-phone, data-reset-new-code, data-reset-ask, data-reset-send, data-reset-closed; after sending, the request page at /signup shows the reset wording
+  - Note: The phone part needs Quick Connect on in Jellyfin; the request needs resets open (resetOpen) on our server
+- **Where 'Forgot password?' starts: under the password box and in a circle's menu**
+  - [`src/features/setup/PasswordPanel.tsx`](../src/features/setup/PasswordPanel.tsx) (what is shown and when)
+  - [`src/features/setup/SwitchUserScreen.tsx`](../src/features/setup/SwitchUserScreen.tsx) (what is shown and when)
+  - Find it: data-forgot-password (the link); the 'forgot' entry in menuItems of SwitchUserScreen.tsx; string key web_reset_forgot
+- **The menu on a person's circle (right-click or 'more'): 'Switch user', 'Forgot password?', 'Profile protection', 'Sign out', 'Forget on this device'**
   - [`src/features/setup/SwitchUserScreen.tsx`](../src/features/setup/SwitchUserScreen.tsx) (what is shown and when)
   - [`src/ui/overlays/ContextMenu.tsx`](../src/ui/overlays/ContextMenu.tsx) (shared part: what it is made of)
-  - Find it: function menuItems in SwitchUserScreen.tsx; string keys switch_user, profile_protection, web_sign_out = 'Sign out', delete
-  - Note: 'Profile protection' and 'Sign out' are web additions, not in the TV app
-- **What happens when you click a user: goes straight in, asks for a PIN, or opens the login dialog**
+  - Find it: function menuItems in SwitchUserScreen.tsx; string keys switch_user, web_reset_forgot, profile_protection, web_sign_out = 'Sign out', web_forget_on_device
+  - Note: 'Profile protection', 'Sign out', 'Forgot password?' and signing the token out before forgetting are web additions, not in the TV app
+- **What happens when you press a person: goes straight in, asks for a PIN, or opens the password panel**
   - [`src/features/setup/SwitchUserScreen.tsx`](../src/features/setup/SwitchUserScreen.tsx) (what is shown and when)
   - [`src/features/setup/pin.ts`](../src/features/setup/pin.ts) (the rules behind it)
   - [`src/features/setup/setupHelpers.ts`](../src/features/setup/setupHelpers.ts) (the rules behind it)
-  - Find it: function onSwitchUser in SwitchUserScreen.tsx (needsLogin / needsPin / trySwitchUser); a user the server says has no password signs in without a dialog (hasNoPassword in setupHelpers.ts)
-- **The 'Login' dialog with the Username and Password fields and the 'Trouble logging in?' / 'Show debug info' button**
-  - [`src/features/setup/LoginDialog.tsx`](../src/features/setup/LoginDialog.tsx) (what is shown and when)
-  - [`src/features/setup/setup.module.css`](../src/features/setup/setup.module.css) (the look: size, colour, spacing, see-through, motion)
-  - [`src/features/setup/SetupDialog.tsx`](../src/features/setup/SetupDialog.tsx) (what is shown and when)
-  - Find it: data-testid="login-error" (error box); string keys login = 'Login', username, password, web_login_instructions, web_trouble_logging_in = 'Trouble logging in?', show_debug_info = 'Show debug info'
-  - Note: Same dialog also holds the Quick Connect view, see the next entry
-- **Quick Connect: the large code to type on another device while the dialog says 'Waiting for Quick Connect code...', plus 'Use username/password'**
-  - [`src/features/setup/LoginDialog.tsx`](../src/features/setup/LoginDialog.tsx) (what is shown and when)
-  - [`src/features/setup/setup.module.css`](../src/features/setup/setup.module.css) (the look: size, colour, spacing, see-through, motion)
-  - [`src/features/setup/SwitchUserScreen.tsx`](../src/features/setup/SwitchUserScreen.tsx) (what is shown and when)
-  - Find it: data-testid="quick-connect-code" (the code); string keys web_quick_connect_waiting, web_quick_connect_instructions, username_or_password = 'Use username/password', web_quick_connect_new_code
-  - Note: Quick Connect is tried first when the server enables it, unless the address has mode=password. The look of the code is the CSS class code in setup.module.css
-- **The login or Quick Connect error message ('Invalid username or password', code expired) inside the login dialog**
-  - [`src/features/setup/LoginDialog.tsx`](../src/features/setup/LoginDialog.tsx) (what is shown and when)
+  - Find it: function onPress in SwitchUserScreen.tsx (needsLogin / needsPin / trySwitchUser); a user the server says has no password signs in without being asked (hasNoPassword in setupHelpers.ts)
+- **A Quick Connect error in the sign-in page's Quick Connect dialog ('This code ran out', no answer from the server)**
+  - [`src/features/setup/QuickConnectDialog.tsx`](../src/features/setup/QuickConnectDialog.tsx) (what is shown and when)
   - [`src/features/setup/setupHelpers.ts`](../src/features/setup/setupHelpers.ts) (the rules behind it)
-  - Find it: data-testid="login-error"; string keys web_error_invalid_credentials, web_error_login, web_quick_connect_expired, web_quick_connect_error
+  - Find it: data-quick-connect-expired, data-testid="login-error"; string keys web_qc_expired, web_qc_expired_hint, web_quick_connect_error; after three failures "Show debug info"
 - **The loading spinner and the error block with a 'Retry' button when the user list cannot be loaded or a preset server is unreachable**
   - [`src/features/setup/SwitchUserScreen.tsx`](../src/features/setup/SwitchUserScreen.tsx) (what is shown and when)
   - [`src/features/setup/useSetupServer.ts`](../src/features/setup/useSetupServer.ts) (the rules behind it)
@@ -1301,6 +1535,13 @@ Headings:
 - **Toast 'login credentials expired' shown on the user list after the session ran out**
   - [`src/features/setup/SwitchUserScreen.tsx`](../src/features/setup/SwitchUserScreen.tsx) (what is shown and when)
   - Find it: string key login_credentials_expired; the useEffect on authExpired in SwitchUserScreen.tsx
+- **The Quick Connect dialog on the sign-in page: 'Type a code' (the code in six boxes, waiting, New code) and 'Scan' (the QR) side by side with 'or' between (stacked on phones), 'This device shows as', 'Use name and password' and Close; 'This code ran out'; 'Signed in as …, Opening Home…'**
+  - [`src/features/setup/QuickConnectDialog.tsx`](../src/features/setup/QuickConnectDialog.tsx) (what is shown and when)
+  - [`src/features/setup/QuickConnectDialog.module.css`](../src/features/setup/QuickConnectDialog.module.css) (the look: size, colour, spacing, see-through, motion)
+  - [`src/features/settings/QcCodeBoxes.tsx`](../src/features/settings/QcCodeBoxes.tsx) (what is shown and when)
+  - [`src/features/setup/QuickConnectQr.tsx`](../src/features/setup/QuickConnectQr.tsx) (what is shown and when)
+  - Find it: data-quick-connect-dialog, data-testid="quick-connect-code", data-quick-connect-new-code, data-quick-connect-expired, data-quick-connect-use-password, data-quick-connect-signed-in; strings web_qc_title, web_qc_type_*, web_qc_scan_*, web_qc_new_code, web_qc_expired*, web_qc_opening
+  - Note: designer's boards QC-* (canvas row 'Quick Connect dialog'); the old LoginDialog is gone: 'Use name and password' opens the page's own password panel
 
 ### PIN
 
@@ -1386,7 +1627,9 @@ Headings:
 - **The small spinner in the corner while Home refreshes in the background**
   - [`src/features/home/HomePage.tsx`](../src/features/home/HomePage.tsx) (what is shown and when)
   - [`src/features/home/HomePage.module.css`](../src/features/home/HomePage.module.css) (the look: size, colour, spacing, see-through, motion)
+  - [`src/features/common/liveUpdates.ts`](../src/features/common/liveUpdates.ts) (the rules behind it)
   - Find it: CSS classes spinner and spinnerClock in HomePage.module.css (it moves down when the clock is shown); the refreshing flag in HomePage.tsx
+  - Note: not shown for a live update from another device (useQuietRefreshing in liveUpdates.ts)
 - **How arrow keys move between cards and rows, and where Left on the first card goes (the sidebar)**
   - [`src/features/home/HomePage.tsx`](../src/features/home/HomePage.tsx) (what is shown and when)
   - [`src/features/home/useHomeFocus.ts`](../src/features/home/useHomeFocus.ts) (the rules behind it)
@@ -1411,10 +1654,18 @@ Headings:
   - Note: The 'Remove from Continue watching' and 'Remove from Next up' entries are enabled by canRemoveContinueWatching / canRemoveNextUp
 - **Pressing Home in the sidebar while already on Home reloads everything; coming back to the tab refreshes old rows**
   - [`src/features/home/HomePage.tsx`](../src/features/home/HomePage.tsx) (what is shown and when)
-  - Find it: homeReload in HomePage.tsx; the visibilitychange listener (refreshes rows older than 5 seconds)
+  - [`src/api/refreshOnReturn.ts`](../src/api/refreshOnReturn.ts) (the rules behind it)
+  - Find it: homeReload in HomePage.tsx; coming back to the tab or window is the app-wide refetchOnWindowFocus (refetchOnReturn in src/api/refreshOnReturn.ts; rows older than 5 seconds)
 
 ### Home data
 
+- **Pages change by themselves when something changes elsewhere: a film watched or marked on another device, a favourite, new or removed library items, the user's own settings**
+  - [`src/features/common/liveUpdates.ts`](../src/features/common/liveUpdates.ts) (the rules behind it)
+  - [`src/api/live/connection.ts`](../src/api/live/connection.ts) (the rules behind it)
+  - [`src/api/live/socket.ts`](../src/api/live/socket.ts) (the rules behind it)
+  - [`src/app/startup.ts`](../src/app/startup.ts) (the rules behind it)
+  - Find it: createLiveUpdates (message -> cache patch or narrow refresh) in liveUpdates.ts; the one socket per browser in src/api/live/connection.ts (installLiveConnection, subscribeLive, acquireLiveTopics)
+  - Note: coming back to the tab or window refreshes stale data on screen: src/api/refreshOnReturn.ts
 - **Which server requests each Home row makes (Continue watching, Next up, Recently added, Genres, Favorites, Suggestions, TV, custom endpoint)**
   - [`src/features/home/data/rowFetchers.ts`](../src/features/home/data/rowFetchers.ts) (the rules behind it)
   - [`src/features/home/model/homeRowConfig.ts`](../src/features/home/model/homeRowConfig.ts) (the rules behind it)
@@ -1870,11 +2121,24 @@ Headings:
   - [`src/features/search/useVoiceInput.ts`](../src/features/search/useVoiceInput.ts) (the rules behind it)
   - [`src/features/search/voiceInput.ts`](../src/features/search/voiceInput.ts) (the rules behind it)
   - Find it: button label 'Voice search' (key voice_search)
-  - Note: Hidden when the browser has no speech recognition or the switch is off
+  - Note: Hidden when no recognizer can work here (insecure page, or neither the browser's own nor the on-device one) or the switch is off; which one a press uses: pickEngine in voiceInput.ts
+- **Voice search in Brave, Firefox or a browser whose speech service fails: the 'one-time download of about 90 MB' question, Download / Cancel, the voice model's download bar**
+  - [`src/features/search/VoiceSearchOverlay.tsx`](../src/features/search/VoiceSearchOverlay.tsx) (what is shown and when)
+  - [`src/features/search/voiceInput.ts`](../src/features/search/voiceInput.ts) (the rules behind it)
+  - [`src/features/search/onDeviceRecognition.ts`](../src/features/search/onDeviceRecognition.ts) (the rules behind it)
+  - [`src/features/search/whisperClient.ts`](../src/features/search/whisperClient.ts) (the rules behind it)
+  - [`src/features/search/whisperWorker.ts`](../src/features/search/whisperWorker.ts) (the rules behind it)
+  - [`src/features/search/whisperProtocol.ts`](../src/features/search/whisperProtocol.ts) (the rules behind it)
+  - [`src/features/search/speechGate.ts`](../src/features/search/speechGate.ts) (the rules behind it)
+  - Find it: button data-voice-download; keys web_voice_on_device_offer, web_voice_service_offer, web_voice_model_downloading; model and its size in whisperProtocol.ts (WHISPER_MODEL)
+  - Note: Whisper base runs in a web worker through transformers.js; the choice is remembered per browser (localStorage wholphin.voice.onDevice.v1); the model comes from huggingface.co (CSP connect-src in server/security.ts)
+- **Which language voice search listens for (Hebrew = he-IL)**
+  - [`src/features/search/voiceLang.ts`](../src/features/search/voiceLang.ts) (the rules behind it)
+  - Find it: speechLang (browser recognizer tag) and whisperLanguage (on-device model) from the app's interface language
 - **The big 'Speak to search' voice window (pulsing microphone, live text, Retry, 'Press back to cancel')**
   - [`src/features/search/VoiceSearchOverlay.tsx`](../src/features/search/VoiceSearchOverlay.tsx) (what is shown and when)
   - [`src/features/search/VoiceSearchOverlay.module.css`](../src/features/search/VoiceSearchOverlay.module.css) (the look: size, colour, spacing, see-through, motion)
-  - Find it: classes .bubble / .rings / .status / .retry in VoiceSearchOverlay.module.css; keys voice_search_prompt, retry, press_back_to_cancel
+  - Find it: classes .bubble / .rings / .status / .retry in VoiceSearchOverlay.module.css; keys voice_search_prompt, retry, press_back_to_cancel; error texts: mapRecognitionError in voiceInput.ts
 - **Why results come in the order they do (best match first)**
   - [`src/features/search/searchRelevance.ts`](../src/features/search/searchRelevance.ts) (the rules behind it)
   - [`src/features/search/useSearchResults.ts`](../src/features/search/useSearchResults.ts) (the rules behind it)
@@ -1887,6 +2151,10 @@ Headings:
   - [`src/features/search/programDateRange.ts`](../src/features/search/programDateRange.ts) (the rules behind it)
   - [`src/features/search/searchExtensions.ts`](../src/features/search/searchExtensions.ts) (the rules behind it)
   - Find it: function programDateRange; registerSearchProgramHandler
+- **Search with nothing in the library: "No results in your library." and "Not in your library? Request …" (when the site has Seerr)**
+  - [`src/features/search/SearchPage.tsx`](../src/features/search/SearchPage.tsx) (what is shown and when)
+  - [`src/features/requests/RequestFromSearch.tsx`](../src/features/requests/RequestFromSearch.tsx) (what is shown and when)
+  - Find it: Inspect data-search-no-results and data-request-from-search
 
 ### Item menu
 
@@ -2063,6 +2331,12 @@ Headings:
   - [`src/features/common/itemMenu.tsx`](../src/features/common/itemMenu.tsx) (what is shown and when)
   - Find it: string key more; call menu.open(item, null, { showStreamChoices: true ... })
   - Note: The menu itself is shared app-wide and lives in src/features/common, not here
+- **On a phone, the detail page's action buttons with their labels under their icons**
+  - [`src/ui/buttons/ExpandableButton.module.css`](../src/ui/buttons/ExpandableButton.module.css) (the look: size, colour, spacing, see-through, motion)
+  - [`src/ui/buttons/PlayButtons.tsx`](../src/ui/buttons/PlayButtons.tsx) (shared part: what it is made of)
+  - [`src/ui/buttons/PlayButtons.module.css`](../src/ui/buttons/PlayButtons.module.css) (the look: size, colour, spacing, see-through, motion)
+  - Find it: Inspect: the button row carries data-play-buttons; @media (max-width: 599.98px) at the end of ExpandableButton.module.css
+  - Note: desktop keeps the icon-only buttons whose label opens on hover or keyboard focus
 
 ### Track choosers
 
@@ -2089,6 +2363,10 @@ Headings:
   - [`src/features/detail/common/mediaReport.ts`](../src/features/detail/common/mediaReport.ts) (the rules behind it)
   - Find it: string key send_media_info_log_to_server; function sendMediaReport
   - Note: Not visual on the page: builds the report from playback settings and sends it to the server's client-log endpoint
+- **The fade at the bottom edge of the Media Information dialog while there is more to scroll**
+  - [`src/features/detail/common/MediaInfoDialog.tsx`](../src/features/detail/common/MediaInfoDialog.tsx) (what is shown and when)
+  - [`src/features/detail/common/MediaInfoDialog.module.css`](../src/features/detail/common/MediaInfoDialog.module.css) (the look: size, colour, spacing, see-through, motion)
+  - Find it: CSS class .fade with data-more in MediaInfoDialog.module.css
 
 ### Item dialogs
 
@@ -2305,6 +2583,14 @@ Headings:
   - [`src/features/playback/PlayerView.tsx`](../src/features/playback/PlayerView.tsx) (what is shown and when)
   - Find it: class dim in PlayerView.module.css (the whole picture, only with the preference webPlayerDimVideo) and the gradients of the top and bottom strips beside it; search PlayerView.tsx for dimVideo
   - Note: The switch is the row "Dim the video while the controls are shown" in Settings > Playback (data-pref-id="WebPlayerDimVideo")
+- **A film with AC-3 / E-AC-3 sound, a Matroska file the browser cannot open, or a file's second audio track playing straight from the file, with the sound decoded in the browser (the server converts nothing); its debug rows Sound, Decoder, Why, Read**
+  - [`src/features/playback/engine/browserDecode.ts`](../src/features/playback/engine/browserDecode.ts) (the rules behind it)
+  - [`src/features/playback/engine/backends.ts`](../src/features/playback/engine/backends.ts) (the rules behind it)
+  - [`src/features/playback/engine/deviceProfile.ts`](../src/features/playback/engine/deviceProfile.ts) (the rules behind it)
+  - [`src/features/playback/engine/capabilities.ts`](../src/features/playback/engine/capabilities.ts) (the rules behind it)
+  - [`src/features/playback/ui/DebugOverlay.tsx`](../src/features/playback/ui/DebugOverlay.tsx) (what is shown and when)
+  - Find it: browserDecodePlan decides when; class Eac3Backend in backends.ts runs the eac3-web-player library (vendor/ tarball); the direct-play lists grow where deviceProfile.ts says withSoft; a library error goes to the engine's fallback ladder (reason eac3-<kind>)
+  - Note: The switch is the row "Decode sound in the browser" in Settings > Video (data-pref-id="WebDecodeAudioInBrowser"), src/features/settings/topics.ts, on by default
 - **The page that starts playback of one item (the address /play/<id>) and keeps the address in step with the episode being played**
   - [`src/features/playback/PlaybackPage.tsx`](../src/features/playback/PlaybackPage.tsx) (what is shown and when)
   - [`src/features/playback/engine/destination.ts`](../src/features/playback/engine/destination.ts) (the rules behind it)
@@ -2321,6 +2607,13 @@ Headings:
   - [`src/features/playback/PlayerView.module.css`](../src/features/playback/PlayerView.module.css) (the look: size, colour, spacing, see-through, motion)
   - Find it: data-player-error on the error container; string keys retry, play_with_transcoding, web_back, web_playback_error_failed
   - Note: The wording of each error is in playbackErrors.ts; which errors allow the transcoding button is canRetryWithTranscoding there
+- **"This title isn't available on the server anymore": the calm notice in the player, with Back and, when Play was pressed in Request content, "Request it", for a title whose item or file is gone from the server (no endless spinner)**
+  - [`src/features/playback/ui/UnavailableNotice.tsx`](../src/features/playback/ui/UnavailableNotice.tsx) (what is shown and when)
+  - [`src/features/playback/engine/fileCheck.ts`](../src/features/playback/engine/fileCheck.ts) (the rules behind it)
+  - [`src/features/playback/engine/requestErrors.ts`](../src/features/playback/engine/requestErrors.ts) (the rules behind it)
+  - [`src/features/playback/engine/engine.ts`](../src/features/playback/engine/engine.ts) (the rules behind it)
+  - Find it: data-player-error="unavailable", data-unavailable-back, data-unavailable-request; the engine's onFailure and checkFileEarly read one byte of the file (fileCheck.ts) before walking the fallback ladder; ?req=movie:<tmdbId> from nav.play(id, { req })
+  - Note: isUnavailable in playbackErrors.ts picks this notice over the red error screen; the item and PlaybackInfo calls time out after SERVER_ANSWER_TIMEOUT_MS (requestErrors.ts) with the 'timeout' error
 - **The "Click to play" button in the middle when the browser blocks autoplay**
   - [`src/features/playback/PlayerView.tsx`](../src/features/playback/PlayerView.tsx) (what is shown and when)
   - [`src/features/playback/PlayerView.module.css`](../src/features/playback/PlayerView.module.css) (the look: size, colour, spacing, see-through, motion)
@@ -2823,6 +3116,22 @@ Headings:
   - [`src/features/discover/SeerrSettingsEntry.module.css`](../src/features/discover/SeerrSettingsEntry.module.css) (the look: size, colour, spacing, see-through, motion)
   - [`src/features/settings/PreferenceRow.tsx`](../src/features/settings/PreferenceRow.tsx) (what is shown and when)
   - Find it: data-pref-id="SeerrIntegration"; text key seerr_integration "Seerr integration"; remove_seerr_server "Remove Seerr Server"
+- **Settings that follow the person to every device (their Jellyfin display preferences), the move from this browser's old storage, and the sync on sign-in and on return to the tab**
+  - [`src/stores/preferences.ts`](../src/stores/preferences.ts) (the rules behind it)
+  - [`src/stores/prefsSync.ts`](../src/stores/prefsSync.ts) (the rules behind it)
+  - [`src/api/settingsCatalog/layers.ts`](../src/api/settingsCatalog/layers.ts) (the rules behind it)
+  - [`src/api/settingsCatalog/displayDocs.ts`](../src/api/settingsCatalog/displayDocs.ts) (the rules behind it)
+  - [`tools/gen-preferences.ts`](../tools/gen-preferences.ts) (the rules behind it)
+  - Find it: localStorage wholphin.prefs.cache.v1.<server:user> (pending changes), wholphin.prefs.local.v1.* ("only on this device"); display preferences id wholphin-web-mine / wholphin-web-managed, client "Wholphin Web"
+  - Note: which keys follow the person: PREFERENCE_PORTABILITY (DEVICE_ONLY_KEYS in tools/gen-preferences.ts); which value wins: resolveKey in layers.ts
+- **The gold "Set by the administrator" shield and the blue "Only on this device" mark on a Settings row with their bubbles, "· only on this device" after the summary, and the row's "more" button and menu (right-click or long-press too): "Only on this device", "Reset to default"**
+  - [`src/features/settings/PrefRowFrame.tsx`](../src/features/settings/PrefRowFrame.tsx) (what is shown and when)
+  - [`src/features/settings/PrefMark.tsx`](../src/features/settings/PrefMark.tsx) (what is shown and when)
+  - [`src/features/settings/PrefMoreButton.tsx`](../src/features/settings/PrefMoreButton.tsx) (what is shown and when)
+  - [`src/features/settings/PrefRowContext.ts`](../src/features/settings/PrefRowContext.ts) (the rules behind it)
+  - [`src/features/settings/ClickPreference.tsx`](../src/features/settings/ClickPreference.tsx) (what is shown and when)
+  - [`src/features/settings/SliderPreference.tsx`](../src/features/settings/SliderPreference.tsx) (what is shown and when)
+  - Find it: Inspect: data-pref-mark="admin" or "device", data-pref-more, inside a [data-pref-id] row
 
 ### Subtitle style editor
 
@@ -3094,6 +3403,15 @@ Headings:
   - [`src/features/livetv/guideModel.ts`](../src/features/livetv/guideModel.ts) (the rules behind it)
   - Find it: search onKeyDown, programAtHour and verticalTarget; imperative handle jumpToNow and focusFirstRow
   - Note: Sideways and vertical target choice is programAtHour / verticalTarget in guideModel.ts.
+- **"Live TV is enabled, but no channels were found." as a calm empty message (no error, no Send logs)**
+  - [`src/features/livetv/TvGuide.tsx`](../src/features/livetv/TvGuide.tsx) (what is shown and when)
+  - [`src/features/livetv/TvGuide.module.css`](../src/features/livetv/TvGuide.module.css) (the look: size, colour, spacing, see-through, motion)
+  - Find it: String key web_livetv_no_channels; CSS class .empty in TvGuide.module.css
+- **The guide's channel column growing wider on wide windows (full channel names)**
+  - [`src/features/livetv/guideModel.ts`](../src/features/livetv/guideModel.ts) (the rules behind it)
+  - [`src/features/livetv/GuideGrid.tsx`](../src/features/livetv/GuideGrid.tsx) (what is shown and when)
+  - [`src/features/livetv/TvGuide.tsx`](../src/features/livetv/TvGuide.tsx) (what is shown and when)
+  - Find it: channelColumnDp in guideModel.ts
 
 ### Music
 
@@ -3439,6 +3757,143 @@ Headings:
   - [`src/i18n/extra/en.json`](../src/i18n/extra/en.json) (data)
   - [`src/i18n/index.ts`](../src/i18n/index.ts) (the rules behind it)
   - Find it: keys web_calendar_*; the Hebrew table is in docs/spec/design/calendar.md
+- **The Calendar's Request button and menu item (plus-in-square icon; a show opens Request content's seasons dialog)**
+  - [`src/features/calendar/DetailsDialog.tsx`](../src/features/calendar/DetailsDialog.tsx) (what is shown and when)
+  - [`src/features/calendar/EntryMenu.tsx`](../src/features/calendar/EntryMenu.tsx) (what is shown and when)
+  - [`src/features/calendar/useEntryActions.ts`](../src/features/calendar/useEntryActions.ts) (the rules behind it)
+  - [`src/features/calendar/CalIcon.tsx`](../src/features/calendar/CalIcon.tsx) (what is shown and when)
+  - Find it: Inspect data-calendar-action="request"
+- **Whether the app asks the server for the calendar add-on again (once per tab, remembered for 30 minutes)**
+  - [`src/features/calendar/api.ts`](../src/features/calendar/api.ts) (the rules behind it)
+  - [`src/features/calendar/CalendarPage.tsx`](../src/features/calendar/CalendarPage.tsx) (what is shown and when)
+  - Find it: sessionStorage key wholphin.enhancedConfig.v1; useEnhancedConfig in api.ts
+
+### Request content
+
+- **The Request content entry in the sidebar, after Calendar (whenever the site has Seerr, linked or not)**
+  - [`src/app/shell/drawerItems.ts`](../src/app/shell/drawerItems.ts) (the rules behind it)
+  - [`src/app/shell/useDrawerItems.ts`](../src/app/shell/useDrawerItems.ts) (the rules behind it)
+  - [`src/app/shell/NavDrawer.tsx`](../src/app/shell/NavDrawer.tsx) (what is shown and when)
+  - Find it: Inspect: the drawer item with data-drawer-id="a_requests"; useSeerrConfigured() decides it
+  - Note: web only; the icon is Font Awesome square_plus
+- **The Request content page: title, search field (searches 300 ms after typing), All / Films / Shows, the quota line, "Your requests" or "Results for …"**
+  - [`src/features/requests/RequestsPage.tsx`](../src/features/requests/RequestsPage.tsx) (what is shown and when)
+  - [`src/features/requests/RequestSearchField.tsx`](../src/features/requests/RequestSearchField.tsx) (what is shown and when)
+  - [`src/features/requests/KindSwitch.tsx`](../src/features/requests/KindSwitch.tsx) (what is shown and when)
+  - [`src/features/requests/LinkedRequests.tsx`](../src/features/requests/LinkedRequests.tsx) (what is shown and when)
+  - [`src/features/requests/ResultsList.tsx`](../src/features/requests/ResultsList.tsx) (what is shown and when)
+  - [`src/features/requests/MyRequestsList.tsx`](../src/features/requests/MyRequestsList.tsx) (what is shown and when)
+  - [`src/features/requests/quota.ts`](../src/features/requests/quota.ts) (the rules behind it)
+  - [`src/features/requests/useDebouncedValue.ts`](../src/features/requests/useDebouncedValue.ts) (the rules behind it)
+  - Find it: Address /requests?q=&kind= (nav.requests); inspect data-requests-page, data-request-search, data-request-kinds, data-request-quota, data-request-list
+  - Note: design R-* boards (C3 look of the Calendar); Seerr reads in requestQueries.ts
+- **A row of results or of "Your requests": poster, title link, "Film · 2025" / "Show · 2026 · 4 seasons", the status (Waiting for approval, Approved · on its way, Partly available, In your library, Declined, Couldn't be added) and its one button**
+  - [`src/features/requests/FoundRow.tsx`](../src/features/requests/FoundRow.tsx) (what is shown and when)
+  - [`src/features/requests/MyRequestRow.tsx`](../src/features/requests/MyRequestRow.tsx) (what is shown and when)
+  - [`src/features/requests/TitleRow.tsx`](../src/features/requests/TitleRow.tsx) (what is shown and when)
+  - [`src/features/requests/StatusLine.tsx`](../src/features/requests/StatusLine.tsx) (what is shown and when)
+  - [`src/features/requests/RowButton.tsx`](../src/features/requests/RowButton.tsx) (what is shown and when)
+  - [`src/features/requests/requestStatus.ts`](../src/features/requests/requestStatus.ts) (the rules behind it)
+  - [`src/features/requests/requestText.ts`](../src/features/requests/requestText.ts) (the rules behind it)
+  - Find it: Inspect data-request-row (type:tmdbId), data-request-status, data-request-action, data-request-menu (the 4K menu)
+  - Note: which status and which button: filmRowState / showRowState / requestRowState in requestStatus.ts (unit tested)
+- **A title Seerr calls "in your library" but Jellyfin no longer has: "No longer in the library" with Request (Request content), Request instead of Go to (Discover), and the reason when Seerr refuses a request ("already asked for", "still listed as in the library")**
+  - [`src/api/seerr/libraryCheck.ts`](../src/api/seerr/libraryCheck.ts) (the rules behind it)
+  - [`src/features/requests/requestStatus.ts`](../src/features/requests/requestStatus.ts) (the rules behind it)
+  - [`src/api/seerr/status.ts`](../src/api/seerr/status.ts) (the rules behind it)
+  - [`src/api/seerr/endpoints.ts`](../src/api/seerr/endpoints.ts) (the rules behind it)
+  - [`src/features/requests/RequestNotice.tsx`](../src/features/requests/RequestNotice.tsx) (what is shown and when)
+  - [`src/features/discover/useRequestActions.ts`](../src/features/discover/useRequestActions.ts) (the rules behind it)
+  - Find it: Inspect: data-request-status="gone"; data-request-refusal on the notice
+  - Note: Seerr's reads for viewer pages go through seerrRead (checked against Jellyfin); admin Statistics uses seerrApi as it is
+- **The seasons dialog (bottom sheet on phones): All seasons, locked seasons with their status, In 4K, "Request 2 seasons"; also opened by the Calendar's Request on a show**
+  - [`src/features/requests/SeasonsDialog.tsx`](../src/features/requests/SeasonsDialog.tsx) (what is shown and when)
+  - [`src/features/requests/SeasonCheckRow.tsx`](../src/features/requests/SeasonCheckRow.tsx) (what is shown and when)
+  - [`src/features/requests/requestStatus.ts`](../src/features/requests/requestStatus.ts) (the rules behind it)
+  - [`src/features/calendar/CalendarOverlays.tsx`](../src/features/calendar/CalendarOverlays.tsx) (what is shown and when)
+  - [`src/features/calendar/useEntryActions.ts`](../src/features/calendar/useEntryActions.ts) (the rules behind it)
+  - Find it: Inspect data-request-seasons and data-request-season (all, 1, 2, …, 4k); seasonRows() decides what is locked
+- **What a press does: Request in one press, the 5-second notice with Undo (or Try again after a failure), Cancel request**
+  - [`src/features/requests/useRequestFlow.ts`](../src/features/requests/useRequestFlow.ts) (the rules behind it)
+  - [`src/features/requests/RequestNotice.tsx`](../src/features/requests/RequestNotice.tsx) (what is shown and when)
+  - [`src/features/requests/rowOverride.ts`](../src/features/requests/rowOverride.ts) (the rules behind it)
+  - Find it: Inspect data-request-notice (done, failed), data-request-undo, data-request-retry
+- **Request content states: Connect (Jellyfin password), connection expired, no rights, limit used up, nothing found, the service didn't answer, loading, no requests yet**
+  - [`src/features/requests/ConnectForm.tsx`](../src/features/requests/ConnectForm.tsx) (what is shown and when)
+  - [`src/features/requests/RequestState.tsx`](../src/features/requests/RequestState.tsx) (what is shown and when)
+  - [`src/features/requests/ServiceError.tsx`](../src/features/requests/ServiceError.tsx) (what is shown and when)
+  - [`src/features/requests/LoadingRows.tsx`](../src/features/requests/LoadingRows.tsx) (what is shown and when)
+  - [`src/features/requests/RequestsPage.tsx`](../src/features/requests/RequestsPage.tsx) (what is shown and when)
+  - Find it: Inspect data-request-state (connect, expired, no-rights, empty-search, error, loading, no-requests, unavailable)
+  - Note: screenshot scenes with invented Seerr answers: tools/shots/scenes/requests.ts and src/features/requests/fixtures.ts
+- **"Ask to request films and shows": the panel for someone with no Seerr account when our server acts in Seerr (server mode): ask with an optional note, waiting with "Cancel the request", approved (opens the page), declined (the owner's note, the day to ask again)**
+  - [`src/features/requests/AccessPanel.tsx`](../src/features/requests/AccessPanel.tsx) (what is shown and when)
+  - [`src/features/requests/AccessNoteField.tsx`](../src/features/requests/AccessNoteField.tsx) (what is shown and when)
+  - [`src/features/requests/accessQueries.ts`](../src/features/requests/accessQueries.ts) (the rules behind it)
+  - [`src/features/requests/accessText.ts`](../src/features/requests/accessText.ts) (the rules behind it)
+  - [`src/api/seerrAccess/client.ts`](../src/api/seerrAccess/client.ts) (the rules behind it)
+  - Find it: data-request-state="access-ask" | "access-waiting" | "access-approved" | "access-declined"; data-request-access-ask, data-request-access-cancel, data-request-access-again, data-request-access-note
+  - Note: only with /config.json seerrServer (SEERR_SERVER_MODE); the ask lives in DATA_DIR/seerr-access.json (server/seerrAccess/accessViewerRoutes.ts); design boards RQ-Access
+- **A Seerr account that may browse but not request (server mode): the quiet note under the search and every Request / Choose seasons button reading "Ask for access", which opens the small ask dialog**
+  - [`src/features/requests/useBrowseOnlyAccess.tsx`](../src/features/requests/useBrowseOnlyAccess.tsx) (what is shown and when)
+  - [`src/features/requests/AskAccessDialog.tsx`](../src/features/requests/AskAccessDialog.tsx) (what is shown and when)
+  - [`src/features/requests/RowButton.tsx`](../src/features/requests/RowButton.tsx) (what is shown and when)
+  - [`src/features/requests/LinkedRequests.tsx`](../src/features/requests/LinkedRequests.tsx) (what is shown and when)
+  - Find it: data-request-access-browse, data-request-action="askAccess", data-request-access-dialog
+  - Note: design board RQ-No-Permission
+- **"This account can't request content": a Jellyfin account without a password (a shared guest) in server mode**
+  - [`src/features/requests/RequestsPage.tsx`](../src/features/requests/RequestsPage.tsx) (what is shown and when)
+  - [`src/api/seerr/session.ts`](../src/api/seerr/session.ts) (the rules behind it)
+  - Find it: data-request-state="not-eligible"; session status notEligible from our server's no_password
+  - Note: security review 9, M4
+
+### Browse
+
+- **The fade at the end of a tab strip that has more tabs off screen (phones), and the strip never starting mid-word**
+  - [`src/ui/text/TabRow.tsx`](../src/ui/text/TabRow.tsx) (shared part: what it is made of)
+  - [`src/ui/text/TabRow.module.css`](../src/ui/text/TabRow.module.css) (the look: size, colour, spacing, see-through, motion)
+  - [`src/ui/lib/tabScroll.ts`](../src/ui/lib/tabScroll.ts) (the rules behind it)
+  - Find it: Inspect data-more-left / data-more-right on [role=tablist]
+- **A filter's value list (years, genres...) opening beside the filter menu instead of over it**
+  - [`src/features/browse/components/FilterButton.tsx`](../src/features/browse/components/FilterButton.tsx) (what is shown and when)
+  - [`src/ui/lib/menuPosition.ts`](../src/ui/lib/menuPosition.ts) (the rules behind it)
+  - Find it: submenuBeside in src/ui/lib/menuPosition.ts
+
+### Help
+
+- **The Help page with the picture guides for new users (designer GD boards), and a guide one step at a time (the screen cropped around the spot, the rest dimmed, a yellow ring and tap dot, one sentence, big Back and Next)**
+  - [`src/features/help/HelpPage.tsx`](../src/features/help/HelpPage.tsx) (what is shown and when)
+  - [`src/features/help/GuidePage.tsx`](../src/features/help/GuidePage.tsx) (what is shown and when)
+  - [`src/features/help/StepPicture.tsx`](../src/features/help/StepPicture.tsx) (what is shown and when)
+  - [`src/features/help/guides.ts`](../src/features/help/guides.ts) (the rules behind it)
+  - [`src/features/help/guides.json`](../src/features/help/guides.json) (data)
+  - [`src/features/help/HelpIcon.tsx`](../src/features/help/HelpIcon.tsx) (what is shown and when)
+  - [`src/features/help/texts/en.json`](../src/features/help/texts/en.json) (data)
+  - [`src/features/help/texts/he.json`](../src/features/help/texts/he.json) (data)
+  - Find it: Inspect: data-help-list, data-help-guide, data-help-step, data-help-spot; routes /help and /help/:guideId in src/app/routes.tsx
+  - Note: pictures and tap spots: shots.gen.json, rebuilt by node tools/help/shots.mjs (real screens: tools/help/scenes.mjs on the test server; sign-up and reset states with the sign-up mock; Request content with the Seerr stand-in, tools/help/seerr-stage.mjs; drawn: tools/help/drawn-screens.mjs, re-copied by tools/help/copy-drawings.mjs); then node tools/help/export.mjs for the WhatsApp pictures
+- **The Help entries: "Help" in the menu footer (between Quick Connect and Settings), the Help link in the top row of the sign-in, sign-up and reset pages on wider screens, and "Need help?" under those pages on phones**
+  - [`src/app/shell/NavDrawer.tsx`](../src/app/shell/NavDrawer.tsx) (what is shown and when)
+  - [`src/features/help/HelpLink.tsx`](../src/features/help/HelpLink.tsx) (what is shown and when)
+  - [`src/features/setup/Wordmark.tsx`](../src/features/setup/Wordmark.tsx) (what is shown and when)
+  - [`src/features/help/HelpFooterLink.tsx`](../src/features/help/HelpFooterLink.tsx) (what is shown and when)
+  - [`src/app/layouts.tsx`](../src/app/layouts.tsx) (what is shown and when)
+  - Find it: Inspect: data-drawer-id="help", data-help-link, data-help-footer-link
+
+### Server
+
+- **Request content without a Seerr sign-in: our server acts for each viewer in Seerr with the administrator's key (/wh-api/seerr/*), the allowlist of what a viewer may ask, and the asks and approvals (/wh-api/seerr-access)**
+  - [`server/seerrAccess/serverMode.ts`](../server/seerrAccess/serverMode.ts) (the rules behind it)
+  - [`server/seerrAccess/viewerRoutes.ts`](../server/seerrAccess/viewerRoutes.ts) (the rules behind it)
+  - [`server/seerrAccess/viewerRules.ts`](../server/seerrAccess/viewerRules.ts) (the rules behind it)
+  - [`server/seerrAccess/seerrClient.ts`](../server/seerrAccess/seerrClient.ts) (the rules behind it)
+  - [`server/seerrAccess/accessViewerRoutes.ts`](../server/seerrAccess/accessViewerRoutes.ts) (the rules behind it)
+  - [`server/seerrAccess/accessAdminRoutes.ts`](../server/seerrAccess/accessAdminRoutes.ts) (the rules behind it)
+  - [`server/seerrAccess/grantAccess.ts`](../server/seerrAccess/grantAccess.ts) (the rules behind it)
+  - [`server/seerrAccess/connection.ts`](../server/seerrAccess/connection.ts) (the rules behind it)
+  - [`server/seerrAccess/keyStore.ts`](../server/seerrAccess/keyStore.ts) (the rules behind it)
+  - Find it: SEERR_SERVER_MODE and SEERR_API_KEY in server/config.ts; mounts in server/app.ts; the app side in src/api/seerr/client.ts (seerrViaServer) and src/api/seerrAccess/
+  - Note: design docs/spec/auth/seerr-no-sign-in-plan.md; the owner's actor (ownerActor.ts) is reachable from the admin side only (a test checks); tests run against seerrStandIn.ts, never the real Seerr
 
 ## The screens
 
@@ -3449,6 +3904,8 @@ Every address of the app and the file of its page (from the table at the top of 
 | `/setup/servers [?next]` | [`features/setup/ServerListPage.tsx`](../src/features/setup/ServerListPage.tsx) | setup | SetupDestination.ServerList |
 | `/setup/users [?next]` | [`features/setup/UserListPage.tsx`](../src/features/setup/UserListPage.tsx) | setup | SetupDestination.UserList(server) |
 | `/setup/login [?username&mode&next]` | [`features/setup/LoginPage.tsx`](../src/features/setup/LoginPage.tsx) | setup | login dialog (SwitchUserContent) |
+| `/signup, /signup/finish#t=` | [`features/setup/SignUpPage.tsx`](../src/features/setup/SignUpPage.tsx) | setup | (web: sign-up with approval; the link of an approved request) |
+| `/reset [?name]` | [`features/setup/ForgotPasswordPage.tsx`](../src/features/setup/ForgotPasswordPage.tsx) | setup | (web: forgot password: the phone first, then a request) |
 | `/` | [`features/home/HomePage.tsx`](../src/features/home/HomePage.tsx) | shell | Home |
 | `/home/row/:rowId [?position]` | [`features/home/MoreHomeRowPage.tsx`](../src/features/home/MoreHomeRowPage.tsx) | shell | MoreHomeRow |
 | `/search [?q]` | [`features/search/SearchPage.tsx`](../src/features/search/SearchPage.tsx) | shell | Search(query) |
@@ -3464,6 +3921,8 @@ Every address of the app and the file of its page (from the table at the top of 
 | `/discover/more/:type` | [`features/discover/DiscoverMorePage.tsx`](../src/features/discover/DiscoverMorePage.tsx) | shell | DiscoverMoreResult |
 | `/discover/:mediaType/:tmdbId` | [`features/discover/DiscoveredItemPage.tsx`](../src/features/discover/DiscoveredItemPage.tsx) | shell | DiscoveredItem |
 | `/calendar [?view&date]` | [`features/calendar/CalendarPage.tsx`](../src/features/calendar/CalendarPage.tsx) | shell | (web: Jellyfin Enhanced release calendar) |
+| `/requests [?q&kind]` | [`features/requests/RequestsPage.tsx`](../src/features/requests/RequestsPage.tsx) | shell | (web: Request content, through Seerr) |
+| `/quick-connect` | [`features/settings/QuickConnectPage.tsx`](../src/features/settings/QuickConnectPage.tsx) | shell | (web: QuickConnectDialog as a drawer page) |
 | `/home/settings` | [`features/home/HomeSettingsPage.tsx`](../src/features/home/HomeSettingsPage.tsx) | fullscreen | HomeSettings |
 | `/settings` | [`features/settings/SettingsPage.tsx`](../src/features/settings/SettingsPage.tsx) | fullscreen | Settings(BASIC) |
 | `/settings/subtitles [?hdr]` | [`features/settings/SubtitleSettingsPage.tsx`](../src/features/settings/SubtitleSettingsPage.tsx) | fullscreen | SubtitleSettings(hdr) |
@@ -3486,7 +3945,12 @@ Attributes the components put on their elements. Right-click the thing in the br
 | Marker | Set in |
 |---|---|
 | `data-active` | `features/admin/overview/AppsChart.tsx`, `features/admin/overview/LibraryChart.tsx`, `features/admin/ui/Select.tsx`, `features/livetv/RecordingMarker.tsx` |
-| `data-admin-action` | `features/admin/devices/DevicesPage.tsx`, `features/admin/libraries/LibrariesPage.tsx`, `features/admin/libraries/LibraryPage.tsx`, `features/admin/maintenance/BackupsPage.tsx`, and 9 more |
+| `data-admin-access` | `features/admin/seerrAccess/AccessLine.tsx` |
+| `data-admin-access-action` | `features/admin/seerrAccess/AccessLine.tsx`, `features/admin/seerrAccess/DecidedAccess.tsx` |
+| `data-admin-access-decided` | `features/admin/seerrAccess/DecidedAccess.tsx` |
+| `data-admin-access-decided-row` | `features/admin/seerrAccess/DecidedAccess.tsx` |
+| `data-admin-access-reason` | `features/admin/seerrAccess/AccessLine.tsx` |
+| `data-admin-action` | `features/admin/devices/DevicesPage.tsx`, `features/admin/libraries/LibrariesPage.tsx`, `features/admin/libraries/LibraryPage.tsx`, `features/admin/maintenance/BackupsPage.tsx`, and 10 more |
 | `data-admin-add-repo` | `features/admin/plugins/PluginRepositoriesPage.tsx` |
 | `data-admin-add-user` | `features/admin/users/AddUserDialog.tsx` |
 | `data-admin-app` | `features/admin/overview/AppsChart.tsx` |
@@ -3494,7 +3958,9 @@ Attributes the components put on their elements. Right-click the thing in the br
 | `data-admin-backup` | `features/admin/maintenance/BackupsPage.tsx` |
 | `data-admin-backup-action` | `features/admin/maintenance/BackupsPage.tsx` |
 | `data-admin-bar` | `features/admin/ui/BarList.tsx` |
+| `data-admin-button` | `features/admin/ui/AdminButton.tsx` |
 | `data-admin-card` | `features/admin/ui/Card.tsx` |
+| `data-admin-card-more` | `features/admin/ui/RowMenu.tsx` |
 | `data-admin-chart` | `features/admin/overview/AppsChart.tsx`, `features/admin/overview/PlaysPerDayChart.tsx`, `features/admin/overview/SignInsChart.tsx`, `features/admin/overview/WatchChart.tsx` |
 | `data-admin-check` | `features/admin/ui/CheckBox.tsx` |
 | `data-admin-chip` | `features/admin/ui/RemovableChip.tsx` |
@@ -3585,10 +4051,27 @@ Attributes the components put on their elements. Right-click the thing in the br
 | `data-admin-row-more` | `features/admin/ui/RowMenu.tsx` |
 | `data-admin-save-bar` | `features/admin/ui/SaveBar.tsx` |
 | `data-admin-schedule` | `features/admin/users/UserDialogs.tsx` |
+| `data-admin-seerr-action` | `features/admin/seerrAccess/SeerrConnectionPage.tsx` |
+| `data-admin-seerr-key` | `features/admin/seerrAccess/SeerrConnectionPage.tsx` |
+| `data-admin-seerr-problem` | `features/admin/seerrAccess/SeerrConnectionPage.tsx` |
+| `data-admin-seerr-result` | `features/admin/seerrAccess/SeerrConnectionPage.tsx` |
+| `data-admin-seerr-source` | `features/admin/seerrAccess/SeerrConnectionPage.tsx` |
+| `data-admin-seerr-state` | `features/admin/seerrAccess/RequestServiceSummary.tsx`, `features/admin/seerrAccess/SeerrConnectionPage.tsx` |
 | `data-admin-select` | `features/admin/ui/Select.tsx` |
 | `data-admin-select-list` | `features/admin/ui/Select.tsx` |
 | `data-admin-session` | `features/admin/overview/CompactStreamRow.tsx`, `features/admin/overview/StreamRow.tsx` |
 | `data-admin-session-action` | `features/admin/overview/SessionActions.tsx` |
+| `data-admin-signup` | `features/admin/signups/SignupLine.tsx` |
+| `data-admin-signup-action` | `features/admin/signups/SignupLine.tsx` |
+| `data-admin-signup-approve-form` | `features/admin/signups/ApproveDialog.tsx` |
+| `data-admin-signup-reset-account` | `features/admin/signups/ResetDialog.tsx` |
+| `data-admin-signup-reset-device` | `features/admin/signups/ResetDialog.tsx` |
+| `data-admin-signup-reset-form` | `features/admin/signups/ResetDialog.tsx` |
+| `data-admin-signup-step` | `features/admin/signups/ApproveDialog.tsx`, `features/admin/signups/ResetDialog.tsx` |
+| `data-admin-signups-empty` | `features/admin/signups/SignupsPanel.tsx` |
+| `data-admin-signups-open` | `features/admin/signups/SignupsPanel.tsx` |
+| `data-admin-stats-person` | `features/admin/statistics/PeoplePanel.tsx` |
+| `data-admin-stats-request` | `features/admin/statistics/RequestsPanel.tsx` |
 | `data-admin-stop-task` | `features/admin/overview/TasksSection.tsx` |
 | `data-admin-stops` | `features/admin/shell/PowerDialogs.tsx` |
 | `data-admin-tab` | `features/admin/devices/DevicesBar.tsx`, `features/admin/maintenance/MaintenanceBar.tsx`, `features/admin/plugins/PluginsBar.tsx` |
@@ -3611,6 +4094,7 @@ Attributes the components put on their elements. Right-click the thing in the br
 | `data-animate` | `features/photos/AppScreensaver.tsx` |
 | `data-app` | `features/admin/overview/AppsChart.tsx` |
 | `data-app-index` | `features/admin/overview/AppsChart.tsx` |
+| `data-apply-line` | `features/admin/settingsDefaults/ApplyPresetDialog.tsx` |
 | `data-arrow` | `features/admin/ui/TipLayer.tsx` |
 | `data-back` | `app/layouts.tsx` |
 | `data-before` | `features/livetv/ProgramCell.tsx` |
@@ -3626,22 +4110,29 @@ Attributes the components put on their elements. Right-click the thing in the br
 | `data-calendar-match` | `features/calendar/FilterPanel.tsx` |
 | `data-calendar-menu` | `features/calendar/EntryMenu.tsx` |
 | `data-calendar-more` | `features/calendar/MonthCell.tsx` |
+| `data-calendar-notice` | `features/calendar/RequestNotice.tsx` |
 | `data-calendar-play` | `features/calendar/RowPlay.tsx` |
 | `data-calendar-popup` | `features/calendar/CalModal.tsx`, `features/calendar/CalPopover.tsx`, `features/calendar/CalendarHeader.tsx`, `features/calendar/CalendarOverlays.tsx` |
 | `data-calendar-state` | `features/calendar/LoadingGrid.tsx`, `features/calendar/PartialNotice.tsx`, `features/calendar/StateMessage.tsx` |
 | `data-calendar-step` | `features/calendar/CalendarHeader.tsx` |
 | `data-calendar-view` | `features/calendar/CalendarPage.tsx`, `features/calendar/ViewMenu.tsx` |
 | `data-calendar-view-button` | `features/calendar/CalendarHeader.tsx` |
+| `data-card` | `features/admin/ui/DataTable.tsx` |
 | `data-card-more` | `ui/cards/CardFrame.tsx` |
 | `data-card-root` | `ui/cards/CardTitle.tsx`, `ui/cards/DiscoverItemCard.tsx`, `ui/cards/GridCard.tsx` |
 | `data-card-scaler` | `ui/cards/CardFrame.tsx` |
 | `data-card-surface` | `ui/cards/CardFrame.tsx` |
 | `data-card-text` | `ui/cards/CardTitle.tsx` |
+| `data-change-server` | `features/setup/SwitchUserScreen.tsx` |
+| `data-changed` | `features/admin/settingsDefaults/PersonSettingRow.tsx` |
+| `data-changes` | `features/admin/settingsDefaults/ApplyPresetDialog.tsx` |
 | `data-channel` | `features/livetv/ChannelCell.tsx`, `features/livetv/GuideGrid.tsx` |
 | `data-chapter` | `features/playback/ui/ChaptersPanel.tsx` |
 | `data-chosen` | `features/admin/livetv/TunerDialog.tsx` |
 | `data-col` | `features/livetv/ProgramCell.tsx` |
-| `data-current` | `features/playback/ui/ChaptersPanel.tsx`, `features/playback/ui/PlaybackDialogs.tsx`, `features/playback/ui/QueuePanel.tsx` |
+| `data-columns` | `features/setup/PeopleGrid.tsx` |
+| `data-create-account` | `features/setup/SwitchUserScreen.tsx` |
+| `data-current` | `features/playback/ui/ChaptersPanel.tsx`, `features/playback/ui/PlaybackDialogs.tsx`, `features/playback/ui/QueuePanel.tsx`, `features/setup/SwitchUserScreen.tsx` |
 | `data-danger` | `features/admin/ui/RowMenu.tsx` |
 | `data-day` | `features/admin/ui/DateRangePicker.tsx` |
 | `data-debug-overlay` | `features/playback/ui/DebugOverlay.tsx` |
@@ -3649,58 +4140,84 @@ Attributes the components put on their elements. Right-click the thing in the br
 | `data-desc` | `features/admin/ui/DataTable.tsx` |
 | `data-disabled` | `features/admin/ui/RadioList.tsx` |
 | `data-drawer-id` | `app/shell/NavDrawer.tsx`, `app/shell/NavDrawerItem.tsx` |
-| `data-empty` | `features/admin/devices/PersonPanels.tsx`, `features/admin/libraries/LibraryPicturesDialog.tsx` |
+| `data-empty` | `features/admin/devices/PersonPanels.tsx`, `features/admin/libraries/LibraryPicturesDialog.tsx`, `features/admin/ui/DataTable.tsx` |
 | `data-end-mark` | `features/calendar/EntryEndMark.tsx` |
 | `data-ep-index` | `features/detail/series/EpisodeStrip.tsx` |
+| `data-expired` | `features/admin/signups/SignupLine.tsx` |
 | `data-fade` | `features/livetv/TvGuideHeader.tsx` |
 | `data-fake` | `features/livetv/ProgramCell.tsx` |
 | `data-first-row` | `features/browse/components/FilterButton.tsx` |
-| `data-focus-default` | `features/detail/common/DetailPlayButtons.tsx`, `features/detail/series/EpisodeStrip.tsx`, `features/detail/series/SeriesDetailButtons.tsx`, `features/home/HomeCard.tsx`, and 5 more |
+| `data-focus-default` | `features/detail/common/DetailPlayButtons.tsx`, `features/detail/series/EpisodeStrip.tsx`, `features/detail/series/SeriesDetailButtons.tsx`, `features/help/GuidePage.tsx`, and 9 more |
 | `data-focus-enter` | `features/browse/components/LibraryGrid.tsx`, `features/browse/components/TileGrid.tsx`, `features/photos/PhotoFolderView.tsx`, `ui/buttons/PlayButtons.tsx`, and 3 more |
-| `data-focus-group` | `features/browse/ItemGridPage.tsx`, `features/browse/components/LibraryGrid.tsx`, `features/browse/components/TileGrid.tsx`, `features/home/HomePage.tsx`, and 2 more |
+| `data-focus-group` | `features/browse/ItemGridPage.tsx`, `features/browse/components/LibraryGrid.tsx`, `features/browse/components/TileGrid.tsx`, `features/home/HomePage.tsx`, and 3 more |
 | `data-focus-key` | `features/browse/ItemGridPage.tsx`, `features/browse/components/LibraryGrid.tsx`, `features/browse/components/TileGrid.tsx`, `features/detail/collection/BoxSetDetails.tsx`, and 18 more |
 | `data-focus-scroll` | `features/settings/FullPage.tsx` |
 | `data-focus-scroll-anchor` | `features/detail/person/PersonPage.tsx` |
 | `data-focus-target` | `app/shell/NavDrawerItem.tsx` |
 | `data-focus-trap` | `app/AppShell.tsx`, `app/shell/NavDrawer.tsx`, `features/browse/components/FilterButton.tsx`, `features/calendar/CalPopover.tsx`, and 5 more |
-| `data-focusable` | `app/ErrorScreen.tsx`, `app/NotFoundPage.tsx`, `app/shell/NavDrawerItem.tsx`, `features/admin/devices/ActivityPage.tsx`, and 78 more |
+| `data-focusable` | `app/ErrorScreen.tsx`, `app/shell/NavDrawerItem.tsx`, `features/admin/devices/ActivityPage.tsx`, `features/admin/devices/DevicesBar.tsx`, and 103 more |
 | `data-fullscreen` | `app/layouts.tsx` |
 | `data-grid-index` | `features/browse/components/LibraryGrid.tsx`, `features/photos/PhotoFolderView.tsx`, `ui/rows/CardGrid.tsx` |
 | `data-grid-scroller` | `features/browse/ItemGridPage.tsx`, `features/browse/components/LibraryGrid.tsx`, `features/browse/components/TileGrid.tsx`, `features/search/SearchPage.tsx`, and 1 more |
 | `data-grid-window` | `ui/rows/CardGrid.tsx` |
 | `data-guide` | `features/livetv/LiveTvView.tsx` |
 | `data-held` | `features/livetv/ChannelCell.tsx`, `features/livetv/ProgramCell.tsx` |
+| `data-help-device` | `features/help/GuidePage.tsx` |
+| `data-help-guide` | `features/help/GuidePage.tsx` |
+| `data-help-open` | `features/help/HelpPage.tsx` |
+| `data-help-picture` | `features/help/StepPicture.tsx` |
+| `data-help-soon` | `features/help/HelpPage.tsx` |
+| `data-help-spot` | `features/help/StepPicture.tsx` |
+| `data-help-step` | `features/help/GuidePage.tsx` |
 | `data-hidden` | `features/discover/DiscoverGrid.tsx`, `features/discover/DiscoverPage.tsx`, `features/livetv/LiveTvView.tsx`, `features/livetv/TvGuide.tsx`, and 1 more |
 | `data-hit` | `features/admin/maintenance/LogViewerPage.tsx` |
 | `data-hs-key` | `features/home/settings/RowListPage.tsx`, `features/home/settings/SettingsListItem.tsx` |
 | `data-icon` | `features/admin/ui/AdminDialog.tsx` |
 | `data-initial-focus` | `features/calendar/ViewMenu.tsx` |
-| `data-kind` | `features/admin/devices/activityColumns.tsx`, `features/admin/overview/CompactStreamRow.tsx`, `features/admin/overview/NowPlayingPanel.tsx`, `features/admin/ui/NoticeStack.tsx`, and 1 more |
+| `data-invalid` | `features/setup/PasswordField.tsx`, `features/setup/PasswordPanel.tsx`, `features/setup/ResetAskForm.tsx`, `features/setup/SignUpForm.tsx` |
+| `data-kind` | `features/admin/devices/activityColumns.tsx`, `features/admin/overview/CompactStreamRow.tsx`, `features/admin/overview/NowPlayingPanel.tsx`, `features/admin/seerrAccess/AccessLine.tsx`, and 3 more |
 | `data-known` | `features/setup/SwitchUserScreen.tsx` |
+| `data-label` | `features/admin/ui/DataTable.tsx` |
 | `data-letter` | `ui/rows/AlphabetPicker.tsx` |
 | `data-level` | `features/admin/maintenance/LogViewerPage.tsx`, `features/admin/network/NetworkPage.tsx` |
 | `data-lib-index` | `features/admin/overview/LibraryChart.tsx` |
 | `data-loaded` | `features/photos/SlideshowStage.tsx` |
+| `data-locked` | `features/requests/SeasonCheckRow.tsx` |
 | `data-log-entry` | `features/admin/maintenance/LogViewerPage.tsx` |
 | `data-mapped` | `features/admin/livetv/MappingDialog.tsx` |
 | `data-mini-player` | `features/music/MiniPlayer.tsx` |
+| `data-more` | `features/detail/common/MediaInfoDialog.tsx` |
+| `data-more-left` | `ui/text/TabRow.tsx` |
+| `data-more-right` | `ui/text/TabRow.tsx` |
 | `data-more-row` | `features/playback/ui/MoreSheet.tsx` |
 | `data-name-sort` | `features/photos/PhotoFolderView.tsx` |
 | `data-no-focus-restore` | `features/photos/SlideshowPage.tsx` |
+| `data-no-overview` | `features/detail/person/PersonPage.tsx` |
+| `data-no-photo` | `features/detail/person/PersonPage.tsx` |
 | `data-none` | `features/playback/ui/PlaybackDialogs.tsx` |
 | `data-now-playing` | `features/music/NowPlayingPage.tsx` |
 | `data-open` | `app/AppShell.tsx`, `app/shell/NavDrawer.tsx`, `features/admin/devices/ActivityPage.tsx`, `features/admin/overview/CompactStreamRow.tsx`, and 7 more |
+| `data-other-request` | `features/setup/OtherRequestNotice.tsx` |
+| `data-over` | `app/shell/NavDrawer.tsx` |
 | `data-overview` | `features/admin/shell/AdminLayout.tsx` |
 | `data-page-underlay` | `app/shell/PageUnderlay.tsx` |
+| `data-part` | `features/admin/statistics/StatsOutcomeBar.tsx` |
+| `data-password-panel` | `features/setup/PasswordPanel.tsx` |
+| `data-people-grid` | `features/setup/PeopleGrid.tsx` |
+| `data-person-circle` | `features/setup/PersonCircle.tsx` |
+| `data-person-setting` | `features/admin/settingsDefaults/PersonSettingRow.tsx` |
+| `data-phone-sheet` | `ui/overlays/Dialog.tsx` |
 | `data-phone-strip` | `features/playback/ui/Controller.tsx` |
 | `data-photo-folder` | `features/photos/PhotoFolderView.tsx` |
 | `data-pin-create` | `features/setup/SetPinFlow.tsx` |
 | `data-pin-input` | `features/settings/PinEntry.tsx` |
+| `data-pinned` | `features/settings/PrefMark.tsx` |
 | `data-placement` | `app/shell/Clock.tsx` |
 | `data-play-button` | `features/music/NowPlayingPage.tsx` |
+| `data-play-buttons` | `ui/buttons/PlayButtons.tsx` |
 | `data-play-method` | `features/admin/overview/CompactStreamRow.tsx`, `features/admin/overview/StreamRow.tsx` |
 | `data-player-button` | `features/playback/ui/PlaybackButton.tsx` |
-| `data-player-error` | `features/playback/PlayerView.tsx` |
+| `data-player-error` | `features/playback/PlayerView.tsx`, `features/playback/ui/UnavailableNotice.tsx` |
 | `data-player-group` | `features/playback/ui/Controller.tsx` |
 | `data-player-panel` | `features/playback/ui/PlayerPanel.tsx` |
 | `data-player-root` | `features/playback/PlayerView.tsx` |
@@ -3712,11 +4229,47 @@ Attributes the components put on their elements. Right-click the thing in the br
 | `data-plugin-host-status` | `features/admin/plugins/PluginHostDevPage.tsx` |
 | `data-pointer` | `features/livetv/GuideGrid.tsx` |
 | `data-pref-id` | `features/browse/components/ViewOptionsDialog.tsx`, `features/settings/ClickPreference.tsx`, `features/settings/PreferenceList.tsx`, `features/settings/PreferenceRow.tsx`, and 1 more |
+| `data-pref-mark` | `features/settings/PrefMark.tsx` |
+| `data-pref-mark-tip` | `features/settings/PrefMark.tsx` |
+| `data-pref-more` | `features/settings/PrefMoreButton.tsx` |
 | `data-preview-row` | `features/home/settings/HomePreview.tsx` |
+| `data-problem` | `features/admin/ui/StatTile.tsx` |
+| `data-qc-code-slot` | `features/settings/QcCodeField.tsx` |
+| `data-qc-note` | `features/settings/QcNote.tsx` |
+| `data-qc-request-ends` | `features/settings/QcRequestCard.tsx` |
+| `data-qc-request-problem` | `features/settings/QcRequestCard.tsx` |
 | `data-queue` | `features/playback/ui/QueuePanel.tsx` |
 | `data-queue-index` | `features/music/nowplaying/QueueList.tsx` |
 | `data-queue-marker` | `features/music/components/MusicQueueMarker.tsx` |
+| `data-quick-connect-approve` | `features/settings/QuickConnectApprove.tsx` |
+| `data-quick-connect-fallback` | `features/settings/QuickConnectPage.tsx` |
+| `data-quick-connect-new-code` | `features/setup/QuickConnectDialog.tsx` |
+| `data-quick-connect-problem` | `features/settings/QuickConnectApprove.tsx`, `features/settings/QuickConnectTypeForm.tsx` |
+| `data-quick-connect-qr` | `features/setup/QuickConnectQr.tsx` |
+| `data-quick-connect-qr-caption` | `features/setup/QuickConnectQr.tsx` |
+| `data-quick-connect-type-form` | `features/settings/QuickConnectTypeForm.tsx` |
+| `data-request` | `features/admin/signups/SignupLine.tsx` |
+| `data-request-access-browse` | `features/requests/useBrowseOnlyAccess.tsx` |
+| `data-request-access-note` | `features/requests/AccessNoteField.tsx` |
+| `data-request-action` | `features/requests/RowButton.tsx`, `features/requests/SeasonsDialog.tsx` |
+| `data-request-card` | `features/setup/RequestCard.tsx` |
+| `data-request-clear` | `features/requests/RequestSearchField.tsx` |
+| `data-request-kind` | `features/requests/KindSwitch.tsx` |
+| `data-request-list` | `features/requests/MyRequestsList.tsx`, `features/requests/ResultsList.tsx` |
+| `data-request-menu` | `features/requests/RowButton.tsx` |
+| `data-request-notice` | `features/requests/RequestNotice.tsx` |
+| `data-request-password` | `features/requests/ConnectForm.tsx` |
+| `data-request-refusal` | `features/requests/RequestNotice.tsx` |
+| `data-request-retry` | `features/requests/RequestNotice.tsx` |
+| `data-request-row` | `features/requests/TitleRow.tsx` |
+| `data-request-search` | `features/requests/RequestSearchField.tsx` |
+| `data-request-season` | `features/requests/SeasonCheckRow.tsx`, `features/requests/SeasonsDialog.tsx` |
+| `data-request-seasons` | `features/requests/SeasonsDialog.tsx` |
+| `data-request-state` | `features/requests/ConnectForm.tsx`, `features/requests/LoadingRows.tsx`, `features/requests/RequestState.tsx` |
+| `data-request-status` | `features/requests/StatusLine.tsx` |
 | `data-reset` | `features/playback/ui/SubtitleDelayDialog.tsx` |
+| `data-reset-send` | `features/setup/ResetAskForm.tsx` |
+| `data-ring` | `features/requests/RequestSearchField.tsx` |
 | `data-role` | `features/admin/plugins/PluginHostDevPage.tsx` |
 | `data-row` | `features/discover/SeerrDiscoverTab.tsx`, `features/livetv/ChannelCell.tsx`, `features/livetv/ProgramCell.tsx` |
 | `data-row-entry` | `features/home/settings/RowListPage.tsx` |
@@ -3727,21 +4280,33 @@ Attributes the components put on their elements. Right-click the thing in the br
 | `data-search-item` | `features/search/SearchCombinedResults.tsx` |
 | `data-search-row` | `features/search/SearchDiscoverRow.tsx`, `features/search/SearchRowResult.tsx` |
 | `data-seekbar` | `features/playback/ui/SeekBar.tsx` |
-| `data-selected` | `app/shell/NavDrawerItem.tsx`, `features/admin/livetv/FilePicker.tsx`, `features/admin/ui/FolderBrowser.tsx` |
+| `data-selected` | `app/shell/NavDrawerItem.tsx`, `features/admin/livetv/FilePicker.tsx`, `features/admin/settingsDefaults/DefaultsPage.tsx`, `features/admin/ui/FolderBrowser.tsx`, and 1 more |
 | `data-series` | `features/livetv/RecordingMarker.tsx` |
 | `data-server-url` | `features/setup/ServerListPage.tsx` |
+| `data-settings-preset` | `features/admin/settingsDefaults/DefaultsPage.tsx` |
+| `data-settings-who-gets` | `features/admin/settingsDefaults/DefaultsPage.tsx` |
 | `data-shape` | `features/admin/libraries/LibraryPicturesDialog.tsx`, `features/admin/ui/PictureDrop.tsx` |
 | `data-shell` | `app/AppShell.tsx` |
 | `data-shell-clock` | `app/shell/Clock.tsx` |
 | `data-shell-drawer` | `app/shell/NavDrawer.tsx` |
+| `data-shell-menu` | `app/AppShell.tsx` |
 | `data-shell-trap` | `app/AppShell.tsx`, `app/shell/NavDrawer.tsx` |
 | `data-shown` | `features/photos/AppScreensaver.tsx` |
 | `data-side` | `features/admin/ui/TipLayer.tsx` |
+| `data-signed-out` | `features/setup/SwitchUserScreen.tsx` |
+| `data-signup-ask-again` | `features/setup/RequestFlow.tsx` |
+| `data-signup-ask-link` | `features/setup/RequestFlow.tsx` |
+| `data-signup-ok` | `features/setup/RequestFlow.tsx` |
+| `data-signup-send` | `features/setup/SignUpForm.tsx` |
+| `data-signup-soon` | `features/setup/SignUpSoonNotice.tsx` |
+| `data-signup-view` | `features/setup/ChoosePassword.tsx`, `features/setup/ForgotPasswordPage.tsx`, `features/setup/RequestFlow.tsx`, `features/setup/ResetAskForm.tsx`, and 3 more |
+| `data-signup-withdraw` | `features/setup/RequestFlow.tsx` |
 | `data-size` | `features/admin/plugins/PluginIcon.tsx`, `features/admin/ui/AdminDialog.tsx` |
 | `data-slideshow` | `features/photos/SlideshowPage.tsx` |
 | `data-slideshow-state` | `features/photos/SlideshowPage.tsx` |
+| `data-source-chip` | `features/admin/settingsDefaults/SourceChip.tsx` |
 | `data-star` | `ui/text/StarRating.tsx` |
-| `data-state` | `features/admin/devices/activityColumns.tsx`, `features/admin/maintenance/TasksPage.tsx`, `features/admin/plugins/PluginsPage.tsx`, `features/admin/shell/RestartBanner.tsx`, and 1 more |
+| `data-state` | `features/admin/devices/activityColumns.tsx`, `features/admin/maintenance/TasksPage.tsx`, `features/admin/plugins/PluginsPage.tsx`, `features/admin/seerrAccess/AccessLine.tsx`, and 6 more |
 | `data-stats-source` | `features/admin/overview/OverviewPage.tsx` |
 | `data-subtitle-renderer` | `features/playback/engine/AssSubtitles.tsx`, `features/playback/engine/PgsSubtitles.tsx` |
 | `data-subtitle-sample` | `features/playback/engine/SubtitleLayer.tsx` |
@@ -3749,15 +4314,16 @@ Attributes the components put on their elements. Right-click the thing in the br
 | `data-tab-key` | `ui/text/TabRow.tsx` |
 | `data-theme-button` | `ui/gallery/GalleryPage.tsx` |
 | `data-theme-option` | `features/settings/ThemePreference.tsx` |
-| `data-tip` | `app/shell/NavDrawerItem.tsx`, `features/admin/devices/PersonPanels.tsx`, `features/admin/devices/activityColumns.tsx`, `features/admin/livetv/FilePicker.tsx`, and 29 more |
+| `data-tip` | `app/shell/NavDrawerItem.tsx`, `features/admin/devices/PersonPanels.tsx`, `features/admin/devices/activityColumns.tsx`, `features/admin/livetv/FilePicker.tsx`, and 33 more |
 | `data-tip-arrow` | `features/admin/devices/PersonPanels.tsx`, `features/admin/ui/TipLayer.tsx` |
-| `data-tip-tap` | `features/admin/shell/RestartBanner.tsx`, `features/admin/ui/HelpMark.tsx`, `features/admin/ui/TipLayer.tsx` |
-| `data-tip-title` | `features/admin/devices/PersonPanels.tsx`, `features/admin/ui/HelpMark.tsx`, `features/admin/ui/TipLayer.tsx` |
-| `data-tip-when` | `features/admin/devices/activityColumns.tsx`, `features/admin/livetv/FilePicker.tsx`, `features/admin/livetv/ProviderRows.tsx`, `features/admin/livetv/TunerRows.tsx`, and 12 more |
+| `data-tip-tap` | `features/admin/settingsDefaults/SourceChip.tsx`, `features/admin/shell/RestartBanner.tsx`, `features/admin/ui/HelpMark.tsx`, `features/admin/ui/TipLayer.tsx` |
+| `data-tip-title` | `features/admin/devices/PersonPanels.tsx`, `features/admin/statistics/StatsOthersCell.tsx`, `features/admin/ui/HelpMark.tsx`, `features/admin/ui/TipLayer.tsx` |
+| `data-tip-when` | `features/admin/devices/activityColumns.tsx`, `features/admin/livetv/FilePicker.tsx`, `features/admin/livetv/ProviderRows.tsx`, `features/admin/livetv/TunerRows.tsx`, and 13 more |
 | `data-today` | `features/calendar/AgendaView.tsx`, `features/calendar/MonthCell.tsx`, `features/calendar/WeekView.tsx` |
-| `data-tone` | `features/admin/overview/AttentionDialog.tsx`, `features/admin/overview/LibraryChart.tsx`, `features/admin/overview/OverviewPage.tsx`, `features/admin/shell/RestartBanner.tsx`, and 2 more |
+| `data-tone` | `features/admin/overview/AttentionDialog.tsx`, `features/admin/overview/LibraryChart.tsx`, `features/admin/overview/OverviewPage.tsx`, `features/admin/shell/RestartBanner.tsx`, and 3 more |
 | `data-touch-label` | `ui/buttons/Button.tsx`, `ui/buttons/ExpandableButton.tsx` |
 | `data-tv-layout` | `features/discover/SeerrDiscoverTab.tsx` |
+| `data-user-id` | `features/setup/SwitchUserScreen.tsx` |
 | `data-user-name` | `features/setup/SwitchUserScreen.tsx` |
 | `data-visible` | `features/music/NowPlayingPage.tsx`, `features/photos/AppScreensaver.tsx`, `features/photos/PhotoFolderView.tsx`, `features/photos/SlideshowPage.tsx` |
 | `data-volume-open` | `features/playback/ui/VolumeControl.tsx` |
@@ -3779,6 +4345,10 @@ Attributes the components put on their elements. Right-click the thing in the br
 │   └── specs/  The browser tests themselves, one file per area of the app
 ├── public/  Files served as they are: the icon, the default settings file, the check for browsers that are too old
 ├── server/  The small production server: serves the built app, its settings, and passes requests on to Seerr
+│   ├── qcPopup/
+│   ├── seerrAccess/
+│   ├── settings/
+│   └── signup/  The sign-up and password-reset routes (/wh-api/signup): bot check, limits, the secrets that seal one-time passwords, and their tests
 ├── src/  The app itself: everything that runs in the browser
 │   ├── api/  Talking to the servers: the Jellyfin sign-in and session, image addresses, shared data-loading helpers and the Seerr (Discover) connection
 │   ├── app/  The frame of the app: start-up, routes, the shell around every page, error and loading screens, toasts, and the arrow-key navigation
@@ -3794,8 +4364,10 @@ Attributes the components put on their elements. Right-click the thing in the br
 │   ├── android/  Drives Chrome on a hidden, silent Android phone emulator to use and photograph the app the way a phone user does
 │   ├── code-map/  The hand-kept lists behind docs/CODE-MAP.md: what you see and where it is, one line per folder
 │   ├── design/
+│   ├── help/  Tools for the Help guides: screenshots from the test server (shots.mjs, scenes.mjs) and the pictures to send on WhatsApp (export.mjs)
 │   ├── perf/
 │   ├── refshots/  Takes the reference pictures of the Android TV app in an emulator
+│   ├── settings/
 │   ├── shots/  The screenshot crawler: photographs every screen of the web app and compares with the TV pictures
 │   ├── testserver/  Sets up the throwaway test server and generates its small test films and series
 │   └── windows/  Runs the production server on Windows without Docker: release builds, hidden start/stop, supervisor, auto-start task, parity check with the container
@@ -3809,15 +4381,20 @@ Attributes the components put on their elements. Right-click the thing in the br
 src/  The app itself: everything that runs in the browser
 ├── api/  Talking to the servers: the Jellyfin sign-in and session, image addresses, shared data-loading helpers and the Seerr (Discover) connection
 │   ├── hooks/  Small shared data-loading hooks, for example the list of the user's libraries
+│   ├── live/  (4 files)
 │   ├── playback/  Builders for the media addresses the player uses: video streams, trickplay thumbnails, subtitles and attachments
-│   └── seerr/  Everything for Seerr, the request service behind Discover: connection, sign-in, permissions, requests, search results and filters
+│   ├── qcPopup/  (3 files)
+│   ├── seerr/  Everything for Seerr, the request service behind Discover: connection, sign-in, permissions, requests, search results and filters
+│   ├── seerrAccess/  (7 files)
+│   ├── settingsCatalog/  (8 files)
+│   └── signup/  The account-request (sign-up with approval) API: its contract, the HTTP client, and an in-memory mock with fixtures for building screens before the server exists
 ├── app/  The frame of the app: start-up, routes, the shell around every page, error and loading screens, toasts, and the arrow-key navigation
 │   ├── dev/  A developer-only sign-in page that is only available while running locally, not in the real site
 │   └── shell/  The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the copy of the page behind Settings, and focus/Back handling
 ├── features/  One folder per area of the app (Home, Settings, the player ...): each screen and the parts only it uses
-│   ├── admin/  (342 files)
-│   │   ├── api/  (38 files)
-│   │   ├── devices/  (17 files)
+│   ├── admin/  (419 files)
+│   │   ├── api/  (40 files)
+│   │   ├── devices/  (18 files)
 │   │   ├── libraries/  (12 files)
 │   │   ├── livetv/  (15 files)
 │   │   ├── maintenance/  (13 files)
@@ -3825,10 +4402,14 @@ src/  The app itself: everything that runs in the browser
 │   │   ├── overview/  (40 files)
 │   │   ├── playback/  (5 files)
 │   │   ├── plugins/  (23 files)
+│   │   ├── seerrAccess/  (11 files)
 │   │   ├── server/  (4 files)
+│   │   ├── settingsDefaults/  (22 files)
 │   │   ├── shell/  (31 files)
-│   │   ├── ui/  (127 files)
-│   │   └── users/  (13 files)
+│   │   ├── signups/  (17 files)
+│   │   ├── statistics/  (12 files)
+│   │   ├── ui/  (135 files)
+│   │   └── users/  (17 files)
 │   ├── browse/  Library pages: movie/TV libraries with tabs, plain folders, favourites, genre/studio lists and the 'View more' grid
 │   │   ├── components/  Parts of library pages: the grid, its header buttons (sort, filter, view options), tabs, list rows and the Recommended tab
 │   │   ├── data/  What library pages ask the server: grid requests, paging, filter values, saved sort/filter/view state, Recommended rows
@@ -3844,10 +4425,14 @@ src/  The app itself: everything that runs in the browser
 │   │   ├── playlist/  The playlist page: a library-style list of the playlist's items with Move up, Move down and More on each row
 │   │   └── series/  The series pages: the series start page, and the season tabs with the episode strip and the focused episode's details
 │   ├── discover/  Seerr: the Discover page and its tabs, movie/series/person pages, request dialogs, and the Seerr sign-in and settings entry
+│   ├── help/  The Help page: picture guides for new users (a screenshot per step with the tap spot ringed, one sentence, big Back and Next), their texts and pictures
+│   │   ├── shots/  The Help guides' screenshots per language, made by tools/help/shots.mjs
+│   │   └── texts/  The Help guides' texts in English and Hebrew (loaded on first use)
 │   ├── home/  The Home page: its header, its rows of cards, the View more grid, and how Home remembers focus and scroll
 │   │   ├── data/  Loading Home: which server requests each Home row makes, and how the rows are fetched and kept fresh
 │   │   ├── model/  The data shape of Home rows: row types, display presets, and where the saved row list comes from (device, server, plugin)
 │   │   └── settings/  The Customize home page screens: row list, add row, row options, presets, source, global settings, preview and its dialogs
+│   ├── itemEdit/  (24 files)
 │   ├── livetv/  Live TV: the Live TV page with its Guide, DVR Schedule and recording-folder tabs, the channel and program cells, and the recording dialogs
 │   ├── music/  Music: album, artist, song and genre pages, the music library tabs, the Now Playing screen, the bottom mini player and the audio engine
 │   │   ├── components/  Small shared music pieces: the album/artist header, the Play/Shuffle button strip, song rows, the playing marker and card rows
@@ -3861,13 +4446,14 @@ src/  The app itself: everything that runs in the browser
 │   ├── playback/  The player page: the video screen with its overlay, keys, pointer and touch handling, and the error screen
 │   │   ├── engine/  The player's brain with no screen of its own: loads the stream, picks tracks, reports progress, draws subtitles on the video
 │   │   └── ui/  Everything drawn over the video: control strip, buttons, seek bar, menus and sheets, skip, next up, debug panel, and the keys
+│   ├── requests/  Request content (web only): search Seerr and request films and shows inside the app, follow your requests; the seasons dialog the Calendar uses too
 │   ├── search/  The Search page: search bar, voice search, result rows or one combined grid, the Discover results and the search options
 │   ├── settings/  Everything in Settings: the panel and its rows, the dialogs they open, the subtitle style editor, and the Debug and License pages
 │   │   └── assets/  The sample picture (eclipse.jpeg) shown behind the example subtitles in the subtitle style editor
 │   └── setup/  Everything before Home: the server picker, the user picker, the sign-in dialog, Quick Connect and the PIN screens
 ├── i18n/  Languages: loading the chosen language, right-to-left handling and the text of every label in the app
 │   ├── extra/  The English texts that the Android app does not have and that the web version added (keys starting with web_)
-│   │   └── admin/  (15 files)
+│   │   └── admin/  (38 files)
 │   └── locales/  One file of translated texts per language, plus the list of available languages; generated from the Android app
 ├── lib/  Small plain helpers with no screen of their own: time and number formatting, ids, browser storage and server-version checks
 ├── stores/  What the app remembers: the saved preferences, the signed-in servers and users, remembered audio/subtitle choices and the music queue
@@ -3906,7 +4492,11 @@ Talking to the servers: the Jellyfin sign-in and session, image addresses, share
 - [`images.ts`](../src/api/images.ts) ([`test`](../src/api/images.test.ts)): Port of W/services/ImageUrlService.kt (spec 07 §7). URLs are built by hand (image routes are anonymous, no token is added), so they work in <img src> and stay cache-friendly thanks to `tag`.
 - [`queryClient.ts`](../src/api/queryClient.ts): Exports queryClient.
 - [`queryKeys.ts`](../src/api/queryKeys.ts): Query key scoped to the current server and user: `[serverId, userId, ...parts]`.
+- [`refreshOnReturn.ts`](../src/api/refreshOnReturn.ts) ([`test`](../src/api/refreshOnReturn.test.ts)): Refresh on return: when the person comes back to the tab or the window, the queries on screen whose data is stale are read again in place; nothing is read while the tab is hidden.
 - [`session.ts`](../src/api/session.ts): Jellyfin client wiring and the server/user session lifecycle.
+- [`sessionSnapshot.ts`](../src/api/sessionSnapshot.ts) ([`test`](../src/api/sessionSnapshot.test.ts)): The signed-in user's first-screen data kept in localStorage (experiment, perf/exotic), so a repeat visit shows the last Home at once and refreshes it in the background.
+- [`sessionStartup.test.ts`](../src/api/sessionStartup.test.ts)
+- [`sessionStaySignedIn.test.ts`](../src/api/sessionStaySignedIn.test.ts)
 
 ### src/api/hooks/
 
@@ -3914,11 +4504,22 @@ Small shared data-loading hooks, for example the list of the user's libraries
 
 - [`useUserViews.ts`](../src/api/hooks/useUserViews.ts): The signed-in user's libraries (GET /UserViews). Shared by the nav drawer, home rows and settings, so there is exactly one query for it.
 
+### src/api/live/
+
+- [`connection.ts`](../src/api/live/connection.ts) ([`test`](../src/api/live/connection.test.ts)): The app's live connection to Jellyfin: one WebSocket per browser for the signed-in user (one tab holds it, the others hear it), open while the app is in use, closed with the handshake on sign-out.
+- [`socket.ts`](../src/api/live/socket.ts) ([`test`](../src/api/live/socket.test.ts)): The app's one Jellyfin WebSocket: keep-alive, Start/Stop messages that can change while it is open, one reconnect at a time, and a close that always completes the handshake before anything opens again.
+
 ### src/api/playback/
 
 Builders for the media addresses the player uses: video streams, trickplay thumbnails, subtitles and attachments
 
 - [`urls.ts`](../src/api/playback/urls.ts): Playback URL builders (spec 05 §1.3, §4.2, §8). Media elements (<video>, <img>) cannot send an Authorization header, so these URLs carry the token as the `ApiKey` query parameter (spec 05 §B4 "Direct-play URL").
+
+### src/api/qcPopup/
+
+- [`client.ts`](../src/api/qcPopup/client.ts): HTTP client for "Someone wants to sign in as you" (/wh-api/qc on our own server): the new device's announcement, the signed-in page's poll and answer, the owner's list; every answer checked against the closed shapes.
+- [`device.ts`](../src/api/qcPopup/device.ts): The asking device's label from its User-Agent, mapped onto the closed browser x system list: the server names a device with it, and the Quick Connect dialog shows the same words for itself.
+- [`types.ts`](../src/api/qcPopup/types.ts): Shapes of the "Someone wants to sign in as you" API (/wh-api/qc on our own server), shared by the server and the app: a closed device label, pending requests, how they ended, the owner's activity list.
 
 ### src/api/seerr/
 
@@ -3929,12 +4530,47 @@ Everything for Seerr, the request service behind Discover: connection, sign-in, 
 - [`filter.ts`](../src/api/seerr/filter.ts): Discover grid sort/filter model (W/data/filter/DiscoverFilter.kt, W/util/DiscoverRequestPager.kt).
 - [`index.ts`](../src/api/seerr/index.ts): Seerr (Jellyseerr/Overseerr) integration: proxy-relative client, per-user link, and the query hooks behind Discover.
 - [`items.ts`](../src/api/seerr/items.ts): `DiscoverItem` and `SeerrService.createDiscoverItem` / `createImageUrl` (W/data/model/DiscoverItem.kt, W/services/SeerrService.kt).
+- [`libraryCheck.ts`](../src/api/seerr/libraryCheck.ts) ([`test`](../src/api/seerr/libraryCheck.test.ts)): Checks Seerr's "in your library" against the person's Jellyfin libraries: a title that is not there any more is marked Deleted (requestable, no Play) before any viewer page sees it.
 - [`permissions.ts`](../src/api/seerr/permissions.ts): Seerr permission bits (port of W/data/model/SeerrPermission.kt, from Seerr server/lib/permissions.ts).
 - [`queries.ts`](../src/api/seerr/queries.ts): TanStack Query hooks for the Seerr screens (the data side of SeerrDiscoverViewModel, DiscoverRequestViewModel, SeerrRequestsViewModel, DiscoverMovieViewModel, DiscoverSeriesViewModel, DiscoverPersonViewModel and…
 - [`session.ts`](../src/api/seerr/session.ts): Seerr connection state per Jellyfin user (port of W/services/SeerrServerRepository.kt and W/services/UserSwitchListener.kt, adapted to a browser).
 - [`status.ts`](../src/api/seerr/status.ts): Availability / request-status rules of the Seerr screens, kept pure so they can be unit tested.
 - [`types.ts`](../src/api/seerr/types.ts): Hand-written subset of the Seerr OpenAPI document (reference/wholphin/app/src/main/seerr/seerr-api.yml) covering exactly the schemas the upstream client reads.
 - [`seerr.test.ts`](../src/api/seerr/seerr.test.ts)
+- [`serverMode.test.ts`](../src/api/seerr/serverMode.test.ts)
+
+### src/api/seerrAccess/
+
+- [`client.ts`](../src/api/seerrAccess/client.ts) ([`test`](../src/api/seerrAccess/client.test.ts)): HTTP client for Seerr access on our own server (/wh-api/seerr-access): the viewer's ask and the administrator's connection and list, errors as SeerrAccessError.
+- [`errors.ts`](../src/api/seerrAccess/errors.ts): The Seerr access API's error type: the server's `{ code, message }` with its HTTP status, plus two client-only codes.
+- [`index.ts`](../src/api/seerrAccess/index.ts): Entry point of Seerr access for the app and the admin panel: `seerrAccessApi` talks to our server, or to the in-memory mock when VITE_SIGNUP_MOCK=1 in development.
+- [`mock.ts`](../src/api/seerrAccess/mock.ts) ([`test`](../src/api/seerrAccess/mock.test.ts)): In-memory stand-in for Seerr access (development and tests): the connection, the list of asks and the viewer's own ask, with a console control `__wwSeerrAccessMock`.
+- [`types.ts`](../src/api/seerrAccess/types.ts): Shapes of "Request content without a Seerr sign-in" (/wh-api/seerr-admin, /wh-api/seerr-access), shared by our server, the app and the admin panel: the Seerr connection, people asking for access, and the errors.
+
+### src/api/settingsCatalog/
+
+- [`client.ts`](../src/api/settingsCatalog/client.ts): HTTP client for our server's settings routes (/wh-api/settings): the defaults any signed-in person reads, and the administrator's catalog of defaults and presets.
+- [`displayDocs.ts`](../src/api/settingsCatalog/displayDocs.ts): Reads and writes our two per-person documents in Jellyfin's display preferences (client "Wholphin Web"): one read-change-write at a time per person and document, since a write replaces the whole document.
+- [`index.ts`](../src/api/settingsCatalog/index.ts): The app's one client of our server's settings routes, sending the signed-in session's Jellyfin authorization.
+- [`layers.ts`](../src/api/settingsCatalog/layers.ts) ([`test`](../src/api/settingsCatalog/layers.test.ts)): The settings layers as pure functions: reading the two per-person documents, merging a device's changes key by key, and deciding which layer's value a person sees for each portable key.
+- [`presets.ts`](../src/api/settingsCatalog/presets.ts): The built-in preset the owner asked for, "Hebrew viewers": Hebrew interface, Hebrew subtitles always, the original sound first.
+- [`types.ts`](../src/api/settingsCatalog/types.ts): Shapes of the settings layers (default settings, presets, set by the administrator, the person's own choices), shared by the app, the admin panel and our server.
+- [`values.ts`](../src/api/settingsCatalog/values.ts): Checks a settings value against the generated preference metadata (portable keys only) and the Jellyfin fields a preset may set; used by the app, the admin panel and our server.
+
+### src/api/signup/
+
+The account-request (sign-up with approval) API: its contract, the HTTP client, and an in-memory mock with fixtures for building screens before the server exists
+
+- [`client.ts`](../src/api/signup/client.ts) ([`test`](../src/api/signup/client.test.ts)): HTTP client for the sign-up API (/wh-api/signup on our own server): one function per route, errors as SignupError.
+- [`engine.ts`](../src/api/signup/engine.ts): The sign-up and reset state machine shared by the in-memory mock and the real server: requests, leases, idempotent decisions, clock rules, erasing and errors.
+- [`errors.ts`](../src/api/signup/errors.ts): The sign-up API's error type: the server's `{ code, message }` with its HTTP status, plus two client-only codes.
+- [`events.ts`](../src/api/signup/events.ts) ([`test`](../src/api/signup/events.test.ts)): Following the sign-up live channel (Server-Sent Events read with fetch): closed while the tab is hidden, reopened when it shows, with backoff after failures; the 60 s polling stays as the fallback.
+- [`finish.ts`](../src/api/signup/finish.ts) ([`test`](../src/api/signup/finish.test.ts)): The last step of an approved sign-up or reset: claim the one-time password, sign in with it, set the person's own password in Jellyfin, and only then tell our server it is done.
+- [`fixtures.ts`](../src/api/signup/fixtures.ts): Invented sign-up and reset requests in every state, plus settings, that seed the in-memory mock for building the admin panel and the sign-up screens.
+- [`index.ts`](../src/api/signup/index.ts): Entry point of the sign-up API for the app: `signupApi` talks to the server, or to the in-memory mock when VITE_SIGNUP_MOCK=1 in development.
+- [`mock.ts`](../src/api/signup/mock.ts) ([`test`](../src/api/signup/mock.test.ts)): In-memory stand-in for the sign-up server: the shared engine with plain secrets, latency and injected errors, for development (VITE_SIGNUP_MOCK=1) and tests.
+- [`solveBotCheck.ts`](../src/api/signup/solveBotCheck.ts): Solves the sign-up form's proof-of-work challenge in the browser (altcha-lib with WebCrypto, no worker, so the CSP needs nothing new) and packs the answer the server expects.
+- [`types.ts`](../src/api/signup/types.ts): The contract of the sign-up API (/wh-api/signup): states, rows, settings, bodies and error codes shared by the client, the mock and the server.
 
 ### src/app/
 
@@ -3947,14 +4583,15 @@ The frame of the app: start-up, routes, the shell around every page, error and l
 - [`ErrorBoundary.tsx`](../src/app/ErrorBoundary.tsx): Last-resort boundary around the whole app (React error boundaries must be classes).
 - [`ErrorScreen.tsx`](../src/app/ErrorScreen.tsx) ([`styles`](../src/app/ErrorScreen.module.css)): Error message page (upstream `ErrorMessage`): title, message and a reload / home action.
 - [`layouts.tsx`](../src/app/layouts.tsx): Root of every route: waits for the startup restore, then renders; hosts toasts, window scroll restoration, focus restoration on Back and the history mirror the drawer uses.
-- [`LoadingScreen.tsx`](../src/app/LoadingScreen.tsx) ([`styles`](../src/app/LoadingScreen.module.css)): Full-screen centred spinner (upstream LoadingPage / setup `Loading`).
+- [`LoadingScreen.tsx`](../src/app/LoadingScreen.tsx) ([`styles`](../src/app/LoadingScreen.module.css), [`test`](../src/app/LoadingScreen.test.tsx)): Full-screen centred spinner (upstream LoadingPage / setup `Loading`).
 - [`nav.ts`](../src/app/nav.ts): Typed path builders for every route in routes.tsx. Never hand-build app URLs elsewhere.
-- [`NotFoundPage.tsx`](../src/app/NotFoundPage.tsx): Exports NotFoundPage.
+- [`NotFoundPage.tsx`](../src/app/NotFoundPage.tsx) ([`styles`](../src/app/NotFoundPage.module.css)): The page for an address the app does not know: the app's logo, a heading, one line of explanation, and buttons home and back.
 - [`providers.tsx`](../src/app/providers.tsx): Exports Providers.
 - [`RouteError.tsx`](../src/app/RouteError.tsx): Route-level errorElement: loader/lazy-import failures and render errors inside a route.
 - [`routes.tsx`](../src/app/routes.tsx): Route table. Every upstream Destination (W/ui/nav/Destination.kt, spec 02 §2.1) mapped to a URL.
 - [`spatialNav.ts`](../src/app/spatialNav.ts) ([`test`](../src/app/spatialNav.test.ts)): Global arrow-key spatial navigation (the D-pad of the TV app) for elements marked `data-focusable`.
 - [`startup.ts`](../src/app/startup.ts): App start (MainActivityViewModel.appStart): scale, preferences side effects, i18n, keyboard navigation, then the session restore runs in the background while RootLayout shows a spinner.
+- [`startupPrefetch.ts`](../src/app/startupPrefetch.ts): Start-up's early requests (experiment, perf/exotic): the first data Home and the drawer need, sent while start-up still confirms the stored user, under the query keys the session will use.
 - [`toast.ts`](../src/app/toast.ts): Shows a transient message at the bottom of the screen (upstream `showToast`).
 - [`ToastContainer.tsx`](../src/app/ToastContainer.tsx) ([`styles`](../src/app/ToastContainer.module.css)): Toasts, drawn above everything like an Android Toast. In <body>, next to the dialogs: the app root is its own stacking context (global.css), so from inside it a toast would sit under an open dialog's scrim.
 - [`useScrollRestore.ts`](../src/app/useScrollRestore.ts): Remembers and restores the scroll position of a nested scroll container for the current history entry, so Back returns to where the user was (window scrolling is handled by <ScrollRestoration/>). const ref =…
@@ -3990,6 +4627,7 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`PageUnderlay.tsx`](../src/app/shell/PageUnderlay.tsx) ([`styles`](../src/app/shell/PageUnderlay.module.css)): The page Settings was opened from, as a lifeless copy behind the panel (pageSnapshot.ts).
 - [`palette.ts`](../src/app/shell/palette.ts) ([`test`](../src/app/shell/palette.test.ts)): Port of androidx.palette (1.0/1.1) as upstream uses it: `Palette.from(bitmap).generate()` with the default 16 colours, 112x112 resize area, default filter and the six default targets.
 - [`ProfileAvatar.tsx`](../src/app/shell/ProfileAvatar.tsx): UserIconCardImage at 24dp (W/ui/setup/UserList.kt:300-343): the user image cropped to a circle over a circle of `rememberIdColor(id, alpha)`; on a missing/failed image the first letter (14sp, onSurface).
+- [`QuickConnectIcon.tsx`](../src/app/shell/QuickConnectIcon.tsx): The QR icon of the drawer's Quick Connect entry (24dp, filled, follows the text colour; Material Icons "qr_code", Apache-2.0).
 - [`shellFlags.ts`](../src/app/shell/shellFlags.ts): Feature switches the nav drawer reads but other features own.
 - [`shellFocus.ts`](../src/app/shell/shellFocus.ts) ([`test`](../src/app/shell/shellFocus.test.ts)): DOM-level focus plumbing shared by the drawer and the shell: input modality, drawer entry/exit, moving focus into the page after a drawer navigation.
 - [`shellStore.ts`](../src/app/shell/shellStore.ts): Runtime state of the app shell (drawer open state, "More", back-button visibility, Home reload).
@@ -3997,7 +4635,7 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`useAppStack.ts`](../src/app/shell/useAppStack.ts): `location.state` of the entry a drawer navigation creates. Upstream pushes a new destination for every drawer choice, also for the page that is already showing; the shell re-creates the routed page when this id…
 - [`useBackKey.ts`](../src/app/shell/useBackKey.ts) ([`test`](../src/app/shell/useBackKey.test.tsx)): Global Back key. Runs after page handlers (window, bubble phase), so a page that handles Escape itself calls preventDefault() and wins.
 - [`useClockString.ts`](../src/app/shell/useClockString.ts): Locale time string (12/24 h per locale, upstream `DateFormat.getTimeFormat`) refreshed every 2 s.
-- [`useDrawerItems.ts`](../src/app/shell/useDrawerItems.ts): NavDrawerService.updateNavDrawer: Favorites (+ Discover when Seerr is active, + the web's release calendar when the Jellyfin Enhanced plugin has it on) + supported libraries and Live TV recording folders, ordered and…
+- [`useDrawerItems.ts`](../src/app/shell/useDrawerItems.ts): NavDrawerService.updateNavDrawer: Favorites (+ Discover when Seerr is active, + the web's release calendar when the Jellyfin Enhanced plugin has it on, + the web's Request content when the deployment has Seerr) +…
 - [`useFocusRestore.ts`](../src/app/shell/useFocusRestore.ts) ([`test`](../src/app/shell/useFocusRestore.test.tsx)): Remembers focus per history entry and puts it back on Back/Forward.
 - [`useGoBack.ts`](../src/app/shell/useGoBack.ts): Back (NavigationManager.goBack): pop one history entry. On the first entry of the tab (a deep link) there is nothing of ours to pop and going back would leave the app, so it goes to Home instead, like upstream deep…
 - [`useShellLayout.ts`](../src/app/shell/useShellLayout.ts): What the shell currently overlays on the page (for pages laying out their top row).
@@ -4008,13 +4646,12 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 ### src/features/admin/api/
 
 - [`activity.ts`](../src/features/admin/api/activity.ts): Reads behind Devices and activity: every event of a period (activity log, plays from Playback Reporting when it is installed), the details of the items on screen, the device list, and renaming and removing devices.
-- [`adminSocket.ts`](../src/features/admin/api/adminSocket.ts): Ref-counted admin live connection: one WebSocket per browser for the signed-in user (one tab holds it, the others hear it), closed cleanly when the admin panel is left, feeding the reducer.
+- [`adminSocket.ts`](../src/features/admin/api/adminSocket.ts): The admin panel's share of the app's one live Jellyfin connection (src/api/live): asks for the admin message types while an admin page is open, feeds every message to the reducer, and follows the connection's up/down…
 - [`configQueue.ts`](../src/features/admin/api/configQueue.ts) ([`test`](../src/features/admin/api/configQueue.test.ts)): Serialized whole-object writes: one queue per resource, each write reads a fresh copy, applies only the changed paths and posts the whole object.
 - [`keys.ts`](../src/features/admin/api/keys.ts): Query keys of the admin panel: every key is `qk('admin', area, ...)`, so signing out or switching user never shows another user's data.
 - [`lastWatched.ts`](../src/features/admin/api/lastWatched.ts) ([`test`](../src/features/admin/api/lastWatched.test.ts)): What each person watched last, and one person's recent plays: from Playback Reporting's table through fixed read-only SELECTs when the plugin is installed, otherwise from the activity log; titles are looked up on the…
 - [`libraries.ts`](../src/features/admin/api/libraries.ts): Reads and writes of the Libraries subject: the libraries with their options, item counts, the available fetchers, languages and countries, and the actions (add, rename, folders, options through configQueue, scan,…
 - [`liveReducer.ts`](../src/features/admin/api/liveReducer.ts): Pure reducer that turns one admin socket message into cache writes, invalidations and live-store flags (plan 3.5).
-- [`liveSocket.ts`](../src/features/admin/api/liveSocket.ts) ([`test`](../src/features/admin/api/liveSocket.test.ts)): The admin panel's one Jellyfin WebSocket: keep-alive, Start/Stop messages, one reconnect at a time, and a close that always completes the handshake before anything opens again.
 - [`liveStore.ts`](../src/features/admin/api/liveStore.ts): Small store of what the admin socket knows that is not query data: whether it is up, a pending RestartRequired message and the server's power state.
 - [`livetv.ts`](../src/features/admin/api/livetv.ts): Reads and writes of the admin Live TV page: the named configuration `livetv` (tuners, guide providers, recording settings), tuner types and discovery, each provider's channel lists, channel mappings, Schedules Direct…
 - [`maintenance.ts`](../src/features/admin/api/maintenance.ts): The Maintenance pages' server data: one scheduled task and its triggers, the backups (list, details, create, restore) and the log files (list and text).
@@ -4025,6 +4662,7 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`plugins.ts`](../src/features/admin/api/plugins.ts): Reads and changes behind the Plugins subject: installed plugins with the catalogue merged in (update available, what runs on this server), settings pages, repositories, and install, update, downgrade, enable,…
 - [`queries.ts`](../src/features/admin/api/queries.ts): Read hooks for the admin Overview: system info, storage, sessions, scheduled tasks, activity log and installed plugins.
 - [`raw.ts`](../src/features/admin/api/raw.ts): The only place for raw HTTP calls on the session's axios instance, for the operations the SDK cannot send (probe T2, section 3).
+- [`refreshOnReturn.ts`](../src/features/admin/api/refreshOnReturn.ts) ([`test`](../src/features/admin/api/refreshOnReturn.test.ts)): When the admin comes back to the tab (or the window), every admin page on screen is read again in place, for the changes Jellyfin sends no socket message about (a policy, a renamed device, a library option).
 - [`resources.ts`](../src/features/admin/api/resources.ts) ([`test`](../src/features/admin/api/resources.test.ts)): The whole-object resources of the plan (server configuration, named configurations, a user's policy) as `ConfigResource`s for `configQueue`.
 - [`server.ts`](../src/features/admin/api/server.ts): Reads and writes of the Server subject: the server configuration and branding (whole-object writes through configQueue), languages, API keys, the splash screen, and the server's folders for the folder picker.
 - [`serverActions.ts`](../src/features/admin/api/serverActions.ts) ([`test`](../src/features/admin/api/serverActions.test.ts)): Mutations that act on the server from the Overview: start or stop a scheduled task, restart, shut down.
@@ -4036,8 +4674,10 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`users.ts`](../src/features/admin/api/users.ts): Reads and writes of the Users subject: the user list, one user, their devices, the rating and provider lists, and the actions (create, rename, policy, password, picture, delete).
 - [`attention.test.ts`](../src/features/admin/api/attention.test.ts)
 - [`live.test.ts`](../src/features/admin/api/live.test.ts)
+- [`liveSocket.test.ts`](../src/features/admin/api/liveSocket.test.ts)
 - [`power.test.ts`](../src/features/admin/api/power.test.ts)
 - [`README.md`](../src/features/admin/api/README.md)
+- [`userDevices.test.ts`](../src/features/admin/api/userDevices.test.ts)
 
 ### src/features/admin/devices/
 
@@ -4045,7 +4685,7 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`activityModel.ts`](../src/features/admin/devices/activityModel.ts) ([`test`](../src/features/admin/devices/activityModel.test.ts)): The activity log's pure logic: what kind each server event is, one list of events from the log and Playback Reporting, the filters (person, device, kind) applied to what was loaded, plays per day, and how far a play got.
 - [`ActivityPage.tsx`](../src/features/admin/devices/ActivityPage.tsx): Devices and activity › Activity (boards P-Activity, P-Activity-busy, P-Activity-person): four tiles, the log of the chosen period grouped by day with filters for person, device and kind, and, for one person, what…
 - [`DeviceDialogs.tsx`](../src/features/admin/devices/DeviceDialogs.tsx): The device dialogs: rename one device, and "Clean up old devices" (choose how long unused, see who loses which devices, remove them all at once).
-- [`deviceMutations.ts`](../src/features/admin/devices/deviceMutations.ts): Renaming and removing devices from the admin panel, each refreshing the device lists afterwards.
+- [`deviceMutations.ts`](../src/features/admin/devices/deviceMutations.ts): Renaming and removing devices from the admin panel, each refreshing the device lists afterwards, and the message after a removal (all removed, or "X of N removed").
 - [`DevicePage.tsx`](../src/features/admin/devices/DevicePage.tsx): One device (board P-Device): its plays and time watched in 30 days, who used it, its name (renamed here), app and last use, its recent plays, and removing it.
 - [`DevicesBar.tsx`](../src/features/admin/devices/DevicesBar.tsx): The top bar of Devices and activity: the title, the Activity and Devices tabs (two addresses, one subject), and the page's own action at its end.
 - [`devicesModel.ts`](../src/features/admin/devices/devicesModel.ts) ([`test`](../src/features/admin/devices/devicesModel.test.ts)): The device list's pure logic: rows from the server's devices and sessions (active now, this browser), search and filters, and which devices a clean-up would remove, grouped by person.
@@ -4054,6 +4694,7 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`LogPager.tsx`](../src/features/admin/devices/LogPager.tsx): The paging row of the activity log and the device list in design D: rows per page at the start, "1–30 of 214 events · page 1 of 8" in the middle, Previous and Next as quiet buttons at the end.
 - [`PersonPanels.tsx`](../src/features/admin/devices/PersonPanels.tsx): Under one person's activity (board P-Activity-person): their plays per day, the devices they use (to the device list) and how often they signed in (to their user page).
 - [`useActivityParams.ts`](../src/features/admin/devices/useActivityParams.ts): The activity log's filters and page in the address (?days=7&user=a,b or &except=a,b, &device=…&kind=play&page=2&per=60), so Back, links from Users and reloads keep them.
+- [`deviceRemoval.test.ts`](../src/features/admin/devices/deviceRemoval.test.ts)
 - [`Devices.module.css`](../src/features/admin/devices/Devices.module.css)
 
 ### src/features/admin/libraries/
@@ -4139,7 +4780,7 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`useOverviewFilters.ts`](../src/features/admin/overview/useOverviewFilters.ts): The Overview's chart filters (period: ?days=7 or a custom ?from=…&to=…; library; people: ?person=a,b or ?except=a,b), kept in the address so Back and a reload keep them.
 - [`useOverviewStats.ts`](../src/features/admin/overview/useOverviewStats.ts): The Overview's chart figures for the current filters: reads the events, the libraries and people, looks up the played items' libraries, builds the numbers once for every chart, and reads the events again when the…
 - [`VolumeItem.tsx`](../src/features/admin/overview/VolumeItem.tsx): One media volume line: name · free space, the bar, the percent; the used space shows on hover, keyboard focus or a tap of the name.
-- [`VolumesSection.tsx`](../src/features/admin/overview/VolumesSection.tsx): The Overview's "Media volumes" panel: one line per disk the server reports, named by every library on it (· free space, bar, percent; the error colour from 90% full), libraries on shares the server cannot measure…
+- [`VolumesSection.tsx`](../src/features/admin/overview/VolumesSection.tsx): The Overview's "Disks" panel: one line per disk the server reports, named by every library on it (· free of total, bar, percent; the error colour from 90% full), libraries on shares the server cannot measure listed…
 - [`WatchChart.tsx`](../src/features/admin/overview/WatchChart.tsx): "When people watch" (design D): a weekday-by-hour grid of dots sized by the plays started in each hour, a legend that says what the smallest and largest dot mean, and the exact numbers (plays, and time watched when…
 - [`Dash.module.css`](../src/features/admin/overview/Dash.module.css)
 - [`MessageDialog.module.css`](../src/features/admin/overview/MessageDialog.module.css)
@@ -4174,11 +4815,43 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`usePluginActions.tsx`](../src/features/admin/plugins/usePluginActions.tsx): The plugin actions' dialogs (board S-Plugins), shared by the Installed, Catalogue and plugin pages: install from the official repository, from a third-party one (a tick first), an older version (a warning), the…
 - [`Plugins.module.css`](../src/features/admin/plugins/Plugins.module.css)
 
+### src/features/admin/seerrAccess/
+
+- [`AccessLine.tsx`](../src/features/admin/seerrAccess/AccessLine.tsx) ([`styles`](../src/features/admin/seerrAccess/AccessLine.module.css)): One person asking to request content, in the "Waiting for approval" list (board SA-Access-Queue): name with the "Request content" tag, no language, why they ask (no request account, or one that can't request) with…
+- [`accessModel.ts`](../src/features/admin/seerrAccess/accessModel.ts) ([`test`](../src/features/admin/seerrAccess/accessModel.test.ts)): Rules of the admin "Request access" queue and the Seerr connection page: who waits, in what order, the badge count, and the words for a connection state or a refused action.
+- [`accessQueries.ts`](../src/features/admin/seerrAccess/accessQueries.ts): The admin panel's reads for Seerr access: the connection, and the people waiting to be allowed to request content, read again on every change its live channel reports and every minute while that channel is down.
+- [`DecidedAccess.tsx`](../src/features/admin/seerrAccess/DecidedAccess.tsx): "Decided (n)" under the waiting list in "Waiting for approval", closed at first: everyone who got Seerr access through us (asked, or given at sign-up) or was declined, when and by which administrator, what they got…
+- [`DeclineAccessDialog.tsx`](../src/features/admin/seerrAccess/DeclineAccessDialog.tsx) ([`styles`](../src/features/admin/seerrAccess/DeclineAccessDialog.module.css)): "Decline…" on someone asking to request content (board SA-Access-Decline): who and why, an optional note for them, and that they see "Not approved" with it, search keeps working, and they may ask again after 7 days.
+- [`RequestServiceSummary.tsx`](../src/features/admin/seerrAccess/RequestServiceSummary.tsx): The "Request service (Seerr)" panel on Admin › Server: whether Seerr is connected (or what is wrong), Jellyfin accounts linked to two Seerr accounts, and "Open" to the Request service page.
+- [`SeerrConnectionPage.tsx`](../src/features/admin/seerrAccess/SeerrConnectionPage.tsx): Admin › Server › Request service (board SA-Seerr-Connect): the "Request service (Seerr)" card: one sentence, the address set on the server, then either Connected (version, Seerr users, when checked; "New access…
+- [`SeerrConnection.module.css`](../src/features/admin/seerrAccess/SeerrConnection.module.css)
+
 ### src/features/admin/server/
 
 - [`serverModel.ts`](../src/features/admin/server/serverModel.ts) ([`test`](../src/features/admin/server/serverModel.test.ts)): Pure helpers of the Server page: the server's disks with what each holds, a masked API key, and the "Auto" numbers.
 - [`ServerPage.tsx`](../src/features/admin/server/ServerPage.tsx): The admin Server page (design D, board P-Server): General, Branding and About beside Paths and storage and API keys, the restart and shut-down strips, and one draft for the configuration and branding with the…
 - [`Server.module.css`](../src/features/admin/server/Server.module.css)
+
+### src/features/admin/settingsDefaults/
+
+- [`ApplyPresetDialog.tsx`](../src/features/admin/settingsDefaults/ApplyPresetDialog.tsx) ([`styles`](../src/features/admin/settingsDefaults/ApplyPresetDialog.module.css)): Applying a preset to one person (board ST-Person-States 3): a Now → After table with unchanged rows greyed, how many change, a note on the Jellyfin languages, then "Apply to <name>"; a failure says which part.
+- [`DefaultSettingsLink.tsx`](../src/features/admin/settingsDefaults/DefaultSettingsLink.tsx): The "Default settings" link for a panel head on the Users page (beside "Sign-up settings").
+- [`DefaultsPage.tsx`](../src/features/admin/settingsDefaults/DefaultsPage.tsx): Admin › Users › Default settings (boards ST-Defaults, ST-Phone-Defaults): every setting that follows a person with its default in place; a changed value asks "Who gets …?" (people who never chose, or everyone) before…
+- [`JellyfinSettingsPanel.tsx`](../src/features/admin/settingsDefaults/JellyfinSettingsPanel.tsx): One person's Jellyfin settings (board ST-Person: audio and subtitle language, subtitle mode, next episode), which every app of theirs follows; changes wait in the page's save bar with the app settings.
+- [`PersonSettingRow.tsx`](../src/features/admin/settingsDefaults/PersonSettingRow.tsx) ([`styles`](../src/features/admin/settingsDefaults/PersonSettingRow.module.css)): One row of a person's settings page (board ST-Person): name | control | source chip | action; a waiting change gets a gold start edge and a faint gold background.
+- [`PersonSettingRows.tsx`](../src/features/admin/settingsDefaults/PersonSettingRows.tsx): The column of a person's setting rows; it stacks them on a narrow panel (container query in PersonSettingRow.module.css).
+- [`PersonSettingsPage.tsx`](../src/features/admin/settingsDefaults/PersonSettingsPage.tsx): Admin › Users › one person › Settings (boards ST-Person, ST-Person-States, ST-Phone-Person): every app setting with its value, where it comes from and a way back to their own; their Jellyfin settings; changes wait in…
+- [`PersonSettingsPanel.tsx`](../src/features/admin/settingsDefaults/PersonSettingsPanel.tsx): The panel on one person's admin page that opens their settings (what they see in the app, their Jellyfin languages, the presets).
+- [`PrefValueEditor.tsx`](../src/features/admin/settingsDefaults/PrefValueEditor.tsx): The control that edits one app setting's value in the admin panel: a switch, a list, a number in the unit Settings shows, a language.
+- [`PresetParts.tsx`](../src/features/admin/settingsDefaults/PresetParts.tsx): What a preset sets, one line each, in words: its app settings and its Jellyfin settings.
+- [`settingsModel.ts`](../src/features/admin/settingsDefaults/settingsModel.ts) ([`test`](../src/features/admin/settingsDefaults/settingsModel.test.ts)): The admin side of default settings as pure functions: the settings that follow a person grouped like app Settings, their values in words, the changes to one person's documents, and what applying a preset would change.
+- [`settingsQueries.ts`](../src/features/admin/settingsDefaults/settingsQueries.ts): The admin panel's reads and writes for default settings: the catalog on our server, one person's two documents and Jellyfin settings; every write runs only on the owner's click, with the owner's own token.
+- [`SourceChip.tsx`](../src/features/admin/settingsDefaults/SourceChip.tsx) ([`styles`](../src/features/admin/settingsDefaults/SourceChip.module.css)): Where a person's setting comes from, as a small chip (board ST-Person): built-in, your default, set by you, their own choice, or a waiting change; focusable, with our own tooltip on hover, focus and tap.
+- [`SyncOffNotice.tsx`](../src/features/admin/settingsDefaults/SyncOffNotice.tsx): The notice on the admin settings pages while settings do not follow the person on this server (SETTINGS_SYNC_ENABLED off).
+- [`useJellyfinText.ts`](../src/features/admin/settingsDefaults/useJellyfinText.ts): Names and values of the Jellyfin per-person settings a preset may set, in words.
+- [`useLanguageName.ts`](../src/features/admin/settingsDefaults/useLanguageName.ts): A three-letter language code's name in the admin panel's own language (Jellyfin's culture list names them in English), from the browser's language names.
+- [`useValueText.ts`](../src/features/admin/settingsDefaults/useValueText.ts): A setting's value in words for the admin panel, with Jellyfin's language names and the app's interface language names.
+- [`SettingsDefaults.module.css`](../src/features/admin/settingsDefaults/SettingsDefaults.module.css)
 
 ### src/features/admin/shell/
 
@@ -4192,15 +4865,46 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`PowerDialogs.tsx`](../src/features/admin/shell/PowerDialogs.tsx) ([`styles`](../src/features/admin/shell/PowerDialogs.module.css)): The Restart and Shut down dialogs (board S-Overview-Users): Restart says why it is needed, lists who stops watching what and which running tasks start again later, and how long it takes; Shut down names who is…
 - [`quickActions.ts`](../src/features/admin/shell/quickActions.ts) ([`test`](../src/features/admin/shell/quickActions.test.ts)): The registry of the Overview's quick actions (id, text, icon, subject, look, confirmation, what runs) and the pure rules for a user's chosen set; later waves add their actions here.
 - [`QuickActionsDialog.tsx`](../src/features/admin/shell/QuickActionsDialog.tsx): The "Customise" dialog of the quick actions (board S-Overview-Users): one list, tick the ones to show and order them with ↑ and ↓.
-- [`QuickActionsRow.tsx`](../src/features/admin/shell/QuickActionsRow.tsx) ([`styles`](../src/features/admin/shell/QuickActionsRow.module.css)): The quick-action buttons in the Overview's header as quiet text buttons with thin separators, the ones the user chose in their order, and "Customise"; actions ask first where the registry says so.
+- [`QuickActionsRow.tsx`](../src/features/admin/shell/QuickActionsRow.tsx) ([`styles`](../src/features/admin/shell/QuickActionsRow.module.css)): The quick-action buttons in the Overview's header as quiet text buttons with the pages' own line icons, the ones the user chose in their order, and "Customise"; actions ask first where the registry says so.
 - [`quickActionsStore.ts`](../src/features/admin/shell/quickActionsStore.ts) ([`test`](../src/features/admin/shell/quickActionsStore.test.ts)): The user's chosen quick actions, saved in this browser per server and user (localStorage), with the pure parsing of what was saved.
-- [`QuickIcon.tsx`](../src/features/admin/shell/QuickIcon.tsx): The small filled icons of the quick-action buttons (library scan, restart, power, add person), 20dp, in the button's text colour.
+- [`QuickIcon.tsx`](../src/features/admin/shell/QuickIcon.tsx): The icon of a quick-action button: the same thin line icon the action has on its own page ("+ Add user", "Scan all libraries"), so one action looks the same everywhere (audit F07).
 - [`RequireAdmin.tsx`](../src/features/admin/shell/RequireAdmin.tsx): Route guard of the admin area: refetches /Users/Me on entry, sends non-administrators Home and keeps the session's policy current.
 - [`RestartBanner.tsx`](../src/features/admin/shell/RestartBanner.tsx) ([`styles`](../src/features/admin/shell/RestartBanner.module.css)): The restart line at the end of every admin top bar (components sheet K-Popups): "Restart needed · what changed +N" with the Restart button (all reasons in a tooltip and in the confirmation), then "Restarting… 0:12",…
 - [`restartLine.ts`](../src/features/admin/shell/restartLine.ts) ([`test`](../src/features/admin/shell/restartLine.test.ts)): Which state the restart line at the end of every top bar shows (components sheet K-Popups): needed, restarting (with the time since), did not come back after 2 minutes, shutting down, shut down, and "the server is…
 - [`restartReasons.ts`](../src/features/admin/shell/restartReasons.ts) ([`test`](../src/features/admin/shell/restartReasons.test.ts)): Why the server needs a restart, from what it reports: packages installed since it started, plugins that wait for a restart (enabled, disabled or removed), or only its own "restart pending" flag.
 - [`subjects.ts`](../src/features/admin/shell/subjects.ts) ([`test`](../src/features/admin/shell/subjects.test.ts)): The admin panel's subject list: path, label key and the `shipped` flag that hides a subject until its pages are built.
 - [`useQuickActionRunners.ts`](../src/features/admin/shell/useQuickActionRunners.ts): The functions behind the quick actions' `run` ids: each one calls its mutation hook (a confirmation has already been answered).
+
+### src/features/admin/signups/
+
+- [`approval.ts`](../src/features/admin/signups/approval.ts) ([`test`](../src/features/admin/signups/approval.test.ts)): What Approve, Finish, Remove and Copy set-up link do for a sign-up request: the Jellyfin account made with the owner's own token, its policy set to exactly the ticked libraries and checked, the account deleted again…
+- [`ApproveDialog.tsx`](../src/features/admin/signups/ApproveDialog.tsx): The Approve dialog of a sign-up request (boards SA-Approve, SA-Approve-Ticked; owner's answers 2026-12-08): the name to sign in with and its clash check, the libraries and rights (Downloads, Live TV, and Requests…
+- [`RejectDialog.tsx`](../src/features/admin/signups/RejectDialog.tsx): "Reject" on a sign-up request (board SA-More): a confirmation saying the request is closed and erased after 30 days, and that the person sees "Your request was not approved" on the device the request came from.
+- [`RemoveUnfinishedDialog.tsx`](../src/features/admin/signups/RemoveUnfinishedDialog.tsx): "Remove" on an unfinished approval: confirm, delete the half-made Jellyfin account (never for a password reset: that account is the person's), and the request waits for a decision again.
+- [`RenewResetDialog.tsx`](../src/features/admin/signups/RenewResetDialog.tsx): "Send to the device that asked" on an expired reset link: a confirmation first, because a reset from that device goes around the owner's own channel (security review F3); then a fresh one-time password on the same…
+- [`ResetDialog.tsx`](../src/features/admin/signups/ResetDialog.tsx): The dialog of a password-reset request (password-reset-plan 4.5-4.6, owner's answers 2026-12-08): the named account (found, administrator, locked out, or disabled on purpose with an explicit "also enable" tick), its…
+- [`SetupLinkDialog.tsx`](../src/features/admin/signups/SetupLinkDialog.tsx): "Copy set-up link" on an approved request (board RA-More): makes a new link at once (the previous one stops working), shows it this one time with Copy, and says until when it works.
+- [`SignupLine.tsx`](../src/features/admin/signups/SignupLine.tsx): One sign-up request in the "Waiting for approval" panel (board SA-Waiting): name, language, who they are, how long it waited (or its link's days left), and its actions by kind; a card on a phone.
+- [`signupLive.ts`](../src/features/admin/signups/signupLive.ts) ([`test`](../src/features/admin/signups/signupLive.test.ts)): Live channels of the admin panel's waiting lists (sign-ups, Seerr access): one stream from our server while a list is on screen; each change reads it again, and the minute poll runs only while the stream is down.
+- [`signupQueries.ts`](../src/features/admin/signups/signupQueries.ts): The admin panel's reads and writes of sign-up requests: the open list (read again on every change the live channel reports, and every minute while that channel is down), the settings, the open/closed switch, and the…
+- [`SignupSettingsPage.tsx`](../src/features/admin/signups/SignupSettingsPage.tsx): Admin › Users › Sign-up settings (board SA-More): sign-ups open and "Forgot password?" requests open (both off at first), the two waiting list limits, wrong passwords before a new account locks (never by default,…
+- [`signupsModel.ts`](../src/features/admin/signups/signupsModel.ts) ([`test`](../src/features/admin/signups/signupsModel.test.ts)): Pure helpers of the "Waiting for approval" panel: which group and actions a request gets, how long it waited, its language in that language, and the name clash check.
+- [`SignupsPanel.tsx`](../src/features/admin/signups/SignupsPanel.tsx): "Waiting for approval" on the Users page (boards SA-Closed, SA-Waiting, SA-Phone-Waiting, SA-Access-Queue): the count badge, the sign-ups switch and settings link, people asking to request content and sign-up…
+- [`Signups.module.css`](../src/features/admin/signups/Signups.module.css)
+
+### src/features/admin/statistics/
+
+- [`JellyfinOnlyStats.tsx`](../src/features/admin/statistics/JellyfinOnlyStats.tsx): Statistics when Seerr's requests are out of reach (no Seerr, not linked, or an account that sees only its own requests): a note saying why, and what Jellyfin alone knows: plays, hours, the people who watched, and who…
+- [`PeoplePanel.tsx`](../src/features/admin/statistics/PeoplePanel.tsx): Statistics › "People and their requests": each requester's number of requests, what happened to them, how many they and others watched, and their last request.
+- [`RequestsPanel.tsx`](../src/features/admin/statistics/RequestsPanel.tsx): Statistics › "Requests and who watched them": search, order, the chips with their counts ("Nobody watched" with how long ago it arrived), and the table of requests with the requester's and the others' watching, a…
+- [`StatisticsPage.tsx`](../src/features/admin/statistics/StatisticsPage.tsx): Admin › Statistics (board "Statistics (admin)"): who asked for what in Seerr and who watched it.
+- [`statsModel.ts`](../src/features/admin/statistics/statsModel.ts) ([`test`](../src/features/admin/statistics/statsModel.test.ts)): Statistics' pure figures (board "Statistics (admin)", docs/spec/admin/statistics-research.md): one row per Seerr request with who asked, when it arrived, whether the requester and others watched it, the tiles, the…
+- [`StatsOthersCell.tsx`](../src/features/admin/statistics/StatsOthersCell.tsx): "Others who watched" in Statistics: up to three faces and the names, "Nobody" when none; the tip lists each person with Finished or Started and when.
+- [`StatsOutcomeBar.tsx`](../src/features/admin/statistics/StatsOutcomeBar.tsx): What happened to one person's requests in Statistics: one bar split into arrived, waiting, declined and failed, read out as a sentence.
+- [`StatsShareBar.tsx`](../src/features/admin/statistics/StatsShareBar.tsx): A share as a thin bar and its percentage ("Watched their own 81%") in Statistics' people table.
+- [`StatsTitleCell.tsx`](../src/features/admin/statistics/StatsTitleCell.tsx): A request's title cell in Statistics: the poster when the title is in the library, the title (its own direction), "2024 · Movie" under it, and a 4K badge.
+- [`useStatistics.ts`](../src/features/admin/statistics/useStatistics.ts): Statistics' data: every Seerr request (through the proxy, with the admin's Seerr session), the requested titles in Jellyfin, each person's watch state on them (UserData), first plays from Playback Reporting where it…
+- [`Statistics.module.css`](../src/features/admin/statistics/Statistics.module.css)
 
 ### src/features/admin/ui/
 
@@ -4209,6 +4913,8 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`AdminDialog.tsx`](../src/features/admin/ui/AdminDialog.tsx) ([`styles`](../src/features/admin/ui/AdminDialog.module.css)): Every admin dialog's frame (components sheet K-Dialogs): the dimmed page, an 8px-corner panel with a 1px line, the title on the start side with an optional icon and the close button at the end of its line, 480px wide…
 - [`AdminForbidden.tsx`](../src/features/admin/ui/AdminForbidden.tsx) ([`styles`](../src/features/admin/ui/AdminForbidden.module.css)): The inline "no permission" message an admin page shows when the server answers 403, with a way back to Home.
 - [`AdminPage.tsx`](../src/features/admin/ui/AdminPage.tsx) ([`styles`](../src/features/admin/ui/AdminPage.module.css)): The frame of one admin page: breadcrumb, h1, subtitle, header actions, a toolbar row and the "On this page" list.
+- [`AdminSwitch.tsx`](../src/features/admin/ui/AdminSwitch.tsx) ([`styles`](../src/features/admin/ui/AdminSwitch.module.css)): The admin panel's switch: the app's switch with design D's off state (a grey thumb and outline, boards K-Controls and the user page), used everywhere in the admin panel so no off switch looks "on".
+- [`adminWhen.ts`](../src/features/admin/ui/adminWhen.ts) ([`test`](../src/features/admin/ui/adminWhen.test.ts)): One way to say "when" in the admin lists (audit F15): "5 minutes ago" or "3 hours ago" under a day, "Yesterday 3:00 PM", then "Dec 4", with the year only when it is not this year.
 - [`Avatar.tsx`](../src/features/admin/ui/Avatar.tsx) ([`styles`](../src/features/admin/ui/Avatar.module.css), [`test`](../src/features/admin/ui/Avatar.test.ts)): A round avatar showing the first letter of a name, coloured from the id by the app's idColor helper.
 - [`Badge.tsx`](../src/features/admin/ui/Badge.tsx) ([`styles`](../src/features/admin/ui/Badge.module.css)): A small rounded mark (neutral, ok, warn, err, pri) for states such as "Needs restart" or "from server".
 - [`BarList.tsx`](../src/features/admin/ui/BarList.tsx) ([`styles`](../src/features/admin/ui/BarList.module.css)): A short ranked list of labelled bars (design D: "Most active", "Items by library"): name, a bar against the largest, the number.
@@ -4218,6 +4924,7 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`Card.tsx`](../src/features/admin/ui/Card.tsx) ([`styles`](../src/features/admin/ui/Card.module.css)): One card of an admin page: surface with an optional title and help text; `wide` spans every column, tone 'danger' is the outlined last block.
 - [`CardFlow.tsx`](../src/features/admin/ui/CardFlow.tsx) ([`styles`](../src/features/admin/ui/CardFlow.module.css)): The flow of cards on an admin page: CSS columns, 520px wide at least and 3 at most, so cards use the width of big monitors.
 - [`CheckBox.tsx`](../src/features/admin/ui/CheckBox.tsx): One checkbox in the admin look (K-Controls), with the "mixed" state (some chosen) that an "All …" box shows: the drawn box of CheckList over a real input.
+- [`CheckInput.tsx`](../src/features/admin/ui/CheckInput.tsx): The admin checkbox (K-Controls: an 18px box, accent fill and tick when on, a dash when mixed) for rows that bring their own label, so the panel never shows the browser's own box beside ours (audit F13).
 - [`CheckList.tsx`](../src/features/admin/ui/CheckList.tsx) ([`styles`](../src/features/admin/ui/CheckList.module.css)): A wrapping list of labelled checkboxes that edits a set of chosen values.
 - [`Chip.tsx`](../src/features/admin/ui/Chip.tsx) ([`styles`](../src/features/admin/ui/Chip.module.css)): A filter chip (K-Tables: 36px, 4px corners, a tick when pressed) or a tab chip; `on` marks the chosen one, and it can be a button or a router link.
 - [`ChipGroup.tsx`](../src/features/admin/ui/ChipGroup.tsx) ([`styles`](../src/features/admin/ui/ChipGroup.module.css)): A wrapping row of chips: either options with one chosen value, or any chips given as children.
@@ -4233,7 +4940,7 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`FolderPicker.tsx`](../src/features/admin/ui/FolderPicker.tsx) ([`styles`](../src/features/admin/ui/FolderPicker.module.css)): A server-folder picker: shortcut buttons for the drives or the subfolders, a path field, and an Add folder button.
 - [`FormRow.tsx`](../src/features/admin/ui/FormRow.tsx) ([`styles`](../src/features/admin/ui/FormRow.module.css)): One setting line of a design D panel: the label (a gold dot when it has an unsaved change) on the start side, the control on the end side; `indent` for a setting under another.
 - [`HelpMark.tsx`](../src/features/admin/ui/HelpMark.tsx) ([`styles`](../src/features/admin/ui/HelpMark.module.css)): The ⓘ help mark beside a setting or figure (K-Popups): a round button that shows its tooltip on hover, keyboard focus or a tap.
-- [`LineIcon.tsx`](../src/features/admin/ui/LineIcon.tsx): Small 18dp stroke icons for quiet text buttons, fields, dialogs and notices (design D, components sheet K): plus, search, refresh, display, trash, warn, info, error, ok, close, block, copy, more.
+- [`LineIcon.tsx`](../src/features/admin/ui/LineIcon.tsx): Small 18dp stroke icons for quiet text buttons, fields, dialogs and notices (design D, components sheet K): plus, search, refresh, restart, power, edit, open, settings, display, trash, warn, info, error, ok, close,…
 - [`listOps.ts`](../src/features/admin/ui/listOps.ts) ([`test`](../src/features/admin/ui/listOps.test.ts)): Pure list helpers of the form kit: toggling a value, moving an item up or down, splitting typed tags.
 - [`notice.ts`](../src/features/admin/ui/notice.ts): How long the admin pages' one-line notices (toasts) stay: five seconds, as the design asks.
 - [`notices.ts`](../src/features/admin/ui/notices.ts) ([`test`](../src/features/admin/ui/notices.test.ts)): The admin pages' notices (components sheet K-Popups): success, info, warning, error and working; newest on top, at most three; success and info close after 5 s (the timer pauses while hovered or focused), errors,…
@@ -4245,6 +4952,7 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`Pager.tsx`](../src/features/admin/ui/Pager.tsx) ([`styles`](../src/features/admin/ui/Pager.module.css)): The paging row under a long list: rows per page (30/60/90/120), "page x of y", Previous and Next.
 - [`pagerMath.ts`](../src/features/admin/ui/pagerMath.ts) ([`test`](../src/features/admin/ui/pagerMath.test.ts)): Pure paging math for the admin Pager: page sizes, page counts and clamping.
 - [`Panel.tsx`](../src/features/admin/ui/Panel.tsx) ([`styles`](../src/features/admin/ui/Panel.module.css)): One panel of an admin page in design D: a filled block with its heading (and an optional line under it), an optional link at the heading's end, then its body.
+- [`PanelLink.tsx`](../src/features/admin/ui/PanelLink.tsx) ([`styles`](../src/features/admin/ui/PanelLink.module.css)): The quiet link at a panel head's end ("All tasks", "All plays", "All sign-ins"): one look on every page; nothing while the page it leads to is not shipped.
 - [`peopleChoice.ts`](../src/features/admin/ui/peopleChoice.ts) ([`test`](../src/features/admin/ui/peopleChoice.test.ts)): Which people an admin filter keeps: everyone, only some, or everyone except some (whichever is shorter to say), toggled person by person, read from and written to the address, and summed up for the drop-down.
 - [`PeoplePicker.tsx`](../src/features/admin/ui/PeoplePicker.tsx) ([`styles`](../src/features/admin/ui/PeoplePicker.module.css)): The admin people filter as a multiple choice in the drop-down's look: the trigger sums the choice up ("All people", "Everyone except Test", "3 people"); its pop-up has "All people" (a toggle: everyone or nobody, a…
 - [`PictureDrop.tsx`](../src/features/admin/ui/PictureDrop.tsx) ([`styles`](../src/features/admin/ui/PictureDrop.module.css)): The picture field (components sheet K-Controls "Pictures"): a dashed drop zone with "Choose a file" in place of the browser's file button, lit while a file is dragged over it, the picture once one is chosen, and the…
@@ -4269,12 +4977,15 @@ The sidebar (nav drawer), the clock, the Back button, the backdrop picture, the 
 - [`TocList.tsx`](../src/features/admin/ui/TocList.tsx) ([`styles`](../src/features/admin/ui/TocList.module.css)): The "On this page" list beside an admin page (chips under the header on narrow windows); follows the card in view.
 - [`Toolbar.tsx`](../src/features/admin/ui/Toolbar.tsx) ([`styles`](../src/features/admin/ui/Toolbar.module.css)): One toolbar row: search, then filters, then the page's main action last, all on one 44px line.
 - [`AdminType.module.css`](../src/features/admin/ui/AdminType.module.css)
+- [`dataTableCard.test.ts`](../src/features/admin/ui/dataTableCard.test.ts)
 - [`Pop.module.css`](../src/features/admin/ui/Pop.module.css)
 
 ### src/features/admin/users/
 
-- [`AddUserDialog.tsx`](../src/features/admin/users/AddUserDialog.tsx): The "Add a user" dialog (board P-AddUser): name, optional password, library access; creating opens the new user's page for everything else.
+- [`AddUserDialog.tsx`](../src/features/admin/users/AddUserDialog.tsx): The "Add a user" dialog (board P-AddUser): name, optional password, library access starting with nothing ticked (a new account must not get a library by accident; a gold notice keeps Add off until a library is ticked…
+- [`createUser.ts`](../src/features/admin/users/createUser.ts) ([`test`](../src/features/admin/users/createUser.test.ts)): "Add user" in a safe order: the account is made with a throwaway password nobody knows, its libraries are saved and read back, and only then does it get the password the owner typed; any failure on the way deletes it…
 - [`cropMath.ts`](../src/features/admin/users/cropMath.ts) ([`test`](../src/features/admin/users/cropMath.test.ts)): The arithmetic of the round crop for a user picture: the picture covers a square view, can be moved and zoomed but never leaves a gap, and the part inside the view becomes the uploaded square.
+- [`lockout.ts`](../src/features/admin/users/lockout.ts) ([`test`](../src/features/admin/users/lockout.test.ts)): Whether this server's Jellyfin really locks an account after too many wrong passwords: 10.11 counts them but never saves the lock (UserManager.cs loads the user AsNoTracking, so SaveChangesAsync drops IsDisabled;…
 - [`PictureDialog.tsx`](../src/features/admin/users/PictureDialog.tsx) ([`styles`](../src/features/admin/users/PictureDialog.module.css)): "Picture for Sam" (board S-Overview-Users): choose a picture (drop or "Choose a file"), then place the round crop on it (drag to move, wheel or +/− to zoom, arrow keys to move), and Save picture uploads the square…
 - [`UserDialogs.tsx`](../src/features/admin/users/UserDialogs.tsx) ([`styles`](../src/features/admin/users/UserDialogs.module.css)): The small dialogs of a user's page: choose channels or devices, set or remove the password (acts at once), and add access hours (goes into the draft).
 - [`UserPage.tsx`](../src/features/admin/users/UserPage.tsx): One user's admin page (design D, board P-User): four tiles, then Profile, Playback and Content limits beside Permissions, Library access and Sign-in, all on one draft with the Save/Discard bar; password, picture and…
@@ -4353,11 +5064,11 @@ The release calendar (web only): episodes and film releases from the Jellyfin En
 - [`calendarFormat.ts`](../src/features/calendar/calendarFormat.ts) ([`test`](../src/features/calendar/calendarFormat.test.ts)): Locale formatting of the calendar through Intl in the app's language: day headings, "Today", period titles, times, weekday names and episode codes.
 - [`CalendarHeader.tsx`](../src/features/calendar/CalendarHeader.tsx) ([`styles`](../src/features/calendar/CalendarHeader.module.css)): The Calendar's header: previous/next, the period title and Today on the start side; the view button (its menu) and the filter button (its panel, a sheet on phones) on the end side.
 - [`CalendarLegend.tsx`](../src/features/calendar/CalendarLegend.tsx) ([`styles`](../src/features/calendar/CalendarLegend.module.css)): The legend under the grid: the four type marks named, and the play mark for "In your library".
-- [`CalendarOverlays.tsx`](../src/features/calendar/CalendarOverlays.tsx): Provides the calendar's context and draws what opens over it: the hover bubble (400 ms in, 100 ms out), the right-click menu, the "N more" day list, the details (a sheet on phones) and the notice after a request.
+- [`CalendarOverlays.tsx`](../src/features/calendar/CalendarOverlays.tsx): Provides the calendar's context and draws what opens over it: the hover bubble (400 ms in, 100 ms out), the right-click menu, the "N more" day list, the details (a sheet on phones), a show's seasons dialog (Request…
 - [`CalendarPage.tsx`](../src/features/calendar/CalendarPage.tsx) ([`styles`](../src/features/calendar/CalendarPage.module.css)): The release calendar page (/calendar, web only): the header, then Month, Week, Day or Agenda from the Jellyfin Enhanced plugin's events, with every state of the C3 boards.
 - [`calendarShortcuts.ts`](../src/features/calendar/calendarShortcuts.ts): The calendar's keys: D, W, M and A switch the view and T goes to today, when no field has focus and nothing is open.
 - [`calendarUiContext.ts`](../src/features/calendar/calendarUiContext.ts): What every calendar view reaches through context: the shared clock and locale, request state, and the actions that open the details, the right-click menu, the hover bubble and the day list.
-- [`CalIcon.tsx`](../src/features/calendar/CalIcon.tsx): The Calendar's line icons (drawn for the C3 boards): chevrons, filter, play, bell, check, close, info, arrow, episode, warning, plug, link, home, refresh, gear, calendar.
+- [`CalIcon.tsx`](../src/features/calendar/CalIcon.tsx): The Calendar's line icons (drawn for the C3 boards, also used by Request content): chevrons, filter, play, bell, check, close, info, arrow, episode, warning, plug, link, home, refresh, gear, calendar, request (plus…
 - [`CalModal.tsx`](../src/features/calendar/CalModal.tsx) ([`styles`](../src/features/calendar/CalModal.module.css)): The Calendar's modal: a centred square dialog on wide screens and a bottom sheet with a grab bar on phones, on top of the app's Dialog (focus trap, Escape, Back, focus return).
 - [`CalPopover.tsx`](../src/features/calendar/CalPopover.tsx) ([`styles`](../src/features/calendar/CalPopover.module.css)): An anchored calendar pop-up (view menu, filter panel, "N more" day list, right-click menu): opens under its button or at the pointer, start- or end-aligned, closes on Escape or a press outside, and gives focus back.
 - [`DayListPopup.tsx`](../src/features/calendar/DayListPopup.tsx) ([`styles`](../src/features/calendar/DayListPopup.module.css)): The "N more" day list: the day marker and full date with a close button, every entry line of the day, and "Open in Day view".
@@ -4371,8 +5082,8 @@ The release calendar (web only): episodes and film releases from the Jellyfin En
 - [`EntryMenuItem.tsx`](../src/features/calendar/EntryMenuItem.tsx): One action of the right-click menu: an icon and a label, disabled with its reason when it does not apply.
 - [`entryText.ts`](../src/features/calendar/entryText.ts): Words for an entry that several parts share: the type name, the episode line ("S01E01 · Departure"), the finale label.
 - [`EpisodeLine.tsx`](../src/features/calendar/EpisodeLine.tsx): "S01E01 · Departure": the code as a left-to-right isolate and the name in its own direction, in the page's reading order; or the release type for films.
-- [`FilterPanel.tsx`](../src/features/calendar/FilterPanel.tsx) ([`styles`](../src/features/calendar/FilterPanel.module.css)): The filter panel (a pop-up on wide screens, a bottom sheet on phones): OR / AND / NOT, the sentence in words, release types, status, collapse and unmonitored, and the count; changes apply at once.
-- [`filterText.ts`](../src/features/calendar/filterText.ts): The filter panel's sentences in words ("Shows releases that are an Episode or a Digital release.", "No release this month is both …"), built with Intl.ListFormat in the page language.
+- [`FilterPanel.tsx`](../src/features/calendar/FilterPanel.tsx) ([`styles`](../src/features/calendar/FilterPanel.module.css)): The filter panel (a pop-up on wide screens, a bottom sheet on phones): Any / All / Hide, release types, status, collapse and unmonitored, and the count; changes apply at once.
+- [`filterText.ts`](../src/features/calendar/filterText.ts): The calendar's filter chips: which text names each release filter.
 - [`fixtures.ts`](../src/features/calendar/fixtures.ts): Invented calendar answers in the plugin's shape, for the unit tests and the screenshot scene: English and Hebrew titles, a run of episodes, films, an unmonitored item, a finale.
 - [`GroupChild.tsx`](../src/features/calendar/GroupChild.tsx): One episode of an opened group in a month cell: "S01E01 · The Bell", indented, with its own end mark.
 - [`HoverBubble.tsx`](../src/features/calendar/HoverBubble.tsx) ([`styles`](../src/features/calendar/HoverBubble.module.css)): The hover bubble of a calendar line: title, episode line, type with date and time, and "In your library"; never the source.
@@ -4385,14 +5096,14 @@ The release calendar (web only): episodes and film releases from the Jellyfin En
 - [`PhoneMonth.tsx`](../src/features/calendar/PhoneMonth.tsx) ([`styles`](../src/features/calendar/PhoneMonth.module.css)): The phone month: a compact grid (number over up to three type marks, a hollow fourth for "more") and the chosen day's releases under it.
 - [`PhoneRow.tsx`](../src/features/calendar/PhoneRow.tsx) ([`styles`](../src/features/calendar/PhoneRow.module.css)): A phone row (Month's day list, Agenda): the time, the type mark, the title over the episode line, and the green play mark when the file is there.
 - [`playTarget.ts`](../src/features/calendar/playTarget.ts) ([`test`](../src/features/calendar/playTarget.test.ts)): Which Jellyfin item an entry's Play opens: the matched episode or film first, then a provider-id lookup through the plugin.
-- [`RequestNotice.tsx`](../src/features/calendar/RequestNotice.tsx) ([`styles`](../src/features/calendar/RequestNotice.module.css)): The notice after a request: a green check, 'Requested "The Winter Ledger".' and Undo, at the bottom start; it closes after 5 seconds.
+- [`RequestNotice.tsx`](../src/features/calendar/RequestNotice.tsx) ([`styles`](../src/features/calendar/RequestNotice.module.css)): The notice after a request: a green check, 'Requested "The Winter Ledger".' and Undo, at the bottom start (above an open phone sheet); it closes after 5 seconds.
 - [`RowPlay.tsx`](../src/features/calendar/RowPlay.tsx) ([`styles`](../src/features/calendar/RowPlay.module.css)): "▶ Play" at the end of an Agenda or Day row when the file is there; the keyboard reaches Play through Enter (details) or the menu.
 - [`StateMessage.tsx`](../src/features/calendar/StateMessage.tsx) ([`styles`](../src/features/calendar/StateMessage.module.css)): A calendar state message, start-aligned under the header: a 28px icon, a heading, one line in the secondary colour, and its buttons.
 - [`TypeMark.tsx`](../src/features/calendar/TypeMark.tsx) ([`styles`](../src/features/calendar/TypeMark.module.css)): The small square in a release's type colour (8x8; 6x6 in the phone grid); hollow for unmonitored releases.
 - [`types.ts`](../src/features/calendar/types.ts): Types of the Jellyfin Enhanced plugin's calendar answers (docs/spec/08-calendar-jellyfin-enhanced.md) and of the page's own model.
 - [`useCalendarLayout.ts`](../src/features/calendar/useCalendarLayout.ts): Which layout the calendar uses at the current window width: phone below 700, the narrower desktop (3 lines per cell, no third Week line) below 1100.
 - [`useCalendarState.ts`](../src/features/calendar/useCalendarState.ts): The calendar page's state: view and day from the address (falling back to the remembered view and today), and the filter preferences of the user.
-- [`useEntryActions.ts`](../src/features/calendar/useEntryActions.ts): What a calendar entry can do (Play, Go to show or film, Go to episode, Request with Undo) and whether each applies, shared by the details dialog, the right-click menu and the rows.
+- [`useEntryActions.ts`](../src/features/calendar/useEntryActions.ts): What a calendar entry can do (Play, Go to show or film, Go to episode, Request with Undo: a film in one press, a show through Request content's seasons dialog) and whether each applies, shared by the details dialog,…
 - [`useEntryProps.ts`](../src/features/calendar/useEntryProps.ts): The props every calendar entry element gets: click or Enter opens the details, right-click / Shift+F10 / the Menu key / a touch long-press opens the menu, hover and keyboard focus drive the bubble.
 - [`useNow.ts`](../src/features/calendar/useNow.ts): The current time for the calendar, moved on once a minute (the Day view's now line, "Late", "aired 4 hours ago").
 - [`useToday.ts`](../src/features/calendar/useToday.ts): Local midnight of today, which moves on by itself when the day changes while the calendar is open.
@@ -4402,6 +5113,7 @@ The release calendar (web only): episodes and film releases from the Jellyfin En
 - [`calendar.module.css`](../src/features/calendar/calendar.module.css)
 - [`calendarDom.test.tsx`](../src/features/calendar/calendarDom.test.tsx)
 - [`calendarMarks.test.ts`](../src/features/calendar/calendarMarks.test.ts)
+- [`probeCache.test.ts`](../src/features/calendar/probeCache.test.ts)
 
 ### src/features/common/
 
@@ -4422,6 +5134,7 @@ Pieces many pages share: item right-click menu, card data, item text, image choi
 - [`itemText.ts`](../src/features/common/itemText.ts) ([`test`](../src/features/common/itemText.test.ts)): Per-kind text rules of upstream `BaseItem` (W/data/model/BaseItem.kt) and `HomePageHeader` (W/ui/main/HomePage.kt:542-581): card titles/subtitles, corner pills and the quick-details line.
 - [`libraries.ts`](../src/features/common/libraries.ts): `NavDrawerService.getAllUserLibraries` (W/services/NavDrawerService.kt:128-168): the user views the app supports plus Live TV recording folders.
 - [`links.ts`](../src/features/common/links.ts): Client-side navigation for `<a href>` cards: a plain click (or Enter) navigates in the app; middle click and Ctrl/Cmd/Shift/Alt-click keep the browser's open-in-new-tab behaviour.
+- [`liveUpdates.ts`](../src/features/common/liveUpdates.ts) ([`test`](../src/features/common/liveUpdates.test.ts)): Turns Jellyfin's live messages (watched and favourite marks, library changes, the user's own account) into the narrowest cache updates, so what is on screen changes in place without a reload.
 - [`logo.ts`](../src/features/common/logo.ts): `rememberLogoUrl` (W/ui/components/TitleOrLogo.kt:90-110): the series logo for an episode/season that has a parent logo, else the item's own Logo when it has one, else null (the title text shows).
 - [`suggestions.ts`](../src/features/common/suggestions.ts): Suggestions (W/services/SuggestionService.kt, SuggestionsWorker.kt, SuggestionsCache).
 - [`testT.ts`](../src/features/common/testT.ts): Test helper: an interpolating `t` over the generated English strings (with i18next-style plurals).
@@ -4570,6 +5283,37 @@ Seerr: the Discover page and its tabs, movie/series/person pages, request dialog
 - [`DiscoverDetails.module.css`](../src/features/discover/DiscoverDetails.module.css)
 - [`RequestDialog.module.css`](../src/features/discover/RequestDialog.module.css)
 
+### src/features/help/
+
+The Help page: picture guides for new users (a screenshot per step with the tap spot ringed, one sentence, big Back and Next), their texts and pictures
+
+- [`crop.ts`](../src/features/help/crop.ts): Which part of a step's screenshot the picture frame shows: the full width, and the height that fits the frame's shape around the spot to tap.
+- [`GuidePage.tsx`](../src/features/help/GuidePage.tsx) ([`styles`](../src/features/help/GuidePage.module.css), [`test`](../src/features/help/GuidePage.test.tsx)): /help/:guideId?step=n: one guide, a step at a time, as on the designer's GD boards: the guide name and Close, "Step i of n" with a progress bar, the picture with the spot lit, one sentence, big Back and Next (also…
+- [`guides.ts`](../src/features/help/guides.ts) ([`test`](../src/features/help/guides.test.ts)): The Help guides (guides.json: order, icons, steps with their picture, sentence and tap spot) and their pictures per language (shots.gen.json, made by tools/help/shots.mjs).
+- [`HelpFooterLink.tsx`](../src/features/help/HelpFooterLink.tsx) ([`styles`](../src/features/help/HelpFooterLink.module.css)): "Need help?" under the sign-in, sign-up and reset pages on phones (the top row has no room there for the Help link); hidden on wider screens and on the Help pages themselves.
+- [`HelpIcon.tsx`](../src/features/help/HelpIcon.tsx): The Help pages' thin line icons (the guides' tile icons, close, done, the "Show me where" pointer, page arrows), drawn as on the designer's GD boards.
+- [`HelpLink.tsx`](../src/features/help/HelpLink.tsx) ([`styles`](../src/features/help/HelpLink.module.css)): The "Help" link to the picture guides in the top row of the sign-in pages on wider screens (phones have "Need help?" under the page: HelpFooterLink).
+- [`HelpPage.tsx`](../src/features/help/HelpPage.tsx) ([`styles`](../src/features/help/HelpPage.module.css)): /help: the picture guides (designer, GD-Format): "What do you need help with?", one large tile per guide (icon, title, steps and time), "Still stuck?"; opened from the sign-in page it also has a back arrow and the…
+- [`helpTexts.ts`](../src/features/help/helpTexts.ts): The Help guides' texts: src/features/help/texts/<lang>.json is added to the i18next bundle of its language on first use (English always; a key a language lacks falls back to English).
+- [`StepPicture.tsx`](../src/features/help/StepPicture.tsx) ([`styles`](../src/features/help/StepPicture.module.css)): One guide step's picture as on the designer's GD boards: the screen cropped to the area around the spot to tap, everything else dimmed, the spot ringed in yellow with a tap dot at its bottom end corner.
+- [`guides.json`](../src/features/help/guides.json)
+- [`shots.gen.json`](../src/features/help/shots.gen.json)
+
+### src/features/help/shots/en/
+
+- and 40 other files (jpg)
+
+### src/features/help/shots/he/
+
+- and 40 other files (jpg)
+
+### src/features/help/texts/
+
+The Help guides' texts in English and Hebrew (loaded on first use)
+
+- [`en.json`](../src/features/help/texts/en.json)
+- [`he.json`](../src/features/help/texts/he.json)
+
 ### src/features/home/
 
 The Home page: its header, its rows of cards, the View more grid, and how Home remembers focus and scroll
@@ -4628,6 +5372,29 @@ The Customize home page screens: row list, add row, row options, presets, source
 - [`SwitchPreference.tsx`](../src/features/home/settings/SwitchPreference.tsx): Upstream `SwitchPreference`: a ListItem with the title, an optional summary and a trailing Switch.
 - [`useHomeSettingsEditor.ts`](../src/features/home/settings/useHomeSettingsEditor.ts): State of the home customization screen (W/ui/main/settings/HomeSettingsViewModel.kt): an in-memory working copy of the row list; only Save writes it (spec 02 §5.5).
 - [`HomeSettings.module.css`](../src/features/home/settings/HomeSettings.module.css)
+
+### src/features/itemEdit/
+
+- [`ChipListField.tsx`](../src/features/itemEdit/ChipListField.tsx): A labelled list of short texts (genres, tags, studios): the entries as removable chips, plus a box and Add button for a new one.
+- [`DeletePanel.tsx`](../src/features/itemEdit/DeletePanel.tsx) ([`test`](../src/features/itemEdit/DeletePanel.test.tsx)): Delete a title together with its files on disk, behind a typed confirmation that says what is lost (a series: every episode).
+- [`Field.tsx`](../src/features/itemEdit/Field.tsx): A caption above one input of the editor.
+- [`IdentifyTab.tsx`](../src/features/itemEdit/IdentifyTab.tsx): The Identify tab: search the metadata providers by name, year or provider id, pick a match and apply it (overwrites the title's metadata, so it asks first).
+- [`ImageCard.tsx`](../src/features/itemEdit/ImageCard.tsx): One stored picture of a title: a preview, its size, and move earlier / later (kinds with an order) and Delete.
+- [`imageModel.ts`](../src/features/itemEdit/imageModel.ts) ([`test`](../src/features/itemEdit/imageModel.test.ts)): Which kinds of picture the editor offers for each kind of title, which kinds keep an order, and how pictures are grouped and moved.
+- [`ImagesTab.tsx`](../src/features/itemEdit/ImagesTab.tsx): The Images tab: every kind of picture the title can have, with its stored pictures (move, delete), upload from disk, and download from the providers.
+- [`imageUpload.ts`](../src/features/itemEdit/imageUpload.ts) ([`test`](../src/features/itemEdit/imageUpload.test.ts)): Checks and cleans a picture before it is uploaded: only JPEG, PNG, WebP and GIF (decided from the file's first bytes, not its name or declared type), and a re-encode in the browser that drops camera and location data…
+- [`itemEditApi.ts`](../src/features/itemEdit/itemEditApi.ts): Every Jellyfin call of the item editor (read the full title, save, refresh, identify, images, delete) in one place, so the screens only deal with data.
+- [`ItemEditPage.tsx`](../src/features/itemEdit/ItemEditPage.tsx): The item editor page (/item/:itemId/edit), administrators only: tabs for Details, Images, Identify and Manage (refresh, delete) of one title.
+- [`itemTitle.ts`](../src/features/itemEdit/itemTitle.ts): The name to show for a title in the editor's messages (its name, or a dash when it has none).
+- [`ManageTab.tsx`](../src/features/itemEdit/ManageTab.tsx): The Manage tab: refresh the title's metadata, and delete it with its files.
+- [`metadataModel.ts`](../src/features/itemEdit/metadataModel.ts) ([`test`](../src/features/itemEdit/metadataModel.test.ts)): The editable form of a title (a flat draft of strings and lists), how a draft is turned back into the DTO that is saved, and which fields each kind of title shows.
+- [`MetadataTab.tsx`](../src/features/itemEdit/MetadataTab.tsx): The Details tab: every field of jellyfin-web's metadata editor for one title, a draft kept here, and a Save bar that writes it with POST /Items/{id}.
+- [`PeopleField.tsx`](../src/features/itemEdit/PeopleField.tsx): The cast and crew list of the editor: one row per person (name, kind, role) with Add and Remove.
+- [`RefreshPanel.tsx`](../src/features/itemEdit/RefreshPanel.tsx): Refresh this title's metadata with jellyfin-web's three modes; replacing everything asks first.
+- [`RemoteImagesDialog.tsx`](../src/features/itemEdit/RemoteImagesDialog.tsx): Pick a picture of one kind from the image providers (posters, backdrops, logos...) and download it to the title.
+- [`SelectField.tsx`](../src/features/itemEdit/SelectField.tsx): A labelled drop-down of the editor (a native select dressed in the app's colours; the list opens dark).
+- [`useItemEdit.ts`](../src/features/itemEdit/useItemEdit.ts): Query hooks of the item editor (the title, the editor's option lists, its pictures) and the refresh of every list that shows a title after a change.
+- [`ItemEdit.module.css`](../src/features/itemEdit/ItemEdit.module.css)
 
 ### src/features/livetv/
 
@@ -4769,6 +5536,8 @@ The player page: the video screen with its overlay, keys, pointer and touch hand
 - [`PlayerView.tsx`](../src/features/playback/PlayerView.tsx) ([`styles`](../src/features/playback/PlayerView.module.css)): The playback screen (W/ui/playback/PlaybackPage.kt PlaybackPageContent + overlay/PlaybackOverlay.kt): the video with subtitles, the controls overlay, D-pad seek feedback, pause and buffering indicators, the floating…
 - [`useSeekHold.ts`](../src/features/playback/useSeekHold.ts): A hook that says "a seek is in flight": true from a skip press (or any seek of the video) until the latest seek has landed and one frame was drawn.
 - [`AGENT-NOTES.md`](../src/features/playback/AGENT-NOTES.md)
+- [`PLAN-EAC3-WEB-PLAYER.md`](../src/features/playback/PLAN-EAC3-WEB-PLAYER.md)
+- [`RESEARCH-EAC3.md`](../src/features/playback/RESEARCH-EAC3.md)
 
 ### src/features/playback/engine/
 
@@ -4776,12 +5545,14 @@ The player's brain with no screen of its own: loads the stream, picks tracks, re
 
 - [`AssSubtitles.tsx`](../src/features/playback/engine/AssSubtitles.tsx): ASS/SSA subtitles through JASSUB (libass in a worker). Loaded lazily by SubtitleLayer.
 - [`backends.ts`](../src/features/playback/engine/backends.ts): Player backends behind one interface (spec 05 §B1.2): the engine owns a single <video>; a backend only decides how a URL is fed to it. native = progressive file (direct play); native-hls = Safari/iOS HLS; hlsjs =…
+- [`browserDecode.ts`](../src/features/playback/engine/browserDecode.ts) ([`test`](../src/features/playback/engine/browserDecode.test.ts)): When a direct-played file goes through the eac3-web-player library (sound decoded in the browser) instead of the plain <video> element: Matroska the element cannot open, AC-3 / E-AC-3 sound it cannot decode, or an…
 - [`capabilities.ts`](../src/features/playback/engine/capabilities.ts) ([`test`](../src/features/playback/engine/capabilities.test.ts)): Runtime media capability detection (spec 05 Part 2 §B2). The web counterpart of W/util/profile/MediaCodecCapabilitiesTest.kt: canPlayType answers "can a progressive file play", MediaSource.isTypeSupported answers…
 - [`constants.ts`](../src/features/playback/engine/constants.ts): Option lists of the player dialogs (W/ui/playback/PlaybackConstants.kt, W/preferences/AppPreference.kt).
 - [`destination.ts`](../src/features/playback/engine/destination.ts): Route parameters (src/app/nav.ts `nav.play` / `nav.playList`) -> PlaybackDestination.
 - [`deviceProfile.ts`](../src/features/playback/engine/deviceProfile.ts) ([`test`](../src/features/playback/engine/deviceProfile.test.ts)): DeviceProfile sent with POST /Items/{id}/PlaybackInfo. Mirrors W/util/profile/DeviceProfileUtils.kt and W/services/DeviceProfileService.kt (same preferences, same condition structure), with the codec/container lists…
 - [`engine.ts`](../src/features/playback/engine/engine.ts): The playback engine: a headless port of W/ui/playback/PlaybackViewModel.kt for the browser.
 - [`fallback.ts`](../src/features/playback/engine/fallback.ts): Play-method fallback ladder (spec 05 §10 and §B6). Upstream jumps from any direct-play/direct-stream player error straight to a full transcode and has no watchdog; the browser needs one rung more (remux fixes most…
+- [`fileCheck.ts`](../src/features/playback/engine/fileCheck.ts) ([`test`](../src/features/playback/engine/fileCheck.test.ts)): Asks the server for the first byte of a title's file, to tell "the file is gone from the server" from any other playback failure.
 - [`index.ts`](../src/features/playback/engine/index.ts): Public surface of the playback engine. UI code imports from here only.
 - [`nextUp.ts`](../src/features/playback/engine/nextUp.ts): End-of-item and Next Up rules (PlaybackViewModel.onPlaybackStateChanged / shouldAutoPlayNextUp, PlaybackPage next-up countdown; spec 05 §7).
 - [`PgsSubtitles.tsx`](../src/features/playback/engine/PgsSubtitles.tsx): PGS (Blu-ray image) subtitles drawn on a canvas over the video by libpgs, the renderer of Jellyfin's own web client.
@@ -4791,6 +5562,7 @@ The player's brain with no screen of its own: loads the stream, picks tracks, re
 - [`probeMedia.ts`](../src/features/playback/engine/probeMedia.ts): Real playback probes (capabilities.ts): three clips of a fraction of a second, embedded so that probing needs no server. canPlayType answers "would you play this type"; these answer "did you just play it", which is…
 - [`queue.ts`](../src/features/playback/engine/queue.ts) ([`test`](../src/features/playback/engine/queue.test.ts)): Queue construction: port of W/services/PlaylistCreator.kt plus the item kind sets of PlaybackConstants.kt / Constants.kt (spec 05 §1.1).
 - [`reporting.ts`](../src/features/playback/engine/reporting.ts): Session reporting, port of W/util/TrackActivityPlaybackListener.kt (spec 05 §5).
+- [`requestErrors.ts`](../src/features/playback/engine/requestErrors.ts): Turns a failed server request of the player (the item, PlaybackInfo) into its error: a title the server no longer has, a server that did not answer in time, or a load failure.
 - [`seekAcceleration.ts`](../src/features/playback/engine/seekAcceleration.ts): Port of W/ui/playback/SeekAcceleration.kt (spec 05 §9.7). Used by the controls for hold-to-seek.
 - [`seekHoldState.ts`](../src/features/playback/engine/seekHoldState.ts) ([`test`](../src/features/playback/engine/seekHoldState.test.ts)): The sequencing of "a seek is in flight" for the subtitle layer: hidden at the skip, shown again once the latest seek has landed and a frame was drawn.
 - [`segments.ts`](../src/features/playback/engine/segments.ts): Media segment handling (PlaybackViewModel.listenForSegments / updateSegment, spec 05 §6).
@@ -4861,6 +5633,7 @@ Everything drawn over the video: control strip, buttons, seek bar, menus and she
 - [`touchTaps.ts`](../src/features/playback/ui/touchTaps.ts) ([`test`](../src/features/playback/ui/touchTaps.test.ts)): Web addition: what a finger's tap on the video picture means (single tap, double tap on a side, double tap in the middle).
 - [`TrickplayPreview.tsx`](../src/features/playback/ui/TrickplayPreview.tsx) ([`styles`](../src/features/playback/ui/TrickplayPreview.module.css)): `TrickplayPreview` + `SeekPreviewImage` (overlay/TrickplayPreview.kt, SeekPreviewImage.kt): a 160dp tall thumbnail cropped from the sprite sheet with a 1.5dp border, and the time chip below it.
 - [`types.ts`](../src/features/playback/ui/types.ts): Dialogs of the player (PlaybackDialogType + the subtitle search, the web shortcuts sheet and the web layout's chapters and queue panels, which replace the CHAPTERS / QUEUE states of upstream's `OverlayViewState`).
+- [`UnavailableNotice.tsx`](../src/features/playback/ui/UnavailableNotice.tsx) ([`styles`](../src/features/playback/ui/UnavailableNotice.module.css)): The player's calm notice for a title the server no longer has (its item or file is gone): the title, what happened, Back, and "Request it" when the player was opened from Request content.
 - [`useControllerView.ts`](../src/features/playback/ui/useControllerView.ts): Port of W/ui/playback/ControllerViewState.kt: controls visibility with a debounced auto-hide.
 - [`useMouseClickGate.ts`](../src/features/playback/ui/useMouseClickGate.ts) ([`test`](../src/features/playback/ui/useMouseClickGate.test.ts)): Delays a mouse click's play/pause by a moment so a double click (fullscreen) never leaves the video paused.
 - [`usePhoneStrip.ts`](../src/features/playback/ui/usePhoneStrip.ts) ([`test`](../src/features/playback/ui/usePhoneStrip.test.ts)): Web addition: whether the player shows the phone control strip and the phone subtitle minimum size (a finger-sized row of the essential buttons, the rest behind "More").
@@ -4873,11 +5646,54 @@ Everything drawn over the video: control strip, buttons, seek bar, menus and she
 - [`rtlValues.test.tsx`](../src/features/playback/ui/rtlValues.test.tsx)
 - [`ui.test.ts`](../src/features/playback/ui/ui.test.ts)
 
+### src/features/requests/
+
+Request content (web only): search Seerr and request films and shows inside the app, follow your requests; the seasons dialog the Calendar uses too
+
+- [`AccessNoteField.tsx`](../src/features/requests/AccessNoteField.tsx) ([`styles`](../src/features/requests/AccessNoteField.module.css)): The optional note of an ask for access ("Anything to add?"), a few lines with a counter up to 200; used by the panel and the ask dialog.
+- [`AccessPanel.tsx`](../src/features/requests/AccessPanel.tsx) ([`styles`](../src/features/requests/AccessPanel.module.css), [`test`](../src/features/requests/AccessPanel.test.tsx)): Request content for someone with no Seerr account, in server mode (boards RQ-Access): ask for access with an optional note, wait (checked every minute), approved (opens the page), or declined (the owner's note, and…
+- [`accessQueries.ts`](../src/features/requests/accessQueries.ts): Asking for access to Request content in server mode: the person's own ask (read again every minute while it waits, and when the page comes back into view), sending it, and withdrawing it.
+- [`accessText.ts`](../src/features/requests/accessText.ts): Small helpers of asking for access: the day a declined person may ask again, and whether they may ask now.
+- [`AskAccessDialog.tsx`](../src/features/requests/AskAccessDialog.tsx) ([`styles`](../src/features/requests/AskAccessDialog.module.css)): "Ask for access" for someone whose Seerr account may browse but not request, in server mode (board RQ-No-Permission): a small dialog with one sentence, the optional note, Cancel and Ask for access.
+- [`ConnectForm.tsx`](../src/features/requests/ConnectForm.tsx) ([`styles`](../src/features/requests/ConnectForm.module.css)): "Connect your account to request" (R-States): the Jellyfin password and Connect, inline on the page; other sign-in ways stay in Settings.
+- [`fixtures.ts`](../src/features/requests/fixtures.ts): Invented Seerr answers for the Request content screenshot scenes (the R-* boards' titles, English and Hebrew): search results with every status, the person's requests, show details and a gradient poster.
+- [`FoundRow.tsx`](../src/features/requests/FoundRow.tsx): A search result on the Request content page: a film or a show with its status from Seerr (and the person's own requests), "Film · 2025" or "Show · 2026 · 4 seasons", and its one button.
+- [`kindFilter.ts`](../src/features/requests/kindFilter.ts): The All / Films / Shows switch applied to a list: a title or request of the chosen kind passes.
+- [`KindSwitch.tsx`](../src/features/requests/KindSwitch.tsx) ([`styles`](../src/features/requests/KindSwitch.module.css)): The All / Films / Shows switch beside the search field: three square buttons sharing their outlines, the chosen one on --c-secondary-container.
+- [`LinkedRequests.tsx`](../src/features/requests/LinkedRequests.tsx): Request content while signed in to Seerr: the rows' shared state (actions, own requests, why Request is disabled, 4K), the no-rights notice, the list, the seasons dialog and the notice.
+- [`LoadingRows.tsx`](../src/features/requests/LoadingRows.tsx) ([`styles`](../src/features/requests/LoadingRows.module.css)): The loading state of the Request content list: after 300 ms, three rows of faint blocks where the posters and titles will be.
+- [`MyRequestRow.tsx`](../src/features/requests/MyRequestRow.tsx): A row of "Your requests": the title (its details load per row), "Film · 2024" or "Show · Season 2", the date asked, the request's status, and Cancel request or Play.
+- [`MyRequestsList.tsx`](../src/features/requests/MyRequestsList.tsx): "Your requests" of Request content (nothing typed): the person's own requests, newest first, or "You haven't requested anything yet".
+- [`quota.ts`](../src/features/requests/quota.ts) ([`test`](../src/features/requests/quota.test.ts)): The quota line of the Request content page: shown only when Seerr sets limits; how many films and seasons are left, or that the limit is used up.
+- [`RequestFromSearch.tsx`](../src/features/requests/RequestFromSearch.tsx) ([`styles`](../src/features/requests/RequestFromSearch.module.css)): The search page's way into Request content when the library has nothing: 'Not in your library?
+- [`RequestNotice.tsx`](../src/features/requests/RequestNotice.tsx) ([`styles`](../src/features/requests/RequestNotice.module.css)): The notice after a request, at the bottom start for 5 seconds: 'Requested "The Harbor at Night".' with Undo, or the failure with Try again.
+- [`requestQueries.ts`](../src/features/requests/requestQueries.ts): Seerr reads of the Request content page: the search (films and shows, with their media status), the person's own requests, one title's details (shared with Discover's cache) and the person's quota.
+- [`RequestSearchField.tsx`](../src/features/requests/RequestSearchField.tsx) ([`styles`](../src/features/requests/RequestSearchField.module.css)): The Request content search field: 48 high with a 1PX outline, the magnifier, the typed words in their own direction, and × (or Escape) to clear; typing searches by itself.
+- [`RequestsPage.tsx`](../src/features/requests/RequestsPage.tsx) ([`styles`](../src/features/requests/RequestsPage.module.css)): The Request content page (/requests, web only): search Seerr for films and shows and request them here, never on Seerr's own site; with nothing typed it lists "Your requests".
+- [`RequestState.tsx`](../src/features/requests/RequestState.tsx) ([`styles`](../src/features/requests/RequestState.module.css)): A Request content state, start-aligned under the search field: a 28px icon, a heading, one line in the secondary colour and its buttons (nothing found, service error, no rights, no requests yet, connection expired).
+- [`requestStatus.ts`](../src/features/requests/requestStatus.ts) ([`test`](../src/features/requests/requestStatus.test.ts)): The Request content page's status rules: Seerr's media and request statuses mapped to one row status and at most one button, and the seasons dialog's locked and requestable seasons.
+- [`requestsUi.ts`](../src/features/requests/requestsUi.ts): What every row of the Request content page shares: the actions, the person's own requests, why Request is disabled, the 4K choice, the seasons dialog and Play.
+- [`requestText.ts`](../src/features/requests/requestText.ts) ([`test`](../src/features/requests/requestText.test.ts)): The Request content page's own wording: "Film · 2025", "Show · 2026 · 4 seasons", "Show · Season 2", the request date and the status's second line; years, numbers and codes are left-to-right isolates.
+- [`ResultsList.tsx`](../src/features/requests/ResultsList.tsx): The search results of Request content: "Results for "harbor"", one row per film or show (the previous rows stay, faded, while the next search loads), or "Nothing found".
+- [`RowButton.tsx`](../src/features/requests/RowButton.tsx) ([`styles`](../src/features/requests/RowButton.module.css)): The one button of a row, chosen by its status: Request (a two-item menu when 4K may be asked for too), Choose seasons, Request more seasons, Cancel request, Play, the disabled "Requested" after a press, or a disabled…
+- [`rowOverride.ts`](../src/features/requests/rowOverride.ts): How a row looks right after a press, before Seerr's own answer is read again: just sent ("Requested"), just failed, or just cancelled.
+- [`SeasonCheckRow.tsx`](../src/features/requests/SeasonCheckRow.tsx) ([`styles`](../src/features/requests/SeasonCheckRow.module.css)): A row of the seasons dialog: an 18x18 square box (ticked, a dash for "All seasons" when only some are, or a grey locked tick), the label, the episode count and the season's status.
+- [`SeasonsDialog.tsx`](../src/features/requests/SeasonsDialog.tsx) ([`styles`](../src/features/requests/SeasonsDialog.module.css)): The seasons dialog (a bottom sheet on phones, from the shared Dialog): poster and title, "All seasons", one row per season (available or requested ones ticked, grey and locked, with their status), "In 4K" with…
+- [`ServiceError.tsx`](../src/features/requests/ServiceError.tsx): "The request service didn't answer" with Try again (the Seerr connection, the search or the list failed).
+- [`StatusLine.tsx`](../src/features/requests/StatusLine.tsx) ([`styles`](../src/features/requests/StatusLine.module.css)): One status of a title or a season: its mark and words in the status's colour ("Waiting for approval" with the bell), and an optional second line saying who, when or why.
+- [`TitleRow.tsx`](../src/features/requests/TitleRow.tsx) ([`styles`](../src/features/requests/TitleRow.module.css)): One row of the Request content list: poster, the title as a link to our own page for it, "Film · 2025", (the request's date), one status and at most one button; on narrow screens the status goes under the title.
+- [`useBrowseOnlyAccess.tsx`](../src/features/requests/useBrowseOnlyAccess.tsx): Request content for a Seerr account that may browse but not request, in server mode (board RQ-No-Permission): the quiet note under the search, what the row buttons do instead of Request (open the ask dialog), and the…
+- [`useDebouncedValue.ts`](../src/features/requests/useDebouncedValue.ts) ([`test`](../src/features/requests/useDebouncedValue.test.ts)): The typed search text, settled: it follows the field 300 ms after the last keystroke (no Search button), and at once when cleared.
+- [`usePlayTitle.ts`](../src/features/requests/usePlayTitle.ts): "Play" of a title already in the library: a film from where the person stopped, a show from its next episode (else its page).
+- [`useRequestFlow.ts`](../src/features/requests/useRequestFlow.ts): What the Request content page does: request a film in one press, take a show's request from the seasons dialog, cancel, and Undo or Try again from the 5-second notice; rows change at once.
+- [`requests.module.css`](../src/features/requests/requests.module.css)
+
 ### src/features/search/
 
 The Search page: search bar, voice search, result rows or one combined grid, the Discover results and the search options
 
 - [`CombinedPlaceholder.tsx`](../src/features/search/CombinedPlaceholder.tsx): `SearchResultPlaceholder` titled "Results" (16dp padding): searching, error text or "No results".
+- [`onDeviceRecognition.ts`](../src/features/search/onDeviceRecognition.ts): On-device voice search: records the microphone, cuts the phrase with SpeechGate and has Whisper (whisperClient.ts) transcribe it.
 - [`programDateRange.ts`](../src/features/search/programDateRange.ts): `DateUtils.formatDateRange(SHOW_TIME | SHOW_DATE | SHOW_WEEKDAY)`; null if either end is missing.
 - [`SearchCombinedDiscover.tsx`](../src/features/search/SearchCombinedDiscover.tsx): Combined mode, Discover tab: Seerr results as a grid of `DiscoverItemCard`s (no long-press menu).
 - [`SearchCombinedResults.tsx`](../src/features/search/SearchCombinedResults.tsx): Combined mode, Library tab: one "Results" grid of `GridCard`s (`SearchCombinedResults`, SearchPage.kt:539).
@@ -4891,12 +5707,17 @@ The Search page: search bar, voice search, result rows or one combined grid, the
 - [`SearchTypeOptionsDialog.tsx`](../src/features/search/SearchTypeOptionsDialog.tsx): `SearchTypeOptionsDialog` (W/ui/search/SearchTypeOptionsDialog.kt): BasicDialog at 3dp, a switch per type, then "Discover".
 - [`searchTypes.ts`](../src/features/search/searchTypes.ts) ([`test`](../src/features/search/searchTypes.test.ts)): Which item kinds the search page queries (W/ui/search/SearchViewModel.kt determineSearchableTypes, allSearchableTypes) and the library-kind mapping it relies on (W/ui/components/CollectionFolderGrid.kt…
 - [`SearchViewOptionsDialog.tsx`](../src/features/search/SearchViewOptionsDialog.tsx): `SearchViewOptionsDialog` (W/ui/search/SearchViewOptionsDialog.kt): centered, 400dp wide, 28dp corners, surface at 3dp; "Combined search results", "Show voice search button", "Include types".
+- [`speechGate.ts`](../src/features/search/speechGate.ts) ([`test`](../src/features/search/speechGate.test.ts)): Decides from microphone loudness when the viewer starts and stops talking, for the on-device voice search (the browser's own recognizer does this itself).
 - [`useGridColumns.ts`](../src/features/search/useGridColumns.ts): CardGrid defaults (columns 6, spacing 16dp); narrow windows reflow instead of squeezing six posters.
 - [`useSearchResults.ts`](../src/features/search/useSearchResults.ts): The search requests (W/ui/search/SearchViewModel.kt searchType / searchCombined / searchSeerr).
 - [`useVoiceInput.ts`](../src/features/search/useVoiceInput.ts): One recognizer per page (upstream: the ViewModel's VoiceInputManager), stopped when the page goes away.
-- [`voiceInput.ts`](../src/features/search/voiceInput.ts) ([`test`](../src/features/search/voiceInput.test.ts)): `VoiceInputManager` (W/ui/components/VoiceInputManager.kt) on top of the Web Speech API (`SpeechRecognition`, prefixed `webkitSpeechRecognition` in Chromium and Safari).
-- [`VoiceSearchButton.tsx`](../src/features/search/VoiceSearchButton.tsx): `VoiceSearchButton` (W/ui/components/VoiceSearchButton.kt): 40dp button with the Font Awesome microphone; while starting/listening a click stops.
+- [`voiceInput.ts`](../src/features/search/voiceInput.ts) ([`test`](../src/features/search/voiceInput.test.ts)): `VoiceInputManager` (W/ui/components/VoiceInputManager.kt) on top of the Web Speech API (`SpeechRecognition`, prefixed `webkitSpeechRecognition` in Chromium and Safari), with an on-device fallback (Whisper,…
+- [`voiceLang.ts`](../src/features/search/voiceLang.ts) ([`test`](../src/features/search/voiceLang.test.ts)): Which language voice search listens for: a regional tag for the browser's recognizer (Hebrew is he-IL) and a Whisper language code for the on-device one, both from the app's interface language.
+- [`VoiceSearchButton.tsx`](../src/features/search/VoiceSearchButton.tsx): `VoiceSearchButton` (W/ui/components/VoiceSearchButton.kt): 40dp button with the Font Awesome microphone; while busy a click stops.
 - [`VoiceSearchOverlay.tsx`](../src/features/search/VoiceSearchOverlay.tsx) ([`styles`](../src/features/search/VoiceSearchOverlay.module.css)): `VoiceSearchOverlay` (VoiceSearchButton.kt:237-414): 85% wide dialog, a 160dp primary mic bubble that pulses (1.0-1.05, 800 ms) with three ripple rings while listening, the status text (error > "Processing..." >…
+- [`whisperClient.ts`](../src/features/search/whisperClient.ts): The search page's handle on the on-device speech worker: starts it on first use, loads the Whisper model with download progress, transcribes 16 kHz audio, and ends the worker when the page no longer needs it.
+- [`whisperProtocol.ts`](../src/features/search/whisperProtocol.ts) ([`test`](../src/features/search/whisperProtocol.test.ts)): Messages between the search page and the on-device speech worker (whisperWorker.ts), and the model it loads.
+- [`whisperWorker.ts`](../src/features/search/whisperWorker.ts): Web worker of the on-device voice search: runs Whisper through transformers.js (ONNX Runtime, WebAssembly) so recognition happens in the viewer's browser and the page stays responsive.
 
 ### src/features/settings/
 
@@ -4915,6 +5736,7 @@ Everything in Settings: the panel and its rows, the dialogs they open, the subti
 - [`InstalledVersionPreference.tsx`](../src/features/settings/InstalledVersionPreference.tsx) ([`styles`](../src/features/settings/InstalledVersionPreference.module.css)): Installed version (PreferencesContent.kt:337-350): summary = the version; click opens a scrollable dialog (upstream: release notes from GitHub; the web shows what it is and what it is based on, the server and links);…
 - [`languageOptions.ts`](../src/features/settings/languageOptions.ts): Preferred audio/subtitle language options (W/ui/preferences/user/PreferredLanguage.kt, UserPreferencesViewModel.kt:62-133).
 - [`LanguagePreference.tsx`](../src/features/settings/LanguagePreference.tsx): User interface language (PreferencesContent.kt + LocaleChoiceDialog.kt): the shipped locales, the base one (en-US) first, each named in itself (`locale.getDisplayName(locale)`) over its English name; the current one…
+- [`leaveQuickConnect.ts`](../src/features/settings/leaveQuickConnect.ts) ([`test`](../src/features/settings/leaveQuickConnect.test.ts)): After a phone approved another device: a short "Done" and then the phone leaves the approve screen, closing the tab when the app itself opened it, else replacing the page with Home (owner).
 - [`licenseColors.ts`](../src/features/settings/licenseColors.ts) ([`test`](../src/features/settings/licenseColors.test.ts)): License badge colors of AboutLibraries 15 (the library behind upstream's LicenseInfo.kt -> LibrariesContainer; its M3VariantTokens.kt `accentDerivedLicenseHueResolver` and LicensePalette.kt, dark theme, normal contrast).
 - [`licenseException.ts`](../src/features/settings/licenseException.ts) ([`test`](../src/features/settings/licenseException.test.ts)): The project's additional permission (root file LICENSE-EXCEPTION.md), shown on the License page.
 - [`LicensePage.tsx`](../src/features/settings/LicensePage.tsx) ([`styles`](../src/features/settings/LicensePage.module.css)): License information (Destination.License; upstream LicenseInfo -> AboutLibraries' LibrariesContainer): this app's GPL notice and the upstream attribution, the project's additional permission for Apache-2.0 libraries…
@@ -4925,10 +5747,25 @@ Everything in Settings: the panel and its rows, the dialogs they open, the subti
 - [`PreferenceList.tsx`](../src/features/settings/PreferenceList.tsx): Group headers (titleMedium, 8/4dp) and rows, as PreferencesContent's LazyColumn.
 - [`PreferenceRow.tsx`](../src/features/settings/PreferenceRow.tsx): One preference row: the special rows of PreferencesContent.kt (protection, language, version, Quick Connect, logs, cache, experimental, screensaver start, subtitle reset, theme) and otherwise the generic…
 - [`PreferredLanguagePreference.tsx`](../src/features/settings/PreferredLanguagePreference.tsx) ([`styles`](../src/features/settings/PreferredLanguagePreference.module.css)): Preferred audio / subtitle language (UserProfilePreferencesPage.kt + FilterableLanguagePreference.kt): the summary is the selected option; the dialog (BasicDialog, 3dp, 16dp padding, as tall as the window allows) is…
+- [`PrefMark.tsx`](../src/features/settings/PrefMark.tsx) ([`styles`](../src/features/settings/PrefMark.module.css), [`test`](../src/features/settings/PrefMark.test.tsx)): The icon after a Settings row's title (board ST-App-Rows): the gold "Set by the administrator" shield or the blue "only on this device" mark, with our own bubble on hover, keyboard focus of the row, and a tap.
 - [`prefModel.ts`](../src/features/settings/prefModel.ts) ([`test`](../src/features/settings/prefModel.test.ts)): Settings screens built from the generated preference metadata (PREFERENCE_META / PREFERENCE_SCREENS), plus the hand-written overlay the metadata cannot carry: slider unit/index conversions, summary formatters,…
+- [`PrefMoreButton.tsx`](../src/features/settings/PrefMoreButton.tsx): The quiet "more" button at the end of a Settings row (board ST-App-Rows): opens the row's menu; on a computer it shows on hover and focus, on touch it is always there.
+- [`PrefRowContext.ts`](../src/features/settings/PrefRowContext.ts): What a Settings row frame hands to the row inside it: the mark after the title, the line added to the summary, and the row's menu.
+- [`PrefRowFrame.tsx`](../src/features/settings/PrefRowFrame.tsx) ([`styles`](../src/features/settings/PrefRowFrame.module.css)): Wraps one Settings row: the mark after its title (set by the administrator / only on this device), "· only on this device" after its summary, and its menu with "Only on this device" and "Reset to default".
 - [`ProfileLanguagePreference.tsx`](../src/features/settings/ProfileLanguagePreference.tsx): "Preferred audio language" / "Preferred subtitle language" (UserProfilePreferencesPage.kt): this device's override of the language the server profile prefers.
 - [`ProfileProtectionPreference.tsx`](../src/features/settings/ProfileProtectionPreference.tsx): Profile protection (PreferencesContent.kt:453-495): derived as login > PIN > none from the saved user.
-- [`QuickConnectPreference.tsx`](../src/features/settings/QuickConnectPreference.tsx) ([`styles`](../src/features/settings/QuickConnectPreference.module.css)): Quick Connect, authorize another device (PreferencesContent.kt:542-556,734-763; QuickConnectDialog.kt): a 360dp dialog with a numeric box; only a trimmed 6-digit code is accepted ("Code must be 6 digits").
+- [`QcCodeBoxes.tsx`](../src/features/settings/QcCodeBoxes.tsx): A Quick Connect code shown, not typed: six boxes in groups of three, always left to right (designer, boards QC-States and QC-Scan); dimmed and struck through once the code ran out.
+- [`QcCodeField.tsx`](../src/features/settings/QcCodeField.tsx) ([`styles`](../src/features/settings/QcCodeField.module.css)): The code field of the sign-in request card: one real input (typing, paste) under six boxes that show the digits 3 + 3, always left to right (designer, boards QP-States and QP-Rtl-Phone-Typing).
+- [`QcNote.tsx`](../src/features/settings/QcNote.tsx): A short note where the sign-in request card was: that device is signed in, nothing was signed in, it ended on another device, or the requests are paused; with Close.
+- [`qcPopupText.ts`](../src/features/settings/qcPopupText.ts): Words for the "Someone wants to sign in as you" pop-up: the asking device from the closed list, "2 minutes ago", the countdown and the pause's end.
+- [`QcRequestCard.tsx`](../src/features/settings/QcRequestCard.tsx) ([`styles`](../src/features/settings/QcRequestCard.module.css), [`test`](../src/features/settings/QcRequestCard.test.tsx)): The "Someone wants to sign in as you" card: who it says it is (a closed label), when, maybe "on your home network", six boxes for the code shown on that device, the warning, Not me and Approve, and a countdown; it…
+- [`QcRequestHost.tsx`](../src/features/settings/QcRequestHost.tsx) ([`test`](../src/features/settings/QcRequestHost.test.tsx)): Shows "Someone wants to sign in as you" on every signed-in page (not in the player): one request at a time, then a short note (done, nothing signed in, ended on another device, paused).
+- [`QuickConnectApprove.tsx`](../src/features/settings/QuickConnectApprove.tsx) ([`styles`](../src/features/settings/QuickConnectApprove.module.css), [`test`](../src/features/settings/QuickConnectApprove.test.tsx)): Approving another device's Quick Connect code: a plain explanation, the 6-digit code field (focused), the answer in words; shared by the Quick Connect page and the Settings dialog.
+- [`quickConnectLink.ts`](../src/features/settings/quickConnectLink.ts) ([`test`](../src/features/settings/quickConnectLink.test.ts)): The Quick Connect QR link: the Quick Connect page, plus (at home, with one-tap sign-in on) a short-lived number from our server and the code; taken out of the address at start-up, before anything can log it.
+- [`QuickConnectPage.tsx`](../src/features/settings/QuickConnectPage.tsx) ([`styles`](../src/features/settings/QuickConnectPage.module.css), [`test`](../src/features/settings/QuickConnectPage.test.tsx)): /quick-connect: approve the code another phone or computer shows; the drawer's "Quick Connect" item opens it with the code field focused (owner: as accessible as it can be), and a QR scanned at home asks once, with…
+- [`QuickConnectPreference.tsx`](../src/features/settings/QuickConnectPreference.tsx) ([`styles`](../src/features/settings/QuickConnectPreference.module.css)): Quick Connect, authorize another device (PreferencesContent.kt:542-556,734-763; QuickConnectDialog.kt): a 360dp dialog with the code box.
+- [`QuickConnectTap.tsx`](../src/features/settings/QuickConnectTap.tsx) ([`styles`](../src/features/settings/QuickConnectTap.module.css)): The one-tap question on a phone that scanned a Quick Connect QR at home (designer, board QC-Scan A): our server's label for that device, a check with "On your home network", the code in boxes to compare, Sign that…
+- [`QuickConnectTypeForm.tsx`](../src/features/settings/QuickConnectTypeForm.tsx): After a scan without one tap: why, in plain words, on a note card, then the code shown on that screen typed into six boxes, Sign that device in and Not now (designer, board QC-Scan B; owner: say why).
 - [`ResetPreferencesPreference.tsx`](../src/features/settings/ResetPreferencesPreference.tsx): Web-only "Reset preferences" row: every setting of this device back to its default, after a confirmation.
 - [`screensaverEvents.ts`](../src/features/settings/screensaverEvents.ts): Window event fired by "Start screensaver" (ScreensaverService.start(): show it now, even when the screensaver is not enabled).
 - [`ScreensaverStartPreference.tsx`](../src/features/settings/ScreensaverStartPreference.tsx): "Start screensaver" (PreferencesContent.kt): hidden until a screensaver has registered to handle it.
@@ -4951,6 +5788,8 @@ Everything in Settings: the panel and its rows, the dialogs they open, the subti
 - [`TopicRows.tsx`](../src/features/settings/TopicRows.tsx): The rows of a subject (or the quick rows), each under its section heading when it has one.
 - [`topics.ts`](../src/features/settings/topics.ts) ([`test`](../src/features/settings/topics.test.ts)): The order of Settings on the web (owner request): a short first screen of quick rows and nine subjects, each subject a list of its own.
 - [`uiLocales.ts`](../src/features/settings/uiLocales.ts) ([`test`](../src/features/settings/uiLocales.test.ts)): `Locale.getDisplayName(inLocale)`: the plain ICU form, "English (United States)" rather than the dialect form "American English" that Intl.DisplayNames returns by default.
+- [`useQcRequests.ts`](../src/features/settings/useQcRequests.ts): Asks our server every 5 s, while this tab is visible, whether a new device waits to sign in as this person ("Someone wants to sign in as you"); slower after errors, never for administrators.
+- [`useQuickConnectEnabled.ts`](../src/features/settings/useQuickConnectEnabled.ts): Whether the signed-in person's server has Quick Connect switched on: the drawer shows its Quick Connect item only then.
 - [`useVisibilityContext.ts`](../src/features/settings/useVisibilityContext.ts): Inputs of the row visibility rules, re-evaluated on every preference change like upstream.
 - [`licenses.gen.json`](../src/features/settings/licenses.gen.json)
 - [`Preference.module.css`](../src/features/settings/Preference.module.css)
@@ -4968,34 +5807,72 @@ The sample picture (eclipse.jpeg) shown behind the example subtitles in the subt
 Everything before Home: the server picker, the user picker, the sign-in dialog, Quick Connect and the PIN screens
 
 - [`AddServerDialog.tsx`](../src/features/setup/AddServerDialog.tsx): `AddServerDialog` (SwitchServerContent.kt:282-472), manual step only: browsers cannot send the UDP broadcast that upstream's "Discovered Servers" step uses, so the dialog opens on "Enter Server IP or URL".
-- [`LoginDialog.tsx`](../src/features/setup/LoginDialog.tsx): The add-user / login dialog of SwitchUserContent (SwitchUserContent.kt:199-379, SwitchUserViewModel.kt: 167-245).
-- [`LoginPage.tsx`](../src/features/setup/LoginPage.tsx): /setup/login is the user picker with its login dialog open: the same component as /setup/users, so the router keeps it mounted when the dialog opens or closes (see UserListPage).
+- [`botCheck.ts`](../src/features/setup/botCheck.ts) ([`test`](../src/features/setup/botCheck.test.ts)): The sign-up and reset forms' bot check, started when the form opens: a quick (autofilled) Send waits quietly for the puzzle and the minimum fill time instead of failing (flow test G01).
+- [`CalmNotice.tsx`](../src/features/setup/CalmNotice.tsx) ([`styles`](../src/features/setup/CalmNotice.module.css)): A calm notice on the sign-in page (board SI-Desktop-Soon): an icon, a title, a line and OK; Escape inside it closes it too.
+- [`ChoosePassword.tsx`](../src/features/setup/ChoosePassword.tsx): "You are in!" (boards SU-States, AN-Renamed): the approved person chooses their own password, twice, any length (empty after a warning); then the app signs them in and writes the language they asked in.
+- [`EmptyPasswordDialog.tsx`](../src/features/setup/EmptyPasswordDialog.tsx) ([`styles`](../src/features/setup/EmptyPasswordDialog.module.css)): The warning before an empty password is accepted (boards SU-Password-Empty, FP-Empty): our own dialog, never the browser's confirm(); "Choose a password" is the default.
+- [`ForgotPasswordPage.tsx`](../src/features/setup/ForgotPasswordPage.tsx): /reset?name=…: "Forgot your password?" The phone first (Quick Connect, when the server has it on), then a request to whoever runs the server (when resets are open), else "ask them".
+- [`LoginPage.tsx`](../src/features/setup/LoginPage.tsx): /setup/login is "Who's watching?" with its password panel (or the Quick Connect dialog) open: the same component as /setup/users, so the router keeps it mounted when the panel opens or closes (see UserListPage).
+- [`NameFilter.tsx`](../src/features/setup/NameFilter.tsx) ([`styles`](../src/features/setup/NameFilter.module.css)): The "Type a name" box on "Who's watching?" (shown from 12 people on): a square search field that narrows the circles as you type.
+- [`OtherRequestNotice.tsx`](../src/features/setup/OtherRequestNotice.tsx) ([`styles`](../src/features/setup/OtherRequestNotice.module.css), [`test`](../src/features/setup/OtherRequestNotice.test.tsx)): "One request at a time": on the reset page, when this browser already waits on another request, it says so plainly with Cancel right there, instead of refusing in silence (owner).
+- [`PageLanguageSwitch.tsx`](../src/features/setup/PageLanguageSwitch.tsx) ([`test`](../src/features/setup/PageLanguageSwitch.test.tsx)): The עברית | English switch in the top row of the sign-in, sign-up and reset pages: applies at once and is remembered in this browser (decision: a prominent language switch; placement: designer, boards SI and SU).
+- [`PasswordField.tsx`](../src/features/setup/PasswordField.tsx): A labelled password box with a show/hide button, for choosing a new password (autocomplete new-password, so phones offer to save it).
+- [`PasswordPanel.tsx`](../src/features/setup/PasswordPanel.tsx) ([`styles`](../src/features/setup/PasswordPanel.module.css)): The password panel that opens under a person's row on "Who's watching?" (or under "Another account", with a name field too): password with show/hide, Stay signed in, Sign in and Back.
+- [`PeopleGrid.tsx`](../src/features/setup/PeopleGrid.tsx) ([`styles`](../src/features/setup/PeopleGrid.module.css)): The grid of circles on "Who's watching?": as many columns as fit (at most --cols-max), centred, with the password panel opening under the chosen circle's row and its notch pointing at that circle.
+- [`PersonCircle.tsx`](../src/features/setup/PersonCircle.tsx) ([`styles`](../src/features/setup/PersonCircle.module.css)): One circle on "Who's watching?": the person's Jellyfin picture or first letter, the name with a small lock when a press asks for a password, or the "Another account" plus circle.
+- [`personColor.ts`](../src/features/setup/personColor.ts) ([`test`](../src/features/setup/personColor.test.ts)): The colour of a person's circle on the sign-in page: the same for an id every time (the upstream hash picks the hue), in a band where the white letter reads and the circle stands out from every dark theme.
+- [`PhoneFirst.tsx`](../src/features/setup/PhoneFirst.tsx) ([`styles`](../src/features/setup/PhoneFirst.module.css), [`test`](../src/features/setup/PhoneFirst.test.tsx)): "Sign in with your phone" (boards FP-First, FP-Phone-First): Jellyfin's Quick Connect code in big digits, three steps, and "New code"; a signed-in phone lets this screen in, no new password needed.
 - [`pin.ts`](../src/features/setup/pin.ts): One PIN "key" (upstream PinEntry.kt:66-86): D-pad arrows become U/R/D/L, digit keys their digit.
 - [`PinEntry.tsx`](../src/features/setup/PinEntry.tsx) ([`styles`](../src/features/setup/PinEntry.module.css)): `PinArrowRow`: the four arrow glyphs + "[0–9]" (headlineSmall); the arrows are tappable on the web.
 - [`PinEntryDialog.tsx`](../src/features/setup/PinEntryDialog.tsx): `PinEntryDialog` (W/ui/setup/PinEntry.kt:41-108, 228-243): "Enter PIN", the arrow/digit hint row, dots, and "Login via server".
 - [`ProfileProtectionDialog.tsx`](../src/features/setup/ProfileProtectionDialog.tsx): "Profile protection" choice (PreferencesContent.kt:453-495): None / Require PIN for profile / Require login for profile, stored with `setUserProtection` (updateUserAuth).
+- [`QuickConnectDialog.tsx`](../src/features/setup/QuickConnectDialog.tsx) ([`styles`](../src/features/setup/QuickConnectDialog.module.css), [`test`](../src/features/setup/QuickConnectDialog.test.tsx)): The Quick Connect dialog of the sign-in page (designer, boards QC-*, redrawn): one centred column with the QR large at the top, then "or type a code" and the code in boxes, "Use name and password" and Close; it signs…
+- [`QuickConnectQr.tsx`](../src/features/setup/QuickConnectQr.tsx) ([`styles`](../src/features/setup/QuickConnectQr.module.css), [`test`](../src/features/setup/QuickConnectQr.test.tsx)): The QR code beside a Quick Connect code: a phone already signed in scans it; at home it signs this device in with one tap, elsewhere the person types this code (owner; option E, security reviews 7 and 8).
+- [`RequestCard.tsx`](../src/features/setup/RequestCard.tsx) ([`styles`](../src/features/setup/RequestCard.module.css)): "Your account request" on the sign-in page while this browser waits on a request (board SU-Entry): waiting, approved, not approved or no answer; pressing it opens the request's page.
+- [`RequestFlow.tsx`](../src/features/setup/RequestFlow.tsx) ([`styles`](../src/features/setup/RequestFlow.module.css)): What the person's own page shows for the request this browser is waiting on: request sent, choose a password, link expired, not approved, or no answer (boards SU-States, AN-No-Answer, AN-Link-Expired).
+- [`ResetAskForm.tsx`](../src/features/setup/ResetAskForm.tsx): "Ask for a new password" (boards FP-Ask, FP-Phone-Ask): the name, who you are and how they can reach you, and a note that this device's name is sent too; the bot check runs from the moment it opens.
 - [`ServerListPage.tsx`](../src/features/setup/ServerListPage.tsx): Select Server (SwitchServerContent + SwitchServerViewModel): saved servers as circles with live status, Add Server last, long-press / right-click menu (Switch servers, Delete), version or connection message of the…
 - [`SetPinFlow.tsx`](../src/features/setup/SetPinFlow.tsx): `SetPinFlow` (W/ui/preferences/SetPinFlow.kt): with a PIN set, typing it removes it (ENTER_PIN_TO_REMOVE); otherwise ENTER_PIN (at least 4 keys, else "PIN must be 4 keys or longer") then CONFIRM_PIN ("Incorrect" and…
+- [`SetupCard.tsx`](../src/features/setup/SetupCard.tsx) ([`styles`](../src/features/setup/SetupCard.module.css)): The card every sign-up and reset state is drawn in (boards SU-States, AN-*): an icon in its colour, the title, the text, then the card's own fields and buttons.
 - [`SetupDialog.tsx`](../src/features/setup/SetupDialog.tsx): `BasicDialog` for the setup screens: Column(padding 16dp, spacedBy 8dp).
 - [`SetupFrame.tsx`](../src/features/setup/SetupFrame.tsx) ([`styles`](../src/features/setup/SetupFrame.module.css)): Shared frame of the server and user pickers (SwitchServerContent / SwitchUserContent): a centred column (24dp gap, 16dp padding) with the displaySmall title and titleLarge subtitle (8dp apart), and the message at the…
 - [`setupHelpers.ts`](../src/features/setup/setupHelpers.ts): True for a user the server lists as having no password (`GET /Users/Public`: `HasPassword` false).
-- [`SwitchUserScreen.tsx`](../src/features/setup/SwitchUserScreen.tsx): Select User (SwitchUserContent + UserList + SwitchUserViewModel): saved users of the server plus its public users, Add User, Switch servers, the server-version message, and the login / PIN dialogs.
-- [`useKeyboardInset.ts`](../src/features/setup/useKeyboardInset.ts): Height (CSS px) of the part of the layout viewport covered by an on-screen keyboard, from the VisualViewport API (Chrome Android / iOS Safari shrink only the visual viewport by default).
+- [`SignInIcon.tsx`](../src/features/setup/SignInIcon.tsx): The thin line icons of the sign-in and sign-up pages (lock, plus, add person, server, Quick Connect, eye, info, search, clock, tick, bell, warning, arrow), drawn as on the designer's SI, SU and AN boards.
+- [`signInPeople.ts`](../src/features/setup/signInPeople.ts) ([`test`](../src/features/setup/signInPeople.test.ts)): The people on the sign-in page as plain data: saved users of this browser merged with the server's public users, the name filter, and the grid-row maths for the password panel.
+- [`SignUpForm.tsx`](../src/features/setup/SignUpForm.tsx): "Ask for an account" (boards SU-Form, SU-Form-Errors, SU-Phone-Form): the name to sign in with, "Who are you?", the email only when the owner switches it on; the bot check runs from the moment it opens.
+- [`SignUpPage.tsx`](../src/features/setup/SignUpPage.tsx) ([`styles`](../src/features/setup/SignUpPage.module.css)): /signup and /signup/finish#t=…: the person's side of sign-up.
+- [`SignUpSoonNotice.tsx`](../src/features/setup/SignUpSoonNotice.tsx): The calm "Coming soon" notice that "Create an account" shows until sign-up exists: ask whoever runs this server, and OK.
+- [`signupStore.ts`](../src/features/setup/signupStore.ts): The account or password request this browser is waiting on: its secret ticket and what was asked, kept in localStorage until the request is finished; and taking a ticket out of a set-up link's address.
+- [`signupView.ts`](../src/features/setup/signupView.ts): The sign-up and reset pages' rules without any screen: which view a request's status leads to, the form's checks, and "2 hours ago".
+- [`SwitchUserScreen.tsx`](../src/features/setup/SwitchUserScreen.tsx) ([`styles`](../src/features/setup/SwitchUserScreen.module.css)): "Who's watching?" (the owner's revised design A, boards SI-*; upstream SwitchUserContent + UserList + SwitchUserViewModel): a circle per person (saved users of this browser plus the server's public users), a press…
+- [`useKeyboardInset.ts`](../src/features/setup/useKeyboardInset.ts): The keyboard inset helpers of the setup dialogs; they live in src/ui/lib, shared with every dialog.
 - [`usePinInput.ts`](../src/features/setup/usePinInput.ts): PIN input state: the typed key sequence, with Backspace (web addition, spec 08 ST-3).
-- [`UserListPage.tsx`](../src/features/setup/UserListPage.tsx): /setup/users and /setup/login?username&mode=password&next: Select User for the selected (or preset) server (upstream SetupDestination.UserList), with the login dialog open on /setup/login (upstream draws it over…
+- [`useQrNonce.ts`](../src/features/setup/useQrNonce.ts): The short-lived number a Quick Connect QR carries for one-tap sign-in at home: asked of our server at once and every 30 s while the page is visible; none (the plain page link) when the server gives none.
+- [`UserListPage.tsx`](../src/features/setup/UserListPage.tsx): /setup/users and /setup/login?username&mode=password&next: "Who's watching?" for the selected (or preset) server (upstream SetupDestination.UserList). /setup/login with mode=password opens the password panel under…
 - [`useServerProbes.ts`](../src/features/setup/useServerProbes.ts): SwitchServerViewModel.init / internalTestServer: probes every saved server with `GET /System/Info/Public` (6 s timeout) and tracks Pending / Success / Error per server id.
 - [`useSetupServer.ts`](../src/features/setup/useSetupServer.ts): The server the user list / login screens act on: the preset server (config.json) or the selected one.
+- [`useSignInPeople.ts`](../src/features/setup/useSignInPeople.ts): The one place the sign-in page gets its list of people from: the server's public users and server version, merged with the users saved in this browser.
+- [`useSignupQueries.ts`](../src/features/setup/useSignupQueries.ts): The sign-up reads the setup pages share: whether sign-up is open here (info), and the status of the request this browser is waiting on (updated at once over the live channel, asked again every minute as a fallback).
+- [`useStillWaiting.ts`](../src/features/setup/useStillWaiting.ts) ([`test`](../src/features/setup/useStillWaiting.test.ts)): True once something has been waited on for a while (the sign-in page's "Jellyfin is busy, still loading…").
+- [`useTypeToFind.ts`](../src/features/setup/useTypeToFind.ts): "Start typing anywhere to find someone": a letter typed while no text field has focus goes into the sign-in page's name filter.
+- [`Wordmark.tsx`](../src/features/setup/Wordmark.tsx) ([`styles`](../src/features/setup/Wordmark.module.css)): The top row of the sign-in, sign-up and reset pages: the "Wholphin Web" wordmark at the start, the language switch and the clock at the end (on phones the switch alone); all scroll away with the page.
+- [`formFields.module.css`](../src/features/setup/formFields.module.css)
+- [`LanguageSwitch.module.css`](../src/features/setup/LanguageSwitch.module.css)
 - [`setup.module.css`](../src/features/setup/setup.module.css)
 - [`setup.test.ts`](../src/features/setup/setup.test.ts)
+- [`signupFlow.test.ts`](../src/features/setup/signupFlow.test.ts)
 
 ### src/i18n/
 
 Languages: loading the chosen language, right-to-left handling and the text of every label in the app
 
-- [`adminTexts.ts`](../src/i18n/adminTexts.ts) ([`test`](../src/i18n/adminTexts.test.ts)): Lazy loading of the admin panel's English texts: every src/i18n/extra/admin/en/<area>.json is added to the i18next bundle on first use.
+- [`adminTexts.ts`](../src/i18n/adminTexts.ts) ([`test`](../src/i18n/adminTexts.test.ts)): Lazy loading of the admin panel's texts: every src/i18n/extra/admin/<lang>/<area>.json is added to the i18next bundle of its language on first use (English complete, other languages partial).
 - [`index.ts`](../src/i18n/index.ts): Best shipped locale for a BCP-47 tag: exact, then language-only, else null.
 - [`useAdminTexts.ts`](../src/i18n/useAdminTexts.ts): React hook that loads the admin texts when `enabled` and tells when they are in the bundle.
+- [`adminHebrew.test.ts`](../src/i18n/adminHebrew.test.ts)
+- [`languageRace.test.ts`](../src/i18n/languageRace.test.ts)
 - [`ltrFallback.test.ts`](../src/i18n/ltrFallback.test.ts)
+- [`webHebrew.test.ts`](../src/i18n/webHebrew.test.ts)
 
 ### src/i18n/extra/
 
@@ -5006,7 +5883,11 @@ The English texts that the Android app does not have and that the web version ad
 
 ### src/i18n/extra/admin/en/
 
-- and 15 other files (json)
+- and 19 other files (json)
+
+### src/i18n/extra/admin/he/
+
+- and 19 other files (json)
 
 ### src/i18n/locales/
 
@@ -5019,6 +5900,8 @@ One file of translated texts per language, plus the list of available languages;
 
 Small plain helpers with no screen of their own: time and number formatting, ids, browser storage and server-version checks
 
+- [`bidi.ts`](../src/lib/bidi.ts) ([`test`](../src/lib/bidi.test.ts)): Unicode direction isolates for values put into translated sentences, so a Latin name inside a Hebrew line (or the reverse) keeps its own direction without turning the line around.
+- [`buildInfo.ts`](../src/lib/buildInfo.ts) ([`test`](../src/lib/buildInfo.test.ts)): Which release is running: the build's short commit id and date (set at build time) shown in Settings > About and the Debug page.
 - [`format.ts`](../src/lib/format.ts) ([`test`](../src/lib/format.test.ts)): Pure text-formatting helpers ported from W/ui/Formatting.kt, W/ui/Extensions.kt and W/ui/util/StreamFormatting.kt (spec 03 §0.4).
 - [`ids.ts`](../src/lib/ids.ts): Jellyfin ids are UUIDs; the server returns them as 32 lowercase hex chars without dashes, but some fields/inputs carry the dashed form.
 - [`serverVersion.ts`](../src/lib/serverVersion.ts) ([`test`](../src/lib/serverVersion.test.ts)): The one place that decides whether a server's version is supported and what the notice says.
@@ -5030,9 +5913,12 @@ What the app remembers: the saved preferences, the signed-in servers and users, 
 
 - [`musicQueue.ts`](../src/stores/musicQueue.ts): State of the music player (upstream MusicServiceState + the Media3 player state the music screens read).
 - [`playbackChoices.ts`](../src/stores/playbackChoices.ts) ([`test`](../src/stores/playbackChoices.test.ts)): Remembered playback choices per signed-in user: the Room tables ItemPlayback, SeriesTrackChoice and ItemTrackModification of upstream (W/data/ItemPlaybackRepository.kt, SeriesTrackChoiceDao.kt), kept in localStorage…
-- [`preferences.ts`](../src/stores/preferences.ts): Preferences store. Keys/defaults/metadata are generated (preferences.gen.ts).
+- [`preferences.ts`](../src/stores/preferences.ts): Preferences store: built-in defaults, then (for the signed-in person) the server defaults, values the administrator set for them and their own choices, then "only on this device"; device-only keys stay in this browser.
+- [`prefsSync.ts`](../src/stores/prefsSync.ts) ([`test`](../src/stores/prefsSync.test.ts)): Keeps the signed-in person's settings in step with the servers: reads their own and their administrator-set documents from Jellyfin and the defaults from our server, saves this device's changes, and reads again when…
 - [`session.ts`](../src/stores/session.ts): Saved Jellyfin server (upstream `JellyfinServer`, W/data/model/JellyfinServer.kt).
 - [`preferences.gen.ts`](../src/stores/preferences.gen.ts)
+- [`preferencesLayers.test.ts`](../src/stores/preferencesLayers.test.ts)
+- [`preferencesOff.test.tsx`](../src/stores/preferencesOff.test.tsx)
 
 ### src/theme/
 
@@ -5049,6 +5935,7 @@ The look of the whole app: theme colours, text sizes, the interface scale and th
 The icon font (Font Awesome solid) used for the small icons in the sidebar and elsewhere
 
 - [`fa_solid_900.ttf`](../src/theme/fonts/fa_solid_900.ttf)
+- [`wholphin-icons.woff2`](../src/theme/fonts/wholphin-icons.woff2)
 
 ### src/ui/
 
@@ -5122,7 +6009,7 @@ The icon sets: Material icons, Font Awesome glyphs, the app's own drawn icons an
 - [`AppLogo.tsx`](../src/ui/icons/AppLogo.tsx): The app logo. Upstream ships it only as raster mipmaps (`mipmap-xxxhdpi/ic_launcher_foreground.webp`, `mipmap-xhdpi/ic_banner_foreground.png`), so these are the same files, not an SVG conversion.
 - [`DrawableIcon.tsx`](../src/ui/icons/DrawableIcon.tsx): Exports DrawableName, DrawableIconProps, DrawableIcon.
 - [`faCodepoints.ts`](../src/ui/icons/faCodepoints.ts): Font Awesome 6 Solid codepoints, from upstream `res/values/fa_strings.xml` (names without `fa_`).
-- [`FaIcon.tsx`](../src/ui/icons/FaIcon.tsx): A Font Awesome Solid glyph rendered from the bundled `fa_solid_900.ttf`, like upstream `Text(fontFamily = FontAwesome)`.
+- [`FaIcon.tsx`](../src/ui/icons/FaIcon.tsx): A Font Awesome Solid glyph rendered from the bundled icon font (the glyphs of faCodepoints.ts cut from `fa_solid_900.ttf` by tools/gen-icon-font.mjs), like upstream `Text(fontFamily = FontAwesome)`.
 - [`MaterialIcon.tsx`](../src/ui/icons/MaterialIcon.tsx) ([`test`](../src/ui/icons/MaterialIcon.test.tsx)): Exports MaterialIconName, MaterialIconProps, MaterialIcon.
 
 ### src/ui/inputs/
@@ -5149,12 +6036,14 @@ Behind-the-scenes helpers: focus and keyboard rules, mouse/touch scrolling, menu
 - [`inputModality.ts`](../src/ui/lib/inputModality.ts) ([`test`](../src/ui/lib/inputModality.test.ts)): Input modality: which input the user used last, kept in ONE place for the whole app. 1.
 - [`letters.ts`](../src/ui/lib/letters.ts): Upstream `jump_letters` string.
 - [`marquee.ts`](../src/ui/lib/marquee.ts): Geometry for the card title marquee: upstream `Modifier.enableMarquee` (`ui/Extensions.kt:192`) = Compose `basicMarquee(initialDelayMillis = 250, velocity = 40.dp)` with the library defaults iterations = 3,…
-- [`menuPosition.ts`](../src/ui/lib/menuPosition.ts): Distance kept from the window edges by any menu.
+- [`menuPosition.ts`](../src/ui/lib/menuPosition.ts) ([`test`](../src/ui/lib/menuPosition.test.ts)): Distance kept from the window edges by any menu.
 - [`observeResize.ts`](../src/ui/lib/observeResize.ts): A ResizeObserver whose work runs in the next animation frame (only the latest notification), never inside the observer callback: a state update there re-lays the observed element within the same frame, which Safari…
 - [`starRating.ts`](../src/ui/lib/starRating.ts) ([`test`](../src/ui/lib/starRating.test.ts)): New 0-100 rating after clicking star `i` (1-5); port of the click logic in upstream `StarRating` (`Rating.kt:236-268`).
+- [`tabScroll.ts`](../src/ui/lib/tabScroll.ts) ([`test`](../src/ui/lib/tabScroll.test.ts)): Pure helpers for a sideways-scrolling tab strip: where to scroll so no tab is cut at the start, and which edges hide more tabs.
 - [`touchIntent.ts`](../src/ui/lib/touchIntent.ts) ([`test`](../src/ui/lib/touchIntent.test.ts)): A finger (or pen) that lands on a draggable control inside a scrolling page: is it scrolling the page past the control, or does it mean the control?
 - [`useCloseOnBack.ts`](../src/ui/lib/useCloseOnBack.ts) ([`test`](../src/ui/lib/useCloseOnBack.test.ts)): Phone Back closes the open overlay (menu, dialog, sheet, drawer) instead of leaving the page under it.
 - [`useFocusedAfterDelay.ts`](../src/ui/lib/useFocusedAfterDelay.ts): Web form of upstream `rememberFocusedAfterDelay` (`ui/cards/SeasonCard.kt:236`): true once the element has been "TV focused" (hovered by a fine pointer, or keyboard focus-visible) for `delayMs`.
+- [`useKeyboardInset.ts`](../src/ui/lib/useKeyboardInset.ts): How much of the page an on-screen keyboard covers, and keeping a focused field visible above it (dialogs, setup screens).
 - [`useLongPress.ts`](../src/ui/lib/useLongPress.ts): Touch long-press (the TV app's long-press menu on phones and tablets). iOS Safari fires no `contextmenu` for touch, so this times a touch pointer itself: held about 500 ms without moving or scrolling fires `onLongPress`.
 - [`wheelScroll.ts`](../src/ui/lib/wheelScroll.ts) ([`test`](../src/ui/lib/wheelScroll.test.ts)): Mouse-wheel scrolling of a horizontal row: a wheel turns up and down, the row runs sideways.
 - [`layout.test.ts`](../src/ui/lib/layout.test.ts)
@@ -5165,7 +6054,7 @@ Pop-ups: the dialog shell, option lists, right-click menus, drop-down menus, con
 
 - [`ConfirmDialog.tsx`](../src/ui/overlays/ConfirmDialog.tsx) ([`styles`](../src/ui/overlays/ConfirmDialog.module.css), [`test`](../src/ui/overlays/ConfirmDialog.test.tsx)): Upstream `ConfirmDialog` (`Dialogs.kt:437-525`): BasicDialog, 16dp padding, 8dp gap, centered titleLarge.
 - [`ContextMenu.tsx`](../src/ui/overlays/ContextMenu.tsx) ([`styles`](../src/ui/overlays/ContextMenu.module.css)): The long-press menu (upstream `ContextMenu.kt`: a `DialogPopup` at its default 1dp elevation with FA/Material leading icons; only the dialogs it opens, choosers, Play with and delete, pass 3dp).
-- [`Dialog.tsx`](../src/ui/overlays/Dialog.tsx) ([`styles`](../src/ui/overlays/Dialog.module.css)): Modal shell for every overlay: portal into <body>, scrim, focus trap (`data-focus-trap` for the global arrow-key navigator, plus a Tab cycle here), Esc and backdrop click close, focus is restored to the element that…
+- [`Dialog.tsx`](../src/ui/overlays/Dialog.tsx) ([`styles`](../src/ui/overlays/Dialog.module.css), [`test`](../src/ui/overlays/Dialog.test.tsx)): Modal shell for every overlay: portal into <body>, scrim, focus trap (`data-focus-trap` for the global arrow-key navigator, plus a Tab cycle here), Esc and backdrop click close, focus is restored to the element that…
 - [`dialogItems.ts`](../src/ui/overlays/dialogItems.ts): One row of a `DialogPopup` / `ContextMenu` (upstream `DialogItem`).
 - [`DialogPopup.tsx`](../src/ui/overlays/DialogPopup.tsx) ([`styles`](../src/ui/overlays/DialogPopup.module.css)): Upstream `DialogPopup` (`ui/components/Dialogs.kt:154-271`): titleLarge title, 8dp gap, a list of tv `ListItem`s with wrap-around up/down, 28dp radius, 24dp padding, 440dp wide (the platform dialog width).
 - [`DropdownMenu.tsx`](../src/ui/overlays/DropdownMenu.tsx) ([`styles`](../src/ui/overlays/DropdownMenu.module.css)): Material3 `DropdownMenu` as Wholphin uses it with `TvDropdownMenuItem`s: 4dp radius container at surface+3dp, 8dp vertical padding, 112-280dp wide.
@@ -5192,7 +6081,7 @@ Text pieces: scrolling titles, overview text, rating stars, quick-details line, 
 - [`CriticRating.tsx`](../src/ui/text/CriticRating.tsx): "NN%" + Rotten Tomatoes icon at 0.8x the font size, 2dp gap; `inline` is the quick-details form (`BaseItem.kt:246-256`).
 - [`MarqueeText.tsx`](../src/ui/text/MarqueeText.tsx) ([`styles`](../src/ui/text/MarqueeText.module.css)): Single-line text that scrolls like Compose `basicMarquee` (40dp/s, 250ms initial delay, 1200ms pause between 3 iterations, gap = 1/3 of the width) while `active` and too long to fit.
 - [`OverviewText.tsx`](../src/ui/text/OverviewText.tsx) ([`styles`](../src/ui/text/OverviewText.module.css)): Upstream `OverviewText`: clickable bodyMedium text clamped to `maxLines` in a box of fixed height (lines x 20dp) with 8dp padding; focused background onPrimary@.4 with 8dp corners.
-- [`QuickDetails.tsx`](../src/ui/text/QuickDetails.tsx) ([`styles`](../src/ui/text/QuickDetails.module.css)): Upstream `QuickDetails`: titleSmall, onSurface, one line (as tall as the font, 16.4dp); basic parts joined by the dot, then official rating, community rating (star), critic rating (tomato) and "ends at", each after a…
+- [`QuickDetails.tsx`](../src/ui/text/QuickDetails.tsx) ([`styles`](../src/ui/text/QuickDetails.module.css), [`test`](../src/ui/text/QuickDetails.test.tsx)): Upstream `QuickDetails`: titleSmall, onSurface, one line (as tall as the font, 16.4dp); basic parts joined by the dot, then official rating, community rating (star), critic rating (tomato) and "ends at", each after a…
 - [`StarRating.tsx`](../src/ui/text/StarRating.tsx) ([`styles`](../src/ui/text/StarRating.module.css)): Upstream `StarRating` (`Rating.kt:159-304`): 5 stars in a 16dp-radius TransparentBlack75 pill, 4dp padding; the part above the rating is painted over with the pill color (stars show at 25%); focusing a star previews…
 - [`StreamChip.tsx`](../src/ui/text/StreamChip.tsx) ([`styles`](../src/ui/text/StreamChip.module.css)): Upstream `StreamLabel` (`VideoStreamDetails.kt:166-215`): secondaryContainer@.5, 4dp radius, 4/6dp padding, 12sp SemiBold with bodyLarge letter spacing, 22dp tall.
 - [`TabRow.tsx`](../src/ui/text/TabRow.tsx) ([`styles`](../src/ui/text/TabRow.module.css)): Upstream `TabRow` (`ui/components/TabRow.kt`): 16sp labels (bodyLarge letter spacing) with 16dp side padding, a 2dp indicator 4dp under the text, no padding around the row.

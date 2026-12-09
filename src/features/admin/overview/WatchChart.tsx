@@ -12,7 +12,15 @@ import { useElementWidth } from './useElementWidth'
 /** Hours under the grid. */
 const AXIS_HOURS = [0, 6, 12, 18]
 
-const hh = (h: number) => `${String(h % 24).padStart(2, '0')}:00`
+/**
+ * An hour on the axis as the app's clock writes times in this language: "6 AM" where the clock is 12-hour, "06:00"
+ * where it is 24-hour (audit F05: a 24-hour axis beside a 12-hour clock).
+ */
+export function hourLabel(h: number, lang: string): string {
+  const at = new Date(2000, 0, 1, h % 24, 0)
+  const twelve = /h1[12]/.test(new Intl.DateTimeFormat(lang, { hour: 'numeric' }).resolvedOptions().hourCycle ?? '')
+  return new Intl.DateTimeFormat(lang, twelve ? { hour: 'numeric' } : { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at)
+}
 
 type Cell = { r: number; h: number }
 const keyOf = (c: Cell) => `${c.r}:${c.h}`
@@ -123,7 +131,7 @@ export function WatchChart({ hours, seconds }: { hours: readonly (readonly numbe
             {tipCell && <circle cx={cx(tipCell.h)} cy={cy(tipCell.r)} r={Math.max(radius(plays), dp(3)) + dp(2.5)} className={styles.focusMark} />}
             {AXIS_HOURS.map((h) => (
               <text key={h} x={cx(h)} y={top + 7 * rowH + axisH - dp(6)} className={styles.axisText}>
-                {hh(h)}
+                {hourLabel(h, i18n.language)}
               </text>
             ))}
           </svg>
@@ -131,7 +139,7 @@ export function WatchChart({ hours, seconds }: { hours: readonly (readonly numbe
             <ChartTipBox x={tips.tip.x} y={tips.tip.y} width={width}>
               {/* the row already says the day (owner, 2026-12-05); a screen reader still hears it */}
               <span className={styles.srOnly}>{longDays[tipCell.r]} </span>
-              <span className={styles.tipStrong}>{t('web_admin_overview_tip_hours', { p1: hh(tipCell.h), p2: hh(tipCell.h + 1) })}</span>
+              <span className={styles.tipStrong}>{t('web_admin_overview_tip_hours', { p1: hourLabel(tipCell.h, i18n.language), p2: hourLabel(tipCell.h + 1, i18n.language) })}</span>
               {' · '}
               {t('web_admin_overview_tip_plays', { count: plays, p1: num(plays) })}
               {secs != null && secs > 0 && (

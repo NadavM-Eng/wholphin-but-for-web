@@ -3,6 +3,7 @@ import type { ListingsProviderInfo, LiveTvOptions, TunerHostInfo } from '@jellyf
 import { useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { shortNumber } from '../overview/statsModel'
 import { useApi } from '../../../api/session'
 import { REFRESH_GUIDE_KEY, liveTvKeys, saveLiveTvSettings, useChannelCount, useLiveTvConfig, useProviderReadings, useRefreshGuide, useRemoveProvider, useRemoveTuner, useTunerTypes } from '../api/livetv'
 import { useScheduledTasks } from '../api/queries'
@@ -30,7 +31,7 @@ import { TunerDialog, type TunerDialogTarget } from './TunerDialog'
 import { TunerRows } from './TunerRows'
 
 export default function LiveTvAdminPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const api = useApi()
   const qc = useQueryClient()
   const config = useLiveTvConfig()
@@ -195,16 +196,16 @@ export default function LiveTvAdminPage() {
       <StatTiles label={t('web_admin_livetv_tiles')}>
         <StatTile
           name="tuners"
-          tone="blue"
+         
           icon={<TileIcon>{ICONS.tv}</TileIcon>}
           value={String(tuners.length)}
           caption={summary.offline > 0 ? t('web_admin_livetv_tile_tuners_offline', { count: summary.offline }) : t('web_admin_livetv_tile_tuners')}
         />
-        <StatTile name="channels" tone="purple" icon={<TileIcon>{ICONS.live}</TileIcon>} value={channelCount.data != null ? channelCount.data.toLocaleString() : dash} caption={t('web_admin_livetv_tile_channels')} />
-        <StatTile name="with-guide" tone="olive" icon={<TileIcon>{ICONS.cal}</TileIcon>} value={summary.loading && summary.withGuide === 0 ? dash : summary.withGuide.toLocaleString()} caption={t('web_admin_livetv_tile_with_guide')} />
+        <StatTile name="channels" icon={<TileIcon>{ICONS.live}</TileIcon>} value={channelCount.data != null ? shortNumber(channelCount.data, i18n.language) : dash} caption={t('web_admin_livetv_tile_channels')} />
+        <StatTile name="with-guide" icon={<TileIcon>{ICONS.cal}</TileIcon>} value={summary.loading && summary.withGuide === 0 ? dash : shortNumber(summary.withGuide, i18n.language)} caption={t('web_admin_livetv_tile_with_guide')} />
         <StatTile
           name="guide-days"
-          tone="grey"
+         
           icon={<TileIcon>{ICONS.time}</TileIcon>}
           value={config.data.GuideDays ? t('web_admin_livetv_days', { count: config.data.GuideDays }) : t('web_admin_livetv_auto')}
           caption={t(config.data.GuideDays ? 'web_admin_livetv_tile_guide_data' : 'web_admin_livetv_tile_guide_days')}

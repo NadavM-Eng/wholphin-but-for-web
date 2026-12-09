@@ -19,7 +19,7 @@ async function switchUserFromDrawer(app: App) {
 test('Quick Connect: the code shown in the app is approved through the API and the app signs in', { tag: [TAG.desktop, TAG.phone] }, async ({ page, app, api }) => {
   await app.goto('/')
   await addServer(app)
-  await app.activate(page.getByRole('button', { name: 'Add User' }))
+  await app.activate(page.getByRole('button', { name: 'Quick Connect', exact: true }))
   const code = loginDialog(page).getByTestId('quick-connect-code')
   await expect(code).toHaveText(/^\w{4,}$/, { timeout: 15_000 })
   await api.authorizeQuickConnect((await code.textContent())!.trim())
@@ -102,7 +102,8 @@ test('profile PIN: set, required on next entry, wrong PIN rejected, removed', { 
   await typePin(app, '1111', entry)
   await expect(dots).toHaveAttribute('aria-label', '0')
   await expect(entry).toBeVisible()
-  await expect(page).toHaveURL(/\/setup\/users/)
+  // the pad has its own history entry, so Back closes it in every browser (flow test F02)
+  await expect(page).toHaveURL(/\/setup\/login\?.*mode=pin/)
 
   // right PIN: signed in
   await typePin(app, PIN, entry)

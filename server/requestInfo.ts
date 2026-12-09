@@ -27,3 +27,16 @@ export function requestHosts(c: Context, cfg: Pick<ServerConfig, 'trustProxy'>):
   if (cfg.trustProxy) hosts.push(first(c.req.header('x-forwarded-host')))
   return hosts.filter((h): h is string => !!h).map((h) => h.toLowerCase())
 }
+
+/**
+ * The client's address for rate limits: with a trusted proxy, the right-most X-Forwarded-For entry (the one the proxy
+ * itself added, so a client cannot choose it), else the socket's. The Seerr proxy's first-entry reading is not used here.
+ */
+export function clientAddress(c: Context, cfg: Pick<ServerConfig, 'trustProxy'>): string {
+  if (cfg.trustProxy) {
+    const parts = (c.req.header('x-forwarded-for') ?? '').split(',').map((p) => p.trim()).filter(Boolean)
+    const last = parts[parts.length - 1]
+    if (last) return last.toLowerCase()
+  }
+  return remoteAddress(c) ?? 'unknown'
+}

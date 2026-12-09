@@ -95,7 +95,7 @@ export const TOPICS: readonly TopicDef[] = [
       { titleKey: 'experimental_settings', rows: ['PreferAc3ForSurround'] },
     ],
   },
-  { id: 'video', titleKey: 'video', sections: [{ titleKey: null, rows: ['MaxBitrate', 'MaxResolutionPref', 'DecodeAv1', 'HdrFormatSettings'] }] },
+  { id: 'video', titleKey: 'video', sections: [{ titleKey: null, rows: ['MaxBitrate', 'MaxResolutionPref', 'DecodeAv1', 'HdrFormatSettings', 'WebDecodeAudioInBrowser'] }] },
   {
     id: 'screensaver',
     titleKey: 'screensaver',

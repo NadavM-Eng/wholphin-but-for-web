@@ -11,6 +11,7 @@ type Props = {
   partial: string
   t: Translate
   onRetry: () => void
+  onAcceptDownload: () => void
   onDismiss: () => void
 }
 
@@ -30,16 +31,24 @@ function useDots(active: boolean): number {
  * pulses (1.0-1.05, 800 ms) with three ripple rings while listening, the status text (error >
  * "Processing..." > "Starting..." > live transcript > "Speak to search..."), a Retry pill for retryable
  * errors and the "Press back to cancel" hint. Escape / a click outside stops listening.
+ * Web: where the browser has no working recognizer it also asks before the on-device model's first download
+ * (Download / Cancel) and shows that download's progress.
  */
-export function VoiceSearchOverlay({ open, state, partial, t, onRetry, onDismiss }: Props) {
+export function VoiceSearchOverlay({ open, state, partial, t, onRetry, onAcceptDownload, onDismiss }: Props) {
   const error = state.kind === 'error' ? state : null
+  const offer = state.kind === 'offer' ? state : null
+  const loading = state.kind === 'loading' ? state : null
   const starting = state.kind === 'starting'
   const processing = state.kind === 'processing'
-  const listening = !starting && !processing && !error
-  const dots = '.'.repeat(useDots(open && !error && (starting || processing || !partial.trim())))
+  const listening = state.kind === 'listening'
+  const percent = loading?.progress != null && loading.progress < 1 ? Math.min(99, Math.round(loading.progress * 100)) : null
+  const dots = '.'.repeat(useDots(open && !error && !offer && percent == null && (starting || processing || loading != null || !partial.trim())))
   let status: string
   let a11y: string
   if (error) status = a11y = t(error.messageKey)
+  else if (offer) status = a11y = t('web_voice_on_device_offer', { p1: offer.downloadMb })
+  else if (percent != null) status = a11y = t('web_voice_model_downloading', { p1: percent })
+  else if (loading) [status, a11y] = [t('web_voice_model_loading') + dots, t('web_voice_model_loading')]
   else if (processing) [status, a11y] = [t('processing') + dots, t('processing')]
   else if (starting) [status, a11y] = [t('voice_starting') + dots, t('voice_starting')]
   else if (partial.trim()) status = a11y = partial
@@ -56,14 +65,36 @@ export function VoiceSearchOverlay({ open, state, partial, t, onRetry, onDismiss
               <span />
             </div>
           )}
-          <div className={clsx(styles.bubble, error && styles.bubbleError)}>
+          <div className={clsx(styles.bubble, error && styles.bubbleError, (offer || loading) && styles.bubbleStill)}>
             <FaIcon name="microphone" size={56} label={t('voice_search')} />
           </div>
         </div>
         <div className={styles.column} tabIndex={-1}>
-          <p className={clsx(styles.status, error && styles.statusError)} aria-live="polite" aria-label={a11y}>
+          <p className={clsx(styles.status, error && styles.statusError, offer && styles.statusOffer)} aria-live="polite" aria-label={a11y}>
             {status}
           </p>
+          {loading && (
+            <div
+              className={styles.progress}
+              role="progressbar"
+              aria-label={t('web_voice_model_loading')}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={percent ?? undefined}
+            >
+              <span className={clsx(percent == null && styles.progressIndeterminate)} style={percent == null ? undefined : { inlineSize: `${percent}%` }} />
+            </div>
+          )}
+          {offer && (
+            <div className={styles.actions}>
+              <Button className={styles.retry} onClick={onAcceptDownload} data-voice-download>
+                {t('web_voice_download')}
+              </Button>
+              <Button className={styles.retry} onClick={onDismiss}>
+                {t('cancel')}
+              </Button>
+            </div>
+          )}
           {error?.retryable && (
             <Button className={styles.retry} onClick={onRetry}>
               {t('retry')}

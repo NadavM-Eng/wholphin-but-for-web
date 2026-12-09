@@ -4,7 +4,8 @@ import type { ReactNode } from 'react'
 import styles from './EmptyState.module.css'
 
 const ICONS = {
-  empty: <path d="M8 15c1.2-1.2 2.5-1.8 4-1.8s2.8.6 4 1.8M9 9.5h.01M15 9.5h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />,
+  /** Nothing here: an empty tray (a neutral state, not a sad face: audit F19). */
+  empty: <path d="M3 13h5l1.5 2.5h5L16 13h5M5.5 5h13L21 13v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z" />,
   play: <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM10 8.5v7l5.5-3.5z" />,
   search: <path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20" />,
   error: <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM9 9l6 6M15 9l-6 6" />,

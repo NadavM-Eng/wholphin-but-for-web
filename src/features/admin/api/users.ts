@@ -13,6 +13,8 @@ import { adminKey } from './keys'
 import { uploadUserImage } from './raw'
 import { userPolicyResource } from './resources'
 import { useAdminMutation } from './useAdminMutation'
+import { createUserSafely, type NewUserCalls } from '../users/createUser'
+import { normaliseId } from '../overview/statsModel'
 
 export const usersKeys = {
   all: () => adminKey('users'),
@@ -45,13 +47,23 @@ export function useUser(userId: string): UseQueryResult<UserDto> {
   })
 }
 
-/** The devices this user signed in from. */
+/** The device-list rows whose last sign-in is `userId` (ids compared without dashes, any case). */
+export function devicesUsedBy(devices: readonly DeviceInfoDto[], userId: string): DeviceInfoDto[] {
+  const id = userId.replace(/-/g, '').toLowerCase()
+  return devices.filter((d) => (d.LastUserId ?? '').replace(/-/g, '').toLowerCase() === id)
+}
+
+/**
+ * The devices this user signed in from: the server's device list cut to their sign-ins, as the Devices page filter
+ * does. `GET /Devices?userId=` answers the devices the user MAY use (every device unless access is limited), which
+ * counted all 98 devices for everyone (audit F14).
+ */
 export function useUserDevices(userId: string): UseQueryResult<DeviceInfoDto[]> {
   const api = useApi()
   return useQuery({
     queryKey: usersKeys.devices(userId),
     staleTime: 60_000,
-    queryFn: async () => (await getDeviceApi(api).getDevices({ userId })).data.Items ?? [],
+    queryFn: async () => devicesUsedBy((await getDeviceApi(api).getDevices()).data.Items ?? [], userId),
   })
 }
 
@@ -99,16 +111,29 @@ export function useChannels(): UseQueryResult<BaseItemDto[]> {
  */
 export function useCreateUser() {
   const api = useApi()
-  return useAdminMutation<{ name: string; password: string; allFolders: boolean; folders: string[] }, UserDto>({
-    mutationFn: async ({ name, password, allFolders, folders }) => {
-      const user = (await getUserApi(api).createUserByName({ createUserByName: { Name: name, Password: password || null } })).data
-      if (!allFolders && user.Id) {
-        await updateConfig(userPolicyResource(api, user.Id), [
-          { path: ['EnableAllFolders'], value: false },
-          { path: ['EnabledFolders'], value: folders },
-        ])
+  return useAdminMutation<{ name: string; password: string; allFolders: boolean; folders: string[]; lockoutAfter?: number }, UserDto>({
+    // the safe order of createUser.ts: libraries saved and checked before the real password, deleted again on failure
+    mutationFn: async (vars) => {
+      const users = getUserApi(api)
+      const calls: NewUserCalls = {
+        create: async (name, password) => {
+          const id = normaliseId((await users.createUserByName({ createUserByName: { Name: name, Password: password } })).data.Id)
+          if (!id) throw new Error('Jellyfin returned no user id')
+          return id
+        },
+        getPolicy: async (userId) => (await users.getUserById({ userId })).data.Policy ?? null,
+        setPolicy: async (userId, userPolicy) => {
+          await users.updateUserPolicy({ userId, userPolicy })
+        },
+        setPassword: async (userId, password) => {
+          await users.updateUserPassword({ userId, updateUserPassword: password ? { NewPw: password } : { ResetPassword: true } })
+        },
+        remove: async (userId) => {
+          await users.deleteUser({ userId })
+        },
       }
-      return user
+      const id = await createUserSafely(calls, vars)
+      return (await users.getUserById({ userId: id })).data
     },
     invalidate: [usersKeys.list()],
     silent: true,

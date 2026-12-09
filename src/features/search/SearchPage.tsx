@@ -27,6 +27,7 @@ import { SearchViewOptionsDialog } from './SearchViewOptionsDialog'
 import { useCombinedResults, useDiscoverResults, useTypeResults, type SearchResult } from './useSearchResults'
 import { useVoiceInput } from './useVoiceInput'
 import { resumeMs } from '../common/itemMenu'
+import { RequestFromSearch } from '../requests/RequestFromSearch'
 
 /** `delay(750.milliseconds)` before a typed query is searched. */
 export const SEARCH_DEBOUNCE_MS = 750
@@ -219,6 +220,14 @@ function SearchContent() {
   }
 
   const blank = query.trim() === ''
+  // web: nothing in the library for the words, so offer Request content with them (shown only where Seerr is set up)
+  const libraryEmpty = combined
+    ? combinedResult?.status === 'success' && combinedResult.items.length === 0
+    : includedTypes.length > 0 &&
+      includedTypes.every((type) => {
+        const r = typeResults.get(type)
+        return r?.status === 'success' && r.items.length === 0
+      })
   const restoreBase = `${location.key}:search`
 
   return (
@@ -273,6 +282,7 @@ function SearchContent() {
             onClickItem={onClickItem}
           />
         )}
+        {!blank && combined && activeTab === 'library' && libraryEmpty && <RequestFromSearch query={query} className={styles.request} />}
         {!blank && combined && activeTab === 'discover' && discoverResult && (
           <SearchCombinedDiscover
             result={discoverResult}
@@ -302,6 +312,12 @@ function SearchContent() {
                 />
               )
             })}
+            {libraryEmpty && (
+              <div className={styles.noResults} data-search-no-results>
+                <p className={styles.noResultsText}>{t('web_search_no_library_results')}</p>
+                <RequestFromSearch query={query} />
+              </div>
+            )}
             {discoverShown && discoverResult && <SearchDiscoverRow result={discoverResult} t={t} restoreKey={`${restoreBase}:discover`} />}
           </div>
         )}

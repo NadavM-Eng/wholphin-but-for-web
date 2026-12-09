@@ -1,0 +1,244 @@
+{
+  "guides": [
+    {
+      "id": "create-account",
+      "icon": "userPlus",
+      "title": "web_help_g1_title",
+      "steps": [
+        {
+          "shot": "g1-1",
+          "text": "web_help_g1_1",
+          "showMe": true
+        },
+        {
+          "shot": "g1-2",
+          "text": "web_help_g1_2",
+          "showMe": true
+        },
+        {
+          "shot": "g1-3",
+          "text": "web_help_g1_3",
+          "showMe": true
+        },
+        {
+          "shot": "g1-4",
+          "text": "web_help_g1_4",
+          "showMe": true
+        },
+        {
+          "shot": "g1-5",
+          "text": "web_help_g1_5"
+        },
+        {
+          "shot": "g1-6",
+          "text": "web_help_g1_6"
+        },
+        {
+          "shot": "g1-7",
+          "text": "web_help_g1_7"
+        }
+      ]
+    },
+    {
+      "id": "forgot-password",
+      "icon": "key",
+      "title": "web_help_g2_title",
+      "steps": [
+        {
+          "shot": "g2-1",
+          "text": "web_help_g2_1",
+          "showMe": true
+        },
+        {
+          "shot": "g2-2",
+          "text": "web_help_g2_2",
+          "showMe": true
+        },
+        {
+          "shot": "g2-3",
+          "text": "web_help_g2_3",
+          "showMe": true
+        },
+        {
+          "shot": "g2-4",
+          "text": "web_help_g2_4",
+          "showMe": true
+        },
+        {
+          "shot": "g2-5",
+          "text": "web_help_g2_5",
+          "showMe": true
+        },
+        {
+          "shot": "g2-6",
+          "text": "web_help_g2_6"
+        },
+        {
+          "shot": "g2-7",
+          "text": "web_help_g2_7"
+        },
+        {
+          "shot": "g2-8",
+          "text": "web_help_g2_8"
+        }
+      ]
+    },
+    {
+      "id": "tv-sign-in",
+      "icon": "tv",
+      "title": "web_help_g3_title",
+      "steps": [
+        {
+          "shot": "g3-1",
+          "text": "web_help_g3_1",
+          "device": "tv"
+        },
+        {
+          "shot": "g3-2",
+          "text": "web_help_g3_2",
+          "device": "tv"
+        },
+        {
+          "shot": "g3-3",
+          "text": "web_help_g3_3",
+          "device": "phone"
+        },
+        {
+          "shot": "g3-4",
+          "text": "web_help_g3_4",
+          "device": "phone"
+        },
+        {
+          "shot": "g3-5",
+          "text": "web_help_g3_5",
+          "device": "phone"
+        },
+        {
+          "shot": "g3-6",
+          "text": "web_help_g3_6",
+          "device": "tv"
+        }
+      ]
+    },
+    {
+      "id": "request",
+      "icon": "plusBox",
+      "title": "web_help_g4_title",
+      "steps": [
+        {
+          "shot": "g4-1",
+          "text": "web_help_g4_1",
+          "showMe": true
+        },
+        {
+          "shot": "g4-2",
+          "text": "web_help_g4_2",
+          "showMe": true
+        },
+        {
+          "shot": "g4-3",
+          "text": "web_help_g4_3",
+          "showMe": true
+        },
+        {
+          "shot": "g4-4",
+          "text": "web_help_g4_4",
+          "showMe": true
+        },
+        {
+          "shot": "g4-x",
+          "text": "web_help_g4_x",
+          "label": "web_help_g4_x_label",
+          "when": "noRequestAccess",
+          "showMe": true
+        },
+        {
+          "shot": "g4-5",
+          "text": "web_help_g4_5"
+        }
+      ]
+    },
+    {
+      "id": "watch",
+      "icon": "play",
+      "title": "web_help_g5_title",
+      "steps": [
+        {
+          "shot": "g5-1",
+          "text": "web_help_g5_1",
+          "showMe": true
+        },
+        {
+          "shot": "g5-2",
+          "text": "web_help_g5_2",
+          "showMe": true
+        },
+        {
+          "shot": "g5-3",
+          "text": "web_help_g5_3",
+          "showMe": true
+        },
+        {
+          "shot": "g5-4",
+          "text": "web_help_g5_4",
+          "showMe": true
+        },
+        {
+          "shot": "g5-4b",
+          "text": "web_help_g5_4b",
+          "showMe": true
+        },
+        {
+          "shot": "g5-5",
+          "text": "web_help_g5_5",
+          "showMe": true
+        },
+        {
+          "shot": "g5-6",
+          "text": "web_help_g5_6",
+          "showMe": true
+        },
+        {
+          "shot": "g5-7",
+          "text": "web_help_g5_7",
+          "showMe": true
+        }
+      ]
+    },
+    {
+      "id": "language",
+      "icon": "lang",
+      "title": "web_help_g6_title",
+      "otherLanguage": true,
+      "steps": [
+        {
+          "shot": "g6-x",
+          "text": "web_help_g6_x",
+          "label": "web_help_g6_x_label",
+          "when": "fromSignIn",
+          "showMe": true
+        },
+        {
+          "shot": "g6-1",
+          "text": "web_help_g6_1",
+          "showMe": true
+        },
+        {
+          "shot": "g6-2",
+          "text": "web_help_g6_2",
+          "showMe": true
+        },
+        {
+          "shot": "g6-3",
+          "text": "web_help_g6_3",
+          "showMe": true
+        },
+        {
+          "shot": "g6-4",
+          "text": "web_help_g6_4",
+          "showMe": true
+        }
+      ]
+    }
+  ]
+}

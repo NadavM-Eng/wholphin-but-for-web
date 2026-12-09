@@ -26,3 +26,8 @@ export function profileProtectionOf(u: Pick<SavedUser, 'pin' | 'requireLogin'>):
   if (u.requireLogin) return 'LOGIN'
   return u.pin?.trim() ? 'PIN' : 'NONE'
 }
+
+/** True when a PIN holds arrow keys (U, R, D, L): touch screens then keep the arrow row so it can be entered (flow test F10). */
+export function hasArrowKeys(pin: string | null | undefined): boolean {
+  return /[URDL]/.test(pin ?? '')
+}

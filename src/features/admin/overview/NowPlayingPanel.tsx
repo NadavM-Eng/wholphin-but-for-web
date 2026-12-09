@@ -10,6 +10,7 @@ import { BlockEmpty, BlockError, BlockLoading } from './BlockStates'
 import { CompactStreamRow } from './CompactStreamRow'
 import { compactOrder, streamKind } from './dashModel'
 import styles from './Dash.module.css'
+import { isolate } from '../../../lib/bidi'
 import { idleSessions, subjectLink } from './overviewModel'
 import { Panel } from '../ui/Panel'
 import { PLAYING_ID } from './sectionIds'
@@ -92,10 +93,11 @@ export function NowPlayingPanel() {
           ))}
           {idle.slice(0, IDLE_LINES).map((row) => (
             <div key={row.sessionId} className={styles.idleLine} data-admin-idle-session={row.sessionId} data-admin-row>
-              <span className={styles.idleText} dir="auto">
+              {/* a sentence in the page's direction, each value in its own */}
+              <span className={styles.idleText}>
                 {t('web_admin_overview_idle_line', {
-                  p1: row.userName,
-                  p2: [row.client, row.deviceName].filter(Boolean).join(' · ') || '–',
+                  p1: isolate(row.userName ?? ''),
+                  p2: [row.client, row.deviceName].filter((x): x is string => !!x).map(isolate).join(' · ') || '–',
                 })}
               </span>
               <SessionActions sessionId={row.sessionId} playing={false} remote={row.supportsRemoteControl} canMessage={row.canMessage} own={false} user={row.userName} />

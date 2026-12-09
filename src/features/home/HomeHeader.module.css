@@ -98,6 +98,7 @@
 }
 
 .overviewText {
+  composes: t-pageAlign from global;
   composes: t-bodyMedium from global;
   color: var(--c-on-surface);
   overflow: hidden;

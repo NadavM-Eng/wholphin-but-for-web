@@ -193,7 +193,7 @@ test.describe('Overview, read-only against the seeded server', () => {
     await app.goto('/admin')
     const root = app.pageRoot
     await expect(root.getByRole('heading', { level: 1, name: 'Admin' })).toBeVisible()
-    for (const name of ['Plays by library', 'When people watch', 'Plays per day', 'Plays by app', 'Now playing', 'Sign-ins', 'Media volumes', 'Running tasks']) {
+    for (const name of ['Plays by library', 'When people watch', 'Plays per day', 'Plays by app', 'Now playing', 'Sign-ins', 'Disks', 'Running tasks']) {
       await expect(root.getByRole('heading', { level: 2, name })).toBeVisible()
     }
     // the four tiles: three links to their panels, and the attention tile that opens its list
@@ -209,7 +209,7 @@ test.describe('Overview, read-only against the seeded server', () => {
     await expect(root.locator('[data-admin-quick-actions]').getByRole('button', { name: 'Scan all libraries' })).toBeVisible()
     await expect(root.locator('[data-admin-action="addUser"]')).toBeVisible()
     await expect(root.locator('[data-admin-action="customise"]')).toBeVisible()
-    await expect(root.getByRole('heading', { level: 2, name: 'Media volumes' })).toBeVisible()
+    await expect(root.getByRole('heading', { level: 2, name: 'Disks' })).toBeVisible()
     await expect(root.locator('[data-admin-disk]').first()).toBeVisible()
   })
 
@@ -259,7 +259,8 @@ test.describe('Overview with mocked live data', () => {
     await expect(root.locator('[data-admin-figure="tasks"]')).toContainText('Mock Scan at 42%')
 
     const idle = root.locator('[data-admin-idle-session="mock-idle"]')
-    await expect(idle).toContainText('Mock Alex is signed in, idle · Mock Browser · Mock PC')
+    // the names sit in direction isolates (invisible): compare without them
+    await expect.poll(async () => (await idle.textContent())?.replace(/[\u2066-\u2069]/g, '')).toContain('Mock Alex is signed in, idle · Mock Browser · Mock PC')
     await expect(idle.getByRole('button')).toHaveCount(1)
 
     // the attention tile opens the list; the failed sign-in is in it
@@ -393,7 +394,7 @@ test.describe('Overview with mocked live data', () => {
     const asking = page.getByRole('dialog')
     // a danger dialog starts on Cancel; it says that this panel cannot start the server again
     await expect(asking.getByRole('button', { name: 'Cancel' })).toBeFocused()
-    await expect(asking).toContainText('cannot start it again')
+    await expect(asking).toContainText('stays off until')
     await asking.getByRole('button', { name: 'Cancel' }).click()
     expect(adminCalls(calls)).toEqual([])
 
@@ -473,7 +474,8 @@ test.describe('Charts', () => {
     await expect(tip).toHaveCount(0)
     await hours.focus()
     await page.keyboard.press('ArrowLeft')
-    await expect(tip).toContainText(/\d{2}:00–\d{2}:00/)
+    // hours as the app's clock writes them: 12-hour in English
+    await expect(tip).toContainText(/\d{1,2} [AP]M–\d{1,2} [AP]M/)
     await page.keyboard.press('Escape')
     await expect(tip).toHaveCount(0)
     await expect(root.locator('[data-admin-size-legend]')).toContainText('1 play')

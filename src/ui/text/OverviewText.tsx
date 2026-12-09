@@ -15,7 +15,8 @@ export type OverviewTextProps = {
   style?: CSSProperties
   /**
    * Text direction of the paragraph. Default `auto`: it follows the text, as a Compose Text does
-   * (TextDirection.Content), so an English overview on a Hebrew page reads and aligns left to right.
+   * (TextDirection.Content), so an English overview on a Hebrew page reads left to right. Its lines still line up
+   * with the page (`t-pageAlign`): on the right in Hebrew, under the right-aligned titles.
    */
   dir?: 'auto' | 'ltr' | 'rtl'
 }

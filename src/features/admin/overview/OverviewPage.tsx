@@ -5,13 +5,16 @@ import { useTranslation } from 'react-i18next'
 import { usePlugins, useScheduledTasks, useSessions, useSystemInfo } from '../api/queries'
 import { isForbiddenError } from '../shell/gate'
 import { AdminForbidden } from '../ui/AdminForbidden'
+import { nav } from '../../../app/nav'
+import { PanelLink } from '../ui/PanelLink'
 import { AppsChart } from './AppsChart'
 import { AttentionDialog } from './AttentionDialog'
-import { BlockError, BlockLoading } from './BlockStates'
+import { BlockEmpty, BlockError, BlockLoading } from './BlockStates'
 import styles from './Dash.module.css'
 import { FilterBar } from './FilterBar'
 import { LibraryChart } from './LibraryChart'
 import { NowPlayingPanel } from './NowPlayingPanel'
+import { activityLink, subjectLink } from './overviewModel'
 import { Panel, PanelGrid, PanelNote } from '../ui/Panel'
 import { PlaysPerDayChart } from './PlaysPerDayChart'
 import { PLAYS_ID } from './sectionIds'
@@ -30,6 +33,8 @@ export default function OverviewPage() {
   const plugins = usePlugins()
   const s = useOverviewStats()
   const [attentionOpen, setAttentionOpen] = useState(false)
+  // the watching charts lead to the Activity log's plays for the same period and people
+  const plays = activityLink('play', s.filters.days, s.filters.people)
 
   // A 403 on any read shows the "no permission" message for the whole page (the server decides what an account may read).
   const forbidden = [info, tasks, sessions, plugins].some((q) => q.isError && isForbiddenError(q.error))
@@ -49,7 +54,7 @@ export default function OverviewPage() {
         <>
           <StatTiles stats={s.stats} days={s.filters.days} onAttention={() => setAttentionOpen(true)} />
           <PanelGrid>
-            <Panel name="libraries" span={3} title={t('web_admin_overview_by_library')}>
+            <Panel name="libraries" span={3} title={t('web_admin_overview_by_library')} end={<PanelLink to={plays}>{t('web_admin_overview_plays_all')}</PanelLink>}>
               <ChartBody s={s} empty={(st) => st.libraries.length === 0 && !st.librariesPending}>
                 {(st) =>
                   st.librariesPending && st.libraries.length === 0 ? (
@@ -60,17 +65,17 @@ export default function OverviewPage() {
                 }
               </ChartBody>
             </Panel>
-            <Panel name="hours" span={4} title={t('web_admin_overview_when')}>
+            <Panel name="hours" span={4} title={t('web_admin_overview_when')} end={<PanelLink to={plays}>{t('web_admin_overview_plays_all')}</PanelLink>}>
               <ChartBody s={s} empty={(st) => st.totalPlays === 0}>
                 {(st) => <WatchChart hours={st.hours} seconds={st.hourSeconds} />}
               </ChartBody>
             </Panel>
-            <Panel id={PLAYS_ID} name="per-day" span={5} title={t('web_admin_overview_per_day')}>
+            <Panel id={PLAYS_ID} name="per-day" span={5} title={t('web_admin_overview_per_day')} end={<PanelLink to={plays}>{t('web_admin_overview_plays_all')}</PanelLink>}>
               <ChartBody s={s} empty={() => false}>
                 {(st) => <PlaysPerDayChart days={st.perDay} />}
               </ChartBody>
             </Panel>
-            <Panel name="apps" span={4} title={t('web_admin_overview_by_app')}>
+            <Panel name="apps" span={4} title={t('web_admin_overview_by_app')} end={<PanelLink to={subjectLink('devices', nav.admin.devices())}>{t('web_admin_overview_playing_all')}</PanelLink>}>
               <ChartBody s={s} empty={(st) => st.appsKnown && st.totalPlays === 0}>
                 {(st) => (st.appsKnown ? <AppsChart apps={st.apps} total={st.totalPlays} /> : <PanelNote>{t('web_admin_overview_needs_plugin')}</PanelNote>)}
               </ChartBody>
@@ -88,6 +93,7 @@ export default function OverviewPage() {
   )
 }
 
+
 /** The shared states of a chart panel: loading, failed with Try again, nothing in the period, or the chart. */
 function ChartBody({
   s,
@@ -103,7 +109,7 @@ function ChartBody({
   const { t } = useTranslation()
   if (s.isError) return <BlockError onRetry={s.retry} />
   if (!s.stats) return <BlockLoading />
-  if (empty(s.stats)) return <PanelNote>{t(emptyKey)}</PanelNote>
+  if (empty(s.stats)) return <BlockEmpty text={t(emptyKey)} />
   return <>{children(s.stats)}</>
 }
 
@@ -111,7 +117,12 @@ function SignInsPanel({ s }: { s: OverviewStats }) {
   const { t } = useTranslation()
   const st = s.stats
   return (
-    <Panel name="sign-ins" span={3} title={t('web_admin_overview_signins')}>
+    <Panel
+      name="sign-ins"
+      span={3}
+      title={t('web_admin_overview_signins')}
+      end={<PanelLink to={activityLink('signin', s.filters.days, s.filters.people)}>{t('web_admin_overview_signins_all')}</PanelLink>}
+    >
       <ChartBody s={s} empty={(x) => x.signInsOk + x.signInsFailed === 0} emptyKey="web_admin_overview_no_signins">
         {(x) => (
           <>

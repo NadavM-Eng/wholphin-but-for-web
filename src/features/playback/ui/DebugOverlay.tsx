@@ -28,8 +28,9 @@ interface MemoryInfo {
 /**
  * `PlaybackDebugOverlay` (overlay/PlaybackDebugOverlay.kt, spec 05 §12.1 and §B4 "Hardware decoder name"): 10sp
  * tables on TransparentBlack50, top-start, shown with the controls. Browser equivalents replace the Android ones:
- * backend (native / hls.js), play method and remux vs transcode, the display size, measured and estimated
- * bitrate, dropped/total frames, JS heap (Chromium), the server's transcoding info, and the selected tracks.
+ * backend (native / hls.js / eac3), play method and remux vs transcode, the display size, measured and estimated
+ * bitrate, dropped/total frames, JS heap (Chromium), the server's transcoding info, the selected tracks, and for
+ * the eac3 backend how the sound is played (copied, or decoded to FLAC in the browser) and the bytes read.
  * Debug text is diagnostic and stays in English, as upstream hard-codes it.
  */
 export function DebugOverlay() {
@@ -62,6 +63,7 @@ export function DebugOverlay() {
   const audio = st.audioStreams.find((s) => s.Index === st.audioIndex)
   const sub = st.subtitleStreams.find((s) => s.Index === st.subtitleIndex)
   const vstream = st.source?.MediaStreams?.find((s) => s.Type === 'Video')
+  const pipe = st.stats.pipeline
   const tracks: Rows = [
     ['Video', vstream ? `${vstream.Codec ?? '?'} ${vstream.Width ?? '?'}x${vstream.Height ?? '?'} ${vstream.VideoRangeType ?? ''}` : null],
     ['Rendered', `${video.videoWidth}x${video.videoHeight}`],
@@ -96,6 +98,17 @@ export function DebugOverlay() {
             ['Memory', memory],
           ]}
         />
+        {pipe && (
+          <Table
+            keyWidth={64}
+            rows={[
+              ['Sound:', pipe.sound === 'flac' ? 'decoded -> FLAC' : pipe.sound === 'copy' ? 'copied' : (pipe.sound ?? pipe.state)],
+              ['Decoder:', pipe.audio],
+              ['Why:', pipe.reason],
+              ['Read:', pipe.bytesRead != null ? `${formatBytes(pipe.bytesRead)}, ${pipe.restarts} restarts` : null],
+            ]}
+          />
+        )}
         {(info || st.transcodeReasons.length > 0) && (
           <Table
             keyWidth={64}

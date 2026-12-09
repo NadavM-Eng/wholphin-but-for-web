@@ -92,7 +92,10 @@ describe('availability and badges', () => {
       showPartialRequest: true,
     })
     expect(primaryButton('AVAILABLE', false).showPartialRequest).toBe(false)
-    expect(primaryButton('DELETED', true).enabled).toBe(false)
+    // gone from the library: Request again (as Seerr's own page), Pending while someone's request is open
+    expect(primaryButton('DELETED', true)).toEqual({ kind: 'request', enabled: true, showPartialRequest: false })
+    expect(primaryButton('DELETED', false).enabled).toBe(false)
+    expect(primaryButton('DELETED', true, true).kind).toBe('pending')
     expect(primaryButton('BLOCKLISTED', true).kind).toBe('blocklisted')
   })
 })

@@ -1,0 +1,72 @@
+/* The step picture (designer, GD boards): 328 x 392 with radius 16; the rest of the screen dimmed, the spot lit with a 4px
+   yellow ring after a 3px dark gap, and a tap dot (34 circle, yellow ring, 10 yellow centre) at the spot's bottom end corner.
+   The yellow and the dim are fixed colours (not theme-bound). */
+.frame {
+  position: relative;
+  box-sizing: border-box;
+  /* as wide as the page allows, never taller than the room the guide page gives it (--help-room): the shape stays
+     328 x 392, so the lit spot stays on its control */
+  width: min(100%, calc(var(--help-room, 100cqh) * 328 / 392));
+  aspect-ratio: 328 / 392;
+  flex: none;
+  margin-inline: auto;
+  border-radius: 16px;
+  border: 1PX solid var(--fx-m3-outline-variant);
+  overflow: hidden;
+  background: var(--c-surface-variant);
+}
+
+.image {
+  position: absolute;
+  inset-inline: 0;
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+.spot {
+  position: absolute;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 3px rgb(from var(--fx-help-dim) r g b),
+    0 0 0 7px var(--fx-help-spot),
+    0 0 0 2000px var(--fx-help-dim);
+  pointer-events: none;
+}
+
+.dot {
+  position: absolute;
+  inset-block-end: -17px;
+  inset-inline-end: -17px;
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--fx-help-spot);
+  background: radial-gradient(circle, var(--fx-help-spot) 0 5px, rgb(from var(--fx-help-dim) r g b / 0.5) 5.5px);
+  animation: help-tap 1.6s ease-in-out infinite;
+}
+
+@keyframes help-tap {
+  50% {
+    transform: scale(0.86);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+}
+
+.missing {
+  composes: t-bodyLarge from global;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--c-on-surface-variant);
+}

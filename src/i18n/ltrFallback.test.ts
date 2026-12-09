@@ -11,11 +11,11 @@ describe('English fallback text in a right-to-left language', () => {
     await initI18n('en')
     expect(i18next.t('web_close')).toBe('Close')
 
-    await setLanguage('he')
-    // `web_` strings exist in English only
+    await setLanguage('ar')
+    // Arabic has no `web_` translations (Hebrew has them all)
     expect(i18next.t('web_close')).toBe(`${LRI}Close${PDI}`)
     expect(i18next.t('web_photos_position', { p1: 5, p2: 15 })).toBe(`${LRI}5 of 15${PDI}`)
-    // a string the Hebrew locale has: untouched
+    // a string the Arabic locale has: untouched
     const cancel = i18next.t('cancel')
     expect(cancel).not.toContain(LRI)
     expect(cancel).not.toBe('Cancel')

@@ -12,6 +12,7 @@ import type { Page } from '@playwright/test'
 import type { JfClient } from './jellyfin.ts'
 import { adminScenes } from './scenes/admin.ts'
 import { calendarScenes } from './scenes/calendar.ts'
+import { requestScenes } from './scenes/requests.ts'
 import { homeRowsLoaded, tvScenes } from './tvScenes.ts'
 import type { Scene, SceneCtx } from './types.ts'
 import { uiPattern as P, uiText as T } from './uiText.ts'
@@ -122,10 +123,19 @@ async function mockQuickConnect(page: Page, o: { enabled: boolean }) {
 }
 
 /** From the server list: first server, first user (opens the login dialog over the user picker). */
+/** From the server list: open the saved server, then the first circle's password panel (/setup/login). */
 async function openLoginDialog(page: Page) {
   await page.locator('[data-focus-group] [data-focusable]').first().click()
   await page.waitForURL(/\/setup\/users/, { timeout: 5000 })
+  await page.locator('[data-people-grid] [data-focusable]').first().click()
+  await page.waitForURL(/\/setup\/login/, { timeout: 5000 })
+}
+
+/** From the server list: open the saved server, then its Quick Connect button (the dialog with the code). */
+async function openQuickConnect(page: Page) {
   await page.locator('[data-focus-group] [data-focusable]').first().click()
+  await page.waitForURL(/\/setup\/users/, { timeout: 5000 })
+  await page.locator('[data-quick-connect]').click({ timeout: 5000 })
   await page.waitForURL(/\/setup\/login/, { timeout: 5000 })
 }
 
@@ -508,7 +518,7 @@ const BASE_SCENES: Scene[] = [
     },
   },
   {
-    // A server without Quick Connect: the user picker with the username/password dialog.
+    // A server without Quick Connect: "Who's watching?" with the first circle's password panel open.
     name: 'setup-login',
     group: 'setup',
     auth: 'saved',
@@ -516,11 +526,11 @@ const BASE_SCENES: Scene[] = [
     prepare: async (page) => {
       await mockQuickConnect(page, { enabled: false })
       await openLoginDialog(page)
-      await page.locator('[role=dialog] input[type=password]').waitFor({ state: 'visible' })
+      await page.locator('[data-password-panel] input[type=password]').waitFor({ state: 'visible' })
     },
   },
   {
-    // The same dialog after a rejected password (the server answer is mocked: no real failed login is recorded).
+    // The same panel after a rejected password (the server answer is mocked: no real failed login is recorded).
     name: 'setup-login-error',
     group: 'setup',
     auth: 'saved',
@@ -532,10 +542,10 @@ const BASE_SCENES: Scene[] = [
         route.fulfill({ status: 401, headers: CORS, contentType: 'application/json', body: '{}' }),
       )
       await openLoginDialog(page)
-      const pw = page.locator('[role=dialog] input[type=password]')
+      const pw = page.locator('[data-password-panel] input[type=password]')
       await pw.fill('wrong-password')
       await pw.press('Enter')
-      await page.locator('[role=dialog] [role=alert], [role=dialog] [data-error]').first().waitFor({ state: 'visible', timeout: 3000 }).catch(() => {})
+      await page.locator('[data-password-panel] [role=alert]').first().waitFor({ state: 'visible', timeout: 3000 }).catch(() => {})
     },
   },
   {
@@ -546,7 +556,7 @@ const BASE_SCENES: Scene[] = [
     path: '/setup/servers',
     prepare: async (page) => {
       await mockQuickConnect(page, { enabled: true })
-      await openLoginDialog(page)
+      await openQuickConnect(page)
       await page.locator('[data-testid="quick-connect-code"]').waitFor({ timeout: 5000 })
     },
   },
@@ -1373,4 +1383,4 @@ const BASE_SCENES: Scene[] = [
 ]
 
 /** Every scene: the app's own states, then the Android TV reference states (compare mode only, see ./tvScenes.ts). */
-export const SCENES: Scene[] = [...BASE_SCENES, ...calendarScenes, ...adminScenes, ...tvScenes({ mockQuickConnect, mockLiveTvWrites })]
+export const SCENES: Scene[] = [...BASE_SCENES, ...calendarScenes, ...requestScenes, ...adminScenes, ...tvScenes({ mockQuickConnect, mockLiveTvWrites })]

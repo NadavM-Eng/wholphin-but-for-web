@@ -51,6 +51,8 @@ export function NumberField({
       <input
         type="text"
         inputMode={integer ? 'numeric' : 'decimal'}
+        // a number reads left to right in every language ("-1" not "1-"); the box still aligns to the page's start
+        dir="ltr"
         value={text}
         aria-label={label}
         aria-invalid={invalid || undefined}

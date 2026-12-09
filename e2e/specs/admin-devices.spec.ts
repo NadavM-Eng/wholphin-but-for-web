@@ -26,7 +26,7 @@ test.describe('Activity', () => {
   test('lists the period by day; the kind and person filters live in the address and can be cleared', { tag: [TAG.admin] }, async ({ app, page }) => {
     await app.goto('/admin/activity')
     const root = app.pageRoot
-    await expect(root.getByRole('heading', { level: 1, name: 'Devices and activity' })).toBeVisible()
+    await expect(root.getByRole('heading', { level: 1, name: 'Activity and devices' })).toBeVisible()
     await expect(root.locator('[data-admin-tab="activity"]')).toHaveAttribute('aria-current', 'page')
     await expect(root.locator('[data-admin-figure]')).toHaveCount(4)
     await expect(root.locator('[data-admin-log-row]').first()).toBeVisible()
@@ -47,13 +47,15 @@ test.describe('Activity', () => {
     const list = page.locator('[data-admin-people-list]')
     const first = list.locator('[data-admin-person-toggle]').first()
     const someone = (await first.getAttribute('data-admin-person-toggle')) ?? ''
-    const name = ((await first.locator('xpath=..').locator('span[dir="auto"]').textContent()) ?? '').trim()
+    // the box sits in its own wrapper inside the row's label
+    const name = ((await first.locator('xpath=ancestor::label[1]').locator('span[dir="auto"]').textContent()) ?? '').trim()
     await first.uncheck()
     // some but not everyone: "All people" shows the partial state
     await expect(list.locator('[data-admin-people-all]')).toHaveAttribute('aria-checked', 'mixed')
     await expect(picker).toHaveText(`Everyone except ${name}`)
     await expect(page).toHaveURL(/(except|user)=[0-9a-f]{32}/)
-    await expect(root.locator('[data-admin-panel-note]')).toContainText('Events without a person')
+    // the note about events without a person (a server without Playback Reporting also shows its own note beside it)
+    await expect(root.locator('[data-admin-panel-note]').filter({ hasText: 'Events without a person' })).toBeVisible()
     // "All people" from some: everyone; again: nobody
     await list.locator('[data-admin-people-all]').check()
     await list.locator('[data-admin-people-all]').uncheck()
@@ -135,8 +137,13 @@ test.describe('Devices', () => {
     const count = Number(/(\d+)/.exec(label)?.[1] ?? 0)
     if (count > 0) {
       await button.click()
-      await expect.poll(() => calls.length).toBe(2 + count)
-      expect(calls.slice(2).every((c) => c.startsWith('DELETE /Devices '))).toBe(true)
+      // one request per device id: a device signed in by several people is one id with several rows
+      await expect(clean).toHaveCount(0)
+      const deletes = calls.slice(2)
+      expect(deletes.length).toBeGreaterThan(0)
+      expect(deletes.length).toBeLessThanOrEqual(count)
+      expect(deletes.every((c) => c.startsWith('DELETE /Devices '))).toBe(true)
+      expect(new Set(deletes).size).toBe(deletes.length)
     } else {
       await clean.getByRole('button', { name: 'Cancel' }).click()
     }

@@ -2,6 +2,7 @@ import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import styles from './Preference.module.css'
 import { PreferenceRow } from './PreferenceRow'
+import { PrefRowFrame } from './PrefRowFrame'
 import { ProfileLanguagePreference } from './ProfileLanguagePreference'
 import { ProfileProtectionPreference } from './ProfileProtectionPreference'
 import { ResetPreferencesPreference } from './ResetPreferencesPreference'
@@ -23,15 +24,28 @@ export function TopicRows({ sections, columns = false }: { sections: readonly To
       case 'WebResetPreferences':
         return <ResetPreferencesPreference key={row.id} id={row.id} title={title} />
       case 'PreferredAudioLang':
-        return <ProfileLanguagePreference key={row.id} id={row.id} title={title} kind="audio" />
+        return (
+          <PrefRowFrame key={row.id} prefKey="preferredAudioLang" title={title}>
+            <ProfileLanguagePreference id={row.id} title={title} kind="audio" />
+          </PrefRowFrame>
+        )
       case 'PreferredSubtitleLang':
-        return <ProfileLanguagePreference key={row.id} id={row.id} title={title} kind="subtitle" />
+        return (
+          <PrefRowFrame key={row.id} prefKey="preferredSubtitleLang" title={title}>
+            <ProfileLanguagePreference id={row.id} title={title} kind="subtitle" />
+          </PrefRowFrame>
+        )
       // with the "Change PIN" row, as upstream's User Profile page had it on the web
       case 'ProtectProfilePreference':
         return <ProfileProtectionPreference key={row.id} id={row.id} title={title} showChangePin />
     }
     if (!row.meta) return null
-    if (row.id === 'SubtitleModePref') return <SubtitleModePreference key={row.id} meta={row.meta} title={title} />
+    if (row.id === 'SubtitleModePref')
+      return (
+        <PrefRowFrame key={row.id} prefKey="subtitleMode" title={title}>
+          <SubtitleModePreference meta={row.meta} title={title} />
+        </PrefRowFrame>
+      )
     return <PreferenceRow key={row.id} meta={row.meta} />
   }
   return (

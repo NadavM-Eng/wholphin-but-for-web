@@ -20,6 +20,11 @@
   padding-top: 4px;
 }
 
+.translationNote {
+  composes: t-bodySmall from global;
+  color: var(--c-on-surface-variant);
+}
+
 .link {
   color: var(--c-primary);
   text-decoration: underline;

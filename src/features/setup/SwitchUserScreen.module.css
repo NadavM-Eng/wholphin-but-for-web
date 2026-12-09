@@ -1,0 +1,180 @@
+/*
+ * "Who's watching?" (boards SI-*): the wordmark row (Wordmark.tsx; the clock at the top end is the shell's Clock),
+ * then a centred column from the top: title, server line, count, filter, circles, Create an account and Quick
+ * Connect. Few people: 72 below the top bar and 40 apart; many: 32 and 28; phones: 16 apart. The server-version
+ * message sits at the bottom of the window (SwitchErrorMessage).
+ */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  transition:
+    opacity 150ms linear,
+    filter 150ms linear;
+}
+
+/* A dialog is open on top: Modifier.dimAndBlur (alpha .5, blur 16dp), as the TV app. */
+.dimmed {
+  opacity: 0.5;
+  filter: blur(16px);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  min-width: 0;
+  padding: 32px 24px 48px;
+}
+
+.few {
+  gap: 40px;
+  padding-top: 72px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  text-align: center;
+}
+
+.title {
+  composes: t-headlineMedium from global;
+  margin: 0;
+  color: var(--c-on-surface);
+}
+
+.serverLine {
+  composes: t-bodyMedium from global;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+.serverIcon {
+  color: var(--c-on-surface-variant);
+}
+
+/* The people count and its dots join the server line on phones only (board SI-Phone-28). */
+.phoneOnly {
+  display: none;
+}
+
+.count {
+  composes: t-bodySmall from global;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.noMatch {
+  composes: t-bodyMedium from global;
+  margin: 0;
+  max-width: 520px;
+  color: var(--c-on-surface-variant);
+  text-align: center;
+}
+
+.hint {
+  composes: t-bodySmall from global;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+  text-align: center;
+}
+
+/* Typing anywhere needs a keyboard: touch screens do not get the hint. */
+@media (hover: none) {
+  .hint {
+    display: none;
+  }
+}
+
+/* The people list is on its way (a busy Jellyfin can take 20 s): a small spinner, then "Jellyfin is busy, still
+   loading…"; the grid under it already holds this device's people and "Another account". */
+.listStatus {
+  composes: t-bodyMedium from global;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  color: var(--c-on-surface-variant);
+  text-align: center;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+/* "Coming soon" takes the buttons' place: `display: flex` above would otherwise beat the hidden attribute (flow test F08). */
+.foot[hidden] {
+  display: none;
+}
+
+/* SwitchErrorMessage: bodyMedium, error colour, centred, at the bottom of the window. */
+.message {
+  composes: t-bodyMedium from global;
+  margin: auto 0 0;
+  padding: 0 32px 30px;
+  color: var(--c-error);
+  text-align: center;
+  white-space: pre-line;
+}
+
+.message:empty {
+  padding: 0;
+}
+
+/* Phones (board SI-Phone-28): the wordmark and the clock share the top row, a smaller title, no address. */
+@media (max-width: 599px) {
+  .column,
+  .few {
+    gap: 16px;
+    padding: 8px 12px 32px;
+  }
+
+  .few {
+    padding-top: 32px;
+  }
+
+  /* t-headlineSmall's size (composes is not allowed inside a media query) */
+  .title {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .header {
+    gap: 4px;
+  }
+
+  .serverIcon,
+  .address,
+  .count {
+    display: none;
+  }
+
+  .phoneOnly {
+    display: inline;
+  }
+}
+
+/* Short landscape phones: less room above the circles. */
+@media (max-height: 499px) and (orientation: landscape) {
+  .column,
+  .few {
+    gap: 12px;
+    padding: 8px 16px 24px;
+  }
+}

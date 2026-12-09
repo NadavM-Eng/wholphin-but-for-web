@@ -19,8 +19,8 @@ export function TunerRows({ rows, types, onAdd, onEdit, onRemove }: { rows: read
   // right-click (or the Menu key) and F2 / Delete on a row: the same actions as its buttons
   const context = useRowContextMenu(t('web_admin_livetv_tuner_menu'))
   const items = (x: TunerHostInfo): RowMenuItem[] => [
-    { id: 'edit', label: t('web_admin_livetv_edit'), shortcut: 'F2', run: () => onEdit(x) },
-    { id: 'remove', label: t('web_admin_livetv_remove'), shortcut: 'Del', danger: true, run: () => onRemove(x) },
+    { id: 'edit', label: t('web_admin_livetv_edit'), icon: 'edit', shortcut: 'F2', run: () => onEdit(x) },
+    { id: 'remove', label: t('web_admin_livetv_remove'), icon: 'trash', shortcut: 'Del', danger: true, run: () => onRemove(x) },
   ]
   return (
     <Panel
@@ -52,7 +52,7 @@ export function TunerRows({ rows, types, onAdd, onEdit, onRemove }: { rows: read
                   {tunerAddress(x)}
                 </span>
                 <span className={styles.quietCell} data-admin-livetv-channels>
-                  {r.channels != null && r.channels > 0 ? t('web_admin_livetv_channels', { count: r.channels }) : '—'}
+                  {r.channels != null && r.channels > 0 ? t('web_admin_livetv_channels', { count: r.channels }) : '–'}
                 </span>
                 <span className={styles.stateCell}>
                   {r.state === 'online' ? (

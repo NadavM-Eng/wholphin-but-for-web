@@ -1,6 +1,7 @@
 // What the browser plays by itself, so the server does not have to convert it: Matroska files played directly,
-// PGS (image) subtitles drawn on a canvas, ASS subtitles over a directly played file, and a file's second audio
-// track remuxed with nothing re-encoded. Headless Edge (real codecs) against the throwaway server; each test asks
+// PGS (image) subtitles drawn on a canvas, ASS subtitles over a directly played file, a file's second audio track
+// and AC-3 sound played from the file through the eac3-web-player library (sound decoded in the browser), and with
+// that library's preference off, the server's remux as before. Headless Edge (real codecs) against the throwaway server; each test asks
 // the server what it is doing for the session. Playing reports progress, which is server state, so the tests run in
 // the writes project and the fixture restores the item's user data. Short items that no other spec plays.
 import type { Page } from '@playwright/test'
@@ -77,6 +78,21 @@ async function serverSession(api: JellyfinApi, itemId: string): Promise<ServerSe
  */
 async function expectFileItself(page: Page, api: JellyfinApi, itemId: string) {
   expect(await page.locator('video').evaluate((v: HTMLVideoElement) => v.currentSrc)).toMatch(/\/Videos\/[0-9a-f]+\/stream\?static=true/)
+  const method = (await serverSession(api, itemId))?.PlayState?.PlayMethod
+  if (method) expect(method).toBe('DirectPlay')
+}
+
+/** What the player's store says about the library backend (src/features/playback/engine/backends.ts). */
+async function pipeline(page: Page) {
+  return page.evaluate(() => {
+    const s = (window as unknown as { __playback: { store: { getState(): { backend: string | null; streamUrl: string | null; stats: { pipeline: { reason: string; sound: string | null } | null } } } } }).__playback.store.getState()
+    return { backend: s.backend, file: /\/Videos\/[0-9a-f]+\/stream\?static=true/.test(s.streamUrl ?? ''), reason: s.stats.pipeline?.reason ?? null, sound: s.stats.pipeline?.sound ?? null }
+  })
+}
+
+/** The library plays the file itself (it reads static=true in byte ranges) and the server reports direct play. */
+async function expectLibraryPlaysFile(page: Page, api: JellyfinApi, itemId: string, expected: { reason: string; sound: string }) {
+  await expect.poll(() => pipeline(page), { timeout: 10_000 }).toEqual({ backend: 'eac3', file: true, ...expected })
   const method = (await serverSession(api, itemId))?.PlayState?.PlayMethod
   if (method) expect(method).toBe('DirectPlay')
 }
@@ -218,15 +234,23 @@ test('PGS subtitles are drawn in the browser, on time, over a directly played fi
   await leavePlayer(page, api, item.Id)
 })
 
-test('the second audio track of a file is remuxed with video and audio copied; the first one and an ASS track play directly', { tag: [TAG.writes] }, async ({ page, app, api }) => {
+test('the second audio track of a file plays from the file through the library; with browser decoding off it is remuxed with video and audio copied; the first one and an ASS track play directly', { tag: [TAG.writes] }, async ({ page, app, api }) => {
   // 30 s MKV: English AAC first, Japanese AAC second and flagged default, a PGS and an ASS track
   const item = await api.findMovie('Dual Audio Second Default')
   await api.snapshot(item.Id)
 
-  // 1. Japanese (stream 2): a browser plays only the first audio track of a file, so the server repackages
+  // 1. Japanese (stream 2): the element plays only the first audio track of a file; the library plays any of them,
+  // the AAC copied as it is
   await rememberTracks(page, api, item.Id, { audio: 2 })
   await app.goto('/')
   let started = await startPlayer(page, item.Id)
+  expect(started.source?.SupportsDirectPlay).toBe(true)
+  await expectLibraryPlaysFile(page, api, item.Id, { reason: 'secondary-audio', sound: 'copy' })
+  await leavePlayer(page, api, item.Id)
+
+  // 1b. "Decode sound in the browser" off: the server repackages, as before the library
+  await app.setPreference('webDecodeAudioInBrowser', false)
+  started = await startPlayer(page, item.Id)
   expect(started.source?.SupportsDirectPlay).toBe(false)
   const url = new URL(started.source?.TranscodingUrl ?? '', 'http://server')
   expect(url.pathname).toMatch(/\.m3u8$/)
@@ -246,6 +270,7 @@ test('the second audio track of a file is remuxed with video and audio copied; t
     .catch(() => undefined)
   expect(['true true', 'no report yet']).toContain(report)
   await leavePlayer(page, api, item.Id)
+  await app.setPreference('webDecodeAudioInBrowser', true)
 
   // 2. English (stream 1, the first track) with the ASS track (stream 4): the file itself, ASS drawn by JASSUB
   await rememberTracks(page, api, item.Id, { audio: 1, subtitle: 4 })
@@ -276,5 +301,36 @@ test('an HDR10 file is played directly on a display that is not HDR: desktop Chr
   // frames are really decoded
   await expect.poll(() => video(page).evaluate((v: HTMLVideoElement) => v.getVideoPlaybackQuality().totalVideoFrames), { timeout: 15_000 }).toBeGreaterThan(24)
   await expectFileItself(page, api, item.Id)
+  await leavePlayer(page, api, item.Id)
+})
+
+test('AC-3 sound is decoded in the browser and played from the file; a DTS track the library cannot play goes to the server', { tag: [TAG.writes] }, async ({ page, app, api }) => {
+  // 90 s MKV: AAC English stereo, AC-3 French 5.1, DTS Spanish
+  const item = await api.findMovie('Multi Track Showcase')
+  await api.snapshot(item.Id)
+  const full = await api.get<{ MediaSources?: Array<{ MediaStreams?: Array<{ Index?: number; Type?: string; Codec?: string }> }> }>(`/Users/${api.userId}/Items/${item.Id}`)
+  const streams = full.MediaSources?.[0]?.MediaStreams ?? []
+  const ac3 = streams.find((s) => s.Type === 'Audio' && s.Codec === 'ac3')?.Index
+  const dts = streams.find((s) => s.Type === 'Audio' && (s.Codec === 'dts' || s.Codec === 'dca'))?.Index
+  expect(ac3).toBeDefined()
+
+  await rememberTracks(page, api, item.Id, { audio: ac3 })
+  await app.goto('/')
+  const started = await startPlayer(page, item.Id)
+  // the profile offers AC-3 for direct play only because the library decodes it; the server's own path does not
+  expect(started.profile?.DirectPlayProfiles?.find((p) => p.Container === 'mkv')).toMatchObject({ AudioCodec: expect.stringContaining('ac3') })
+  expect(started.source?.SupportsDirectPlay).toBe(true)
+  await expectLibraryPlaysFile(page, api, item.Id, { reason: 'audio-codec', sound: 'flac' })
+  // the sound is really there: the element decodes the FLAC the library made
+  await expect.poll(() => video(page).evaluate((v: HTMLVideoElement) => (v as unknown as { webkitAudioDecodedByteCount: number }).webkitAudioDecodedByteCount), { timeout: 10_000 }).toBeGreaterThan(0)
+
+  if (dts != null) {
+    // DTS: neither the browser nor the library decodes it, so switching to it asks the server again
+    const info = page.waitForResponse((r) => r.request().method() === 'POST' && /\/PlaybackInfo/i.test(r.url()), { timeout: 30_000 })
+    await page.evaluate((i) => (window as unknown as { __playback: { engine: { setAudio(i: number): void } } }).__playback.engine.setAudio(i), dts)
+    const answer = (await (await info).json()) as PlaybackInfoAnswer
+    expect(answer.MediaSources?.[0]?.SupportsDirectPlay).toBe(false)
+    await expect.poll(() => time(page), { timeout: 30_000 }).toBeGreaterThan(2)
+  }
   await leavePlayer(page, api, item.Id)
 })

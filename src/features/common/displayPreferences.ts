@@ -35,11 +35,16 @@ export const wholphinDisplayPrefsKey = () => qk('displayPreferences', DEFAULT_DI
  * Writes below update this cache entry.
  */
 export function getWholphinDisplayPreferences(api: Api, userId: string): Promise<DisplayPreferencesDto> {
-  return queryClient.fetchQuery({
-    queryKey: wholphinDisplayPrefsKey(),
+  return queryClient.fetchQuery(wholphinDisplayPrefsQuery(api, userId))
+}
+
+/** The Wholphin "default" document as a query (`queryKey`: start-up's early request passes the key `qk()` will give). */
+export function wholphinDisplayPrefsQuery(api: Api, userId: string, queryKey: readonly unknown[] = wholphinDisplayPrefsKey()) {
+  return {
+    queryKey,
     staleTime: 10_000,
-    queryFn: ({ signal }) => getDisplayPreferences(api, userId, DEFAULT_DISPLAY_PREFS_ID, DISPLAY_PREFS_CLIENT, signal),
-  })
+    queryFn: ({ signal }: { signal?: AbortSignal }) => getDisplayPreferences(api, userId, DEFAULT_DISPLAY_PREFS_ID, DISPLAY_PREFS_CLIENT, signal),
+  }
 }
 
 let lock: Promise<unknown> = Promise.resolve()

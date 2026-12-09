@@ -25,6 +25,7 @@ export type CalButtonProps = {
   ref?: Ref<HTMLButtonElement>
   'aria-haspopup'?: 'menu' | 'dialog' | 'listbox'
   'aria-pressed'?: boolean
+  'aria-describedby'?: string
 } & { [key: `data-${string}`]: string | number | boolean | undefined }
 
 export function CalButton({

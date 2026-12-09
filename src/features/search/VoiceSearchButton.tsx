@@ -17,9 +17,9 @@ type Props = {
 
 /**
  * `VoiceSearchButton` (W/ui/components/VoiceSearchButton.kt): 40dp button with the Font Awesome
- * microphone; while starting/listening a click stops. The overlay shows while starting, listening,
- * processing or on an error; a non-retryable error closes itself after 3 s. Rendered only when the
- * browser has speech recognition.
+ * microphone; while busy a click stops. The overlay shows while busy, on an error and for the on-device
+ * download question; a non-retryable error closes itself after 3 s. Rendered only when a recognizer can work
+ * here (the browser's own or the on-device one).
  */
 export function VoiceSearchButton({ voice, state, partial, t, onSpeechResult, className }: Props) {
   const onResult = useRef(onSpeechResult)
@@ -41,7 +41,8 @@ export function VoiceSearchButton({ voice, state, partial, t, onSpeechResult, cl
   }, [state, voice])
 
   if (!voice.available) return null
-  const showOverlay = state.kind === 'starting' || state.kind === 'listening' || state.kind === 'processing' || state.kind === 'error'
+  const busy = state.kind === 'starting' || state.kind === 'listening' || state.kind === 'processing' || state.kind === 'loading'
+  const showOverlay = busy || state.kind === 'error' || state.kind === 'offer'
   return (
     <>
       <IconButton
@@ -49,7 +50,7 @@ export function VoiceSearchButton({ voice, state, partial, t, onSpeechResult, cl
         label={t('voice_search')}
         icon={<FaIcon name="microphone" size={20} />}
         onClick={() => {
-          if (state.kind === 'starting' || state.kind === 'listening') voice.stop()
+          if (busy) voice.stop()
           else voice.start()
         }}
       />
@@ -59,6 +60,7 @@ export function VoiceSearchButton({ voice, state, partial, t, onSpeechResult, cl
         partial={partial}
         t={t}
         onRetry={() => voice.start()}
+        onAcceptDownload={() => voice.acceptOnDevice()}
         onDismiss={() => voice.stop()}
       />
     </>

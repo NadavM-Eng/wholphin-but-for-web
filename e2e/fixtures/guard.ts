@@ -22,6 +22,18 @@ export const GLOBAL_ALLOWANCES: readonly Allowance[] = [
       'the test server does not have it, so 404 is the normal answer.',
   },
   {
+    pattern: /^http 404 GET \S+\/JellyfinEnhanced\/public-config$/,
+    reason:
+      'The menu probes for the optional Jellyfin Enhanced plugin to show the Calendar (src/features/calendar/api.ts ' +
+      'useCalendarEnabled); the test server does not have it, so 404 is the normal answer.',
+  },
+  {
+    pattern: /^http 404 POST \S+\/wh-api\/qc\/qr$/,
+    reason:
+      'The Quick Connect QR asks our server for a one-tap number (src/features/setup/useQrNonce.ts); the Vite dev server has no ' +
+      '/wh-api, so 404 is the normal answer and the app falls back to the plain page link.',
+  },
+  {
     // Chromium, Firefox and WebKit word a cancelled request differently
     pattern: /^request-failed (net::ERR_ABORTED|NS_BINDING_ABORTED|Load request cancelled|cancelled) /,
     reason:

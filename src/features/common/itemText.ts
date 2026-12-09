@@ -138,8 +138,8 @@ export function quickDetailsBasic(t: Translate, item: BaseItemDto, locale?: stri
       break
     case 'BoxSet':
       out.push(year)
-      // literal English in upstream (BaseItem.kt:187)
-      if (item.ChildCount != null) out.push(`${item.ChildCount} items`)
+      // Upstream writes literal English "N items" (BaseItem.kt:187); the web uses upstream's own `items` plural.
+      if (item.ChildCount != null) out.push(t('items', { count: item.ChildCount }))
       break
     case 'Program':
       out.push(item.ChannelName)

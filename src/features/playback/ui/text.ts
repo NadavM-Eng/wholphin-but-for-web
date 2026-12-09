@@ -75,9 +75,11 @@ export function streamDisplayTitle(t: Translate, s: MediaStream): string {
   }
   const name = parts.join(' ')
   const flags: string[] = []
-  if (s.IsDefault) flags.push(s.LocalizedDefault ?? t('default_track'))
-  if (s.IsForced) flags.push(s.LocalizedForced ?? t('forced_track'))
-  if (s.IsExternal) flags.push(s.LocalizedExternal ?? t('external_track'))
+  // Upstream prefers the server's LocalizedDefault / LocalizedForced / LocalizedExternal; those follow the server's
+  // language, not the interface's, and put English words into a Hebrew label. The interface's own words are used.
+  if (s.IsDefault) flags.push(t('default_track'))
+  if (s.IsForced) flags.push(t('forced_track'))
+  if (s.IsExternal) flags.push(t('external_track'))
   return flags.length ? `${name} (${flags.join(', ')})` : name
 }
 

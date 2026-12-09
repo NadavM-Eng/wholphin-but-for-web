@@ -1,0 +1,18 @@
+{
+  "web_admin_api_error_forbidden": "אין הרשאה לבצע את הפעולה הזו.",
+  "web_admin_api_error_status": "השרת החזיר שגיאה ({{p1}}).",
+  "web_admin_api_error_generic": "משהו השתבש.",
+  "web_admin_api_restart_needed": "כדי להשלים שינוי צריך להפעיל מחדש את השרת.",
+  "web_admin_api_restarting": "השרת מופעל מחדש...",
+  "web_admin_api_restart": "הפעלה מחדש",
+  "web_admin_api_cancel": "ביטול",
+  "web_admin_api_restart_confirm_title": "להפעיל מחדש את השרת?",
+  "web_admin_api_restart_confirm_body": "כל הצופים ינותקו עד שהשרת יחזור לפעול.",
+  "web_admin_api_attention_restart": "צריך להפעיל מחדש את השרת.",
+  "web_admin_api_attention_task_failed": "ההרצה האחרונה של \"{{p1}}\" נכשלה.",
+  "web_admin_api_attention_disk_full": "אמצעי האחסון {{p1}} מלא ב-{{p2}}%.",
+  "web_admin_api_attention_plugin_restart": "התוסף {{p1}} דורש הפעלה מחדש של השרת.",
+  "web_admin_api_attention_plugin_broken": "התוסף {{p1}} לא פועל.",
+  "web_admin_api_attention_update": "יש גרסת שרת חדשה יותר.",
+  "web_admin_api_shutting_down": "השרת נכבה."
+}

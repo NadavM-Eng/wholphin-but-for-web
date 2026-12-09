@@ -69,7 +69,6 @@ function AddLibraryForm({ onClose, onAdded }: { onClose: () => void; onAdded: (i
             </button>
           ))}
         </div>
-        <span className={styles.help}>{t(`web_admin_libraries_about_${type}`)}</span>
       </div>
       <label className={styles.field}>
         <span className={styles.label}>{t('web_admin_libraries_display_name')}</span>

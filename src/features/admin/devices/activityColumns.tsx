@@ -58,7 +58,8 @@ export function dateLabel(ms: number, now: number, lang: string, t: TFunction): 
   const today = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
   if (ms >= today) return t('web_admin_devices_today')
   if (ms >= new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1).getTime()) return t('web_admin_devices_yesterday')
-  return new Intl.DateTimeFormat(lang, { month: 'short', day: 'numeric', year: 'numeric' }).format(ms)
+  // the year only when it is not this year, as every admin date (ui/adminWhen)
+  return new Intl.DateTimeFormat(lang, { month: 'short', day: 'numeric', ...(new Date(ms).getFullYear() === d.getFullYear() ? {} : { year: 'numeric' }) }).format(ms)
 }
 
 function KindIcon({ kind }: { kind: ActivityEvent['kind'] }) {
@@ -151,7 +152,8 @@ export function useActivityColumns(ctx: RowContext, kind: ActivityTableKind): Ta
       {
         id: 'event',
         header: t('web_admin_devices_col_event'),
-        width: 190,
+        // wide enough for the usual events ("Scan media library", "Changed access for…")
+        width: 230,
         sortValue: event,
         cell: (e) => (
           <span className={styles.what} data-tip={e.kind === 'failed' ? (e.text ?? undefined) : event(e)}>

@@ -277,6 +277,7 @@ export function AppShell() {
               ref={menuRef}
               label={t('web_open_menu')}
               icon={<MaterialIcon name="menu" />}
+              data-shell-menu
               onClick={openSheet}
             />
             {showBack && <BackButton className={styles.barBack} />}

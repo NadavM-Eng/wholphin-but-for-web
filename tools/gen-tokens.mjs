@@ -64,6 +64,9 @@ const flat = {
   // Web-only (admin panel): text colour of the ok and warn badges; their fills are mixed from it.
   'admin-ok': fx.adminOk,
   'admin-warn': fx.adminWarn,
+  // Web-only (Help guides, designer's GD boards): the ring and tap dot around the spot to tap, and the dim over the rest
+  'help-spot': fx.helpSpot,
+  'help-dim': fx.helpDim,
   // Web-only (admin Overview, design D): the solid tile fills and the app colours of the donut
   'admin-tile-streams': fx.adminTile.streams,
   'admin-tile-plays': fx.adminTile.plays,

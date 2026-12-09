@@ -474,12 +474,13 @@
   },
   {
     "area": "Routes and addresses",
-    "see": "The \"Page not found\" screen with \"Go to home\"",
+    "see": "The \"Page not found\" screen: the logo, a sentence, \"Go to home\" and \"Back\"",
     "files": [
       "src/app/NotFoundPage.tsx",
+      "src/app/NotFoundPage.module.css",
       "src/app/routes.tsx"
     ],
-    "find": "String keys web_not_found (\"Page not found\") and web_go_home (\"Go to home\")"
+    "find": "String keys web_not_found (\"Page not found\"), web_not_found_message, web_go_home (\"Go to home\") and web_back"
   },
   {
     "area": "Routes and addresses",
@@ -588,17 +589,22 @@
   },
   {
     "area": "Start-up",
-    "see": "The installable web app: the manifest, the home-screen icons and the browser theme colour",
+    "see": "The installable web app and the app's icons: the manifest, the browser-tab icons, the home-screen icons and the browser theme colour",
     "files": [
       "public/manifest.webmanifest",
       "public/icons/icon-192.png",
       "public/icons/icon-512.png",
       "public/icons/icon-maskable-512.png",
       "public/icons/apple-touch-icon.png",
-      "index.html"
+      "index.html",
+      "public/favicon.ico",
+      "public/icons/favicon-16.png",
+      "public/icons/favicon-32.png",
+      "public/icons/favicon-48.png",
+      "tools/gen-icons.mjs"
     ],
     "find": "Inspect: <link rel=\"manifest\"> and <meta name=\"theme-color\"> in index.html",
-    "note": "installed from a phone's home screen it runs without the address bar (display: standalone); checked by tools/web-manifest.test.ts"
+    "note": "icons are rendered from the app logo by node tools/gen-icons.mjs; installed from a phone's home screen the app runs without the address bar (display: standalone); checked by tools/web-manifest.test.ts"
   },
   {
     "area": "Themes and size",
@@ -1366,6 +1372,17 @@
     "note": "uses the browser's CloseWatcher (Chromium); history is not touched; Escape stays with each overlay"
   },
   {
+    "area": "Dialogs and menus",
+    "see": "Dialogs on a phone: a sheet along the bottom edge, full width, standing on the on-screen keyboard and the safe area, scrolling inside",
+    "files": [
+      "src/ui/overlays/Dialog.tsx",
+      "src/ui/overlays/Dialog.module.css",
+      "src/ui/lib/useKeyboardInset.ts"
+    ],
+    "find": "Inspect: the dialog backdrop carries data-phone-sheet; @media (max-width: 599.98px) in Dialog.module.css; --dialog-keyboard on the backdrop",
+    "note": "below 600px of width (the shell's phone width); a dialog that lays itself out on phones passes phoneSheet={false} (the calendar's CalModal)"
+  },
+  {
     "area": "Inputs",
     "see": "A text box (server address, username, password, notes): pill shape, accent line under it, red when invalid",
     "files": [
@@ -1768,66 +1785,280 @@
   },
   {
     "area": "Sign-in (setup)",
-    "see": "The page that lists the users of a server as circles, 'Select User', with 'Add User' and the 'Switch servers' button",
+    "see": "The page that lists the people of a server as circles, \"Who's watching?\", with the server line and 'Change server', the people count, 'Another account', 'Create an account' and 'Quick Connect'",
     "files": [
       "src/features/setup/SwitchUserScreen.tsx",
-      "src/features/setup/setup.module.css",
-      "src/ui/cards/UserCircleCard.tsx",
+      "src/features/setup/SwitchUserScreen.module.css",
+      "src/features/setup/PeopleGrid.tsx",
+      "src/features/setup/PersonCircle.tsx",
       "src/features/setup/UserListPage.tsx"
     ],
-    "find": "routes /setup/users and /setup/login; data-testid=\"user-card\" (data-user-name, data-known), data-testid=\"add-user\"; string keys select_user = 'Select User', add_user = 'Add User', switch_servers",
-    "note": "/setup/login is the same screen with the login dialog open (LoginPage.tsx only re-exports UserListPage.tsx)"
+    "find": "routes /setup/users and /setup/login; data-who-is-watching (the page), data-people-grid, data-testid=\"user-card\" (data-user-id, data-user-name, data-known), data-testid=\"add-user\" ('Another account'), data-change-server, data-quick-connect; string keys web_login_whos_watching, web_login_people_count, web_login_another, web_login_change_server, web_login_wordmark",
+    "note": "/setup/login?username=…&mode=password is the same screen with the password panel open; /setup/login without mode opens the Quick Connect dialog (LoginPage.tsx only re-exports UserListPage.tsx). Circle sizes are in PeopleGrid.module.css"
   },
   {
     "area": "Sign-in (setup)",
-    "see": "The menu on a user circle (right-click or 'more'): 'Switch user', 'Profile protection', 'Sign out', 'Delete'",
+    "see": "Which people the sign-in page shows (saved in this browser plus the server's public users) and the small lock on a circle",
+    "files": [
+      "src/features/setup/useSignInPeople.ts",
+      "src/features/setup/signInPeople.ts"
+    ],
+    "find": "useSignInPeople (the one place the list comes from); mergeSignInPeople, asksForSecret (the lock) in signInPeople.ts",
+    "note": "A future rule about who may be seen there (docs/spec/auth/hidden-users-plan.md) belongs in useSignInPeople"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "The password panel that opens under a person's row (or under 'Another account', with a name field): show/hide password, 'Stay signed in on this device', 'Sign in', 'Back'",
+    "files": [
+      "src/features/setup/PasswordPanel.tsx",
+      "src/features/setup/PasswordPanel.module.css",
+      "src/features/setup/PeopleGrid.tsx"
+    ],
+    "find": "data-password-panel (person / another), data-panel-row (its grid row with the notch), data-sign-in, data-sign-in-back, data-testid=\"login-error\"; string keys web_login_password_for, web_login_stay, web_login_sign_in, web_login_back; data-account-locked (the gold \"Your account is locked. Ask the owner.\" for a disabled or locked account)",
+    "note": "Unticking 'Stay signed in' sets the TV app's 'Require login' profile protection for that person in this browser"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "The 'Type a name' box above the circles (from 12 people on), 'Start typing anywhere to find someone' and 'Nobody called …'",
+    "files": [
+      "src/features/setup/NameFilter.tsx",
+      "src/features/setup/useTypeToFind.ts",
+      "src/features/setup/signInPeople.ts"
+    ],
+    "find": "data-name-filter; filterPeople and FILTER_FROM in signInPeople.ts; string keys web_login_find, web_login_find_hint, web_login_no_match"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "'Create an account' on the sign-in page: 'Coming soon' while this server has no sign-up, hidden while sign-ups are closed or while a request card shows (requestCardShows), the form when open",
+    "files": [
+      "src/features/setup/SwitchUserScreen.tsx",
+      "src/features/setup/SignUpSoonNotice.tsx",
+      "src/features/setup/CalmNotice.tsx",
+      "src/api/signup/index.ts",
+      "src/features/setup/useSignupQueries.ts"
+    ],
+    "find": "data-create-account (the button), data-signup-soon (the notice); signupAvailable() and signupEntry() in src/api/signup/index.ts (/config.json signup: true, or VITE_SIGNUP_MOCK=1); open or closed comes from useSignupInfo"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "The עברית | English switch (with a globe) in the top row of the sign-in, sign-up and reset pages, before the clock; on phones it takes the clock's place; applies at once, remembered in this browser; a signed-in person's own language setting wins",
+    "files": [
+      "src/features/setup/PageLanguageSwitch.tsx",
+      "src/features/setup/Wordmark.tsx",
+      "src/i18n/index.ts",
+      "src/features/setup/LanguageSwitch.module.css"
+    ],
+    "find": "data-page-language; chooseLanguage / chosenLanguage (localStorage wholphin.language.v1) in src/i18n/index.ts, used by setLanguage(null); string web_page_language"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "'One request at a time' on the reset page: this browser already waits on another reset or sign-up, said plainly with Cancel right there",
+    "files": [
+      "src/features/setup/OtherRequestNotice.tsx",
+      "src/features/setup/ForgotPasswordPage.tsx",
+      "src/features/setup/signupStore.ts"
+    ],
+    "find": "data-other-request (the notice), data-other-request-cancel; strings web_request_busy_*"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "Sign-up and reset status update live: the waiting page and the request card switch the moment the owner acts (the admin panel’s list too), over one Server-Sent Events channel; polling every 60 s stays as the fallback",
+    "files": [
+      "server/signup/events.ts",
+      "server/signup/routes.ts",
+      "src/api/signup/events.ts",
+      "src/api/signup/client.ts",
+      "src/api/signup/mock.ts",
+      "src/features/setup/useSignupQueries.ts"
+    ],
+    "find": "POST /wh-api/signup/events (ticket in the body), GET /wh-api/signup/admin/events; createSignupEvents (pools, L1 re-check by ticket, ping re-check of the admin), followEvents / readEventStream, signupApi.events and signupApi.admin.events, followRequest in useSignupQueries; design docs/spec/auth/live-status-channel-plan.md"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "The 'Signed out' notice on the sign-in page after the server ended someone's sign-in (revoked, or the account disabled or locked); stays until OK or the next sign-in",
+    "files": [
+      "src/features/setup/SwitchUserScreen.tsx",
+      "src/features/setup/CalmNotice.tsx",
+      "src/stores/session.ts",
+      "src/api/session.ts"
+    ],
+    "find": "data-signed-out; signedOut in the session store, set by handleUnauthorized (a 401 mid-session) and initSession (401 or 403 at start-up), cleared by adoptAuthResult; strings web_signed_out_*"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "A slow server on the sign-in page: the people list waits up to 30 s, 'Jellyfin is busy, still loading…' after 3 s, saved people, 'Another account' and Quick Connect usable meanwhile; plain words when it fails",
+    "files": [
+      "src/features/setup/SwitchUserScreen.tsx",
+      "src/features/setup/useSignInPeople.ts",
+      "src/features/setup/useStillWaiting.ts",
+      "src/features/setup/setupHelpers.ts",
+      "src/api/session.ts"
+    ],
+    "find": "BUSY_SERVER_TIMEOUT_MS and getPublicUsers in src/api/session.ts; useStillWaiting; peopleListError; .listStatus; strings web_login_busy, web_login_list_no_answer, web_login_list_failed"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "Quick Connect for everyone signed in: the drawer's 'Quick Connect' item in the pinned footer (Admin, Quick Connect, Settings; only when the server has it on) and its approve page, code field focused; the same form in Settings",
+    "files": [
+      "src/app/shell/NavDrawer.tsx",
+      "src/app/shell/drawerItems.ts",
+      "src/app/shell/QuickConnectIcon.tsx",
+      "src/app/shell/NavDrawer.module.css",
+      "src/features/settings/QuickConnectPage.tsx",
+      "src/features/settings/QuickConnectApprove.tsx",
+      "src/features/settings/QuickConnectPreference.tsx",
+      "src/features/settings/useQuickConnectEnabled.ts"
+    ],
+    "find": "QUICK_CONNECT_ID, nav.quickConnect() (/quick-connect), footerRef and data-over (the hairline) in NavDrawer, .footer (sticky, static under 420 high), data-quick-connect-page, data-quick-connect-approve; strings quick_connect, web_quick_connect_approve*"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "The Quick Connect wording on the device that wants to sign in: the sign-in page's Quick Connect dialog and Forgot password's 'Sign in from another device'",
+    "files": [
+      "src/features/setup/QuickConnectDialog.tsx",
+      "src/features/setup/PhoneFirst.tsx",
+      "src/i18n/extra/en.json",
+      "src/i18n/extra/he.json"
+    ],
+    "find": "web_quick_connect_instructions, web_quick_connect_then, web_reset_phone_*, web_reset_step1-3; Hebrew uses the owner’s term התחברות מהירה (quick_connect overridden in extra/he.json)"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "The QR code beside a Quick Connect code (sign-in dialog, Forgot password's box): at home, a signed-in phone that scans it asks once, with one tap ('Sign in “Chrome on a TV” as you?'), and the TV then says who signed in; anywhere else the phone opens Quick Connect and the code is typed",
+    "files": [
+      "src/features/setup/QuickConnectQr.tsx",
+      "src/features/setup/useQrNonce.ts",
+      "src/features/settings/quickConnectLink.ts",
+      "src/features/settings/QuickConnectPage.tsx",
+      "src/features/settings/QuickConnectTap.tsx",
+      "src/features/settings/QuickConnectApprove.tsx",
+      "server/qcPopup/qrRoutes.ts",
+      "server/qcPopup/home.ts",
+      "src/app/startup.ts"
+    ],
+    "find": "data-quick-connect-qr (the link), data-quick-connect-qr-device, data-quick-connect-tap, data-quick-connect-fallback; /wh-api/qc/qr and /qr/check; QC_ONE_TAP, QC_HOME_NAME; config.json qcQr; captureQuickConnectTap at start-up; strings web_qc_scan*, web_qc_tap_*, web_qc_signed_in_as; library uqr",
+    "note": "one tap only when our server says both devices are at home (its own networks, or exactly the site's public IPv4; never loopback) and the person is no administrator; off unless QC_ONE_TAP; the number lives 60 s, works once, and our server never sees the code (option E of docs/spec/auth/qr-sign-in-research.md; security review 8)"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "\"Someone wants to sign in as you\": the card at the top end of every signed-in page (not in the player) when a new device starts 'Sign in with your phone' for this person; type the code shown on that device, Approve or Not me; the short notes after it; the paused line on the Quick Connect page",
+    "files": [
+      "src/features/settings/QcRequestHost.tsx",
+      "src/features/settings/QcRequestCard.tsx",
+      "src/features/settings/QcCodeField.tsx",
+      "src/features/settings/QcNote.tsx",
+      "src/features/settings/useQcRequests.ts",
+      "src/features/settings/qcPopupText.ts",
+      "src/features/setup/PhoneFirst.tsx",
+      "src/api/qcPopup/client.ts",
+      "server/qcPopup/routes.ts"
+    ],
+    "find": "data-qc-host, data-qc-request, data-qc-code (six boxes over one input), data-qc-note, data-qc-paused; /wh-api/qc (announce, pending, activity); QC_POPUP_ENABLED; strings web_qc_popup_*, web_qc_device*, web_qc_browser_*, web_qc_system_*",
+    "note": "off unless the server sets QC_POPUP_ENABLED (config.json qcPopup); administrators never get it; the asking device is named only from a closed list (server/qcPopup/match.ts); design: docs/spec/auth/quick-connect-popup-plan.md and security review 4"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "The sign-up and reset forms' bot check: solved from the moment the form opens; Send waits with 'Sending…' for the puzzle and the minimum fill time",
+    "files": [
+      "src/features/setup/botCheck.ts",
+      "src/features/setup/SignUpForm.tsx",
+      "src/features/setup/ResetAskForm.tsx",
+      "src/api/signup/solveBotCheck.ts"
+    ],
+    "find": "useBotCheck, createBotCheckRunner; MIN_FILL_MS in src/api/signup/types.ts; string web_signup_sending"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "The sign-up page 'Ask for an account': name to sign in with, 'Who are you?', Send with the bot check, and 'Sign-ups are closed' (the request's language is the page's, from the switch in the top row)",
+    "files": [
+      "src/features/setup/SignUpPage.tsx",
+      "src/features/setup/SignUpForm.tsx",
+      "src/features/setup/formFields.module.css",
+      "src/api/signup/solveBotCheck.ts"
+    ],
+    "find": "route /signup (and /signup/finish#t=… for set-up links); data-signup-page, data-signup-view=\"form\" / \"closed\", data-signup-send, data-signup-banner; string keys web_signup_*",
+    "note": "The email field appears only when the owner switches askEmail on (off for now)"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "The person's request page after sending: 'Request sent' (waiting, Withdraw), 'Not approved', 'No answer yet', 'Link expired' with 'Ask for a new one'",
+    "files": [
+      "src/features/setup/RequestFlow.tsx",
+      "src/features/setup/SetupCard.tsx",
+      "src/features/setup/signupView.ts",
+      "src/features/setup/signupStore.ts",
+      "src/features/setup/useSignupQueries.ts"
+    ],
+    "find": "data-signup-view=\"waiting\" / \"rejected\" / \"no-answer\" / \"link-expired\", data-signup-withdraw, data-signup-ask-link; the ticket is kept in localStorage wholphin.signup.v1 until done"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "'You are in!': choosing your own password after approval (twice, any length), the 'Continue without a password?' warning, and the name the owner gave",
+    "files": [
+      "src/features/setup/ChoosePassword.tsx",
+      "src/features/setup/PasswordField.tsx",
+      "src/features/setup/EmptyPasswordDialog.tsx",
+      "src/api/signup/finish.ts"
+    ],
+    "find": "data-signup-view=\"choose-password\", data-signup-finish, data-empty-password, data-empty-continue; finishWithPassword: claim, sign in, set password, then done"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "'Your account request' card on the sign-in page (waiting, approved, not approved, no answer)",
+    "files": [
+      "src/features/setup/RequestCard.tsx",
+      "src/features/setup/useSignupQueries.ts"
+    ],
+    "find": "data-request-card (its state); asks the status every minute while the page is open"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "'Forgot your password?': sign in with your phone (Quick Connect code and three steps), then 'Ask for a new password'",
+    "files": [
+      "src/features/setup/ForgotPasswordPage.tsx",
+      "src/features/setup/PhoneFirst.tsx",
+      "src/features/setup/ResetAskForm.tsx"
+    ],
+    "find": "route /reset?name=…; data-reset-page, data-reset-phone, data-reset-new-code, data-reset-ask, data-reset-send, data-reset-closed; after sending, the request page at /signup shows the reset wording",
+    "note": "The phone part needs Quick Connect on in Jellyfin; the request needs resets open (resetOpen) on our server"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "Where 'Forgot password?' starts: under the password box and in a circle's menu",
+    "files": [
+      "src/features/setup/PasswordPanel.tsx",
+      "src/features/setup/SwitchUserScreen.tsx"
+    ],
+    "find": "data-forgot-password (the link); the 'forgot' entry in menuItems of SwitchUserScreen.tsx; string key web_reset_forgot"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "The menu on a person's circle (right-click or 'more'): 'Switch user', 'Forgot password?', 'Profile protection', 'Sign out', 'Forget on this device'",
     "files": [
       "src/features/setup/SwitchUserScreen.tsx",
       "src/ui/overlays/ContextMenu.tsx"
     ],
-    "find": "function menuItems in SwitchUserScreen.tsx; string keys switch_user, profile_protection, web_sign_out = 'Sign out', delete",
-    "note": "'Profile protection' and 'Sign out' are web additions, not in the TV app"
+    "find": "function menuItems in SwitchUserScreen.tsx; string keys switch_user, web_reset_forgot, profile_protection, web_sign_out = 'Sign out', web_forget_on_device",
+    "note": "'Profile protection', 'Sign out', 'Forgot password?' and signing the token out before forgetting are web additions, not in the TV app"
   },
   {
     "area": "Sign-in (setup)",
-    "see": "What happens when you click a user: goes straight in, asks for a PIN, or opens the login dialog",
+    "see": "What happens when you press a person: goes straight in, asks for a PIN, or opens the password panel",
     "files": [
       "src/features/setup/SwitchUserScreen.tsx",
       "src/features/setup/pin.ts",
       "src/features/setup/setupHelpers.ts"
     ],
-    "find": "function onSwitchUser in SwitchUserScreen.tsx (needsLogin / needsPin / trySwitchUser); a user the server says has no password signs in without a dialog (hasNoPassword in setupHelpers.ts)"
+    "find": "function onPress in SwitchUserScreen.tsx (needsLogin / needsPin / trySwitchUser); a user the server says has no password signs in without being asked (hasNoPassword in setupHelpers.ts)"
   },
   {
     "area": "Sign-in (setup)",
-    "see": "The 'Login' dialog with the Username and Password fields and the 'Trouble logging in?' / 'Show debug info' button",
+    "see": "A Quick Connect error in the sign-in page's Quick Connect dialog ('This code ran out', no answer from the server)",
     "files": [
-      "src/features/setup/LoginDialog.tsx",
-      "src/features/setup/setup.module.css",
-      "src/features/setup/SetupDialog.tsx"
-    ],
-    "find": "data-testid=\"login-error\" (error box); string keys login = 'Login', username, password, web_login_instructions, web_trouble_logging_in = 'Trouble logging in?', show_debug_info = 'Show debug info'",
-    "note": "Same dialog also holds the Quick Connect view, see the next entry"
-  },
-  {
-    "area": "Sign-in (setup)",
-    "see": "Quick Connect: the large code to type on another device while the dialog says 'Waiting for Quick Connect code...', plus 'Use username/password'",
-    "files": [
-      "src/features/setup/LoginDialog.tsx",
-      "src/features/setup/setup.module.css",
-      "src/features/setup/SwitchUserScreen.tsx"
-    ],
-    "find": "data-testid=\"quick-connect-code\" (the code); string keys web_quick_connect_waiting, web_quick_connect_instructions, username_or_password = 'Use username/password', web_quick_connect_new_code",
-    "note": "Quick Connect is tried first when the server enables it, unless the address has mode=password. The look of the code is the CSS class code in setup.module.css"
-  },
-  {
-    "area": "Sign-in (setup)",
-    "see": "The login or Quick Connect error message ('Invalid username or password', code expired) inside the login dialog",
-    "files": [
-      "src/features/setup/LoginDialog.tsx",
+      "src/features/setup/QuickConnectDialog.tsx",
       "src/features/setup/setupHelpers.ts"
     ],
-    "find": "data-testid=\"login-error\"; string keys web_error_invalid_credentials, web_error_login, web_quick_connect_expired, web_quick_connect_error"
+    "find": "data-quick-connect-expired, data-testid=\"login-error\"; string keys web_qc_expired, web_qc_expired_hint, web_quick_connect_error; after three failures \"Show debug info\""
   },
   {
     "area": "Sign-in (setup)",
@@ -2034,9 +2265,11 @@
     "see": "The small spinner in the corner while Home refreshes in the background",
     "files": [
       "src/features/home/HomePage.tsx",
-      "src/features/home/HomePage.module.css"
+      "src/features/home/HomePage.module.css",
+      "src/features/common/liveUpdates.ts"
     ],
-    "find": "CSS classes spinner and spinnerClock in HomePage.module.css (it moves down when the clock is shown); the refreshing flag in HomePage.tsx"
+    "find": "CSS classes spinner and spinnerClock in HomePage.module.css (it moves down when the clock is shown); the refreshing flag in HomePage.tsx",
+    "note": "not shown for a live update from another device (useQuietRefreshing in liveUpdates.ts)"
   },
   {
     "area": "Home page",
@@ -2089,9 +2322,22 @@
     "area": "Home page",
     "see": "Pressing Home in the sidebar while already on Home reloads everything; coming back to the tab refreshes old rows",
     "files": [
-      "src/features/home/HomePage.tsx"
+      "src/features/home/HomePage.tsx",
+      "src/api/refreshOnReturn.ts"
     ],
-    "find": "homeReload in HomePage.tsx; the visibilitychange listener (refreshes rows older than 5 seconds)"
+    "find": "homeReload in HomePage.tsx; coming back to the tab or window is the app-wide refetchOnWindowFocus (refetchOnReturn in src/api/refreshOnReturn.ts; rows older than 5 seconds)"
+  },
+  {
+    "area": "Home data",
+    "see": "Pages change by themselves when something changes elsewhere: a film watched or marked on another device, a favourite, new or removed library items, the user's own settings",
+    "files": [
+      "src/features/common/liveUpdates.ts",
+      "src/api/live/connection.ts",
+      "src/api/live/socket.ts",
+      "src/app/startup.ts"
+    ],
+    "find": "createLiveUpdates (message -> cache patch or narrow refresh) in liveUpdates.ts; the one socket per browser in src/api/live/connection.ts (installLiveConnection, subscribeLive, acquireLiveTopics)",
+    "note": "coming back to the tab or window refreshes stale data on screen: src/api/refreshOnReturn.ts"
   },
   {
     "area": "Home data",
@@ -2940,7 +3186,30 @@
       "src/features/search/voiceInput.ts"
     ],
     "find": "button label 'Voice search' (key voice_search)",
-    "note": "Hidden when the browser has no speech recognition or the switch is off"
+    "note": "Hidden when no recognizer can work here (insecure page, or neither the browser's own nor the on-device one) or the switch is off; which one a press uses: pickEngine in voiceInput.ts"
+  },
+  {
+    "area": "Search",
+    "see": "Voice search in Brave, Firefox or a browser whose speech service fails: the 'one-time download of about 90 MB' question, Download / Cancel, the voice model's download bar",
+    "files": [
+      "src/features/search/VoiceSearchOverlay.tsx",
+      "src/features/search/voiceInput.ts",
+      "src/features/search/onDeviceRecognition.ts",
+      "src/features/search/whisperClient.ts",
+      "src/features/search/whisperWorker.ts",
+      "src/features/search/whisperProtocol.ts",
+      "src/features/search/speechGate.ts"
+    ],
+    "find": "button data-voice-download; keys web_voice_on_device_offer, web_voice_service_offer, web_voice_model_downloading; model and its size in whisperProtocol.ts (WHISPER_MODEL)",
+    "note": "Whisper base runs in a web worker through transformers.js; the choice is remembered per browser (localStorage wholphin.voice.onDevice.v1); the model comes from huggingface.co (CSP connect-src in server/security.ts)"
+  },
+  {
+    "area": "Search",
+    "see": "Which language voice search listens for (Hebrew = he-IL)",
+    "files": [
+      "src/features/search/voiceLang.ts"
+    ],
+    "find": "speechLang (browser recognizer tag) and whisperLanguage (on-device model) from the app's interface language"
   },
   {
     "area": "Search",
@@ -2949,7 +3218,7 @@
       "src/features/search/VoiceSearchOverlay.tsx",
       "src/features/search/VoiceSearchOverlay.module.css"
     ],
-    "find": "classes .bubble / .rings / .status / .retry in VoiceSearchOverlay.module.css; keys voice_search_prompt, retry, press_back_to_cancel"
+    "find": "classes .bubble / .rings / .status / .retry in VoiceSearchOverlay.module.css; keys voice_search_prompt, retry, press_back_to_cancel; error texts: mapRecognitionError in voiceInput.ts"
   },
   {
     "area": "Search",
@@ -3388,6 +3657,17 @@
     "note": "The menu itself is shared app-wide and lives in src/features/common, not here"
   },
   {
+    "area": "Detail buttons",
+    "see": "On a phone, the detail page's action buttons with their labels under their icons",
+    "files": [
+      "src/ui/buttons/ExpandableButton.module.css",
+      "src/ui/buttons/PlayButtons.tsx",
+      "src/ui/buttons/PlayButtons.module.css"
+    ],
+    "find": "Inspect: the button row carries data-play-buttons; @media (max-width: 599.98px) at the end of ExpandableButton.module.css",
+    "note": "desktop keeps the icon-only buttons whose label opens on hover or keyboard focus"
+  },
+  {
     "area": "Track choosers",
     "see": "The 'Version' button dialog and the 'Choose Version / Audio / Subtitles' lists",
     "files": [
@@ -3809,6 +4089,19 @@
   },
   {
     "area": "Player",
+    "see": "A film with AC-3 / E-AC-3 sound, a Matroska file the browser cannot open, or a file's second audio track playing straight from the file, with the sound decoded in the browser (the server converts nothing); its debug rows Sound, Decoder, Why, Read",
+    "files": [
+      "src/features/playback/engine/browserDecode.ts",
+      "src/features/playback/engine/backends.ts",
+      "src/features/playback/engine/deviceProfile.ts",
+      "src/features/playback/engine/capabilities.ts",
+      "src/features/playback/ui/DebugOverlay.tsx"
+    ],
+    "find": "browserDecodePlan decides when; class Eac3Backend in backends.ts runs the eac3-web-player library (vendor/ tarball); the direct-play lists grow where deviceProfile.ts says withSoft; a library error goes to the engine's fallback ladder (reason eac3-<kind>)",
+    "note": "The switch is the row \"Decode sound in the browser\" in Settings > Video (data-pref-id=\"WebDecodeAudioInBrowser\"), src/features/settings/topics.ts, on by default"
+  },
+  {
+    "area": "Player",
     "see": "The page that starts playback of one item (the address /play/<id>) and keeps the address in step with the episode being played",
     "files": [
       "src/features/playback/PlaybackPage.tsx",
@@ -3837,6 +4130,18 @@
     ],
     "find": "data-player-error on the error container; string keys retry, play_with_transcoding, web_back, web_playback_error_failed",
     "note": "The wording of each error is in playbackErrors.ts; which errors allow the transcoding button is canRetryWithTranscoding there"
+  },
+  {
+    "area": "Player",
+    "see": "\"This title isn't available on the server anymore\": the calm notice in the player, with Back and, when Play was pressed in Request content, \"Request it\", for a title whose item or file is gone from the server (no endless spinner)",
+    "files": [
+      "src/features/playback/ui/UnavailableNotice.tsx",
+      "src/features/playback/engine/fileCheck.ts",
+      "src/features/playback/engine/requestErrors.ts",
+      "src/features/playback/engine/engine.ts"
+    ],
+    "find": "data-player-error=\"unavailable\", data-unavailable-back, data-unavailable-request; the engine's onFailure and checkFileEarly read one byte of the file (fileCheck.ts) before walking the fallback ladder; ?req=movie:<tmdbId> from nav.play(id, { req })",
+    "note": "isUnavailable in playbackErrors.ts picks this notice over the red error screen; the item and PlaybackInfo calls time out after SERVER_ANSWER_TIMEOUT_MS (requestErrors.ts) with the 'timeout' error"
   },
   {
     "area": "Player",
@@ -6289,5 +6594,458 @@
       "src/i18n/index.ts"
     ],
     "find": "keys web_calendar_*; the Hebrew table is in docs/spec/design/calendar.md"
+  },
+  {
+    "area": "Admin",
+    "see": "The small links in the Overview's chart heads: \"All plays\" and \"All sign-ins\" (the Activity log for the same period and people), \"All devices\" on Plays by app",
+    "files": [
+      "src/features/admin/overview/OverviewPage.tsx",
+      "src/features/admin/overview/overviewModel.ts",
+      "src/features/admin/ui/PanelLink.tsx"
+    ],
+    "find": "activityLink() in overviewModel.ts; PanelLink in ui/PanelLink.tsx (also on Users: All plays, All sign-ins)"
+  },
+  {
+    "area": "Admin",
+    "see": "\"Remove <device>?\" naming everyone signed in on that device (removing signs them all out), and \"X of N devices removed\" after a removal",
+    "files": [
+      "src/features/admin/devices/deviceMutations.ts",
+      "src/features/admin/devices/devicesModel.ts",
+      "src/features/admin/api/activity.ts"
+    ],
+    "find": "removeDeviceBody(), reportRemoval(), peopleOnDevice()"
+  },
+  {
+    "area": "Admin",
+    "see": "Admin texts in a language other than English (Hebrew so far, partial; English fills the rest)",
+    "files": [
+      "src/i18n/adminTexts.ts",
+      "src/i18n/extra/admin/he/devices.json",
+      "src/i18n/extra/admin/he/overview.json"
+    ],
+    "find": "src/i18n/extra/admin/<lang>/<area>.json"
+  },
+  {
+    "area": "Request content",
+    "see": "The Request content entry in the sidebar, after Calendar (whenever the site has Seerr, linked or not)",
+    "files": [
+      "src/app/shell/drawerItems.ts",
+      "src/app/shell/useDrawerItems.ts",
+      "src/app/shell/NavDrawer.tsx"
+    ],
+    "find": "Inspect: the drawer item with data-drawer-id=\"a_requests\"; useSeerrConfigured() decides it",
+    "note": "web only; the icon is Font Awesome square_plus"
+  },
+  {
+    "area": "Request content",
+    "see": "The Request content page: title, search field (searches 300 ms after typing), All / Films / Shows, the quota line, \"Your requests\" or \"Results for …\"",
+    "files": [
+      "src/features/requests/RequestsPage.tsx",
+      "src/features/requests/RequestSearchField.tsx",
+      "src/features/requests/KindSwitch.tsx",
+      "src/features/requests/LinkedRequests.tsx",
+      "src/features/requests/ResultsList.tsx",
+      "src/features/requests/MyRequestsList.tsx",
+      "src/features/requests/quota.ts",
+      "src/features/requests/useDebouncedValue.ts"
+    ],
+    "find": "Address /requests?q=&kind= (nav.requests); inspect data-requests-page, data-request-search, data-request-kinds, data-request-quota, data-request-list",
+    "note": "design R-* boards (C3 look of the Calendar); Seerr reads in requestQueries.ts"
+  },
+  {
+    "area": "Request content",
+    "see": "A row of results or of \"Your requests\": poster, title link, \"Film · 2025\" / \"Show · 2026 · 4 seasons\", the status (Waiting for approval, Approved · on its way, Partly available, In your library, Declined, Couldn't be added) and its one button",
+    "files": [
+      "src/features/requests/FoundRow.tsx",
+      "src/features/requests/MyRequestRow.tsx",
+      "src/features/requests/TitleRow.tsx",
+      "src/features/requests/StatusLine.tsx",
+      "src/features/requests/RowButton.tsx",
+      "src/features/requests/requestStatus.ts",
+      "src/features/requests/requestText.ts"
+    ],
+    "find": "Inspect data-request-row (type:tmdbId), data-request-status, data-request-action, data-request-menu (the 4K menu)",
+    "note": "which status and which button: filmRowState / showRowState / requestRowState in requestStatus.ts (unit tested)"
+  },
+  {
+    "area": "Request content",
+    "see": "A title Seerr calls \"in your library\" but Jellyfin no longer has: \"No longer in the library\" with Request (Request content), Request instead of Go to (Discover), and the reason when Seerr refuses a request (\"already asked for\", \"still listed as in the library\")",
+    "files": [
+      "src/api/seerr/libraryCheck.ts",
+      "src/features/requests/requestStatus.ts",
+      "src/api/seerr/status.ts",
+      "src/api/seerr/endpoints.ts",
+      "src/features/requests/RequestNotice.tsx",
+      "src/features/discover/useRequestActions.ts"
+    ],
+    "find": "Inspect: data-request-status=\"gone\"; data-request-refusal on the notice",
+    "note": "Seerr's reads for viewer pages go through seerrRead (checked against Jellyfin); admin Statistics uses seerrApi as it is"
+  },
+  {
+    "area": "Request content",
+    "see": "The seasons dialog (bottom sheet on phones): All seasons, locked seasons with their status, In 4K, \"Request 2 seasons\"; also opened by the Calendar's Request on a show",
+    "files": [
+      "src/features/requests/SeasonsDialog.tsx",
+      "src/features/requests/SeasonCheckRow.tsx",
+      "src/features/requests/requestStatus.ts",
+      "src/features/calendar/CalendarOverlays.tsx",
+      "src/features/calendar/useEntryActions.ts"
+    ],
+    "find": "Inspect data-request-seasons and data-request-season (all, 1, 2, …, 4k); seasonRows() decides what is locked"
+  },
+  {
+    "area": "Request content",
+    "see": "What a press does: Request in one press, the 5-second notice with Undo (or Try again after a failure), Cancel request",
+    "files": [
+      "src/features/requests/useRequestFlow.ts",
+      "src/features/requests/RequestNotice.tsx",
+      "src/features/requests/rowOverride.ts"
+    ],
+    "find": "Inspect data-request-notice (done, failed), data-request-undo, data-request-retry"
+  },
+  {
+    "area": "Request content",
+    "see": "Request content states: Connect (Jellyfin password), connection expired, no rights, limit used up, nothing found, the service didn't answer, loading, no requests yet",
+    "files": [
+      "src/features/requests/ConnectForm.tsx",
+      "src/features/requests/RequestState.tsx",
+      "src/features/requests/ServiceError.tsx",
+      "src/features/requests/LoadingRows.tsx",
+      "src/features/requests/RequestsPage.tsx"
+    ],
+    "find": "Inspect data-request-state (connect, expired, no-rights, empty-search, error, loading, no-requests, unavailable)",
+    "note": "screenshot scenes with invented Seerr answers: tools/shots/scenes/requests.ts and src/features/requests/fixtures.ts"
+  },
+  {
+    "area": "Search",
+    "see": "Search with nothing in the library: \"No results in your library.\" and \"Not in your library? Request …\" (when the site has Seerr)",
+    "files": [
+      "src/features/search/SearchPage.tsx",
+      "src/features/requests/RequestFromSearch.tsx"
+    ],
+    "find": "Inspect data-search-no-results and data-request-from-search"
+  },
+  {
+    "area": "Calendar",
+    "see": "The Calendar's Request button and menu item (plus-in-square icon; a show opens Request content's seasons dialog)",
+    "files": [
+      "src/features/calendar/DetailsDialog.tsx",
+      "src/features/calendar/EntryMenu.tsx",
+      "src/features/calendar/useEntryActions.ts",
+      "src/features/calendar/CalIcon.tsx"
+    ],
+    "find": "Inspect data-calendar-action=\"request\""
+  },
+  {
+    "area": "Browse",
+    "see": "The fade at the end of a tab strip that has more tabs off screen (phones), and the strip never starting mid-word",
+    "files": [
+      "src/ui/text/TabRow.tsx",
+      "src/ui/text/TabRow.module.css",
+      "src/ui/lib/tabScroll.ts"
+    ],
+    "find": "Inspect data-more-left / data-more-right on [role=tablist]"
+  },
+  {
+    "area": "Browse",
+    "see": "A filter's value list (years, genres...) opening beside the filter menu instead of over it",
+    "files": [
+      "src/features/browse/components/FilterButton.tsx",
+      "src/ui/lib/menuPosition.ts"
+    ],
+    "find": "submenuBeside in src/ui/lib/menuPosition.ts"
+  },
+  {
+    "area": "Media info",
+    "see": "The fade at the bottom edge of the Media Information dialog while there is more to scroll",
+    "files": [
+      "src/features/detail/common/MediaInfoDialog.tsx",
+      "src/features/detail/common/MediaInfoDialog.module.css"
+    ],
+    "find": "CSS class .fade with data-more in MediaInfoDialog.module.css"
+  },
+  {
+    "area": "Live TV",
+    "see": "\"Live TV is enabled, but no channels were found.\" as a calm empty message (no error, no Send logs)",
+    "files": [
+      "src/features/livetv/TvGuide.tsx",
+      "src/features/livetv/TvGuide.module.css"
+    ],
+    "find": "String key web_livetv_no_channels; CSS class .empty in TvGuide.module.css"
+  },
+  {
+    "area": "Live TV",
+    "see": "The guide's channel column growing wider on wide windows (full channel names)",
+    "files": [
+      "src/features/livetv/guideModel.ts",
+      "src/features/livetv/GuideGrid.tsx",
+      "src/features/livetv/TvGuide.tsx"
+    ],
+    "find": "channelColumnDp in guideModel.ts"
+  },
+  {
+    "area": "Calendar",
+    "see": "Whether the app asks the server for the calendar add-on again (once per tab, remembered for 30 minutes)",
+    "files": [
+      "src/features/calendar/api.ts",
+      "src/features/calendar/CalendarPage.tsx"
+    ],
+    "find": "sessionStorage key wholphin.enhancedConfig.v1; useEnhancedConfig in api.ts"
+  },
+  {
+    "area": "Admin",
+    "see": "Admin tables on a phone: one card per row (the first column as its title, the others as label and value lines, empty ones left out, the row's actions in a ⋮ menu or as the card's last line)",
+    "files": [
+      "src/features/admin/ui/DataTable.tsx",
+      "src/features/admin/ui/DataTable.module.css",
+      "src/features/admin/ui/RowMenu.tsx"
+    ],
+    "find": "@container admin-table in DataTable.module.css; the rowMenu prop of DataTable (Devices, Plugins)"
+  },
+  {
+    "area": "Admin",
+    "see": "When something happened in the admin lists: \"5 minutes ago\", \"Yesterday 9:00 AM\", \"Dec 4\", the year only for another year",
+    "files": [
+      "src/features/admin/ui/adminWhen.ts"
+    ],
+    "find": "adminWhen(); task pages keep fullWhenText() and whenText() in maintenance/maintenanceModel.ts"
+  },
+  {
+    "area": "Admin",
+    "see": "The admin checkbox (the drawn box with a tick or a dash) in lists and in rows that bring their own label (Columns menu, people picker, provider lists)",
+    "files": [
+      "src/features/admin/ui/CheckInput.tsx",
+      "src/features/admin/ui/CheckBox.tsx",
+      "src/features/admin/ui/CheckList.tsx",
+      "src/features/admin/ui/CheckList.module.css"
+    ],
+    "find": "CheckInput for a box on its own; CheckBox and CheckList for labelled ones"
+  },
+  {
+    "area": "Admin",
+    "see": "The coloured tiles under an admin page's top bar: colour by place (blue, purple, olive, slate), red for trouble, a corner arrow on every tile that does something; Devices tiles filter the list",
+    "files": [
+      "src/features/admin/ui/StatTile.tsx",
+      "src/features/admin/ui/StatTile.module.css",
+      "src/features/admin/devices/devicesModel.ts"
+    ],
+    "find": "StatTile problem prop; byShow() and ?show= for the Devices tiles"
+  },
+  {
+    "area": "Admin",
+    "see": "Admin › Statistics: who asked for what in Seerr and who watched it (four tiles that filter, the requests with the requester's and others' watching, \"Nobody watched\" by age, each person's requests); Jellyfin's part only when Seerr's requests are out of reach",
+    "files": [
+      "src/features/admin/statistics/StatisticsPage.tsx",
+      "src/features/admin/statistics/RequestsPanel.tsx",
+      "src/features/admin/statistics/PeoplePanel.tsx",
+      "src/features/admin/statistics/JellyfinOnlyStats.tsx",
+      "src/features/admin/statistics/useStatistics.ts",
+      "src/features/admin/statistics/statsModel.ts"
+    ],
+    "find": "/admin/statistics; data in useStatistics(), figures in statsModel.ts; research in docs/spec/admin/statistics-research.md"
+  },
+  {
+    "area": "Admin",
+    "see": "Admin › Users › \"Waiting for approval\" (\"Sign-ups\" while closed and empty): sign-up requests with a count badge, the \"Sign-ups open\" switch, Approve (libraries and rights, nothing ticked), Reject, Copy set-up link, and Finish or Remove for an approval that stopped half-way; hidden when the server has no sign-up; Admin › Users › Sign-up settings (open, waiting list limit, the fixed choices); \"Forgot password?\" requests in the same list (a key, \"Password reset\") and their dialog: the account found or not, locked, last sign-in, \"used this device before\", Approve sets a one-time password and unlocks; a person whose link expired and who asked again (\"Asked for a new link\", Send new link / Send to the device that asked)",
+    "files": [
+      "src/features/admin/signups/SignupsPanel.tsx",
+      "src/features/admin/signups/SignupLine.tsx",
+      "src/features/admin/signups/ApproveDialog.tsx",
+      "src/features/admin/signups/RejectDialog.tsx",
+      "src/features/admin/signups/SetupLinkDialog.tsx",
+      "src/features/admin/signups/RemoveUnfinishedDialog.tsx",
+      "src/features/admin/signups/approval.ts",
+      "src/features/admin/signups/signupQueries.ts",
+      "src/features/admin/signups/SignupSettingsPage.tsx",
+      "src/features/admin/signups/ResetDialog.tsx",
+      "src/features/admin/signups/RenewResetDialog.tsx"
+    ],
+    "find": "data-admin-panel=\"signups\" and \"signup-settings\" (/admin/users/signups), data-admin-signup=<id>; the account is made and its policy set and checked in approval.ts runApproval(); try it with VITE_SIGNUP_MOCK=1 (src/api/signup/); resets: data-request=\"reset\", runReset() in approval.ts; renewLink() in approval.ts, row kind \"asked\"",
+    "note": "docs/spec/auth/registration-plan.md 6.4-6.5 and the owner's answers in section 10"
+  },
+  {
+    "area": "Admin",
+    "see": "People asking to request content in the Users page's \"Waiting for approval\" list: the \"Request content\" tag, why they ask with their note, \"Decline…\" (with a note for them) and \"Approve\", and the line under the list on what each does",
+    "files": [
+      "src/features/admin/signups/SignupsPanel.tsx",
+      "src/features/admin/seerrAccess/AccessLine.tsx",
+      "src/features/admin/seerrAccess/DeclineAccessDialog.tsx",
+      "src/features/admin/seerrAccess/accessQueries.ts",
+      "src/features/admin/seerrAccess/accessModel.ts"
+    ],
+    "find": "Inspect: data-admin-access rows (data-kind=\"access\"), data-admin-access-action, data-admin-access-explain",
+    "note": "Shown where the server offers Seerr access (src/api/seerrAccess); live through its own events stream (createLiveChannel in signups/signupLive.ts)"
+  },
+  {
+    "area": "Admin",
+    "see": "Admin › Server › Request service: the \"Request service (Seerr)\" card (address, Connected with version and Seerr users, Replace key / Disconnect, or the write-only API key field with Show, Test and Save), and its summary panel on the Server page",
+    "files": [
+      "src/features/admin/seerrAccess/SeerrConnectionPage.tsx",
+      "src/features/admin/seerrAccess/SeerrConnection.module.css",
+      "src/features/admin/seerrAccess/RequestServiceSummary.tsx"
+    ],
+    "find": "Route /admin/server/requests; data-admin-seerr-state, data-admin-seerr-action, data-admin-seerr-key",
+    "note": "The key is never read back from the server, not even a part of it"
+  },
+  {
+    "area": "Sign-in (setup)",
+    "see": "The Quick Connect dialog on the sign-in page: 'Type a code' (the code in six boxes, waiting, New code) and 'Scan' (the QR) side by side with 'or' between (stacked on phones), 'This device shows as', 'Use name and password' and Close; 'This code ran out'; 'Signed in as …, Opening Home…'",
+    "files": [
+      "src/features/setup/QuickConnectDialog.tsx",
+      "src/features/setup/QuickConnectDialog.module.css",
+      "src/features/settings/QcCodeBoxes.tsx",
+      "src/features/setup/QuickConnectQr.tsx"
+    ],
+    "find": "data-quick-connect-dialog, data-testid=\"quick-connect-code\", data-quick-connect-new-code, data-quick-connect-expired, data-quick-connect-use-password, data-quick-connect-signed-in; strings web_qc_title, web_qc_type_*, web_qc_scan_*, web_qc_new_code, web_qc_expired*, web_qc_opening",
+    "note": "designer's boards QC-* (canvas row 'Quick Connect dialog'); the old LoginDialog is gone: 'Use name and password' opens the page's own password panel"
+  },
+  {
+    "area": "Help",
+    "see": "The Help page with the picture guides for new users (designer GD boards), and a guide one step at a time (the screen cropped around the spot, the rest dimmed, a yellow ring and tap dot, one sentence, big Back and Next)",
+    "files": [
+      "src/features/help/HelpPage.tsx",
+      "src/features/help/GuidePage.tsx",
+      "src/features/help/StepPicture.tsx",
+      "src/features/help/guides.ts",
+      "src/features/help/guides.json",
+      "src/features/help/HelpIcon.tsx",
+      "src/features/help/texts/en.json",
+      "src/features/help/texts/he.json"
+    ],
+    "find": "Inspect: data-help-list, data-help-guide, data-help-step, data-help-spot; routes /help and /help/:guideId in src/app/routes.tsx",
+    "note": "pictures and tap spots: shots.gen.json, rebuilt by node tools/help/shots.mjs (real screens: tools/help/scenes.mjs on the test server; sign-up and reset states with the sign-up mock; Request content with the Seerr stand-in, tools/help/seerr-stage.mjs; drawn: tools/help/drawn-screens.mjs, re-copied by tools/help/copy-drawings.mjs); then node tools/help/export.mjs for the WhatsApp pictures"
+  },
+  {
+    "area": "Help",
+    "see": "The Help entries: \"Help\" in the menu footer (between Quick Connect and Settings), the Help link in the top row of the sign-in, sign-up and reset pages on wider screens, and \"Need help?\" under those pages on phones",
+    "files": [
+      "src/app/shell/NavDrawer.tsx",
+      "src/features/help/HelpLink.tsx",
+      "src/features/setup/Wordmark.tsx",
+      "src/features/help/HelpFooterLink.tsx",
+      "src/app/layouts.tsx"
+    ],
+    "find": "Inspect: data-drawer-id=\"help\", data-help-link, data-help-footer-link"
+  },
+  {
+    "area": "Settings",
+    "see": "Settings that follow the person to every device (their Jellyfin display preferences), the move from this browser's old storage, and the sync on sign-in and on return to the tab",
+    "files": [
+      "src/stores/preferences.ts",
+      "src/stores/prefsSync.ts",
+      "src/api/settingsCatalog/layers.ts",
+      "src/api/settingsCatalog/displayDocs.ts",
+      "tools/gen-preferences.ts"
+    ],
+    "find": "localStorage wholphin.prefs.cache.v1.<server:user> (pending changes), wholphin.prefs.local.v1.* (\"only on this device\"); display preferences id wholphin-web-mine / wholphin-web-managed, client \"Wholphin Web\"",
+    "note": "which keys follow the person: PREFERENCE_PORTABILITY (DEVICE_ONLY_KEYS in tools/gen-preferences.ts); which value wins: resolveKey in layers.ts"
+  },
+  {
+    "area": "Settings",
+    "see": "The gold \"Set by the administrator\" shield and the blue \"Only on this device\" mark on a Settings row with their bubbles, \"· only on this device\" after the summary, and the row's \"more\" button and menu (right-click or long-press too): \"Only on this device\", \"Reset to default\"",
+    "files": [
+      "src/features/settings/PrefRowFrame.tsx",
+      "src/features/settings/PrefMark.tsx",
+      "src/features/settings/PrefMoreButton.tsx",
+      "src/features/settings/PrefRowContext.ts",
+      "src/features/settings/ClickPreference.tsx",
+      "src/features/settings/SliderPreference.tsx"
+    ],
+    "find": "Inspect: data-pref-mark=\"admin\" or \"device\", data-pref-more, inside a [data-pref-id] row"
+  },
+  {
+    "area": "Admin",
+    "see": "Admin › Users › Default settings: every setting with its default in place (\"Who gets …?\" before saving), and the presets beside the list (\"Hebrew viewers\", Apply to a person)",
+    "files": [
+      "src/features/admin/settingsDefaults/DefaultsPage.tsx",
+      "src/features/admin/settingsDefaults/PersonSettingRow.tsx",
+      "src/features/admin/settingsDefaults/PrefValueEditor.tsx",
+      "src/features/admin/settingsDefaults/settingsQueries.ts",
+      "server/settings/routes.ts",
+      "server/settings/catalog.ts"
+    ],
+    "find": "Address /admin/users/settings; inspect data-settings-default (rows), data-settings-who-gets, data-settings-preset; our server keeps DATA_DIR/settings.json when SETTINGS_DEFAULTS_ENABLED"
+  },
+  {
+    "area": "Admin",
+    "see": "Admin › Users › a person › Settings: each app setting with its value and a source chip (built-in, your default, set by you, their choice), changes waiting in one save bar, their Jellyfin languages and subtitle mode, a preset's Now → After, resetting their app settings",
+    "files": [
+      "src/features/admin/settingsDefaults/PersonSettingsPage.tsx",
+      "src/features/admin/settingsDefaults/SourceChip.tsx",
+      "src/features/admin/settingsDefaults/PersonSettingRow.tsx",
+      "src/features/admin/settingsDefaults/ApplyPresetDialog.tsx",
+      "src/features/admin/settingsDefaults/JellyfinSettingsPanel.tsx",
+      "src/features/admin/settingsDefaults/settingsQueries.ts"
+    ],
+    "find": "Address /admin/users/<id>/settings (?apply=<preset> opens the preset dialog); inspect data-person-setting, data-changed, data-source-chip",
+    "note": "every write runs on the owner's click with the owner's own Jellyfin token, straight to Jellyfin; our server never writes anyone's settings"
+  },
+  {
+    "area": "Request content",
+    "see": "\"Ask to request films and shows\": the panel for someone with no Seerr account when our server acts in Seerr (server mode): ask with an optional note, waiting with \"Cancel the request\", approved (opens the page), declined (the owner's note, the day to ask again)",
+    "files": [
+      "src/features/requests/AccessPanel.tsx",
+      "src/features/requests/AccessNoteField.tsx",
+      "src/features/requests/accessQueries.ts",
+      "src/features/requests/accessText.ts",
+      "src/api/seerrAccess/client.ts"
+    ],
+    "find": "data-request-state=\"access-ask\" | \"access-waiting\" | \"access-approved\" | \"access-declined\"; data-request-access-ask, data-request-access-cancel, data-request-access-again, data-request-access-note",
+    "note": "only with /config.json seerrServer (SEERR_SERVER_MODE); the ask lives in DATA_DIR/seerr-access.json (server/seerrAccess/accessViewerRoutes.ts); design boards RQ-Access"
+  },
+  {
+    "area": "Request content",
+    "see": "A Seerr account that may browse but not request (server mode): the quiet note under the search and every Request / Choose seasons button reading \"Ask for access\", which opens the small ask dialog",
+    "files": [
+      "src/features/requests/useBrowseOnlyAccess.tsx",
+      "src/features/requests/AskAccessDialog.tsx",
+      "src/features/requests/RowButton.tsx",
+      "src/features/requests/LinkedRequests.tsx"
+    ],
+    "find": "data-request-access-browse, data-request-action=\"askAccess\", data-request-access-dialog",
+    "note": "design board RQ-No-Permission"
+  },
+  {
+    "area": "Request content",
+    "see": "\"This account can't request content\": a Jellyfin account without a password (a shared guest) in server mode",
+    "files": [
+      "src/features/requests/RequestsPage.tsx",
+      "src/api/seerr/session.ts"
+    ],
+    "find": "data-request-state=\"not-eligible\"; session status notEligible from our server's no_password",
+    "note": "security review 9, M4"
+  },
+  {
+    "area": "Server",
+    "see": "Request content without a Seerr sign-in: our server acts for each viewer in Seerr with the administrator's key (/wh-api/seerr/*), the allowlist of what a viewer may ask, and the asks and approvals (/wh-api/seerr-access)",
+    "files": [
+      "server/seerrAccess/serverMode.ts",
+      "server/seerrAccess/viewerRoutes.ts",
+      "server/seerrAccess/viewerRules.ts",
+      "server/seerrAccess/seerrClient.ts",
+      "server/seerrAccess/accessViewerRoutes.ts",
+      "server/seerrAccess/accessAdminRoutes.ts",
+      "server/seerrAccess/grantAccess.ts",
+      "server/seerrAccess/connection.ts",
+      "server/seerrAccess/keyStore.ts"
+    ],
+    "find": "SEERR_SERVER_MODE and SEERR_API_KEY in server/config.ts; mounts in server/app.ts; the app side in src/api/seerr/client.ts (seerrViaServer) and src/api/seerrAccess/",
+    "note": "design docs/spec/auth/seerr-no-sign-in-plan.md; the owner's actor (ownerActor.ts) is reachable from the admin side only (a test checks); tests run against seerrStandIn.ts, never the real Seerr"
+  },
+  {
+    "area": "Admin",
+    "see": "The item editor for one title (administrators only): Edit in the title's More menu, then Details, Images, Identify, and Manage (refresh, delete with files)",
+    "files": [
+      "src/features/itemEdit/ItemEditPage.tsx",
+      "src/features/itemEdit/MetadataTab.tsx",
+      "src/features/itemEdit/ImagesTab.tsx",
+      "src/features/itemEdit/IdentifyTab.tsx",
+      "src/features/itemEdit/ManageTab.tsx",
+      "src/features/itemEdit/DeletePanel.tsx",
+      "src/features/itemEdit/itemEditApi.ts",
+      "src/features/common/itemMenu.tsx"
+    ],
+    "find": "Route /item/:itemId/edit in src/app/routes.tsx; nav.itemEdit in src/app/nav.ts; strings web_item_edit_* in src/i18n/extra/en.json",
+    "note": "the menu entry shows only for administrators; every call is in itemEditApi.ts"
   }
 ]

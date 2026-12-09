@@ -267,7 +267,9 @@ export function tvScenes(h: TvHelpers): Scene[] {
         await page.locator('[data-focus-group] [data-focusable]').first().waitFor({ timeout: 8000 })
         await press(page, 'wait:300 enter')
         await page.waitForURL(/\/setup\/users/, { timeout: 5000 })
-        await press(page, 'wait:500 enter')
+        // web: Quick Connect is its own button under the circles (the TV app opens it from Add User)
+        await page.locator('[data-quick-connect]').focus()
+        await press(page, 'wait:300 enter')
         await page.locator('[data-testid="quick-connect-code"]').waitFor({ timeout: 6000 })
       },
       { auth: 'saved' },

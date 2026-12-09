@@ -9,6 +9,8 @@ import { useSpaLink } from './useSpaLink'
 
 export type DiscoverButtonsProps = {
   availability: Availability
+  /** Someone's request for the title is waiting or approved (a Deleted title then shows Pending, not Request). */
+  openRequest?: boolean
   canRequest: boolean
   canCancel: boolean
   trailers: Trailer[]
@@ -33,6 +35,7 @@ const openTrailer = (t: Trailer) => {
 export function DiscoverButtons({
   availability,
   canRequest,
+  openRequest = false,
   canCancel,
   trailers,
   onRequest,
@@ -52,7 +55,7 @@ export function DiscoverButtons({
     if (!matchMedia('(hover: hover)').matches) return
     rowRef.current?.querySelector<HTMLElement>('[data-focusable]')?.focus({ preventScroll: true })
   }, [])
-  const state = primaryButton(availability, canRequest)
+  const state = primaryButton(availability, canRequest, openRequest)
   const primary = {
     request: {
       label: t('request'),

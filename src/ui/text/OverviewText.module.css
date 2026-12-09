@@ -21,6 +21,7 @@
    top of the box without its half-leading, and the box keeps its height. The paragraph is moved up by the
    half-leading and given it back below: exact in every engine and in a line-clamp box, where `text-box` is not. */
 .text {
+  composes: t-pageAlign from global;
   composes: t-bodyMedium from global;
   color: var(--c-on-surface);
   white-space: pre-line;

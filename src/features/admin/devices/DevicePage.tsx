@@ -9,7 +9,7 @@ import { AdminConfirm } from '../ui/AdminConfirm'
 import { useActivityEvents, useDeviceList, useItemDetails } from '../api/activity'
 import { useSessions } from '../api/queries'
 import { useStatsUsers } from '../api/statsQueries'
-import { BlockError, BlockLoading } from '../overview/BlockStates'
+import { BlockEmpty, BlockError, BlockLoading } from '../overview/BlockStates'
 import { shortNumber } from '../overview/statsModel'
 import { useNow } from '../overview/useNow'
 import { AdminButton } from '../ui/AdminButton'
@@ -24,10 +24,10 @@ import { DataTable, useDataTable, useSortedRows } from '../ui/DataTable'
 import { ALL_PEOPLE } from '../ui/peopleChoice'
 import { TextInput } from '../ui/TextInput'
 import { deviceKey, filterEvents } from './activityModel'
-import { useRemoveDevices, useRenameDevice } from './deviceMutations'
+import { removeDeviceBody, reportRemoval, useRemoveDevices, useRenameDevice } from './deviceMutations'
 import styles from './Devices.module.css'
 import { lastUsed } from './DevicesPage'
-import { toDeviceRows } from './devicesModel'
+import { peopleOnDevice, toDeviceRows } from './devicesModel'
 import { DEVICE_TABLE, useActivityColumns, type RowContext } from './activityColumns'
 import { activitySearch } from './useActivityParams'
 
@@ -52,6 +52,8 @@ export default function DevicePage() {
 
   const raw = devices.data?.find((d) => d.Id === deviceId)
   const row = raw ? toDeviceRows([raw], sessions.data, own)[0] : undefined
+  // every sign-in of this device id: removing it signs them all out
+  const people = peopleOnDevice(toDeviceRows((devices.data ?? []).filter((d) => d.Id === deviceId), undefined, own), deviceId)
   const key = raw ? deviceKey(raw.Name, raw.AppName) : null
   const events = load.data?.events
   const plays = key && events ? filterEvents(events, { people: ALL_PEOPLE, device: key, kind: 'play' }) : []
@@ -87,10 +89,10 @@ export default function DevicePage() {
     <DashPage name="device">
       <PageBar title={<bdi dir="auto">{row.name}</bdi>} parent={{ label: t('web_admin_devices_tab_devices'), to: nav.admin.devices() }} sub={sub} />
       <StatTiles label={t('web_admin_devices_tiles')}>
-        <StatTile name="plays" tone="purple" icon={<TileIcon>{ICONS.play}</TileIcon>} value={load.data && plugin ? num(plays.length) : '–'} caption={t('web_admin_devices_tile_plays', { p1: t('web_admin_devices_in_period', { count: 30 }) })} />
-        <StatTile name="watched" tone="blue" icon={<TileIcon>{ICONS.clock}</TileIcon>} value={load.data && plugin ? t('web_admin_devices_hours', { p1: num(Math.round(seconds / 3600)) }) : '–'} caption={t('web_admin_devices_tile_watched', { p1: t('web_admin_devices_in_period', { count: 30 }) })} />
-        <StatTile name="last-used" tone="olive" icon={<TileIcon>{ICONS.signin}</TileIcon>} value={row.active ? t('web_admin_devices_now') : lastUsed(row.lastUsed, now, lang)} caption={t('web_admin_devices_tile_last_used')} />
-        <StatTile name="people" tone="grey" icon={<TileIcon>{ICONS.people}</TileIcon>} value={plugin ? num(who.length) : '–'} caption={t('web_admin_devices_tile_people')} />
+        <StatTile name="plays" icon={<TileIcon>{ICONS.play}</TileIcon>} value={load.data && plugin ? num(plays.length) : '–'} caption={t('web_admin_devices_tile_plays', { p1: t('web_admin_devices_in_period', { count: 30 }) })} />
+        <StatTile name="watched" icon={<TileIcon>{ICONS.clock}</TileIcon>} value={load.data && plugin ? t('web_admin_devices_hours', { p1: num(Math.round(seconds / 3600)) }) : '–'} caption={t('web_admin_devices_tile_watched', { p1: t('web_admin_devices_in_period', { count: 30 }) })} />
+        <StatTile name="last-used" icon={<TileIcon>{ICONS.signin}</TileIcon>} value={row.active ? t('web_admin_devices_now') : lastUsed(row.lastUsed, now, lang)} caption={t('web_admin_devices_tile_last_used')} />
+        <StatTile name="people" icon={<TileIcon>{ICONS.people}</TileIcon>} value={plugin ? num(who.length) : '–'} caption={t('web_admin_devices_tile_people')} />
       </StatTiles>
       <PanelGrid>
         <Panel name="device" span={8} title={t('web_admin_devices_this_device_panel')}>
@@ -118,7 +120,7 @@ export default function DevicePage() {
           </div>
         </Panel>
         <Panel name="who" span={4} title={t('web_admin_devices_who_used')} end={<span className={styles.muted}>{t('web_admin_devices_tile_plays', { p1: t('web_admin_devices_in_period', { count: 30 }) })}</span>}>
-          {!load.data ? <BlockLoading /> : !plugin ? <PanelNote>{t('web_admin_devices_needs_plugin')}</PanelNote> : who.length === 0 ? <PanelNote>{t('web_admin_devices_no_plays')}</PanelNote> : <BarList items={who} label={t('web_admin_devices_who_used')} />}
+          {!load.data ? <BlockLoading /> : !plugin ? <PanelNote>{t('web_admin_devices_needs_plugin')}</PanelNote> : who.length === 0 ? <BlockEmpty text={t('web_admin_devices_no_plays')} /> : <BarList items={who} label={t('web_admin_devices_who_used')} />}
         </Panel>
       </PanelGrid>
       <Panel
@@ -136,7 +138,7 @@ export default function DevicePage() {
         ) : !plugin ? (
           <PanelNote>{t('web_admin_devices_needs_plugin')}</PanelNote>
         ) : recent.length === 0 ? (
-          <PanelNote>{t('web_admin_devices_no_plays')}</PanelNote>
+          <BlockEmpty text={t('web_admin_devices_no_plays')} />
         ) : (
           <div className={styles.tableBlock}>
             <DataTable table={table} rows={recentSorted} rowKey={(e) => e.key} rowProps={(e) => ({ 'data-admin-log-row': e.kind })} />
@@ -149,7 +151,7 @@ export default function DevicePage() {
       <DangerStrip
         name="remove-device"
         title={t('web_admin_devices_remove_strip_title')}
-        body={row.userName ? t('web_admin_devices_remove_body_person', { p1: row.name, p2: row.userName }) : t('web_admin_devices_remove_body', { p1: row.name })}
+        body={removeDeviceBody(row.name, people, lang)}
         action={t('web_admin_devices_remove_device')}
         onAction={() => setRemoving(true)}
         disabled={row.own}
@@ -159,16 +161,15 @@ export default function DevicePage() {
         open={removing}
         tone="danger"
         title={t('web_admin_devices_remove_title', { p1: row.name })}
-        body={row.userName ? t('web_admin_devices_remove_body_person', { p1: row.name, p2: row.userName }) : t('web_admin_devices_remove_body', { p1: row.name })}
+        body={removeDeviceBody(row.name, people, lang)}
         cancelLabel={t('web_admin_users_cancel')}
         confirmLabel={t('web_admin_devices_remove')}
         onCancel={() => setRemoving(false)}
         onConfirm={() => {
           setRemoving(false)
           remove.mutate([row.id], {
-            onSuccess: () => {
-              notice(t('web_admin_devices_removed', { p1: row.name }))
-              navigate(nav.admin.devices())
+            onSuccess: (result) => {
+              if (reportRemoval(result, t('web_admin_devices_removed', { p1: row.name }))) navigate(nav.admin.devices())
             },
           })
         }}

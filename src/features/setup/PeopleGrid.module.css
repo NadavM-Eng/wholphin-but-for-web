@@ -1,0 +1,80 @@
+/*
+ * Circle sizes from the SI boards (CSS px = dp; the interface scale makes them bigger on TVs and wide screens):
+ * many people 96 (gap 20), few 128 (gap 32); phones 80 (gap 12) and 96 (gap 16); short landscape phones 72.
+ * At most 8 columns. PeopleGrid sets the column count it measured; auto-fit is only the first frame.
+ */
+.grid {
+  --circle: 96px;
+  --name-size: 15px;
+  --gap: 20px;
+  --cols-max: 8;
+  --tile: calc(var(--circle) + 24px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, var(--tile));
+  justify-content: center;
+  gap: var(--gap);
+  width: 100%;
+}
+
+.few {
+  --circle: 128px;
+  --name-size: 18px;
+  --gap: 32px;
+}
+
+@media (max-width: 599px) {
+  .grid {
+    --circle: 80px;
+    --name-size: 14px;
+    --gap: 12px;
+  }
+
+  .few {
+    --circle: 96px;
+    --name-size: 15px;
+    --gap: 16px;
+  }
+}
+
+@media (max-height: 499px) and (orientation: landscape) {
+  .grid,
+  .few {
+    --circle: 72px;
+    --name-size: 13px;
+    --gap: 12px;
+  }
+}
+
+/* The password panel: the whole row, surface-1 with the 1PX line, the notch pointing at the chosen circle. */
+.panel {
+  position: relative;
+  grid-column: 1 / -1;
+  /* never narrower than the column allows (a filtered grid can be one circle wide): centred over the row */
+  justify-self: center;
+  width: max(100%, min(var(--box-w, 100%), 600px));
+  box-sizing: border-box;
+  margin-top: 4px;
+  padding: 20px;
+  border: 1PX solid var(--c-surface-variant);
+  background: var(--c-surface-1);
+}
+
+/* --nx is measured in real pixels from the panel's left edge, in either direction (PeopleGrid.tsx). */
+.panel::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: var(--nx, 50%);
+  width: 16px;
+  height: 16px;
+  border-top: 1PX solid var(--c-surface-variant);
+  border-left: 1PX solid var(--c-surface-variant);
+  background: var(--c-surface-1);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@media (max-width: 599px) {
+  .panel {
+    padding: 16px;
+  }
+}

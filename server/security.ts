@@ -6,6 +6,9 @@ function wsVariant(origin: string): string {
   return origin.replace(/^http/, 'ws')
 }
 
+/** Where the on-device voice search model downloads from (src/features/search/whisperProtocol.ts). */
+const VOICE_MODEL_HOSTS = ['https://huggingface.co', 'https://*.huggingface.co', 'https://*.hf.co']
+
 /**
  * CSP for the SPA. Jellyfin is the one cross-origin peer (XHR, WebSocket, images, video, subtitle
  * fonts); when JELLYFIN_URL is not set the user may type any server, so those sources open to http(s).
@@ -13,6 +16,8 @@ function wsVariant(origin: string): string {
  * - blob: in media/worker/img/connect: hls.js (MediaSource object URLs, worker) and subtitle assets.
  * - style 'unsafe-inline': React inline style attributes (no inline scripts are allowed).
  * - image.tmdb.org: Seerr artwork for items that are not in the Jellyfin library.
+ * - huggingface.co and its download hosts (*.huggingface.co, *.hf.co) in connect-src: the on-device voice search model (Whisper), fetched
+ *   only after the viewer agrees to its download in a browser without a working speech recognizer (Brave, Firefox).
  * - repo.jellyfin.org: the plugin catalogue's pictures (every package of the official repository has its picture there;
  *   measured 2026-12-05, tools/admin/PLUGIN-HOST.md). Pictures of other repositories are not shown.
  */
@@ -33,7 +38,7 @@ export function buildCsp(cfg: ServerConfig): string {
     ['img-src', ["'self'", 'data:', 'blob:', 'https://image.tmdb.org', 'https://repo.jellyfin.org', 'https://artworks.thetvdb.com', ...httpOnly]],
     ['media-src', ["'self'", 'blob:', ...httpOnly]],
     ['font-src', ["'self'", 'data:', 'blob:', ...httpOnly]],
-    ['connect-src', ["'self'", 'blob:', 'data:', ...net]],
+    ['connect-src', ["'self'", 'blob:', 'data:', ...net, ...(open ? [] : VOICE_MODEL_HOSTS)]],
     ['worker-src', ["'self'", 'blob:']],
     ['manifest-src', ["'self'"]],
     ['object-src', ["'none'"]],

@@ -169,6 +169,8 @@
 
 .whoName,
 .person > span:last-child {
+  /* a flex item that may shrink; a Latin name in a Hebrew row is cut at its own end, with "…" (sweep #5) */
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -223,13 +225,41 @@
   text-overflow: ellipsis;
 }
 
+/* links in a list are plain until hovered or focused, as names and titles are on every other page (audit F21) */
+/* a title in either language: its own direction (dir="auto" on the element), the page's alignment, and the "…" at the
+   title's own end, so "Salvage Rights" in a Hebrew row reads "Salvage Ri…", never "vage Rights" (sweep #5) */
+.title,
+.titleGone,
+.deviceLink {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* the page's edge, not the text's own (match-parent follows the text in Chromium; global .t-pageAlign) */
+.title,
+.titleGone,
+.deviceLink,
+.whoName,
+.whatText {
+  text-align: left;
+}
+
+:global([dir='rtl']) .title,
+:global([dir='rtl']) .titleGone,
+:global([dir='rtl']) .deviceLink,
+:global([dir='rtl']) .whoName,
+:global([dir='rtl']) .whatText {
+  text-align: right;
+}
+
 .title,
 .deviceLink {
   position: relative;
   z-index: 1;
   color: var(--c-on-surface);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--c-on-surface) 40%, transparent);
+  text-decoration: none;
   text-underline-offset: 3px;
   border-radius: 2px;
   outline: none;
@@ -322,6 +352,8 @@
   z-index: 1;
   display: flex;
   justify-content: flex-end;
+  /* "This device" on the row's middle line, beside the ⋮ button (audit F09) */
+  align-items: center;
   gap: 4px;
 }
 
@@ -604,4 +636,17 @@ tr:focus-within .rowAction,
   font-family: 'Roboto Mono', ui-monospace, monospace;
   font-size: 14px;
   color: var(--c-on-surface-variant);
+}
+
+/* the clean-up question: the dialog's own head; the count as the sentence of every confirmation (16 regular), the help under it */
+.cleanBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cleanCount {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+  color: var(--c-on-surface);
 }

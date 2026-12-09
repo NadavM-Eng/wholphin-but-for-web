@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { APP_BUILD, formatBuild } from '../../lib/buildInfo'
 import { CLIENT_NAME, CLIENT_VERSION, useSession } from '../../api/session'
 import { nav, useNav } from '../../app/nav'
 import { Dialog, TextButton } from '../../ui'
@@ -15,19 +16,21 @@ const JELLYFIN_URL = 'https://jellyfin.org'
  * links); long-press (right-click / touch hold) opens the Debug page.
  */
 export function InstalledVersionPreference({ id, title }: { id: string; title: string }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const go = useNav()
   const session = useSession()
   const [open, setOpen] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const upstream = upstreamLabel()
+  const build = formatBuild(APP_BUILD, i18n.language)
+  const summary = [CLIENT_VERSION, build, upstream ? t('web_based_on', { p1: upstream }) : null].filter(Boolean).join(' · ')
   const commitUrl = UPSTREAM.commit ? `${UPSTREAM.repository}/commit/${UPSTREAM.commit}` : UPSTREAM.repository
   return (
     <>
       <ClickPreference
         id={id}
         title={title}
-        summary={upstream ? `${CLIENT_VERSION} · ${t('web_based_on', { p1: upstream })}` : CLIENT_VERSION}
+        summary={summary}
         onClick={() => setOpen(true)}
         onLongClick={() => go.debug()}
       />
@@ -43,6 +46,8 @@ export function InstalledVersionPreference({ id, title }: { id: string; title: s
         <h2 ref={heading} className={styles.heading}>{`${CLIENT_NAME} ${CLIENT_VERSION}`}</h2>
         <p className={styles.text}>{t('web_about_description')}</p>
         <dl className={styles.facts}>
+          <dt>{t('web_release')}</dt>
+          <dd>{build}</dd>
           <dt>{t('web_upstream_version')}</dt>
           <dd>
             <a className={styles.link} href={commitUrl} target="_blank" rel="noreferrer" data-focusable>

@@ -38,24 +38,26 @@
   cursor: default;
 }
 
-.tile[data-tone='blue'] {
+/* the colour belongs to the place in the row, the same on every page (owner, audit F01); a trouble tile is red anywhere */
+.tile {
   background: var(--fx-admin-tile-streams);
 }
 
-.tile[data-tone='purple'] {
+.tiles > .tile:nth-child(4n + 2) {
   background: var(--fx-admin-tile-plays);
 }
 
-.tile[data-tone='red'] {
-  background: var(--fx-admin-tile-attention);
-}
-
-.tile[data-tone='olive'] {
+.tiles > .tile:nth-child(4n + 3) {
   background: var(--fx-admin-tile-tasks);
 }
 
-.tile[data-tone='grey'] {
+.tiles > .tile:nth-child(4n + 4) {
   background: var(--fx-admin-tile-grey);
+}
+
+.tiles > .tile[data-problem],
+.tile[data-problem] {
+  background: var(--fx-admin-tile-attention);
 }
 
 .tile {
@@ -188,9 +190,12 @@
 
 /* a phone (below about 600px): still two per row, smaller, so the four tiles leave room for the page */
 @container (max-width: 37.5rem) {
-  /* small tiles: the corner arrow would touch the number */
+  /* small tiles keep their corner arrow (it says the tile does something), smaller and closer to the corner */
   .go {
-    display: none;
+    inset-block-start: 6px;
+    inset-inline-end: 6px;
+    inline-size: 16px;
+    block-size: 16px;
   }
 
   .tile {
@@ -213,8 +218,15 @@
     line-height: 30px;
   }
 
+  /* two lines on a phone rather than "Used in the last 30 …" (audit F24) */
   .caption {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     font-size: 14px;
-    line-height: 20px;
+    line-height: 18px;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }

@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router'
 import { nav } from '../../../app/nav'
 import { useScheduledTasks, visibleTasks } from '../api/queries'
 import { useStartTask, useStopTask } from '../api/serverActions'
-import { BlockError, BlockLoading } from '../overview/BlockStates'
+import { BlockEmpty, BlockError, BlockLoading } from '../overview/BlockStates'
 import { useNow } from '../overview/useNow'
 import { isForbiddenError } from '../shell/gate'
 import { AdminConfirm } from '../ui/AdminConfirm'
@@ -15,7 +15,7 @@ import { ColumnsMenu } from '../ui/ColumnsMenu'
 import { DataTable, useDataTable, useSortedRows, type TableColumn } from '../ui/DataTable'
 import { LineIcon } from '../ui/LineIcon'
 import { DashPage } from '../ui/PageBar'
-import { Panel, PanelNote } from '../ui/Panel'
+import { Panel } from '../ui/Panel'
 import { ProgressBar2 } from '../ui/ProgressBar2'
 import { Select } from '../ui/Select'
 import { StatTile, StatTiles, TileIcon } from '../ui/StatTile'
@@ -23,7 +23,7 @@ import { TextInput } from '../ui/TextInput'
 import devices from '../devices/Devices.module.css'
 import { MaintenanceBar } from './MaintenanceBar'
 import styles from './Maintenance.module.css'
-import { taskRow, tookText, whenText, type TaskRow } from './maintenanceModel'
+import { categoryLabel, taskRow, tookText, whenText, type TaskRow } from './maintenanceModel'
 
 type Filter = '' | 'running' | 'failed' | 'plugins'
 
@@ -43,7 +43,7 @@ export default function TasksPage() {
   const q = query.trim().toLocaleLowerCase(lang)
   const list = rows.filter(
     (r) =>
-      (!q || `${r.name} ${r.category}`.toLocaleLowerCase(lang).includes(q)) &&
+      (!q || `${r.name} ${r.category} ${categoryLabel(r.category, t)}`.toLocaleLowerCase(lang).includes(q)) &&
       (filter === '' || (filter === 'running' && r.result === 'running') || (filter === 'failed' && r.result === 'failed') || (filter === 'plugins' && r.fromPlugin)),
   )
 
@@ -68,7 +68,7 @@ export default function TasksPage() {
         sortValue: (r) => r.category,
         cell: (r) => (
           <span className={styles.category}>
-            <span dir="auto">{r.category}</span>
+            <span dir="auto">{categoryLabel(r.category, t)}</span>
             {r.fromPlugin && <Badge>{t('web_admin_maint_from_plugin')}</Badge>}
           </span>
         ),
@@ -81,7 +81,7 @@ export default function TasksPage() {
         firstDesc: true,
         cell: (r) => <span className={styles.muted}>{r.lastRan ? whenText(r.lastRan, now, lang) : t('web_admin_maint_never')}</span>,
       },
-      { id: 'took', header: t('web_admin_maint_col_took'), width: 100, sortValue: (r) => r.took, cell: (r) => <span className={styles.muted}>{r.result === 'running' || r.took == null ? '—' : tookText(r.took)}</span> },
+      { id: 'took', header: t('web_admin_maint_col_took'), width: 100, sortValue: (r) => r.took, cell: (r) => <span className={styles.muted}>{r.result === 'running' || r.took == null ? '–' : tookText(r.took, i18n.language)}</span> },
       {
         id: 'result',
         header: t('web_admin_maint_col_result'),
@@ -114,7 +114,7 @@ export default function TasksPage() {
             )
           ) : (
             <button type="button" className={devices.rowAction} onClick={() => start.mutate(r.id)} data-focusable data-admin-task-action="run">
-              <LineIcon name="play" size={14} />
+              <LineIcon name="play" />
               {t('web_admin_maint_run_now')}
             </button>
           ),
@@ -134,10 +134,10 @@ export default function TasksPage() {
     <DashPage name="tasks">
       <MaintenanceBar />
       <StatTiles label={t('web_admin_maint_tiles')}>
-        <StatTile name="tasks" tone="blue" icon={<TileIcon>{ICONS.clock}</TileIcon>} value={n(rows.length)} caption={t('web_admin_maint_tile_tasks')} onClick={() => setFilter('')} pressed={filter === ''} />
-        <StatTile name="running" tone="purple" icon={<TileIcon>{ICONS.refresh}</TileIcon>} value={n(rows.filter((r) => r.result === 'running').length)} caption={t('web_admin_maint_tile_running')} onClick={() => setFilter(filter === 'running' ? '' : 'running')} pressed={filter === 'running'} />
-        <StatTile name="failed" tone="red" icon={<TileIcon>{ICONS.failed}</TileIcon>} value={n(rows.filter((r) => r.result === 'failed').length)} caption={t('web_admin_maint_tile_failed')} onClick={() => setFilter(filter === 'failed' ? '' : 'failed')} pressed={filter === 'failed'} />
-        <StatTile name="plugins" tone="grey" icon={<TileIcon>{ICONS.plugin}</TileIcon>} value={n(pluginTasks.length)} caption={t('web_admin_maint_tile_plugins', { count: pluginCount })} onClick={() => setFilter(filter === 'plugins' ? '' : 'plugins')} pressed={filter === 'plugins'} />
+        <StatTile name="tasks" icon={<TileIcon>{ICONS.clock}</TileIcon>} value={n(rows.length)} caption={t('web_admin_maint_tile_tasks')} onClick={() => setFilter('')} pressed={filter === ''} />
+        <StatTile name="running" icon={<TileIcon>{ICONS.refresh}</TileIcon>} value={n(rows.filter((r) => r.result === 'running').length)} caption={t('web_admin_maint_tile_running')} onClick={() => setFilter(filter === 'running' ? '' : 'running')} pressed={filter === 'running'} />
+        <StatTile name="failed" problem icon={<TileIcon>{ICONS.failed}</TileIcon>} value={n(rows.filter((r) => r.result === 'failed').length)} caption={t('web_admin_maint_tile_failed')} onClick={() => setFilter(filter === 'failed' ? '' : 'failed')} pressed={filter === 'failed'} />
+        <StatTile name="plugins" icon={<TileIcon>{ICONS.plugin}</TileIcon>} value={n(pluginTasks.length)} caption={t('web_admin_maint_tile_plugins', { count: pluginCount })} onClick={() => setFilter(filter === 'plugins' ? '' : 'plugins')} pressed={filter === 'plugins'} />
       </StatTiles>
       <Panel
         name="tasks"
@@ -170,7 +170,7 @@ export default function TasksPage() {
         ) : !tasks.data ? (
           <BlockLoading />
         ) : list.length === 0 ? (
-          <PanelNote>{t('web_admin_maint_none_match')}</PanelNote>
+          <BlockEmpty text={t('web_admin_maint_none_match')} icon="search" />
         ) : (
           <div className={devices.tableBlock}>
             <DataTable

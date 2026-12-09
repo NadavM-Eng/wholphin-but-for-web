@@ -79,6 +79,7 @@ const opts = (o: Partial<ProfileOptions> = {}): ProfileOptions => ({
   pgsRender: true,
   preferAc3ForSurround: false,
   jellyfinTenEleven: true,
+  browserDecode: false,
   forceEnabledHdr: new Set(),
   forceDisabledHdr: new Set(),
   ...o,
@@ -286,6 +287,51 @@ describe('buildDeviceProfile', () => {
     const p = buildDeviceProfile(safari(), opts({ preferAc3ForSurround: true }))
     expect(p.TranscodingProfiles?.[0].AudioCodec).toBe('ac3')
     expect(p.CodecProfiles?.some((c) => c.Type === 'VideoAudio' && c.Codec === 'aac')).toBe(true)
+  })
+})
+
+describe('sound decoded in the browser (eac3-web-player)', () => {
+  const decoding = (c: Capabilities) => {
+    c.browserDecode = true
+    return c
+  }
+  const direct = (p: DeviceProfile, container: string) => p.DirectPlayProfiles?.find((d) => d.Type === 'Video' && d.Container?.split(',').includes(container))
+  const secondary = (p: DeviceProfile) =>
+    p.CodecProfiles?.find((x) => x.Type === 'VideoAudio' && !x.Codec)?.Conditions?.some((c) => c.Property === 'IsSecondaryAudio') ?? false
+
+  it('adds AC-3 and E-AC-3 to MP4 and Matroska direct play and lifts the secondary-audio limit', () => {
+    const p = buildDeviceProfile(decoding(withMatroska(chromium())), opts({ browserDecode: true }))
+    expect(direct(p, 'mp4')?.AudioCodec).toBe('aac,flac,mp3,opus,ac3,eac3')
+    expect(direct(p, 'mkv')?.AudioCodec).toBe('aac,flac,mp3,opus,vorbis,ac3,eac3')
+    expect(secondary(p)).toBe(false)
+  })
+
+  it('leaves the server path as it was: HLS lists only what the browser decodes itself', () => {
+    const before = buildDeviceProfile(withMatroska(chromium()), opts())
+    const after = buildDeviceProfile(decoding(withMatroska(chromium())), opts({ browserDecode: true }))
+    expect(after.TranscodingProfiles).toEqual(before.TranscodingProfiles)
+    expect(after.TranscodingProfiles?.[0].AudioCodec).toBe('aac,flac,mp3,opus')
+  })
+
+  it('lists Matroska for a browser that cannot open it, with the media source codecs', () => {
+    const p = buildDeviceProfile(decoding(firefox()), opts({ browserDecode: true }))
+    expect(direct(p, 'mkv')).toMatchObject({ VideoCodec: 'h264,av1,vp9', AudioCodec: 'aac,opus,flac,ac3,eac3' })
+  })
+
+  it('changes nothing when the preference is off, the library cannot run, or AC-3 is turned off', () => {
+    const base = buildDeviceProfile(withMatroska(chromium()), opts())
+    expect(buildDeviceProfile(decoding(withMatroska(chromium())), opts())).toEqual(base)
+    expect(buildDeviceProfile(withMatroska(chromium()), opts({ browserDecode: true }))).toEqual(base)
+    const noAc3 = buildDeviceProfile(decoding(withMatroska(chromium())), opts({ browserDecode: true, ac3Supported: false }))
+    expect(direct(noAc3, 'mkv')?.AudioCodec).toBe('aac,flac,mp3,opus,vorbis')
+    // the library still switches tracks in place
+    expect(secondary(noAc3)).toBe(false)
+    const downmix = buildDeviceProfile(decoding(withMatroska(chromium())), opts({ browserDecode: true, downMixStereo: true }))
+    expect(direct(downmix, 'mp4')?.AudioCodec).toBe('aac,mp3')
+  })
+
+  it('the preference is on by default', () => {
+    expect(profileOptionsFromPrefs(PREFERENCE_DEFAULTS, '10.11.2').browserDecode).toBe(true)
   })
 })
 

@@ -28,17 +28,29 @@
   margin-block-start: 0;
 }
 
-/* ExpandableFaButton with start padding = channel column width (120dp) */
+/* ExpandableFaButton with start padding = channel column width (120dp; web: wider on wide windows, GuideGrid) */
 .buttons {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-inline-start: 120px;
+  padding-inline-start: var(--channel-w, 120px);
   padding-block: 4px;
 }
 
 .fill {
   flex: 1;
+}
+
+/* No channels: a calm sentence in the middle of the tab, like the empty library grid (LibraryGrid.module.css). */
+.empty {
+  composes: t-titleLarge from global;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  color: var(--c-on-surface);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '../../app/toast'
-import { resetPrefs } from '../../stores/preferences'
+import { resetPrefs, syncEnabled } from '../../stores/preferences'
 import { ConfirmDialog } from '../../ui'
 import { ClickPreference } from './ClickPreference'
 
@@ -15,7 +15,7 @@ export function ResetPreferencesPreference({ id, title }: { id: string; title: s
       <ConfirmDialog
         open={confirm}
         title={title}
-        body={t('web_reset_preferences_body')}
+        body={t(syncEnabled() ? 'web_reset_preferences_body_synced' : 'web_reset_preferences_body')}
         cancelLabel={t('cancel')}
         confirmLabel={t('reset')}
         onCancel={() => setConfirm(false)}

@@ -1,0 +1,93 @@
+/* The ask-for-access panel's extras inside the R-States look (boards RQ-Access): a column of note, buttons and lines. */
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  /* the note field's width (board: 420), never wider than the screen */
+  width: 100%;
+  max-width: 420px;
+}
+
+.asked {
+  composes: t-bodySmall from global;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--c-on-surface-variant);
+}
+
+.small {
+  composes: t-bodySmall from global;
+  color: var(--c-on-surface-variant);
+}
+
+.ownerNote {
+  composes: t-bodyMedium from global;
+  color: var(--c-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.error {
+  composes: t-bodySmall from global;
+  color: var(--c-error);
+}
+
+/* "Cancel the request": the outlined button with red text */
+.cancel {
+  color: var(--c-error);
+}
+
+.spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 2px solid color-mix(in srgb, var(--c-primary) 25%, transparent);
+  border-top-color: var(--c-primary);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
+  }
+}
+
+/* Browse only (board RQ-No-Permission): a quiet note under the search, a hairline box with the key icon. */
+.note {
+  composes: t-bodyMedium from global;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  max-width: 1080px;
+  margin-bottom: 8px;
+  padding: 12px 16px;
+  border: 1PX solid var(--c-surface-variant);
+  color: var(--c-on-surface-variant);
+}
+
+.noteIcon {
+  display: inline-flex;
+  flex: none;
+  color: var(--c-primary);
+}
+
+.noteIconOk {
+  display: inline-flex;
+  flex: none;
+  color: var(--fx-admin-ok);
+}
+
+.noteOwner {
+  display: block;
+  margin-top: 4px;
+  color: var(--c-on-surface);
+}

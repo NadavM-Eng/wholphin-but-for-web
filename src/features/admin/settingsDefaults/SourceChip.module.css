@@ -1,0 +1,52 @@
+/* Source chips (board ST-Person): 26 high, radius 13, a 14px icon; built-in grey outline, your default lilac, set by you
+   gold, their choice green, a waiting change dashed gold. */
+.chip {
+  composes: label from '../ui/AdminType.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  block-size: 26px;
+  padding-inline: 9px 11px;
+  border: 1PX solid transparent;
+  border-radius: 13px;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--c-border);
+  outline-offset: 2px;
+}
+
+.icon {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+  fill: currentColor;
+}
+
+.builtin {
+  border-color: var(--admin-grid);
+  color: var(--c-on-surface-variant);
+}
+
+.default {
+  background: color-mix(in srgb, var(--c-primary) 16%, transparent);
+  color: var(--c-primary);
+}
+
+.admin {
+  background: color-mix(in srgb, var(--fx-golden-yellow) 15%, transparent);
+  color: var(--fx-golden-yellow);
+}
+
+.mine {
+  background: color-mix(in srgb, var(--fx-admin-ok) 13%, transparent);
+  color: var(--fx-admin-ok);
+}
+
+.pending {
+  border: 1PX dashed var(--fx-golden-yellow);
+  color: var(--fx-golden-yellow);
+}

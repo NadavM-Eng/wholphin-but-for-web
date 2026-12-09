@@ -4,6 +4,7 @@ import { createServer, type IncomingMessage, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { brotliCompressSync, gzipSync } from 'node:zlib'
 import { serve } from '@hono/node-server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createApp } from './app.ts'
@@ -83,6 +84,10 @@ beforeAll(async () => {
   mkdirSync(join(dist, 'assets'))
   writeFileSync(join(dist, 'index.html'), '<!doctype html><title>spa</title>')
   writeFileSync(join(dist, 'assets', 'app-abc123.js'), 'console.log(1)')
+  // precompressed at build time (vite.config.ts precompressAssets)
+  writeFileSync(join(dist, 'assets', 'pre-def456.js'), 'console.log(2)')
+  writeFileSync(join(dist, 'assets', 'pre-def456.js.br'), brotliCompressSync('console.log(2)'))
+  writeFileSync(join(dist, 'assets', 'pre-def456.js.gz'), gzipSync('console.log(2)'))
   writeFileSync(join(dist, 'config.json'), '{"serverName":"Fallback","seerrProxyPath":"/old"}')
   writeFileSync(join(dist, '.secret'), 'x')
   writeFileSync(join(dist, 'manifest.webmanifest'), '{"name":"Wholphin Web"}')
@@ -120,6 +125,8 @@ describe('static + config', () => {
     expect(csp).toContain('connect-src')
     expect(csp).toContain('https://jf.example.com')
     expect(csp).toContain('wss://jf.example.com')
+    // the on-device voice search model (Brave, Firefox) downloads from the model hub after the viewer agrees
+    expect(csp.split('; ').find((d) => d.startsWith('connect-src '))).toContain('https://huggingface.co https://*.huggingface.co https://*.hf.co')
     expect(r.headers.get('x-content-type-options')).toBe('nosniff')
     // the microphone is allowed for the app's own origin only (voice search); the rest stays off
     expect(r.headers.get('permissions-policy')).toBe('camera=(), microphone=(self), geolocation=(), payment=(), usb=()')
@@ -340,5 +347,21 @@ describe('the page under the Content-Security-Policy', () => {
     expect(scripts.length).toBeGreaterThan(0)
     for (const tag of scripts) expect(tag).toMatch(/\ssrc=/)
     expect(html).not.toMatch(/\son[a-z]+\s*=/i)
+  })
+})
+
+describe('precompressed assets (experiment)', () => {
+  it('sends the Brotli copy, else the gzip one, else the file, with the immutable caching and Vary', async () => {
+    const br = await fetch(`${base}/assets/pre-def456.js`, { headers: { 'accept-encoding': 'gzip, deflate, br' } })
+    expect(br.headers.get('content-encoding')).toBe('br')
+    expect(br.headers.get('vary')).toContain('Accept-Encoding')
+    expect(br.headers.get('cache-control')).toContain('immutable')
+    expect(await br.text()).toBe('console.log(2)')
+    const gz = await fetch(`${base}/assets/pre-def456.js`, { headers: { 'accept-encoding': 'gzip' } })
+    expect(gz.headers.get('content-encoding')).toBe('gzip')
+    expect(await gz.text()).toBe('console.log(2)')
+    const plain = await fetch(`${base}/assets/pre-def456.js`, { headers: { 'accept-encoding': 'identity' } })
+    expect(plain.headers.get('content-encoding')).toBeNull()
+    expect(await plain.text()).toBe('console.log(2)')
   })
 })

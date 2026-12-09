@@ -1,0 +1,450 @@
+/* "Waiting for approval" and its dialogs (boards RA-Waiting, RA-Phone-Waiting, RA-Approve, RA-More). */
+
+.panel {
+  container: signups / inline-size;
+}
+
+/* the count beside the title: a small amber circle (board: warn tone) */
+.badge {
+  composes: label from '../ui/AdminType.module.css';
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-inline-size: 24px;
+  block-size: 24px;
+  margin-inline-start: 10px;
+  padding-inline: 6px;
+  border-radius: 12px;
+  background: var(--fx-admin-warn);
+  color: var(--fx-black);
+  vertical-align: 2px;
+}
+
+.openSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.empty {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  color: var(--c-on-surface);
+}
+
+.empty > svg {
+  flex: none;
+  margin-block-start: 1px;
+  color: var(--c-on-surface-variant);
+}
+
+.tableBox {
+  /* fixed tracks (no auto): every row is its own grid, and both lists must line up */
+  --signup-cols: minmax(120px, 1.1fr) 96px minmax(140px, 2fr) minmax(130px, 1fr) 312px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.headRow,
+.row {
+  display: grid;
+  grid-template-columns: var(--signup-cols);
+  align-items: center;
+  gap: 12px;
+}
+
+.headRow {
+  composes: label from '../ui/AdminType.module.css';
+  padding: 0 8px 8px;
+  border-bottom: 1PX solid var(--admin-grid);
+  color: var(--c-on-surface-variant);
+}
+
+.row {
+  composes: secondary from '../ui/AdminType.module.css';
+  min-block-size: 64px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  color: var(--c-on-surface);
+}
+
+.row:hover,
+.row:focus-within {
+  background: color-mix(in srgb, var(--c-on-surface) 6%, transparent);
+}
+
+.nameCell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.nameLines {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* a password-reset request: a key where a sign-up shows the person's initial */
+.keyMark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--fx-admin-warn) 16%, transparent);
+  color: var(--fx-admin-warn);
+}
+
+.name {
+  composes: heading from '../ui/AdminType.module.css';
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.langCell {
+  min-width: 0;
+}
+
+.lang {
+  composes: label from '../ui/AdminType.module.css';
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--admin-pop-line);
+  color: var(--c-on-surface-variant);
+  white-space: nowrap;
+}
+
+.noteCell {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  /* the note keeps its own direction (dir=auto) but lines up with the column like the rest */
+  text-align: left;
+}
+
+[dir='rtl'] .noteCell {
+  text-align: right;
+}
+
+.whenCell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.small {
+  composes: label from '../ui/AdminType.module.css';
+  color: var(--c-on-surface-variant);
+}
+
+.small[data-expired] {
+  color: var(--fx-admin-warn);
+}
+
+.warnText {
+  color: var(--fx-admin-warn);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.subTitle {
+  composes: label from '../ui/AdminType.module.css';
+  margin: 16px 0 8px;
+  padding: 16px 8px 0;
+  border-top: 1PX solid var(--admin-grid);
+  color: var(--c-on-surface);
+}
+
+/* phone: each request is a card (board RA-Phone-Waiting): name, language and age on top, who they are, then the buttons */
+@container signups (max-width: 37.5rem) {
+  .headRow {
+    display: none;
+  }
+
+  .row {
+    /* the name gives way (ellipsis) before the age wraps */
+    grid-template-columns: minmax(0, 1fr) auto max-content;
+    grid-template-areas:
+      'name lang when'
+      'note note note'
+      'actions actions actions';
+    gap: 8px;
+    padding-block: 14px;
+    border-radius: 0;
+  }
+
+  .row + .row {
+    border-top: 1PX solid var(--admin-grid);
+  }
+
+  .nameCell {
+    grid-area: name;
+  }
+
+  .langCell {
+    grid-area: lang;
+  }
+
+  .noteCell,
+  [dir='rtl'] .noteCell {
+    grid-area: note;
+    /* a card line of its own: the note sits on its own side (board RA-Phone-Waiting) */
+    text-align: start;
+  }
+
+  /* longer states ("approved 2 days ago, link valid 5 more days") get a line of their own under the note */
+  .row[data-kind='approved'],
+  .row[data-kind='unfinished'],
+  .row[data-kind='busy'] {
+    grid-template-areas:
+      'name lang .'
+      'note note note'
+      'when when when'
+      'actions actions actions';
+  }
+
+  .row[data-kind='approved'] .whenCell,
+  .row[data-kind='unfinished'] .whenCell,
+  .row[data-kind='busy'] .whenCell {
+    align-items: flex-start;
+    text-align: start;
+    white-space: normal;
+  }
+
+  .whenCell {
+    grid-area: when;
+    align-items: flex-end;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .actions {
+    grid-area: actions;
+  }
+}
+
+/* ---------- dialogs ---------- */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formTitle {
+  composes: heading from '../ui/AdminType.module.css';
+  margin: 0;
+  padding-inline-end: 40px;
+}
+
+.summary {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: -8px 0 0;
+  color: var(--c-on-surface-variant);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  composes: label from '../ui/AdminType.module.css';
+  padding: 0;
+  color: var(--c-on-surface);
+}
+
+.help {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.warn {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+  color: var(--fx-admin-warn);
+}
+
+.error {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+  color: var(--c-error);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.twoColumns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
+.rights {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.screens {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* nothing ticked yet: Approve stays off (board SA-Approve) */
+.nothingTicked {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1PX solid color-mix(in srgb, var(--fx-admin-warn) 55%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fx-admin-warn) 10%, transparent);
+  color: var(--c-on-surface);
+}
+
+.nothingTicked > svg {
+  flex: none;
+  margin-block-start: 1px;
+  color: var(--fx-admin-warn);
+}
+
+/* what the account will get, once something is ticked (board SA-Approve-Ticked) */
+.summaryBox {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 4px;
+  background: var(--admin-pop-line);
+  color: var(--c-on-surface);
+}
+
+.summaryBox > svg {
+  flex: none;
+  margin-block-start: 1px;
+}
+
+/* the standing note under them: quiet text with an info sign */
+.quietNote {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.quietNote > svg {
+  flex: none;
+  margin-block-start: 2px;
+}
+
+.screensField {
+  inline-size: 64px;
+}
+
+.note {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 4px;
+  background: var(--admin-pop-line);
+  color: var(--c-on-surface);
+}
+
+.note > svg {
+  flex: none;
+  margin-block-start: 2px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 12px;
+}
+
+.linkRow > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- settings page (board SA-More) ---------- */
+.settings {
+  display: flex;
+  flex-direction: column;
+}
+
+/* a setting that is decided for now: plain text where a control would be */
+.fixed {
+  composes: secondary from '../ui/AdminType.module.css';
+  color: var(--c-on-surface);
+  white-space: nowrap;
+}
+
+/* the reset dialog's facts: label and value lines */
+.facts {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--c-on-surface-variant);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--c-on-surface);
+}
+
+/* a quiet second line under a fact: where it comes from */
+.factNote {
+  composes: label from '../ui/AdminType.module.css';
+  display: block;
+  color: var(--c-on-surface-variant);
+}

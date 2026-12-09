@@ -2,7 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Browser-tab icons from the app's logo (tools/gen-icons.mjs); /favicon.ico serves browsers that ask for it. -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Installable web app (public/manifest.webmanifest): from the home screen it runs without the browser's
          address bar. theme-color is the Purple theme's background (docs/spec/design-tokens.json). -->
@@ -11,6 +13,12 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="Wholphin" />
     <title>Wholphin Web</title>
+    <!-- Fetched while the app's code loads instead of after it runs (each is otherwise one more round trip before
+         the first screen): the deployment config (src/api/config.ts) and the icon font (src/theme/global.css),
+         which the browser would only find when it draws. The text font's preload is added by the build
+         (vite.config.ts preloadTextFont: its file lives in node_modules). -->
+    <link rel="preload" href="/config.json" as="fetch" crossorigin />
+    <link rel="preload" href="/src/theme/fonts/wholphin-icons.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <div id="root"></div>

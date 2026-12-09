@@ -5,7 +5,19 @@ import * as nodeFs from 'node:fs'
 import { join } from 'node:path'
 
 /** Settings the server itself reads (server/config.ts). */
-export const SERVER_KEYS = ['JELLYFIN_URL', 'SEERR_URL', 'SERVER_NAME', 'PORT', 'HOST', 'TRUST_PROXY', 'HSTS', 'CSP_EXTRA_ORIGINS', 'MAX_BODY_MB', 'SEERR_TIMEOUT_SECONDS', 'ACCESS_LOG']
+export const SERVER_KEYS = [
+  'JELLYFIN_URL', 'SEERR_URL', 'SERVER_NAME', 'PORT', 'HOST', 'TRUST_PROXY', 'HSTS', 'CSP_EXTRA_ORIGINS', 'MAX_BODY_MB', 'SEERR_TIMEOUT_SECONDS', 'ACCESS_LOG',
+  // sign-up with approval and password resets (server/config.ts): without them here the supervisor drops them and sign-up stays off
+  'SIGNUP_ENABLED', 'DATA_DIR', 'SIGNUP_SECRET', 'SIGNUP_PUBLIC_URL', 'JELLYFIN_INTERNAL_URL',
+  // "Someone wants to sign in as you" (server/qcPopup/): off unless set
+  'QC_POPUP_ENABLED',
+  // one-tap QR sign-in at home (server/qcPopup/qrRoutes.ts): off unless set, after the owner confirms the home IPv4 is its own
+  'QC_ONE_TAP', 'QC_HOME_NAME', 'QC_HOME_INTERFACES',
+  // Request content without a Seerr sign-in (server/seerrAccess/): off unless set; SEERR_API_KEY is optional (the admin panel can set one, sealed with SIGNUP_SECRET)
+  'SEERR_SERVER_MODE', 'SEERR_API_KEY',
+  // settings that follow each person, and default settings and presets for everyone (server/settings/): off unless set
+  'SETTINGS_SYNC_ENABLED', 'SETTINGS_DEFAULTS_ENABLED',
+]
 /** Settings only the Windows scripts read. */
 export const NATIVE_KEYS = ['NATIVE_LOG_MAX_MB', 'NATIVE_LOG_FILES', 'NATIVE_NODE']
 const KNOWN = [...SERVER_KEYS, ...NATIVE_KEYS]

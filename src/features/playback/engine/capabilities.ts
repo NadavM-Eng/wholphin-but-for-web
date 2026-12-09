@@ -3,6 +3,7 @@
 // MediaSource.isTypeSupported answers "can hls.js/MSE play it", navigator.mediaCapabilities.decodingInfo adds
 // size limits and HDR. Where those answers are known to be unreliable (Matroska, AC-3 / E-AC-3) a clip of a
 // fraction of a second is really loaded (probeMedia.ts). Results are cached for the page lifetime.
+import { canPlayHere } from 'eac3-web-player/support'
 import { probePlayback, type ProbeResult } from './probeMedia'
 
 /** Support of one codec in each delivery path. */
@@ -58,6 +59,12 @@ export interface Capabilities {
   audioTrackSelection: boolean
   /** hls.js can carry fMP4 segments (MSE accepts video/mp4 avc1) */
   fmp4: boolean
+  /**
+   * the eac3-web-player library can run here (a media source, WebAssembly SIMD, FLAC through the media source): a
+   * Matroska or MP4 file can then be played with its AC-3 / E-AC-3 sound decoded in the browser and any of its audio
+   * tracks, with no conversion on the server. Whether the browser decodes AC-3 itself is the library's own check.
+   */
+  browserDecode: boolean
   video: { h264: VideoCodecCaps; hevc: VideoCodecCaps; av1: VideoCodecCaps; vp9: VideoCodecCaps; vp8: CodecSupport }
   audio: {
     aac: CodecSupport
@@ -379,6 +386,7 @@ async function probe(): Promise<Capabilities> {
     },
     audioTrackSelection: typeof document !== 'undefined' && !!(document.createElement('video') as unknown as { audioTracks?: unknown }).audioTracks,
     fmp4: mseSupports(mp4('avc1.42E01E,mp4a.40.2')) || nativeHls,
+    browserDecode: canPlayHere(),
     video: {
       h264: { ...h264Support, tenBit: h264High10, level: avcLevel?.[1] ?? (h264Support.file || h264Support.hls ? 41 : 0), ...h264Size },
       hevc: { ...hevcMain, tenBit: hevcMain10.file || hevcMain10.hls, level: hevcLevel ?? 0, ...hevcSize },
@@ -425,6 +433,7 @@ export function emptyCapabilities(): Capabilities {
     },
     audioTrackSelection: false,
     fmp4: false,
+    browserDecode: false,
     video: { h264: v(), hevc: v(), av1: v(), vp9: v(), vp8: { ...NONE } },
     audio: {
       aac: { ...NONE },

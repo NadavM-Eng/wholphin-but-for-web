@@ -122,6 +122,17 @@
     position: absolute;
     inset: -8px;
   }
+
+  /* A circle (people, servers) is small on a phone (80dp on a 360dp screen): reaching 8dp inwards, the area touched
+     its centre, so a tap there opened the menu (flow test G04). Still 44dp, it grows outwards instead and stops 6dp
+     short of an 80dp circle's centre. */
+  .scalerCircle > .more::before {
+    inset: auto;
+    inset-block-start: -2px;
+    inset-inline-start: -2px;
+    inset-block-end: -14px;
+    inset-inline-end: -14px;
+  }
 }
 
 @media (hover: hover) {

@@ -1,4 +1,5 @@
 import { QueryClient } from '@tanstack/react-query'
+import { refetchOnReturn } from './refreshOnReturn'
 
 function status(err: unknown): number | null {
   const s = (err as { response?: { status?: unknown } } | null)?.response?.status
@@ -16,7 +17,8 @@ export const queryClient = new QueryClient({
         if (s != null && s >= 400 && s < 500) return false
         return count < 1
       },
-      refetchOnWindowFocus: false,
+      // back on the tab or window: what is on screen and stale is read again in place (src/api/refreshOnReturn.ts)
+      refetchOnWindowFocus: refetchOnReturn,
       refetchOnReconnect: true,
     },
     mutations: {

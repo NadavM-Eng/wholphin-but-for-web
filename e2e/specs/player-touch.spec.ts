@@ -57,6 +57,8 @@ test('touch: a double tap on a side skips without fullscreen, one in the middle 
   // a swipe on the picture is no tap: the controls stay as they are
   await app.touchDrag({ x: 80, y: 300 }, { x: 260, y: 320 }, { steps: 10 })
   await page.waitForTimeout(600) // a tap would toggle the controls within this
+  // once (full run, 2026-12-08) the page left the player right as this swipe ended; not reproduced since: say so if it recurs
+  await expect(page, 'the swipe left the player').toHaveURL(/\/play\//, { timeout: 1 })
   await expect(strip).toBeVisible()
 
   const stopped = page.waitForRequest((r) => /\/Sessions\/Playing\/Stopped/.test(r.url()), { timeout: 20_000 })

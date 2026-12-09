@@ -1,0 +1,75 @@
+/* The QR beside a Quick Connect code: 160 square, dark on white whatever the theme, with one line under it. */
+.qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.code {
+  width: 160px;
+  height: 160px;
+  border-radius: 8px;
+}
+
+.caption {
+  composes: t-bodySmall from global;
+  max-width: 260px;
+  color: var(--c-on-surface-variant);
+  text-align: center;
+}
+
+/* how this device shows on the phone's one-tap question, to match the two */
+.device {
+  display: block;
+  margin-top: 4px;
+  color: var(--c-on-surface);
+}
+
+/* The dialog's QR (designer, boards QC-*, redrawn): large and centred, 280 (220 on phones; 380 on a TV: the app scales by
+   1.25 from 1600 wide, so 304 here), then "Scan with a phone that's signed in." and a grey line under it. */
+.inDialog .code {
+  width: 280px;
+  height: 280px;
+  border-radius: 0;
+}
+
+/* its own class: CSS Modules allow `composes` only on a single class */
+.dialogCaption {
+  composes: t-bodyMedium from global;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 340px;
+  text-align: center;
+}
+
+.scanLine {
+  color: var(--c-on-surface);
+  font-weight: 500;
+}
+
+.sideLine {
+  color: var(--c-on-surface-variant);
+}
+
+@media (max-width: 599px) {
+  .inDialog .code {
+    width: 220px;
+    height: 220px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .inDialog .code {
+    width: 304px;
+    height: 304px;
+  }
+}
+
+/* the code ran out: the QR fades away (designer, QC-States 3) */
+.dim .code {
+  opacity: 0.12;
+}

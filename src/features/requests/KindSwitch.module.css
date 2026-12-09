@@ -1,0 +1,33 @@
+/* Kind switch (R-Controls): 48 high beside the field (40 on phones), padding 2 16 0, shared 1PX outlines, t-labelLarge
+   in the secondary colour; the chosen one on --c-secondary-container with the main text colour. Hover and focus: the
+   Calendar's light surface (calendar.module.css .interactive). */
+.switch {
+  display: inline-flex;
+  flex: none;
+}
+
+.button {
+  composes: t-labelLarge from global;
+  height: 48px;
+  box-sizing: border-box;
+  padding: 2px 16px 0;
+  border: 1px solid var(--c-surface-variant);
+  color: var(--c-on-surface-variant);
+  white-space: nowrap;
+}
+
+.button + .button {
+  margin-inline-start: -1px;
+}
+
+.on {
+  border-color: var(--c-secondary-container);
+  background: var(--c-secondary-container);
+  color: var(--c-on-surface);
+}
+
+@media (max-width: 599.98px) {
+  .button {
+    height: 40px;
+  }
+}

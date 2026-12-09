@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import {
   EMPTY_REQUEST_DATA,
   getProfilesAndFolders,
+  requestRefusal,
   requestToCancel,
   seerrApi,
   SeerrError,
@@ -51,6 +52,11 @@ export function useRequestActions(type: 'movie' | 'tv') {
       try {
         await fn()
       } catch (e) {
+        const refusal = requestRefusal(e)
+        if (refusal) {
+          toast(t(refusal === 'exists' ? 'web_request_refused_exists' : 'web_request_refused_listed'), { long: true })
+          return
+        }
         // Upstream toasts only "An error occurred"; Seerr's own reason (e.g. a reached request limit) is appended.
         const reason =
           e instanceof SeerrError && e.status > 0 && e.message && !/^HTTP \d+$/.test(e.message) ? `: ${e.message}` : ''

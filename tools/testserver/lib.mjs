@@ -95,7 +95,11 @@ export function art(final, kind, { title, sub, seed, font, wrapAt, titleSize }) 
   return job(final, ext, async (out) => {
     const p = palette(seed ?? title);
     if (kind === 'logo') {
-      const txt = await drawTexts([{ text: wrap(title, 16), size: 120, font, ls: 8 }]);
+      // CJK glyphs are a full em wide: a CJK title stays on one line, sized to fit the 1000px canvas (at 120px,
+      // "日本語のタイトル テスト映画" ran off both sides and the app showed a cut logo; UI sweep 2026-12-08 #4)
+      const n = [...title].length;
+      const size = font === FONT_CJK ? Math.min(120, Math.floor((940 - 8 * n) / n)) : 120;
+      const txt = await drawTexts([{ text: font === FONT_CJK ? title : wrap(title, 16), size, font, ls: 8 }]);
       return ['-f', 'lavfi', '-i', 'color=c=black@0.0:s=1000x300,format=rgba', '-vf', txt, '-frames:v', '1', out];
     }
     const [w, h] = SIZES[kind];

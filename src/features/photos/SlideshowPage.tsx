@@ -486,9 +486,9 @@ export default function SlideshowPage() {
             if (!isVideo) timer.pulse()
             else timer.park()
           }}
-          onError={(message) => {
+          onError={() => {
             setFailed(true)
-            toast(t('web_photos_error_loading_image_detail', { p1: message }), { long: true })
+            toast(t('web_photos_error_loading_image'), { long: true })
             timer.pulse()
           }}
           onVideoEnded={() => timer.pulse()}

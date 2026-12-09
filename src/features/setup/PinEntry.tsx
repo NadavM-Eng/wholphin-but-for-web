@@ -12,11 +12,15 @@ const ARROWS: { key: PinKey; icon: FaName; label: string }[] = [
 ]
 const DIGITS: PinKey[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 
-/** `PinArrowRow`: the four arrow glyphs + "[0–9]" (headlineSmall); the arrows are tappable on the web. */
-export function PinArrowRow({ onKey }: { onKey: (k: PinKey) => void }) {
+/**
+ * `PinArrowRow`: the four arrow glyphs + "[0–9]" (headlineSmall); the arrows are tappable on the web. Touch screens
+ * hide the row (flow test F10) unless `onTouch`: a saved PIN that holds arrows must stay enterable.
+ */
+export function PinArrowRow({ onKey, onTouch = false }: { onKey: (k: PinKey) => void; onTouch?: boolean }) {
   const { t } = useTranslation()
   return (
-    <div className={styles.arrowRow}>
+    // keys keep their screen order in every language, as phone keypads do (flow test F06)
+    <div className={clsx(styles.arrowRow, !onTouch && styles.keyboardOnly)} dir="ltr">
       {ARROWS.map((a) => (
         <button
           key={a.key}
@@ -29,7 +33,9 @@ export function PinArrowRow({ onKey }: { onKey: (k: PinKey) => void }) {
           <FaIcon name={a.icon} />
         </button>
       ))}
-      <span className={styles.digitsHint}>{t('pin_digits_hint')}</span>
+      <bdi className={styles.digitsHint} dir="ltr">
+        {t('pin_digits_hint')}
+      </bdi>
     </div>
   )
 }
@@ -56,7 +62,7 @@ export type PinPadProps = {
 export function PinPad({ onKey, onBackspace, onConfirm }: PinPadProps) {
   const { t } = useTranslation()
   return (
-    <div className={styles.pad}>
+    <div className={styles.pad} dir="ltr">
       {DIGITS.map((d) => (
         <Button key={d} className={styles.key} onClick={() => onKey(d)}>
           {d}

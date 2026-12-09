@@ -44,12 +44,12 @@ export function RecordingPanel({ value: v, changed, set }: RecordingPanelProps) 
       </RowAction>
     </FormRow>
   )
-  const minutes = (k: 'PrePaddingSeconds' | 'PostPaddingSeconds', key: string, unitKey: string) => (
+  // "before" and "after" are in the label and the unit sits inside the field, as everywhere (audit F04)
+  const minutes = (k: 'PrePaddingSeconds' | 'PostPaddingSeconds', key: string) => (
     <FormRow label={t(key)} changed={changed(k)} field={k}>
       <span className={styles.minutes}>
-        <NumberField value={toMinutes(v[k])} onChange={(n) => set(k, Math.max(0, Math.round(n ?? 0)) * 60)} label={t(key)} min={0} max={240} integer />
+        <NumberField value={toMinutes(v[k])} onChange={(n) => set(k, Math.max(0, Math.round(n ?? 0)) * 60)} label={t(key)} min={0} max={240} integer unit={t('web_admin_livetv_min_unit')} />
       </span>
-      <span className={styles.unit}>{t(unitKey)}</span>
     </FormRow>
   )
   const toggle = (k: 'EnableRecordingSubfolders' | 'EnableOriginalAudioWithEncodedRecordings' | 'SaveRecordingNFO' | 'SaveRecordingImages', key: string) => (
@@ -74,8 +74,8 @@ export function RecordingPanel({ value: v, changed, set }: RecordingPanelProps) 
         {path('RecordingPath', 'web_admin_livetv_rec_folder')}
         {path('MovieRecordingPath', 'web_admin_livetv_movies', 'web_admin_livetv_movies_help')}
         {path('SeriesRecordingPath', 'web_admin_livetv_series', 'web_admin_livetv_series_help')}
-        {minutes('PrePaddingSeconds', 'web_admin_livetv_start_early', 'web_admin_livetv_min_before')}
-        {minutes('PostPaddingSeconds', 'web_admin_livetv_stop_late', 'web_admin_livetv_min_after')}
+        {minutes('PrePaddingSeconds', 'web_admin_livetv_start_early')}
+        {minutes('PostPaddingSeconds', 'web_admin_livetv_stop_late')}
         <h3 className={styles.subhead}>{t('web_admin_livetv_sub_after')}</h3>
         {path('RecordingPostProcessor', 'web_admin_livetv_run_program')}
         <FormRow label={label('web_admin_livetv_with_args', 'web_admin_livetv_args_help')} changed={changed('RecordingPostProcessorArguments')} field="RecordingPostProcessorArguments">

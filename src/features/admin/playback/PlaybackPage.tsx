@@ -208,8 +208,8 @@ export default function PlaybackPage() {
                   width={160}
                   invalid={widthsBad}
                   name="widths"
+                  unit="px"
                 />
-                <span className={styles.unit}>px</span>
               </FormRow>
               <FormRow label={t('web_admin_playback_tp_tile')} changed={changed('TileWidth') || changed('TileHeight')} field="Tile">
                 <NumberField value={tp.TileWidth ?? null} onChange={(n) => setT('TileWidth', n ?? 1)} label={t('web_admin_playback_tp_tile_width')} min={1} integer />

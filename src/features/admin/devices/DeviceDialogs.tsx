@@ -7,7 +7,7 @@ import { Avatar } from '../ui/Avatar'
 import { Select } from '../ui/Select'
 import { TextInput } from '../ui/TextInput'
 import dialog from '../users/UserDialogs.module.css'
-import { useRemoveDevices, useRenameDevice } from './deviceMutations'
+import { reportRemoval, useRemoveDevices, useRenameDevice } from './deviceMutations'
 import styles from './Devices.module.css'
 import { byPerson, CLEANUP_DAYS, cleanupCandidates, type DeviceRow } from './devicesModel'
 import { AdminDialog } from '../ui/AdminDialog'
@@ -65,7 +65,8 @@ function RenameForm({ device, onClose }: { device: DeviceRow; onClose: () => voi
 export function CleanDevicesDialog({ open, rows, now, onClose }: { open: boolean; rows: readonly DeviceRow[]; now: number; onClose: () => void }) {
   const { t } = useTranslation()
   return (
-    <AdminDialog open={open} onClose={onClose} label={t('web_admin_devices_clean_title')} size="form">
+    // the same head as every destructive question: the red warning sign and a question (audit F20)
+    <AdminDialog open={open} onClose={onClose} title={t('web_admin_devices_clean_question')} icon="danger" size="form">
       {open && <CleanForm rows={rows} now={now} onClose={onClose} />}
     </AdminDialog>
   )
@@ -79,15 +80,12 @@ function CleanForm({ rows, now, onClose }: { rows: readonly DeviceRow[]; now: nu
   const people = byPerson(gone)
   const date = (ms: number) => (ms ? new Intl.DateTimeFormat(i18n.language, { month: 'short', day: 'numeric' }).format(ms) : '–')
   return (
-    <div className={dialog.dialog} data-admin-clean-devices>
-      <div className={dialog.titleRow}>
-        <h2 className={dialog.title}>{t('web_admin_devices_clean_title')}</h2>
-      </div>
+    <div className={styles.cleanBody} data-admin-clean-devices>
       <div className={styles.cleanRow}>
         <span>{t('web_admin_devices_clean_unused')}</span>
         <Select value={String(days)} onChange={(v) => setDays(Number(v))} options={CLEANUP_DAYS.map((d) => ({ value: String(d), label: t('web_admin_devices_days', { count: d }) }))} label={t('web_admin_devices_clean_unused')} width={150} name="clean-days" />
       </div>
-      <p className={styles.strong} aria-live="polite">
+      <p className={styles.cleanCount} aria-live="polite">
         {gone.length === 0 ? t('web_admin_devices_clean_none') : t('web_admin_devices_clean_count', { count: gone.length, p1: t('web_admin_devices_people', { count: people.length }) })}
       </p>
       {gone.length > 0 && (
@@ -119,9 +117,9 @@ function CleanForm({ rows, now, onClose }: { rows: readonly DeviceRow[]; now: nu
             remove.mutate(
               gone.map((r) => r.id),
               {
-                onSuccess: () => {
-                  notice(t('web_admin_devices_removed_many', { count: gone.length }))
-                  onClose()
+                // on a partial failure the dialog stays open on what is left (the list has refreshed)
+                onSuccess: (result) => {
+                  if (reportRemoval(result, t('web_admin_devices_removed_many', { count: result.removed }))) onClose()
                 },
               },
             )

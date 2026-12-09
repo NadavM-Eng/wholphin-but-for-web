@@ -2,7 +2,7 @@
 import type { PluginInfo, SessionInfoDto, TaskInfo } from '@jellyfin/sdk/lib/generated-client/models'
 import type { OutboundWebSocketMessage } from '@jellyfin/sdk/lib/generated-client/models/outbound-web-socket-message'
 import type { QueryClient, QueryKey } from '@tanstack/react-query'
-import { adminKeys } from './keys'
+import { adminKeys, liveTargets } from './keys'
 import { ACTIVE_WITHIN_SECONDS, type ServerPowerState } from './liveStore'
 
 export type LiveMessage = OutboundWebSocketMessage
@@ -57,11 +57,26 @@ export function activeSessions(sessions: readonly SessionInfoDto[], nowMs: numbe
   })
 }
 
+/** The devices of a session list, as one comparable string. */
+const deviceSet = (sessions: readonly SessionInfoDto[]) => [...new Set(sessions.map((s) => s.DeviceId ?? ''))].sort().join(',')
+
+const invalidateAll = (sink: LiveSink, keys: readonly QueryKey[]) => {
+  for (const key of keys) sink.invalidate(key)
+}
+
 export function applyLiveMessage(msg: LiveMessage, sink: LiveSink, nowMs: number = Date.now()): void {
   switch (msg.MessageType) {
-    case 'Sessions':
-      sink.update<SessionInfoDto[]>(adminKeys.sessions(), () => activeSessions(msg.Data ?? [], nowMs))
+    case 'Sessions': {
+      const next = activeSessions(msg.Data ?? [], nowMs)
+      const seen = { before: null as string | null }
+      sink.update<SessionInfoDto[]>(adminKeys.sessions(), (prev) => {
+        seen.before = prev ? deviceSet(prev) : null
+        return next
+      })
+      // playback progress arrives here too; the device lists are read again only when a device came or went
+      if (seen.before !== deviceSet(next)) invalidateAll(sink, liveTargets.devices())
       return
+    }
     case 'ScheduledTasksInfo':
       sink.update<TaskInfo[]>(adminKeys.tasks(), () => msg.Data ?? [])
       return
@@ -71,10 +86,29 @@ export function applyLiveMessage(msg: LiveMessage, sink: LiveSink, nowMs: number
         sink.update<TaskInfo[]>(adminKeys.tasks(), (prev) => finishTask(prev, result))
       }
       sink.invalidate(adminKeys.tasks())
+      invalidateAll(sink, liveTargets.afterTask())
       return
     case 'ActivityLogEntry':
-      // Probe T2: Data is an empty array although new rows exist, so this only means "refetch page 1".
+      // Probe T2: Data is an empty array although new rows exist, so this only means "refetch page 1". A probe on
+      // 10.11 (2026-12-08): new account, password change, deleted account, sign-in and sign-out each send one, while a
+      // changed policy, a renamed account or device and a deleted device send nothing at all (those refresh when the
+      // admin comes back to the tab). So every page about people is read again.
       sink.invalidate(adminKeys.activityArea())
+      invalidateAll(sink, liveTargets.people())
+      return
+    case 'UserUpdated':
+    case 'UserDeleted':
+      // Jellyfin sends these only to the changed account's own sessions, so here they are about the admin's own account
+      invalidateAll(sink, liveTargets.users())
+      return
+    case 'LibraryChanged':
+      invalidateAll(sink, liveTargets.libraries())
+      return
+    case 'TimerCreated':
+    case 'TimerCancelled':
+    case 'SeriesTimerCreated':
+    case 'SeriesTimerCancelled':
+      invalidateAll(sink, liveTargets.liveTv())
       return
     case 'RefreshProgress': {
       const data = msg.Data ?? {}
@@ -131,14 +165,29 @@ export function applyLiveMessage(msg: LiveMessage, sink: LiveSink, nowMs: number
   }
 }
 
-/** The sink that writes into a React Query client and the live store. */
+/** Invalidations of one key that arrive within this window are done once, at its end (bursts of messages). */
+export const INVALIDATE_COALESCE_MS = 400
+
+/**
+ * The sink that writes into a React Query client and the live store. An invalidation refetches only the queries on
+ * screen and keeps showing their data until the new answer is in, so a page changes in place.
+ */
 export function queryClientSink(qc: QueryClient, setFlags: LiveSink['flags'], setPower: LiveSink['power']): LiveSink {
+  const pending = new Map<string, ReturnType<typeof setTimeout>>()
   return {
     update: (key, updater) => {
       qc.setQueryData(key, (prev: unknown) => updater(prev as never))
     },
     invalidate: (key) => {
-      void qc.invalidateQueries({ queryKey: key })
+      const id = JSON.stringify(key)
+      if (pending.has(id)) return
+      pending.set(
+        id,
+        setTimeout(() => {
+          pending.delete(id)
+          void qc.invalidateQueries({ queryKey: key })
+        }, INVALIDATE_COALESCE_MS),
+      )
     },
     flags: setFlags,
     power: setPower,

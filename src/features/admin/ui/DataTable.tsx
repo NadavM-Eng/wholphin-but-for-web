@@ -1,10 +1,11 @@
-// The admin panel's table, used like a spreadsheet: one header row that stays in view, click a header to sort (again to reverse), drag a header's edge to resize, drag a header to move it, a Columns menu to show, hide and order columns; each person's choices are saved per table in this browser.
+// The admin panel's table, used like a spreadsheet: one header row that stays in view, click a header to sort (again to reverse), drag a header's edge to resize, drag a header to move it, a Columns menu to show, hide and order columns; each person's choices are saved per table in this browser. On a phone each row becomes a card: the first column as its title, the others as label and value lines, the row's actions in a ⋮ menu.
 import clsx from 'clsx'
 import { useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { dp, dpCss } from '../../../theme/scale'
 import { moveColumn, nextSort, resolveColumns, setWidth, sortRows, type ColumnShape, type SortValue, type TablePrefs, type TableSort } from './dataTableModel'
 import styles from './DataTable.module.css'
+import { RowMenu, type RowMenuItem } from './RowMenu'
 import { useTablePrefs } from './tablePrefsStore'
 
 export interface TableColumn<R> extends ColumnShape {
@@ -65,12 +66,21 @@ export type DataTableProps<R> = {
   /** Extra attributes for a row (data markers, a class). */
   rowProps?: (row: R) => HTMLAttributes<HTMLTableRowElement> & Record<`data-${string}`, string | boolean | undefined>
   className?: string
+  /**
+   * The row's actions as menu items, for the phone card's ⋮ (audit #21): with it, the fixed action columns give way
+   * to the menu on a phone; without it, they show as the card's last line.
+   */
+  rowMenu?: (row: R) => { items: RowMenuItem[]; label: string }
 }
 
 /** Pixels a resize handle moves a column per arrow key. */
 const KEY_STEP = 16
-/** Around a header's text: the cell's padding (2 × 8), the sort button's (2 × 6), the arrow and its gap (20), the edge handle (8). */
-const HEAD_EXTRA = 56
+/**
+ * Around a header's text: the cell's padding (2 × 10), the sort button's (2 × 10), the arrow and its gap (20), and 12
+ * to spare for a face that runs wider than the measuring one (Hebrew, a variable font). Less cut "Version" to "Versi…"
+ * (audit F02).
+ */
+const HEAD_EXTRA = 72
 
 let measure: CanvasRenderingContext2D | null | undefined
 const measured = new Map<string, number>()
@@ -90,7 +100,7 @@ export function headerWidth(text: string): number {
   return Math.ceil(w + HEAD_EXTRA)
 }
 
-export function DataTable<R>({ table, rows, rowKey, rowProps, className }: DataTableProps<R>) {
+export function DataTable<R>({ table, rows, rowKey, rowProps, className, rowMenu }: DataTableProps<R>) {
   const { t } = useTranslation()
   const resolved = resolveColumns(table.columns, table.prefs).filter((r) => r.visible)
   // the free space (a filler column) goes between the columns a person arranges and the fixed ones (row actions) at the end
@@ -228,19 +238,42 @@ export function DataTable<R>({ table, rows, rowKey, rowProps, className }: DataT
         <tbody>
           {rows.map((row) => (
             <tr key={rowKey(row)} data-admin-row {...rowProps?.(row)}>
-              {[...movable, null, ...fixed].map((entry) =>
-                entry ? (
-                  <td key={entry.column.id} className={clsx(styles.td, entry.column.align === 'end' && styles.end, entry.column.className)}>
-                    {entry.column.cell(row)}
+              {[...movable, null, ...fixed].map((entry, i) => {
+                if (!entry) return <td key="filler" className={styles.filler} aria-hidden="true" />
+                const content = entry.column.cell(row)
+                return (
+                  <td
+                    key={entry.column.id}
+                    className={clsx(styles.td, entry.column.align === 'end' && styles.end, entry.column.className)}
+                    // the phone card: the first column is its title, the others get their header as a label
+                    data-label={entry.column.header || undefined}
+                    data-card={i === 0 ? 'title' : entry.column.fixed ? (rowMenu ? 'menu-replaced' : 'actions') : undefined}
+                    // a card leaves out the lines a row has nothing for (a sign-in has no item)
+                    data-empty={isEmptyCell(content) || undefined}
+                  >
+                    {content}
                   </td>
-                ) : (
-                  <td key="filler" className={styles.filler} aria-hidden="true" />
-                ),
-              )}
+                )
+              })}
+              {rowMenu && <CardMenu menu={rowMenu(row)} />}
             </tr>
           ))}
         </tbody>
       </table>
     </div>
   )
+}
+
+/** The phone card's ⋮ with the row's actions; not shown in the table itself. */
+function CardMenu({ menu }: { menu: { items: RowMenuItem[]; label: string } }) {
+  return (
+    <td className={styles.cardMenu} data-card="menu">
+      <RowMenu items={menu.items} label={menu.label} card />
+    </td>
+  )
+}
+
+/** A cell that shows nothing: no node, an empty string, or the dash the tables write for "none". */
+export function isEmptyCell(node: ReactNode): boolean {
+  return node == null || node === false || node === '' || node === '–' || node === '—' || (Array.isArray(node) && node.every(isEmptyCell))
 }

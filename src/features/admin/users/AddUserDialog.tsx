@@ -1,13 +1,16 @@
-// The "Add a user" dialog (board P-AddUser): name, optional password, library access; creating opens the new user's page for everything else.
+// The "Add a user" dialog (board P-AddUser): name, optional password, library access starting with nothing ticked (a new account must not get a library by accident; a gold notice keeps Add off until a library is ticked or all are allowed); creating opens the new user's page for everything else.
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Switch } from '../../../ui/inputs/Switch'
+import { AdminSwitch } from '../ui/AdminSwitch'
 import { useStatsLibraries } from '../api/statsQueries'
 import { useCreateUser, useUsersList } from '../api/users'
 import { describeAdminError } from '../api/useAdminMutation'
+import { isolate } from '../../../lib/bidi'
+import { CreateUserError } from './createUser'
 import { normaliseId } from '../overview/statsModel'
 import { AdminButton } from '../ui/AdminButton'
 import { CheckList } from '../ui/CheckList'
+import { useNewAccountLockout } from '../signups/signupQueries'
 import { TextInput } from '../ui/TextInput'
 import styles from './UserDialogs.module.css'
 import { AdminDialog } from '../ui/AdminDialog'
@@ -28,25 +31,34 @@ function AddUserForm({ onClose, onCreated }: { onClose: () => void; onCreated: (
   const create = useCreateUser()
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
-  const [all, setAll] = useState(true)
-  const [folders, setFolders] = useState<string[] | null>(null)
+  const [all, setAll] = useState(false)
+  const [folders, setFolders] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
-  const chosen = folders ?? (libraries.data ?? []).map((l) => l.id)
+  const known = new Set((libraries.data ?? []).map((l) => l.id))
+  const chosen = folders.filter((id) => known.has(id))
   const trimmed = name.trim()
   const taken = trimmed !== '' && (users.data ?? []).some((u) => (u.Name ?? '').toLocaleLowerCase() === trimmed.toLocaleLowerCase())
+  // never an account with no library by accident
+  const noLibrary = !all && chosen.length === 0
+  const lockoutAfter = useNewAccountLockout()
 
   const submit = () => {
-    if (!trimmed || taken || create.isPending) return
+    if (!trimmed || taken || noLibrary || create.isPending) return
     setError(null)
     create.mutate(
-      { name: trimmed, password, allFolders: all, folders: chosen },
+      { name: trimmed, password, allFolders: all, folders: chosen, lockoutAfter },
       {
         onSuccess: (user) => {
           onClose()
           const id = normaliseId(user.Id)
           if (id) onCreated(id)
         },
-        onError: (e) => setError(t('web_admin_users_add_failed', { p1: describeAdminError(e) })),
+        onError: (e) =>
+          setError(
+            e instanceof CreateUserError && e.userId
+              ? t(e.removed ? 'web_admin_users_add_failed_removed' : 'web_admin_users_add_failed_left', { p1: describeAdminError(e.cause), p2: isolate(trimmed) })
+              : t('web_admin_users_add_failed', { p1: describeAdminError(e instanceof CreateUserError ? e.cause : e) }),
+          ),
       },
     )
   }
@@ -75,11 +87,10 @@ function AddUserForm({ onClose, onCreated }: { onClose: () => void; onCreated: (
       <label className={styles.field}>
         <span className={styles.label}>{t('web_admin_users_add_password')}</span>
         <TextInput value={password} onChange={setPassword} label={t('web_admin_users_add_password')} width={480} type="password" autoComplete="new-password" name="password" />
-        <span className={styles.help}>{t('web_admin_users_add_password_help')}</span>
       </label>
       <div className={styles.switchRow}>
         <span>{t('web_admin_users_add_all_libraries')}</span>
-        <Switch checked={all} onChange={setAll} label={t('web_admin_users_add_all_libraries')} />
+        <AdminSwitch checked={all} onChange={setAll} label={t('web_admin_users_add_all_libraries')} />
       </div>
       {!all && (
         <CheckList
@@ -89,7 +100,6 @@ function AddUserForm({ onClose, onCreated }: { onClose: () => void; onCreated: (
           label={t('web_admin_users_add_libraries')}
         />
       )}
-      <p className={styles.help}>{t('web_admin_users_add_next')}</p>
       {error && (
         <p className={styles.error} role="alert">
           {error}
@@ -99,7 +109,7 @@ function AddUserForm({ onClose, onCreated }: { onClose: () => void; onCreated: (
         <AdminButton kind="text" onClick={onClose}>
           {t('web_admin_users_cancel')}
         </AdminButton>
-        <AdminButton kind="primary" type="submit" disabled={!trimmed || taken || create.isPending} data-admin-add-user-submit>
+        <AdminButton kind="primary" type="submit" disabled={!trimmed || taken || noLibrary || create.isPending} data-admin-add-user-submit>
           {t('web_admin_users_add')}
         </AdminButton>
       </div>

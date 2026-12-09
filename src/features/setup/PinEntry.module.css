@@ -56,6 +56,16 @@
   font-weight: 600;
 }
 
+/* Web (flow test F10): a touch screen has no keys to press, so "[0–9]" and "Press Enter to confirm" go, and the
+   arrows too unless the saved PIN holds some (keyboardOnly is left off then); the pad's OK key confirms. */
+@media (hover: none) and (pointer: coarse) {
+  .digitsHint,
+  .hint,
+  .keyboardOnly {
+    display: none;
+  }
+}
+
 /* PinEntryDots: defaultMinSize(180, 40dp), surfaceVariant@.8, CircleShape, vertical padding 16dp; 8dp dots
    with 8dp horizontal padding and 2dp spacing. */
 .dots {

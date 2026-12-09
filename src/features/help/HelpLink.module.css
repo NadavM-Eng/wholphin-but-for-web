@@ -1,0 +1,29 @@
+/* The help icon and word, a finger-sized touch area; on phones the icon alone (the row also holds the language switch). */
+.link {
+  composes: t-labelLarge from global;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 8px;
+  box-sizing: border-box;
+  color: var(--c-primary);
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 22px;
+  outline: none;
+}
+
+.link:hover,
+.link:focus-visible {
+  background: rgb(from var(--c-primary) r g b / 0.14);
+}
+
+/* phones: the link is under the page instead (HelpFooterLink); the row has no room for it beside the language switch */
+@media (max-width: 599px) {
+  .link {
+    display: none;
+  }
+}

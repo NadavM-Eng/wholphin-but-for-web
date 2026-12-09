@@ -12,7 +12,7 @@ import { PlayerSheet } from './PlayerSheet'
 const NOTICE: Record<Exclude<SubtitleStyleReach, 'text'>, string> = {
   image: 'web_subtitle_style_note_image',
   styled: 'web_subtitle_style_note_styled',
-  burned: 'web_subtitle_style_note_burned',
+  burned: 'web_subtitle_style_note_styled',
 }
 
 /**

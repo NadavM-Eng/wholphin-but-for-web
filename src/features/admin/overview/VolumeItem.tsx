@@ -26,7 +26,7 @@ export function VolumeItem({ disk }: { disk: DiskUsage }) {
         <span dir="auto">{disk.label}</span>
         <span className={`${styles.secondary} ${styles.muted}`}>
           {' · '}
-          {t('web_admin_overview_volume_free', { p1: bytes(disk.freeBytes) })}
+          {t('web_admin_overview_volume_free', { p1: bytes(disk.freeBytes), p2: bytes(disk.totalBytes) })}
         </span>
       </button>
       <ProgressBar2

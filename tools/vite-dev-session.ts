@@ -1,8 +1,10 @@
 // Dev-only Vite middleware: GET /__dev/session signs in to a test Jellyfin server with credentials from
 // .env.local (read server-side; the password never reaches the browser bundle or any log) and returns
 // { serverUrl, serverInfo, user, accessToken }. The browser route /dev/login consumes it.
-//   (default)       TEST_JELLYFIN_URL / TEST_JELLYFIN_USER / TEST_JELLYFIN_PASSWORD
+//   (default)       same as ?server=test
 //   ?server=test    TESTSRV_URL / TESTSRV_USER / TESTSRV_PASSWORD (the throwaway test server, port 8097)
+//   ?server=real    TEST_JELLYFIN_URL / TEST_JELLYFIN_USER / TEST_JELLYFIN_PASSWORD (the real, shared Jellyfin, read-only use);
+//                   refused unless WW_REAL_JELLYFIN=1 is set in the environment or .env.local, and logs a one-line warning
 //   ?server=test-admin   the second throwaway server, kept for the admin panel work (tools/testserver/instances.mjs):
 //                   TESTSRV_ADMIN_INSTANCE_URL (default http://localhost:8098), same users and passwords
 //   &admin=1        with either of the two: the throwaway server's administrator (TESTSRV_ADMIN_USER /
@@ -44,16 +46,23 @@ export function devSession(): Plugin {
 
       async function handle(req: IncomingMessage, res: ServerResponse) {
         if (req.method !== 'GET') return send(res, 405, { error: 'GET only' })
+        // ?probe=1 only asks "is this our dev server?" (tools/shots devServer.ts, capture.ts): answer without signing in,
+        // so waiting for a server does not sign in to the real Jellyfin every 400 ms
+        if (new URL(req.url ?? '/', 'http://dev.local').searchParams.get('probe') === '1') return send(res, 200, { probe: true })
         // Re-read on every request so keys added to .env.local later are picked up without a restart.
         const env = loadEnv(server.config.mode, server.config.envDir || server.config.root, '')
         const q = new URL(req.url ?? '/', 'http://dev.local').searchParams
         const serverParam = q.get('server')
-        const which = serverParam === 'test' || serverParam === 'test-admin' ? serverParam : 'default'
+        const which = serverParam === 'real' || serverParam === 'test-admin' ? serverParam : 'test'
         const admin = q.get('admin') === '1'
-        if (admin && which === 'default') return send(res, 403, { error: 'admin=1 needs server=test or server=test-admin' })
+        if (admin && which === 'real') return send(res, 403, { error: 'admin=1 needs server=test or server=test-admin' })
+        // Tests and tools use the throwaway servers only: every sign-in on the real Jellyfin shows in its owner's activity log.
+        if (which === 'real' && (process.env.WW_REAL_JELLYFIN ?? env.WW_REAL_JELLYFIN) !== '1') {
+          return send(res, 403, { error: 'server=real needs WW_REAL_JELLYFIN=1 (tests use the throwaway server on port 8097)' })
+        }
         const testUrlKey = which === 'test-admin' ? 'TESTSRV_ADMIN_INSTANCE_URL' : 'TESTSRV_URL'
         const [urlKey, userKey, passKey] =
-          which === 'default'
+          which === 'real'
             ? ['TEST_JELLYFIN_URL', 'TEST_JELLYFIN_USER', 'TEST_JELLYFIN_PASSWORD']
             : admin
               ? [testUrlKey, 'TESTSRV_ADMIN_USER', 'TESTSRV_ADMIN_PASSWORD']
@@ -67,7 +76,8 @@ export function devSession(): Plugin {
         }
         if (admin && !isThrowaway(baseUrl)) return send(res, 403, { error: 'admin=1 works only against the throwaway test server' })
         // the second test server is only ever a throwaway one (it is also signed into as the test user)
-        if (which === 'test-admin' && !isThrowaway(baseUrl)) return send(res, 403, { error: 'server=test-admin works only against a throwaway test server' })
+        if (which !== 'real' && !isThrowaway(baseUrl)) return send(res, 403, { error: `server=${which} works only against a throwaway test server (loopback, port 8097 or 8098)` })
+        if (which === 'real') console.warn('[dev-session] WARNING: signing in to the REAL Jellyfin (WW_REAL_JELLYFIN=1); use it read-only')
         const deviceId = (q.get('deviceId') ?? 'wholphin-web-dev-session').slice(0, 64)
         const deviceName = (q.get('deviceName') ?? 'Vite dev server').slice(0, 64)
         const authorization = `MediaBrowser Client="Wholphin Web", Device="${quote(deviceName)}", DeviceId="${quote(deviceId)}", Version="dev"`

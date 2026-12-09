@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { notice } from '../ui/notices'
 import { useApi } from '../../../api/session'
 import { adminBytes } from '../ui/bytes'
-import { Switch } from '../../../ui/inputs/Switch'
+import { AdminSwitch } from '../ui/AdminSwitch'
 import { RestartDialog, ShutdownDialog } from '../shell/PowerDialogs'
 import { AdminConfirm } from '../ui/AdminConfirm'
 import { toNowPlayingRows } from '../api/nowPlaying'
@@ -15,7 +15,7 @@ import { saveServer, serverKeys, useBranding, useCreateApiKey, useFolderFetchers
 import { POWER_MUTATION_KEY, useRestartServer, useShutdownServer } from '../api/serverActions'
 import { describeAdminError } from '../api/useAdminMutation'
 import { useDraft } from '../api/useDraft'
-import { BlockError, BlockLoading } from '../overview/BlockStates'
+import { BlockEmpty, BlockError, BlockLoading } from '../overview/BlockStates'
 import { isForbiddenError } from '../shell/gate'
 import { AdminButton } from '../ui/AdminButton'
 import { AdminForbidden } from '../ui/AdminForbidden'
@@ -26,7 +26,8 @@ import { LineIcon } from '../ui/LineIcon'
 import { PictureDrop } from '../ui/PictureDrop'
 import { NumberField } from '../ui/NumberField'
 import { DashPage, PageBar } from '../ui/PageBar'
-import { Panel, PanelColumns, PanelNote } from '../ui/Panel'
+import { Panel, PanelColumns } from '../ui/Panel'
+import { RequestServiceSummary } from '../seerrAccess/RequestServiceSummary'
 import { ProgressBar2 } from '../ui/ProgressBar2'
 import { SaveBar } from '../ui/SaveBar'
 import { Select } from '../ui/Select'
@@ -184,7 +185,7 @@ export default function ServerPage() {
             <Panel name="branding" title={t('web_admin_server_branding')}>
               <div>
                 <FormRow label={t('web_admin_server_splash')} changed={changed('SplashscreenEnabled')} field="SplashscreenEnabled">
-                  <Switch label={t('web_admin_server_splash')} checked={b.SplashscreenEnabled === true} onChange={(x) => setB('SplashscreenEnabled', x)} />
+                  <AdminSwitch label={t('web_admin_server_splash')} checked={b.SplashscreenEnabled === true} onChange={(x) => setB('SplashscreenEnabled', x)} />
                   <RowAction onClick={() => setDialog('splash')} disabled={splash.upload.isPending} name="replace-splash">
                     {t('web_admin_server_replace')}
                   </RowAction>
@@ -220,6 +221,7 @@ export default function ServerPage() {
         }
         end={
           <>
+            <RequestServiceSummary />
             <Panel name="paths" title={t('web_admin_server_paths')}>
               <div>
                 {pathRow('CachePath', 'web_admin_server_cache_path', 'cache')}
@@ -230,7 +232,7 @@ export default function ServerPage() {
                 ) : !storage.data ? (
                   <BlockLoading />
                 ) : disks.length === 0 ? (
-                  <PanelNote>{t('web_admin_server_no_disks')}</PanelNote>
+                  <BlockEmpty text={t('web_admin_server_no_disks')} />
                 ) : (
                   <ul className={styles.disks}>
                     {disks.map((d, i) => (
@@ -238,7 +240,7 @@ export default function ServerPage() {
                         <span className={styles.diskHead}>
                           <span>
                             <span className={styles.diskName}>{t('web_admin_server_disk', { p1: i + 1 })}</span>
-                            <span className={styles.muted}> · {t('web_admin_server_disk_of', { p1: bytes(d.usedBytes), p2: bytes(d.totalBytes) })}</span>
+                            <span className={styles.muted}> · {t('web_admin_server_disk_of', { p1: bytes(d.totalBytes - d.usedBytes), p2: bytes(d.totalBytes) })}</span>
                           </span>
                           <span className={d.percent >= 90 ? styles.full : undefined}>{Math.round(d.percent)}%</span>
                         </span>
@@ -276,7 +278,7 @@ export default function ServerPage() {
               ) : !keys.data ? (
                 <BlockLoading />
               ) : keys.data.length === 0 ? (
-                <PanelNote>{t('web_admin_server_no_keys')}</PanelNote>
+                <BlockEmpty text={t('web_admin_server_no_keys')} />
               ) : (
                 <div>
                   {keys.data.map((k) => {

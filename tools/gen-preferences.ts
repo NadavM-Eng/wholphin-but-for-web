@@ -90,6 +90,23 @@ export const WEB_ONLY: SpecPref[] = [
     // right after "Hide playback controls" (ControllerTimeout, order 1)
     screens: [{ screen: 'ADVANCED', groupTitleKey: 'playback', order: 1.5, visibleWhen: null }],
   },
+  {
+    id: 'WebDecodeAudioInBrowser',
+    store: 'web',
+    protoPath: null,
+    type: 'switch',
+    valueType: 'boolean',
+    titleKey: 'web_decode_audio_in_browser',
+    summaryKey: 'web_decode_audio_in_browser_summary',
+    summaryOnKey: null,
+    summaryOffKey: null,
+    default: true,
+    uiDefault: true,
+    classification: 'web',
+    classificationNote:
+      'On (default): where the eac3-web-player library runs, files with AC-3 / E-AC-3 sound, Matroska files the browser cannot open, and audio tracks other than the first are direct played, with the sound decoded in the browser; the server converts nothing. Off: the server converts such files as before.',
+    screens: [{ screen: 'ADVANCED', groupTitleKey: 'playback', order: 1.6, visibleWhen: null }],
+  },
   // Release calendar (src/features/calendar): per user, set on the calendar page itself, not in Settings.
   calendarPref('WebCalendarView', 'choice', 'enum', 'agenda', 'The last view used on the calendar page.', [
     { value: 'agenda', labelKey: 'web_calendar_view_agenda' },
@@ -203,6 +220,28 @@ export function hasValue(p: SpecPref): boolean {
   return p.valueType !== 'none' && p.id !== 'ProtectProfilePreference'
 }
 
+/**
+ * Keys that describe one device (screen, input, network, decoder, HDR display, screensaver, diagnostics, device trust)
+ * and so never follow the person to other devices (docs/spec/settings/default-settings-research.md section 2). Every
+ * other key is portable: it follows the person through their Jellyfin display preferences. The HDR subtitle copies are
+ * device-only too (an HDR display belongs to the device).
+ */
+export const DEVICE_ONLY_KEYS: ReadonlySet<string> = new Set([
+  'signInAuto',
+  'webInterfaceScale', 'globalContentScale', 'dpadSeekMode', 'oneClickPause', 'searchShowVoiceButton', 'seekBarSteps',
+  'maxBitrate', 'maxResolution',
+  'ac3Supported', 'downMixStereo', 'decodeAv1', 'directPlayPgs', 'assSubtitleMode', 'hdr10Override', 'hdr10PlusOverride',
+  'doviProfile5Override', 'doviProfile7Override', 'doviProfile8Override', 'preferAc3ForSurround', 'webDecodeAudioInBrowser',
+  'subSeparateHdr',
+  'screensaverEnabled', 'screensaverStartDelay', 'screensaverDuration', 'screensaverShowClock', 'screensaverAnimate',
+  'screensaverMaxAge', 'screensaverItemTypes', 'screensaverDimToggle', 'screensaverDimPercent',
+  'playbackDebugInfo', 'debugLogging', 'experimentalEnable',
+])
+
+export function portabilityOf(key: string): 'device' | 'portable' {
+  return DEVICE_ONLY_KEYS.has(key) ? 'device' : 'portable'
+}
+
 export function scopeOf(p: SpecPref): 'app' | 'user' {
   // users-row values and KeyValueService entries ("{userId}_key") are per user upstream
   return p.store.startsWith('localDb.users') || p.store === 'keyValue' ? 'user' : 'app'
@@ -282,6 +321,12 @@ export function generate(spec: { preferences: SpecPref[]; screens: Record<string
   L.push('export const PREFERENCE_SCOPE: Record<PreferenceKey, "app" | "user"> = {')
   for (const p of valued) L.push(`  ${prefKey(p.id)}: '${scopeOf(p)}',`)
   for (const p of hdrCopies) L.push(`  ${hdrKey(p.id)}: '${scopeOf(p)}',`)
+  L.push('}')
+  L.push('')
+  L.push('/** Whether a preference follows the person to every device (`portable`, kept in their Jellyfin display preferences) or stays on this device (`device`). */')
+  L.push('export const PREFERENCE_PORTABILITY: Record<PreferenceKey, "device" | "portable"> = {')
+  for (const p of valued) L.push(`  ${prefKey(p.id)}: '${portabilityOf(prefKey(p.id))}',`)
+  for (const p of hdrCopies) L.push(`  ${hdrKey(p.id)}: 'device',`)
   L.push('}')
   L.push('')
   L.push('/** Subtitle style keys (SDR copy) and their HDR copy (upstream hdr_subtitles_preferences). */')

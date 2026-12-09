@@ -1,0 +1,5 @@
+/* The quiet link at a panel head's end ("All tasks", "All sign-ins"): a text button kept to the heading's line height. */
+.link {
+  min-height: 26px;
+  margin-block: -9px;
+}

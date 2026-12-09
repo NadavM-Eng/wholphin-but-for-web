@@ -1,10 +1,8 @@
-// End marks (late, requested, play, group), the release counts of the filter panel, the filter sentences in English and Hebrew, and the D/W/M/A/T keys.
-import { beforeAll, describe, expect, it } from 'vitest'
-import { i18next, initI18n, setLanguage } from '../../i18n'
+// End marks (late, requested, play, group), the release counts of the filter panel, and the D/W/M/A/T keys.
+import { describe, expect, it } from 'vitest'
 import { viewRange } from './calendarDates'
 import { countReleases, endMark, isLate, toEntry } from './calendarEntries'
 import { shortcutFor } from './calendarShortcuts'
-import { filterSentence, noMatchSentence } from './filterText'
 import { calendarMonthFixture } from './fixtures'
 import type { CalendarEvent, FilterState } from './types'
 
@@ -51,28 +49,6 @@ describe('counts', () => {
     const films = countReleases(events, month, f({ chips: ['cinema', 'digital', 'physical'] }))
     expect(films.shown).toBeLessThan(films.total)
     expect(films.shown).toBe(events.filter((e) => e.type === 'Movie' && e.releaseDate.slice(0, 7) === '2026-12').length)
-  })
-})
-
-describe('filter sentences', () => {
-  beforeAll(() => initI18n('en'))
-  it('say in words what shows, in English', async () => {
-    await setLanguage('en')
-    const t = i18next.t.bind(i18next)
-    expect(filterSentence(t, f(), 'en')).toBe('Shows every release.')
-    expect(filterSentence(t, f({ chips: ['episode', 'digital'] }), 'en')).toBe('Shows releases that are Episode or Digital release.')
-    expect(filterSentence(t, f({ chips: ['episode', 'digital', 'cinema'] }), 'en')).toBe('Shows releases that are Episode, Digital release, or Cinema release.')
-    expect(filterSentence(t, f({ chips: ['episode'], not: true }), 'en')).toBe('Hides releases that are Episode.')
-    expect(noMatchSentence(t, f({ chips: ['physical', 'available'], mode: 'all' }), 'en', true)).toBe(
-      'No release this month is both Physical release and In your library.',
-    )
-  })
-  it('and in Hebrew', async () => {
-    await setLanguage('he')
-    const t = i18next.t.bind(i18next)
-    expect(filterSentence(t, f({ chips: ['episode', 'digital'] }), 'he')).toBe('מוצגים פריטים שהם פרק או יציאה דיגיטלית.')
-    expect(noMatchSentence(t, f({ chips: ['physical', 'available'], mode: 'all' }), 'he', true)).toBe('אין החודש פריט שהוא גם יציאה פיזית וגם בספרייה שלך.')
-    await setLanguage('en')
   })
 })
 

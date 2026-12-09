@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { createPortal } from 'react-dom'
 import { focusableIn } from '../lib/focus'
 import { useCloseOnBack } from '../lib/useCloseOnBack'
+import { revealOnFocus, useKeyboardInset } from '../lib/useKeyboardInset'
 import { captureOpeners, focusFromScript, holdFocusLook, keepFocusThroughPress, liveOpener, registerOverlay, restoreFocusToOpeners } from '../lib/inputModality'
 import styles from './Dialog.module.css'
 
@@ -35,6 +36,11 @@ export type DialogProps = {
    * element just pressed (Safari does not focus buttons and links on click, so focus would go to <body>).
    */
   returnFocus?: HTMLElement | null
+  /**
+   * Web, phones: below 600px of width the dialog is a sheet along the bottom edge (full width, above the on-screen
+   * keyboard and the safe area, scrolling inside). Default true; false for a dialog that lays itself out on phones.
+   */
+  phoneSheet?: boolean
 }
 
 /**
@@ -55,6 +61,7 @@ export function Dialog({
   initialFocus,
   scrim = true,
   returnFocus,
+  phoneSheet = true,
 }: DialogProps) {
   const panel = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
@@ -111,6 +118,9 @@ export function Dialog({
     return () => document.removeEventListener('keydown', onKey)
   }, [open])
 
+  // the bottom sheet stands on an on-screen keyboard (CSS: phone widths only)
+  const keyboard = useKeyboardInset(open && phoneSheet)
+
   if (!open || typeof document === 'undefined') return null
 
   const surfaceVar = (elevation ?? (variant === 'scrollable' ? 3 : 1)) === 3 ? 'var(--c-surface-3)' : 'var(--c-surface-1)'
@@ -118,6 +128,8 @@ export function Dialog({
   return createPortal(
     <div
       className={clsx(styles.backdrop, !scrim && styles.noScrim)}
+      data-phone-sheet={phoneSheet || undefined}
+      style={keyboard ? ({ '--dialog-keyboard': `${keyboard}px` } as CSSProperties) : undefined}
       onPointerDown={(e) => {
         if (!dismissOnBackdrop || e.target !== e.currentTarget) return
         // the opener gets focus back while the dialog closes; the rest of this press must not take it away
@@ -134,6 +146,8 @@ export function Dialog({
         data-focus-trap
         className={clsx(styles.panel, styles[variant], className)}
         style={{ background: surfaceVar, ...style }}
+        // a field focused in a sheet stays visible when the keyboard comes up
+        onFocus={phoneSheet ? revealOnFocus : undefined}
         onKeyDown={(e) => {
           if (e.key === 'Escape') {
             e.stopPropagation()

@@ -5,6 +5,7 @@ import { usePrefs } from '../../../stores/preferences'
 import { CircularProgress } from '../../../ui'
 import { useCardContext } from '../../common/cardAdapters'
 import type { Library } from '../../common/libraries'
+import { useQuietRefreshing } from '../../common/liveUpdates'
 import { useTranslate } from '../../common/useTranslate'
 import type { HomeRowState } from '../data/useHomeData'
 import { POS_ATTR } from '../homeCardLayout'
@@ -66,7 +67,9 @@ export function HomePreview({ rows, libraries, busy, showRow, label }: Props) {
     if (headerItem) submitBackdrop(headerItem)
   }, [headerItem])
 
-  const loading = busy || rows.some((r) => r.query.isFetching)
+  const quietRefresh = useQuietRefreshing()
+  // a live update (src/features/common/liveUpdates.ts) refreshes without the spinner
+  const loading = busy || (!quietRefresh && rows.some((r) => r.query.isFetching))
   const onFocus = (e: FocusEvent<HTMLDivElement>) => {
     const p = parsePos((e.target as HTMLElement).closest(`[${POS_ATTR}]`)?.getAttribute(POS_ATTR))
     if (p) setPos(p)

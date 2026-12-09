@@ -11,6 +11,8 @@ export type PanelProps = {
   end?: ReactNode
   /** Grid columns out of 12 on a wide page; narrower pages stack panels. Omit inside `PanelColumns`. */
   span?: 3 | 4 | 5 | 6 | 8 | 12
+  /** A small mark right after the title, such as a count badge. */
+  mark?: ReactNode
   /** A quiet line under the title ("Plays, from Playback Reporting"). */
   sub?: ReactNode
   className?: string
@@ -21,7 +23,7 @@ export type PanelProps = {
   refreshing?: boolean
 }
 
-export function Panel({ id, title, sub, end, span, className, children, name, refreshing }: PanelProps) {
+export function Panel({ id, title, mark, sub, end, span, className, children, name, refreshing }: PanelProps) {
   const headingId = useId()
   return (
     <section id={id} aria-labelledby={headingId} className={clsx(styles.panel, span && styles[`span${span}`], className)} data-admin-panel={name} aria-busy={refreshing || undefined}>
@@ -29,10 +31,11 @@ export function Panel({ id, title, sub, end, span, className, children, name, re
         <div className={styles.titles}>
           <h2 id={headingId} className={styles.panelTitle}>
             {title}
+            {mark}
           </h2>
           {sub && <p className={styles.sub}>{sub}</p>}
         </div>
-        {end}
+        {end != null && end !== false && <div className={styles.end}>{end}</div>}
       </div>
       {refreshing && <span className={styles.refreshLine} aria-hidden="true" />}
       {children}

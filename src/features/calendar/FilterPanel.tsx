@@ -1,13 +1,12 @@
-// The filter panel (a pop-up on wide screens, a bottom sheet on phones): OR / AND / NOT, the sentence in words, release types, status, collapse and unmonitored, and the count; changes apply at once.
+// The filter panel (a pop-up on wide screens, a bottom sheet on phones): Any / All / Hide, release types, status, collapse and unmonitored, and the count; changes apply at once.
 import clsx from 'clsx'
 import { useTranslation } from 'react-i18next'
 import { CalButton } from './CalButton'
 import { CalCheckbox } from './CalCheckbox'
 import { CalIcon } from './CalIcon'
 import cal from './calendar.module.css'
-import { episodeCode } from './calendarFormat'
 import styles from './FilterPanel.module.css'
-import { CHIP_KEYS, filterSentence } from './filterText'
+import { CHIP_KEYS } from './filterText'
 import { TypeMark } from './TypeMark'
 import type { CalendarFilter } from './types'
 import type { CalendarState } from './useCalendarState'
@@ -30,7 +29,7 @@ export type FilterPanelProps = {
 
 const TYPES: CalendarFilter[] = ['cinema', 'digital', 'physical', 'episode']
 
-export function FilterPanel({ state, locale, shown, total, monthView, requestsLinked, requestsForced, showAnime, onShow }: FilterPanelProps) {
+export function FilterPanel({ state, shown, total, monthView, requestsLinked, requestsForced, showAnime, onShow }: FilterPanelProps) {
   const { t } = useTranslation()
   const f = state.filters
   const on = (c: CalendarFilter) => f.chips.includes(c)
@@ -65,9 +64,6 @@ export function FilterPanel({ state, locale, shown, total, monthView, requestsLi
           </span>
           <CalCheckbox inline label={t('web_calendar_match_not')} checked={f.not} onChange={state.setNot} data-calendar-chip="not" />
         </div>
-        <p className={clsx(cal.secondary, styles.sentence)} data-calendar-sentence>
-          {filterSentence(t, f, locale)}
-        </p>
       </div>
 
       <div className={styles.section}>
@@ -109,22 +105,18 @@ export function FilterPanel({ state, locale, shown, total, monthView, requestsLi
           label={t('web_calendar_collapse')}
           checked={state.collapse}
           onChange={state.setCollapse}
-          hint={<bdi dir="ltr">{t('web_calendar_collapse_hint', { range: episodeCode(1, 1, 4) })}</bdi>}
           data-calendar-chip="collapse"
         />
         <CalCheckbox
           label={t('web_calendar_show_unmonitored')}
           checked={f.showUnmonitored}
           onChange={state.setShowUnmonitored}
-          hint={t('web_calendar_unmonitored_hint')}
           data-calendar-chip="unmonitored"
         />
       </div>
       <hr className={styles.rule} />
       <p className={clsx(cal.secondary, styles.count)} data-calendar-count>
         {t(monthView ? 'web_calendar_count_of' : 'web_calendar_count_of_period', { shown, total })}
-        {' · '}
-        {t('web_calendar_apply_now')}
       </p>
       {onShow && (
         <CalButton variant="filled" size={48} fullWidth onClick={onShow} data-calendar-show>

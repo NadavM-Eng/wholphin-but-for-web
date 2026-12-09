@@ -1,0 +1,96 @@
+/*
+ * A circle of "Who's watching?" (boards SI-*): the circle (--circle, set by PeopleGrid), the name under it a tenth of
+ * the circle below, weight 500, one line with an ellipsis, the lock after it. No scale on focus: the 3dp onSurface
+ * ring of CardFrame shows hover and focus, keyboard focus adds the accent ring outside it (board SI-TV-28).
+ */
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--circle) / 10);
+  width: calc(var(--circle) + 24px);
+  min-width: 0;
+  transition: opacity 150ms linear;
+}
+
+.circle {
+  width: var(--circle);
+  height: var(--circle);
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fx-white);
+}
+
+.add .center {
+  color: var(--c-on-surface-variant);
+}
+
+/* The plus circle's thin edge (board: inset 1.5px #5A5266, the surface-variant line). */
+.add :global([data-card-surface]) {
+  box-shadow: inset 0 0 0 1.5px var(--c-surface-variant);
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.letter {
+  font-size: calc(var(--circle) * 0.4);
+  line-height: 1;
+  font-weight: 500;
+}
+
+/* Keyboard focus: the accent ring outside the onSurface one. */
+.root :global([data-card-surface]):focus-visible {
+  outline: 3px solid rgb(from var(--c-border) r g b / 0.75);
+  outline-offset: 3px;
+}
+
+/* The person whose password panel is open keeps a primary ring. */
+.selected :global([data-card-scaler])::after {
+  border-color: var(--c-primary);
+}
+
+.dimmed {
+  opacity: 0.35;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  max-width: 100%;
+  min-width: 0;
+  font-size: var(--name-size);
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--c-on-surface);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.add .name {
+  color: var(--c-on-surface-variant);
+}
+
+.nameText {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lock {
+  color: var(--c-on-surface-variant);
+}

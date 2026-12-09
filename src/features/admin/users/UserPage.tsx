@@ -8,14 +8,13 @@ import { nav } from '../../../app/nav'
 import { notice } from '../ui/notices'
 import { useApi, useSession } from '../../../api/session'
 import { AdminConfirm } from '../ui/AdminConfirm'
-import { AdminDialog } from '../ui/AdminDialog'
 import { RemovableChip } from '../ui/RemovableChip'
 import { useRecentlyWatched } from '../api/lastWatched'
 import { useDraft } from '../api/useDraft'
 import { useStatsEvents, useStatsLibraries, useStatsSource } from '../api/statsQueries'
 import { describeAdminError } from '../api/useAdminMutation'
 import { saveUser, useAuthProviders, useChannels, useDeleteUser, useParentalRatings, useRemoveUserPicture, useSetAdministrator, useUploadUserPicture, useUser, useUserDevices, usersKeys } from '../api/users'
-import { BlockError, BlockLoading } from '../overview/BlockStates'
+import { BlockEmpty, BlockError, BlockLoading } from '../overview/BlockStates'
 import { relativeTime } from '../overview/overviewModel'
 import { normaliseId, shortNumber } from '../overview/statsModel'
 import { useNow } from '../overview/useNow'
@@ -28,11 +27,13 @@ import { FormRow, RowAction, RowValue, SwitchRow } from '../ui/FormRow'
 import { NumberField } from '../ui/NumberField'
 import { DashPage, PageBar } from '../ui/PageBar'
 import { Panel, PanelColumns, PanelNote } from '../ui/Panel'
+import { PersonSettingsPanel } from '../settingsDefaults/PersonSettingsPanel'
 import { SaveBar } from '../ui/SaveBar'
 import { Select } from '../ui/Select'
 import { StatTile, StatTiles, TileIcon } from '../ui/StatTile'
 import { TagRow } from '../ui/TagRow'
 import { TextInput } from '../ui/TextInput'
+import { useLockoutEnforced } from './lockout'
 import { PictureDialog } from './PictureDialog'
 import { AddHoursDialog, ChooseDialog, PasswordDialog } from './UserDialogs'
 import { WatchedLine } from './WatchedLine'
@@ -86,6 +87,7 @@ const CHANGE_KEYS: Partial<Record<keyof UserPolicy | 'name', string>> = {
 
 export default function UserPage() {
   const { t, i18n } = useTranslation()
+  const lockoutWorks = useLockoutEnforced()
   const params = useParams()
   const userId = normaliseId(params.userId) ?? ''
   const api = useApi()
@@ -109,7 +111,7 @@ export default function UserPage() {
   const [saving, setSaving] = useState(false)
   // why the last save failed (the Save bar's "failed" state, K-Tables); cleared by the next try
   const [saveError, setSaveError] = useState<string | null>(null)
-  const [dialog, setDialog] = useState<null | 'picture' | 'admin' | 'self' | 'password' | 'removePassword' | 'channels' | 'devices' | 'schedule' | 'delete'>(null)
+  const [dialog, setDialog] = useState<null | 'picture' | 'removePicture' | 'admin' | 'password' | 'removePassword' | 'channels' | 'devices' | 'schedule' | 'delete'>(null)
 
   const serverValue = useMemo((): UserDraftValue | undefined => {
     const u = user.data
@@ -230,7 +232,7 @@ export default function UserPage() {
         end={
           <>
             {user.data.PrimaryImageTag && (
-              <AdminButton kind="textMuted" onClick={() => removePicture.mutate(undefined, { onSuccess: () => notice(t('web_admin_user_picture_removed')) })} disabled={removePicture.isPending}>
+              <AdminButton kind="textDanger" onClick={() => setDialog('removePicture')} disabled={removePicture.isPending} data-admin-action="remove-picture">
                 {t('web_admin_user_remove_picture')}
               </AdminButton>
             )}
@@ -242,18 +244,18 @@ export default function UserPage() {
       />
 
       <StatTiles label={t('web_admin_user_tiles')}>
-        <StatTile name="plays" tone="purple" icon={<TileIcon>{ICONS.play}</TileIcon>} value={tileValue(userStats?.plays)} caption={t('web_admin_user_tile_plays')} />
+        <StatTile name="plays" icon={<TileIcon>{ICONS.play}</TileIcon>} value={tileValue(userStats?.plays)} caption={t('web_admin_user_tile_plays')} />
         <StatTile
           name="watched"
-          tone="blue"
+         
           icon={<TileIcon>{ICONS.clock}</TileIcon>}
           value={userStats?.seconds == null ? '–' : t('web_admin_user_hours', { p1: shortNumber(Math.round(userStats.seconds / 3600), i18n.language) })}
           caption={userStats && userStats.seconds == null ? t('web_admin_user_tile_watched_core') : t('web_admin_user_tile_watched')}
         />
-        <StatTile name="devices" tone="olive" icon={<TileIcon>{ICONS.devices}</TileIcon>} value={tileValue(devices.data?.length)} caption={t('web_admin_user_tile_devices')} />
+        <StatTile name="devices" icon={<TileIcon>{ICONS.devices}</TileIcon>} value={tileValue(devices.data?.length)} caption={t('web_admin_user_tile_devices')} />
         <StatTile
           name="libraries"
-          tone="grey"
+         
           icon={<TileIcon>{ICONS.library}</TileIcon>}
           value={pol.EnableAllFolders ? t('web_admin_user_all') : libraries.data ? t('web_admin_user_of', { p1: folderCount, p2: libs.length }) : '–'}
           caption={t('web_admin_user_tile_libraries')}
@@ -268,7 +270,7 @@ export default function UserPage() {
                 <FormRow label={t('web_admin_user_name')} changed={changed('name')} field="name">
                   <TextInput value={v.name} onChange={(x) => draft.set(['name'], x)} label={t('web_admin_user_name')} width={220} invalid={v.name.trim() === ''} maxLength={64} name="name" />
                 </FormRow>
-                {sw('IsDisabled', 'web_admin_user_disable', { disabled: self && !pol.IsDisabled, help: self ? t('web_admin_user_self_disable') : undefined })}
+                {sw('IsDisabled', 'web_admin_user_disable', { disabled: self && !pol.IsDisabled, help: self ? t('web_admin_user_self_body') : undefined })}
                 {sw('IsHidden', 'web_admin_user_hide')}
               </div>
             </Panel>
@@ -357,6 +359,7 @@ export default function UserPage() {
         }
         end={
           <>
+            <PersonSettingsPanel userId={userId} />
             <Panel
               name="recent"
               title={t('web_admin_users_recent')}
@@ -372,7 +375,7 @@ export default function UserPage() {
               ) : !recent.data ? (
                 <BlockLoading />
               ) : recent.data.length === 0 ? (
-                <PanelNote>{t('web_admin_users_recent_none')}</PanelNote>
+                <BlockEmpty text={t('web_admin_users_recent_none')} />
               ) : (
                 <ul className={styles.recent} data-admin-recent>
                   {recent.data.map((w, i) => (
@@ -385,9 +388,10 @@ export default function UserPage() {
             </Panel>
             <Panel name="permissions" title={t('web_admin_user_permissions')}>
               <div>
-                <FormRow label={t('web_admin_user_admin')} changed={changed('IsAdministrator')} field="IsAdministrator" help={self && pol.IsAdministrator ? t('web_admin_user_self_admin') : undefined}>
+                <FormRow label={t('web_admin_user_admin')} changed={changed('IsAdministrator')} field="IsAdministrator" help={self && pol.IsAdministrator ? t('web_admin_user_self_body') : undefined}>
                   <RowValue>{t(pol.IsAdministrator ? 'web_admin_user_yes' : 'web_admin_user_no')}</RowValue>
-                  <RowAction onClick={() => setDialog(self && pol.IsAdministrator ? 'self' : 'admin')} name="admin">
+                  {/* your own rights: faded with the reason under the row, as every self-protection (audit F16) */}
+                  <RowAction onClick={() => setDialog('admin')} disabled={self && pol.IsAdministrator} name="admin">
                     {t(pol.IsAdministrator ? 'web_admin_user_remove_admin' : 'web_admin_user_make_admin')}
                   </RowAction>
                 </FormRow>
@@ -457,8 +461,18 @@ export default function UserPage() {
                   )}
                 </FormRow>
                 {sw('EnableRemoteAccess', 'web_admin_user_remote')}
-                <FormRow label={t('web_admin_user_lockout')} help={t('web_admin_user_lockout_help')} changed={changed('LoginAttemptsBeforeLockout')} field="LoginAttemptsBeforeLockout">
-                  <NumberField value={pol.LoginAttemptsBeforeLockout ?? 0} onChange={(n) => setP('LoginAttemptsBeforeLockout', n ?? 0)} label={t('web_admin_user_lockout')} min={-1} max={1000} integer width={160} />
+                <FormRow label={t('web_admin_user_lockout')} help={lockoutWorks === false ? `${t('web_admin_user_lockout_help')} ${t('web_admin_user_lockout_not_enforced')}` : t('web_admin_user_lockout_help')} changed={changed('LoginAttemptsBeforeLockout')} field="LoginAttemptsBeforeLockout">
+                  {/* empty = never (-1); 0 is not offered: Jellyfin turns it into 3 (UserManager.cs:815-830) */}
+                  <NumberField
+                    value={(pol.LoginAttemptsBeforeLockout ?? -1) > 0 ? (pol.LoginAttemptsBeforeLockout ?? null) : null}
+                    onChange={(n) => setP('LoginAttemptsBeforeLockout', n ?? -1)}
+                    label={t('web_admin_user_lockout')}
+                    min={1}
+                    max={1000}
+                    integer
+                    width={160}
+                    placeholder={t('web_admin_user_lockout_never')}
+                  />
                 </FormRow>
                 <FormRow label={t('web_admin_user_sessions')} help={t('web_admin_user_sessions_help')} changed={changed('MaxActiveSessions')} field="MaxActiveSessions">
                   <NumberField value={pol.MaxActiveSessions ?? 0} onChange={(n) => setP('MaxActiveSessions', n ?? 0)} label={t('web_admin_user_sessions')} min={0} max={1000} integer width={160} />
@@ -490,27 +504,28 @@ export default function UserPage() {
       <DangerStrip
         name="delete-user"
         title={t('web_admin_user_delete_title', { p1: name })}
-        body={self ? t('web_admin_user_delete_self') : t('web_admin_user_delete_body')}
+        body={t('web_admin_user_delete_confirm_body')}
         action={t('web_admin_user_delete_action', { p1: name })}
-        onAction={() => setDialog(self ? 'self' : 'delete')}
+        onAction={() => setDialog('delete')}
+        disabled={self}
+        disabledReason={t('web_admin_user_self_body')}
       />
 
       <SaveBar busy={saving} error={saveError} dirty={draft.dirty} changeCount={changedKeys.size} names={names} saving={saving || v.name.trim() === ''} onSave={() => void save()} onDiscard={draft.reset} blocker={draft.blocker} />
 
-      <AdminDialog
-        open={dialog === 'self'}
-        onClose={() => setDialog(null)}
-        title={t('web_admin_user_self_title')}
-        icon="info"
-        marker="admin-self-refused"
-        buttons={
-          <AdminButton kind="primary" onClick={() => setDialog(null)}>
-            {t('web_admin_close')}
-          </AdminButton>
-        }
-      >
-        <p className={styles.dialogText}>{t('web_admin_user_self_body')}</p>
-      </AdminDialog>
+      <AdminConfirm
+        open={dialog === 'removePicture'}
+        tone="danger"
+        title={t('web_admin_user_remove_picture_title', { p1: name })}
+        body={t('web_admin_user_remove_picture_body')}
+        cancelLabel={t('web_admin_users_cancel')}
+        confirmLabel={t('web_admin_user_remove_picture')}
+        onCancel={() => setDialog(null)}
+        onConfirm={() => {
+          setDialog(null)
+          removePicture.mutate(undefined, { onSuccess: () => notice(t('web_admin_user_picture_removed')) })
+        }}
+      />
       <AdminConfirm
         open={dialog === 'admin'}
         tone={pol.IsAdministrator ? 'danger' : 'default'}

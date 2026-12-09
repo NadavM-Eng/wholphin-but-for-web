@@ -19,7 +19,6 @@ import { CalendarOverlays } from './CalendarOverlays'
 import styles from './CalendarPage.module.css'
 import { useCalendarShortcuts } from './calendarShortcuts'
 import { DayView } from './DayView'
-import { noMatchSentence } from './filterText'
 import { LoadingGrid } from './LoadingGrid'
 import { MonthGrid } from './MonthGrid'
 import { PartialNotice } from './PartialNotice'
@@ -34,12 +33,14 @@ import { useToday } from './useToday'
 import { WeekView } from './WeekView'
 
 export default function CalendarPage() {
-  const config = useEnhancedConfig()
+  // a remembered "no add-on" is asked again here before the page says so (the drawer keeps using it)
+  const config = useEnhancedConfig({ recheckMissing: true })
   // the calendar shows no backdrop: the previous page's picture must not stay behind it (tools/page-backdrop.test.ts)
   useEffect(() => clearBackdrop(), [])
   if (config.isError) return <CalendarBody config={null} configState="error" retryConfig={() => void config.refetch()} />
-  if (config.isPending) return <CalendarBody config={null} configState="loading" />
-  if (!config.data || config.data.CalendarPageEnabled !== true) return <CalendarBody config={null} configState="missing" />
+  const enabled = config.data?.CalendarPageEnabled === true
+  if (config.isPending || (config.isFetching && !enabled)) return <CalendarBody config={null} configState="loading" />
+  if (!config.data || !enabled) return <CalendarBody config={null} configState="missing" />
   return <CalendarBody config={config.data} configState="ok" />
 }
 
@@ -92,7 +93,7 @@ function CalendarBody({ config, configState, retryConfig }: BodyProps) {
   const toToday = () => state.setAnchor(today)
   useCalendarShortcuts((v) => state.setView(v), toToday)
 
-  const title = formatPeriodTitle(view, visible, locale, today)
+  const title = formatPeriodTitle(view, visible, locale, today, phone)
   const header = (
     <CalendarHeader
       title={title}
@@ -128,7 +129,7 @@ function CalendarBody({ config, configState, retryConfig }: BodyProps) {
           </CalButton>
         </StateMessage>
       ) : (
-        <StateMessage state="error" tone="error" icon="warning" title={t('web_calendar_error_title')} body={t('web_calendar_error_body')}>
+        <StateMessage state="error" tone="error" icon="warning" title={t('web_calendar_error_title')}>
           <CalButton variant="filled" icon={<CalIcon name="refresh" size={16} />} onClick={retryConfig}>
             {t('web_calendar_try_again')}
           </CalButton>
@@ -138,7 +139,7 @@ function CalendarBody({ config, configState, retryConfig }: BodyProps) {
     content = <LoadingGrid />
   } else if (events.isError && !events.data) {
     content = (
-      <StateMessage state="error" tone="error" icon="warning" title={t('web_calendar_error_title')} body={t('web_calendar_error_body')}>
+      <StateMessage state="error" tone="error" icon="warning" title={t('web_calendar_error_title')}>
         <CalButton variant="filled" icon={<CalIcon name="refresh" size={16} />} onClick={() => void events.refetch()}>
           {t('web_calendar_try_again')}
         </CalButton>
@@ -146,7 +147,7 @@ function CalendarBody({ config, configState, retryConfig }: BodyProps) {
     )
   } else if (counts.shown === 0 && inPeriod > 0) {
     content = (
-      <StateMessage state="empty-filtered" icon="filter" title={t('web_calendar_nomatch_title')} body={noMatchSentence(t, filters, locale, view === 'month')}>
+      <StateMessage state="empty-filtered" icon="filter" title={t('web_calendar_nomatch_title')}>
         <CalButton variant="filled" onClick={state.clearFilters}>
           {t('web_calendar_clear_filters')}
         </CalButton>
@@ -161,7 +162,6 @@ function CalendarBody({ config, configState, retryConfig }: BodyProps) {
         state="empty"
         icon="calendar"
         title={month ? t('web_calendar_empty_title', { month: formatMonthName(anchor, locale) }) : t('web_calendar_empty_title_period')}
-        body={month ? t('web_calendar_empty_body') : t('web_calendar_empty_body_period')}
       >
         <CalButton onClick={() => state.setAnchor(month ? addMonths(anchor, 1) : stepAnchor(view, anchor, 1))}>{t(nextKey)}</CalButton>
         <CalButton onClick={toToday}>{t('web_calendar_back_today')}</CalButton>

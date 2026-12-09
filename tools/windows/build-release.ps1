@@ -111,6 +111,9 @@ try {
   # The Docker build has no .env files and no VITE_/DEV_ variables: neither does this one.
   foreach ($k in $saved.Keys) { Remove-Item "Env:$k" }
   $env:WW_VITE_CACHE = Join-Path $work 'vite-cache'
+  # The export has no .git: the app learns which release it is from these (vite.config.ts buildInfo).
+  $env:WW_BUILD_COMMIT = $(if ($dirty) { "$short-dirty" } else { $short })
+  $env:WW_BUILD_DATE = (Get-Date).ToString('yyyy-MM-dd')
 
   $node = (Get-Command node.exe).Source
   $vite = Join-Path $script:RepoRoot 'node_modules\vite\bin\vite.js'
@@ -144,6 +147,7 @@ try {
 } finally {
   foreach ($k in $saved.Keys) { Set-Item "Env:$k" $saved[$k] }
   if (-not $saved.ContainsKey('WW_VITE_CACHE')) { Remove-Item Env:WW_VITE_CACHE -ErrorAction SilentlyContinue }
+  Remove-Item Env:WW_BUILD_COMMIT, Env:WW_BUILD_DATE -ErrorAction SilentlyContinue
   if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
   if ((Test-Path -LiteralPath $workRoot) -and -not (Get-ChildItem -LiteralPath $workRoot -Force)) { Remove-Item -LiteralPath $workRoot }
 }

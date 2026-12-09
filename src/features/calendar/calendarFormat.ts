@@ -60,15 +60,16 @@ export function formatTime(at: number, locale: string): string {
 
 /**
  * The page title (boards C3-A): "December 2026", "Dec 7 – 13, 2026", "Monday, December 7" (the year only outside the
- * current one) and "Dec 7 – Jan 5" (two short dates joined by an en dash).
+ * current one) and "Dec 7 – Jan 5" (two short dates joined by an en dash). `short` (phones): the Day title is the
+ * short date, "Tue, Dec 8" / "יום ג׳, 8 בדצמ׳", so it never ends in an ellipsis (spec "Phone title").
  */
-export function formatPeriodTitle(view: CalendarView, range: DayRange, locale: string, today: Date = new Date()): string {
+export function formatPeriodTitle(view: CalendarView, range: DayRange, locale: string, today: Date = new Date(), short = false): string {
   switch (view) {
     case 'day':
       return new Intl.DateTimeFormat(locale, {
-        weekday: 'long',
+        weekday: short ? 'short' : 'long',
         day: 'numeric',
-        month: 'long',
+        month: short ? 'short' : 'long',
         year: range.start.getFullYear() === today.getFullYear() ? undefined : 'numeric',
       }).format(range.start)
     case 'month':

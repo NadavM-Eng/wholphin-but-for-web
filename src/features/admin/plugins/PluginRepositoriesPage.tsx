@@ -2,7 +2,7 @@
 import type { RepositoryInfo } from '@jellyfin/sdk/lib/generated-client/models'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Switch } from '../../../ui/inputs/Switch'
+import { AdminSwitch } from '../ui/AdminSwitch'
 import { usePackages, useRepositories, useSetRepositories } from '../api/plugins'
 import { describeAdminError } from '../api/useAdminMutation'
 import { BlockEmpty, BlockError, BlockLoading } from '../overview/BlockStates'
@@ -69,7 +69,7 @@ export default function PluginRepositoriesPage() {
       id: 'on',
       header: t('web_admin_plugins_repo_on'),
       width: 90,
-      cell: (r) => <Switch checked={r.Enabled !== false} onChange={(v) => change(list.map((x) => (x === r ? { ...x, Enabled: v } : x)))} label={t('web_admin_plugins_repo_on_for', { p1: r.Name ?? '' })} />,
+      cell: (r) => <AdminSwitch checked={r.Enabled !== false} onChange={(v) => change(list.map((x) => (x === r ? { ...x, Enabled: v } : x)))} label={t('web_admin_plugins_repo_on_for', { p1: r.Name ?? '' })} />,
     },
     {
       id: 'actions',
@@ -191,14 +191,8 @@ function AddRepositoryForm({ taken, onClose, onAdd }: { taken: readonly string[]
             <LineIcon name="error" size={16} />
             {error}
           </span>
-        ) : (
-          <span className={dialog.help}>{t('web_admin_plugins_repo_checked_later')}</span>
-        )}
+        ) : null}
       </label>
-      <p className={styles.warnLine}>
-        <LineIcon name="warn" size={16} />
-        {t('web_admin_plugins_repo_trust')}
-      </p>
       <div className={dialog.buttons} data-admin-dialog-buttons>
         <AdminButton kind="text" onClick={onClose}>
           {t('web_admin_api_cancel')}

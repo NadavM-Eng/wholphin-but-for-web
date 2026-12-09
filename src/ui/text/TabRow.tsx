@@ -1,5 +1,6 @@
 import clsx from 'clsx'
-import { useLayoutEffect, useRef, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
+import { hiddenEdges, snapToTabStart } from '../lib/tabScroll'
 import styles from './TabRow.module.css'
 
 export type TabItem = {
@@ -25,6 +26,26 @@ export type TabRowProps = {
  */
 export function TabRow({ tabs, selectedKey, onSelect, label, className }: TabRowProps) {
   const row = useRef<HTMLDivElement>(null)
+  // Web: the edges that hide more tabs fade out (a phone strip showed "ommended" and "Genr" with no hint of more)
+  const [edges, setEdges] = useState({ left: false, right: false })
+  useEffect(() => {
+    const r = row.current
+    if (!r) return
+    const update = () => {
+      const next = hiddenEdges(r.scrollLeft, r.scrollWidth, r.clientWidth, getComputedStyle(r).direction === 'rtl')
+      setEdges((e) => (e.left === next.left && e.right === next.right ? e : next))
+    }
+    update()
+    r.addEventListener('scroll', update, { passive: true })
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null
+    ro?.observe(r)
+    // a tab growing (web fonts arriving, a new language) changes the content width, not the row's
+    if (r.lastElementChild) ro?.observe(r.lastElementChild)
+    return () => {
+      r.removeEventListener('scroll', update)
+      ro?.disconnect()
+    }
+  }, [tabs.length])
 
   useLayoutEffect(() => {
     const r = row.current
@@ -35,15 +56,26 @@ export function TabRow({ tabs, selectedKey, onSelect, label, className }: TabRow
     const offset = r.clientWidth / 3.5
     // RTL: offsetLeft is measured from the row's left edge with the content overflowing to the left (negative
     // offsets), so the distance from the start (right) edge is clientWidth - right edge.
-    const start = rtl ? r.clientWidth - (el.offsetLeft + el.offsetWidth) : el.offsetLeft
-    const target = Math.max(0, start - offset)
+    const startOf = (t: HTMLElement) => (rtl ? r.clientWidth - (t.offsetLeft + t.offsetWidth) : t.offsetLeft)
+    const start = startOf(el)
+    // Web: the strip then starts at a tab's start edge, so the first visible tab is never cut mid-word
+    const starts = [...r.querySelectorAll<HTMLElement>('[data-tab-key]')].map(startOf)
+    const target = snapToTabStart(Math.max(0, start - offset), starts, start, el.offsetWidth, r.clientWidth)
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
     r.scrollTo({ left: rtl ? -target : target, behavior: smooth ? 'smooth' : 'auto' })
   }, [selectedKey])
 
   return (
     // TabRow.kt onEnter: Up/Down into the row focus the selected tab, Left/Right the tab at the edge entered
-    <div ref={row} role="tablist" aria-label={label} data-focus-enter="tabs" className={clsx(styles.row, className)}>
+    <div
+      ref={row}
+      role="tablist"
+      aria-label={label}
+      data-focus-enter="tabs"
+      data-more-left={edges.left || undefined}
+      data-more-right={edges.right || undefined}
+      className={clsx(styles.row, className)}
+    >
       {tabs.map((t) => {
         const selected = t.key === selectedKey
         const props = {

@@ -4,7 +4,8 @@
 
 @font-face {
   font-family: 'Font Awesome Solid';
-  src: url('./fonts/fa_solid_900.ttf') format('truetype');
+  /* only the glyphs the app uses (tools/gen-icon-font.mjs): 5 KB instead of the full font's 171 KB compressed */
+  src: url('./fonts/wholphin-icons.woff2') format('woff2');
   font-weight: 900;
   font-style: normal;
   font-display: block;
@@ -45,6 +46,20 @@
 
 .t-trimBox {
   text-box: trim-both text;
+}
+
+/*
+ * A text from the server with dir="auto" (a title, an overview) lines up with the page, not with itself: left in a
+ * left-to-right page, right in a right-to-left one, so an English overview under a Hebrew page's titles starts at the
+ * same edge they do (docs/spec/design/calendar.md, "Titles in either language"). `text-align: start` would follow
+ * the text's own direction; `match-parent` computes to `start` in Chromium.
+ */
+.t-pageAlign {
+  text-align: left;
+}
+
+:root[dir='rtl'] .t-pageAlign {
+  text-align: right;
 }
 
 html {

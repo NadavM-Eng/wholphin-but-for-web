@@ -12,9 +12,9 @@ import styles from './PowerDialogs.module.css'
 import { restartReasons } from './restartReasons'
 
 /** Names joined as a sentence: "Sam", "Sam and Dana", "Sam, Dana and Jo". */
-export function nameList(names: readonly string[], and: string): string {
-  if (names.length <= 1) return names[0] ?? ''
-  return `${names.slice(0, -1).join(', ')} ${and} ${names[names.length - 1]}`
+/** "Sam, Dana and Jo" in the interface language (Hebrew attaches its "and" to the last name). */
+export function nameList(names: readonly string[], lang: string): string {
+  return new Intl.ListFormat(lang, { style: 'long', type: 'conjunction' }).format(names)
 }
 
 function useWhatStops() {
@@ -37,6 +37,8 @@ export function RestartDialog({ open, onCancel, onConfirm }: { open: boolean; on
   const reasons = restartReasons(info.data, plugins.data, messageSeen).map((r) => t(r.key, { p1: r.p1 ? `⁨${r.p1}⁩` : '', p2: r.p2 ?? '' }).trim())
   return (
     <AdminConfirm
+      // a restart stops every stream: red, as the Server page's strip and Shut down are (audit F26)
+      tone="danger"
       open={open}
       title={t('web_admin_api_restart_confirm_title')}
       cancelLabel={t('web_admin_api_cancel')}
@@ -82,10 +84,10 @@ export function RestartDialog({ open, onCancel, onConfirm }: { open: boolean; on
 }
 
 export function ShutdownDialog({ open, onCancel, onConfirm }: { open: boolean; onCancel: () => void; onConfirm: () => void }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { streams } = useWhatStops()
   const people = [...new Set(streams.map((s) => s.who))]
-  const playing = people.length > 0 ? `${t('web_admin_shell_shutdown_playing', { count: people.length, p1: nameList(people, t('web_admin_and')) })} ` : ''
+  const playing = people.length > 0 ? `${t('web_admin_shell_shutdown_playing', { count: people.length, p1: nameList(people, i18n.language) })} ` : ''
   return (
     <AdminConfirm
       open={open}

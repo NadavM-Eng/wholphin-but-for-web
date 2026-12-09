@@ -86,20 +86,56 @@ export const calendarKeys = {
   lookup: (q: ProviderLookup) => qk('enhanced', 'byProviders', q.types, q.providers),
 }
 
+/** The probe's last answer in this tab (sessionStorage), for the server and user it was asked for. */
+const PROBE_STORE = 'wholphin.enhancedConfig.v1'
+type StoredProbe = { scope: string; at: number; data: EnhancedPublicConfig | null }
+
+export function readProbe(scope: string): StoredProbe | null {
+  try {
+    const s = JSON.parse(globalThis.sessionStorage?.getItem(PROBE_STORE) ?? 'null') as StoredProbe | null
+    return s && s.scope === scope && typeof s.at === 'number' ? s : null
+  } catch {
+    return null
+  }
+}
+
+export function writeProbe(scope: string, data: EnhancedPublicConfig | null) {
+  try {
+    globalThis.sessionStorage?.setItem(PROBE_STORE, JSON.stringify({ scope, at: Date.now(), data } satisfies StoredProbe))
+  } catch {
+    // storage full or blocked: the probe is simply asked again on the next load
+  }
+}
+
+/** How long an answer of the probe (the plugin's settings, or "not installed") is used before it is asked again. */
+const PROBE_FRESH_MS = 30 * 60_000
+
 /**
  * The plugin's public settings, once per session. `data` is null when the plugin is not installed. Shared by the
- * drawer entry and the page.
+ * drawer entry and the page. The answer is kept for the tab (sessionStorage), so reloads and new pages in the same
+ * tab do not ask again within 30 minutes: on a server without the plugin every ask is a 404 in the console.
+ * `recheckMissing` (the Calendar page): an answer of "not installed" or "page turned off" is asked again on mount, so
+ * a plugin installed or enabled meanwhile is found when the page is opened.
  */
-export function useEnhancedConfig() {
+export function useEnhancedConfig(opts: { recheckMissing?: boolean } = {}) {
   const api = useApi()
   const session = useSession()
+  const queryKey = calendarKeys.config()
+  const scope = JSON.stringify(queryKey)
   return useQuery({
-    queryKey: calendarKeys.config(),
+    queryKey,
     enabled: !!session,
-    staleTime: 30 * 60_000,
+    staleTime: PROBE_FRESH_MS,
     gcTime: 60 * 60_000,
     retry: false,
-    queryFn: ({ signal }) => fetchEnhancedConfig(api, signal),
+    initialData: () => readProbe(scope)?.data,
+    initialDataUpdatedAt: () => readProbe(scope)?.at,
+    refetchOnMount: opts.recheckMissing ? (q) => (q.state.data?.CalendarPageEnabled === true ? true : 'always') : true,
+    queryFn: async ({ signal }) => {
+      const data = await fetchEnhancedConfig(api, signal)
+      writeProbe(scope, data)
+      return data
+    },
   })
 }
 

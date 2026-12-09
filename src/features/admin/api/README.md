@@ -10,11 +10,12 @@
 | `configQueue.ts`, `resources.ts` | serialized whole-object writes: `updateConfig(resource, changes)` GETs fresh, applies only the changed paths, POSTs; resources for server config, named config, user policy |
 | `useDraft.ts` | edits on top of a server value: changed paths, dirty count, summary, router blocker |
 | `useAdminMutation.ts` | toast on error, narrow invalidation, no retry |
-| `adminSocket.ts`, `liveSocket.ts`, `liveReducer.ts`, `liveStore.ts` | live updates over one WebSocket per browser (a Web Lock picks the tab that holds it; the others hear it over a BroadcastChannel; never the SDK's `api.subscribe`, see the top of `liveSocket.ts`), the pure reducer, the up/down flag and polling fallback |
+| `adminSocket.ts`, `liveReducer.ts`, `liveStore.ts` | the admin panel's share of the app's one live Jellyfin connection (`src/api/live/`: one WebSocket per browser, never the SDK's `api.subscribe`, see the top of `src/api/live/socket.ts`): the admin Start types held while an admin page is open, the pure reducer, the up/down flag and polling fallback. `liveSocket.test.ts` still tests the shared socket |
+| `keys.ts` `liveTargets`, `refreshOnReturn.ts` | what other pages a socket message refreshes (activity log entry: everything about people; a session list with a new device: devices; LibraryChanged and a finished task: libraries; timers: Live TV), folded per key over 400 ms; and the refresh of every admin page on screen when the admin comes back to the tab, for what Jellyfin sends no message about (policies, renames) |
 | `queries.ts`, `serverActions.ts`, `nowPlaying.ts`, `useAttention.ts` | Overview reads and actions |
 | `playStats.ts`, `statsQueries.ts` | the Overview's chart data: Playback Reporting through two fixed read-only SELECTs (its SQL endpoint runs anything; `isReadOnlySelect` guards every call), else the activity log; libraries, people, item-to-library lookups |
 
-Mount `useAdminLive()` once in `AdminLayout`. Queries poll only while the socket is down (`useLivePoll`).
+Mount `useAdminLive()` and `useAdminRefreshOnReturn()` once in `AdminLayout`. Queries poll only while the socket is down (`useLivePoll`).
 
 ## Confirmed deep imports
 

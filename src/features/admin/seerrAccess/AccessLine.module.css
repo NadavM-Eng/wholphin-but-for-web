@@ -1,0 +1,70 @@
+/* An access ask in the "Waiting for approval" list (board SA-Access-Queue): the lilac "Request content" tag under the name, the person's note in italics under the reason. */
+.tag {
+  composes: label from '../ui/AdminType.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  margin-block-start: 2px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--c-primary) 18%, transparent);
+  color: var(--c-primary);
+  white-space: nowrap;
+}
+
+.reasonCell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.note {
+  font-style: italic;
+  color: var(--c-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+.none {
+  color: var(--c-on-surface-variant);
+}
+
+/* On a phone card the language sits beside the time; an ask has none, so its dash would read as "— 1 hour". */
+@container signups (max-width: 37.5rem) {
+  .langNone {
+    display: none;
+  }
+}
+
+/* "Decided (n)": the toggle with its turning chevron, the outcome line and the auto-approve warning */
+.decidedToggle {
+  margin-block: 12px 4px;
+}
+
+.chevron,
+.chevronOpen {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.chevronOpen {
+  transform: rotate(90deg);
+}
+
+[dir='rtl'] .chevron {
+  transform: scaleX(-1);
+}
+
+.outcome {
+  composes: label from '../ui/AdminType.module.css';
+  color: var(--c-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+.autoWarn {
+  composes: label from '../ui/AdminType.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fx-admin-warn);
+}

@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toNowPlayingRows } from '../api/nowPlaying'
 import { useScheduledTasks, useSessions } from '../api/queries'
-import { StatTile, StatTiles as KitTiles, TileIcon, type TileTone } from '../ui/StatTile'
+import { StatTile, StatTiles as KitTiles, TileIcon } from '../ui/StatTile'
 import { runningTasks, toneCounts } from './overviewModel'
 import { PLAYING_ID, PLAYS_ID, TASKS_ID } from './sectionIds'
 import { shortNumber, type Stats } from './statsModel'
@@ -80,14 +80,13 @@ export function StatTiles({ stats, days, onAttention }: { stats: Stats | null; d
     ]
   }, [sessions.data, tasks.data, lines, attentionPending, stats, days, lang, t])
 
-  const tones: Record<Tile['key'], TileTone> = { streams: 'blue', plays: 'purple', attention: 'red', tasks: 'olive' }
   return (
     <KitTiles label={t('web_admin_overview_tiles')}>
       {tiles.map((tile) => (
         <StatTile
           key={tile.key}
           name={tile.key}
-          tone={tones[tile.key]}
+          problem={tile.key === 'attention'}
           icon={<OverviewTileIcon name={tile.key} />}
           value={tile.value}
           caption={tile.caption}

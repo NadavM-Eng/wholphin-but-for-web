@@ -47,6 +47,11 @@ describe('streams', () => {
     expect(streamDisplayTitle(t, sForced, true, 'en')).toBe('English SRT (Forced, External)')
   })
 
+  it("streamDisplayTitle words the flags in the interface's language, not the server's", () => {
+    const serverWords = { LocalizedDefault: 'Standard', LocalizedForced: 'Erzwungen', LocalizedExternal: 'Extern' }
+    expect(streamDisplayTitle(t, { ...sForced, ...serverWords, IsDefault: true }, true, 'en')).toBe('English SRT (Default, Forced, External)')
+  })
+
   it('chooses the highest resolution source by default and builds the chips', () => {
     const c = computeChosenStreams(movie, null, [], [], null, null)
     expect(c?.source.Id).toBe('high')

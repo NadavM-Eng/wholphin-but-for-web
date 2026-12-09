@@ -8,6 +8,7 @@ export type SubjectId =
   | 'libraries'
   | 'playback'
   | 'devices'
+  | 'statistics'
   | 'plugins'
   | 'maintenance'
   | 'livetv'
@@ -39,6 +40,7 @@ export const SUBJECTS: readonly Subject[] = [
     shipped: true,
     alsoPrefixes: [nav.admin.devices()],
   },
+  { id: 'statistics', path: nav.admin.statistics(), labelKey: 'web_admin_shell_subject_statistics', shipped: true },
   { id: 'plugins', path: nav.admin.plugins(), labelKey: 'web_admin_shell_subject_plugins', shipped: true },
   { id: 'maintenance', path: '/admin/maintenance', labelKey: 'web_admin_shell_subject_maintenance', shipped: true },
   { id: 'livetv', path: nav.admin.liveTv(), labelKey: 'web_admin_shell_subject_livetv', shipped: true },

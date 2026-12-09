@@ -10,6 +10,7 @@
  * otherwise borrow whoever's Seerr session this browser holds.
  */
 import { getAppConfig } from '../config'
+import { getSession } from '../session'
 
 /** Default dev proxy (vite.config.ts) used only by the dev server when config.json names none. */
 const DEV_PROXY_PATH = '/seerr-proxy'
@@ -24,6 +25,18 @@ export function seerrProxyPath(): string | null {
   return path.replace(/\/+$/, '')
 }
 
+/**
+ * Request content without a Seerr sign-in (/config.json `seerrServer`; docs/spec/auth/seerr-no-sign-in-plan.md): every
+ * Seerr call goes to our own server, which checks the person's Jellyfin sign-in and asks Seerr as their own account.
+ * No Seerr cookie and no Seerr key ever reach the browser.
+ */
+export const SEERR_SERVER_BASE = '/wh-api/seerr'
+
+/** Our server stands between the app and Seerr (server mode). */
+export function seerrViaServer(): boolean {
+  return getAppConfig().seerrServer === true
+}
+
 /** HTTP error from Seerr. `response.status` matches the shape the shared QueryClient retry rule reads. */
 export class SeerrError extends Error {
   readonly status: number
@@ -36,6 +49,13 @@ export class SeerrError extends Error {
     this.response = { status }
     this.body = body
   }
+}
+
+/** In server mode, our own server's reason (`{ code }`: no_seerr_account, no_password, not_configured…); null otherwise. */
+export function serverCode(e: unknown): string | null {
+  if (!(e instanceof SeerrError) || !e.body || typeof e.body !== 'object') return null
+  const code = (e.body as { code?: unknown }).code
+  return typeof code === 'string' ? code : null
 }
 
 export const isAuthError = (e: unknown): boolean => e instanceof SeerrError && (e.status === 401 || e.status === 403)
@@ -69,7 +89,8 @@ const encodeRfc3986 = (v: string): string =>
   encodeURIComponent(v).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
 
 export function buildSeerrUrl(path: string, query?: SeerrQuery): string {
-  const base = seerrProxyPath()
+  const server = seerrViaServer()
+  const base = server ? SEERR_SERVER_BASE : seerrProxyPath()
   if (base == null) throw new SeerrError(0, 'Seerr is not available on this deployment')
   // Seerr rejects '+' for a space ("must be url encoded"), so not URLSearchParams: percent-encode like
   // upstream's generated OpenAPI client (%20).
@@ -81,7 +102,7 @@ export function buildSeerrUrl(path: string, query?: SeerrQuery): string {
     }
   }
   const qs = parts.join('&')
-  return `${base}/api/v1${path}${qs ? `?${qs}` : ''}`
+  return `${base}${server ? '' : '/api/v1'}${path}${qs ? `?${qs}` : ''}`
 }
 
 function messageOf(body: unknown, fallback: string): string {
@@ -115,8 +136,15 @@ export function anySignal(signals: AbortSignal[]): AbortSignal | undefined {
 export async function seerrFetch<T>(path: string, opts: SeerrRequestOptions = {}): Promise<T> {
   const url = buildSeerrUrl(path, opts.query)
   const headers: Record<string, string> = { Accept: 'application/json' }
-  const key = opts.apiKey !== undefined ? opts.apiKey : apiKey
+  const server = seerrViaServer()
+  // server mode: the person's Jellyfin sign-in, never a Seerr key or cookie
+  const key = server ? null : opts.apiKey !== undefined ? opts.apiKey : apiKey
   if (key) headers['X-Api-Key'] = key
+  if (server) {
+    const auth = getSession()?.api.authorizationHeader
+    if (!auth) throw new SeerrError(401, 'Not signed in')
+    headers.Authorization = auth
+  }
   let body: string | undefined
   if (opts.body !== undefined) {
     headers['Content-Type'] = 'application/json'
@@ -134,7 +162,7 @@ export async function seerrFetch<T>(path: string, opts: SeerrRequestOptions = {}
       headers,
       body,
       // With an API key the key alone must authenticate (see above); otherwise the session cookie does.
-      credentials: key ? 'omit' : 'include',
+      credentials: key || server ? 'omit' : 'include',
       signal: anySignal(signals),
     })
   } catch (e) {

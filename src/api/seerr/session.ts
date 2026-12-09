@@ -16,13 +16,16 @@
 import { create } from 'zustand'
 import { readJson, writeJson } from '../../lib/storage'
 import { useSessionStore, userKey } from '../../stores/session'
-import { isAuthError, seerrProxyPath, SeerrError, setSeerrApiKey } from './client'
+import { isAuthError, seerrProxyPath, seerrViaServer, SeerrError, serverCode, setSeerrApiKey } from './client'
 import { seerrApi } from './endpoints'
 import { requestFlags, type RequestFlags } from './permissions'
 import type { PublicSettings, SeerrUser } from './types'
 
-/** `SeerrAuthMethod` (W/data/model/SeerrServer.kt). */
-export type SeerrAuthMethod = 'jellyfin' | 'local' | 'apiKey'
+/**
+ * `SeerrAuthMethod` (W/data/model/SeerrServer.kt), plus the web's `server`: our server acts for the person with the
+ * administrator's key, so there is nothing to sign in to (docs/spec/auth/seerr-no-sign-in-plan.md).
+ */
+export type SeerrAuthMethod = 'jellyfin' | 'local' | 'apiKey' | 'server'
 
 /** What is persisted per Jellyfin user: enough to know a link exists, never a password or key. */
 export interface SeerrLink {
@@ -41,8 +44,11 @@ export interface SeerrLink {
  * - `linked`: signed in (upstream `SeerrConnectionStatus.Success`)
  * - `expired`: a link exists but the session is gone; sign in again
  * - `error`: Seerr could not be reached (upstream `SeerrConnectionStatus.Error`)
+ * Server mode only (our server acts in Seerr; nobody signs in to it):
+ * - `noAccount`: this person has no Seerr account yet; they can ask the owner for access
+ * - `notEligible`: this Jellyfin account may not request at all (no password: a shared guest account)
  */
-export type SeerrStatus = 'unavailable' | 'checking' | 'notLinked' | 'linked' | 'expired' | 'error'
+export type SeerrStatus = 'unavailable' | 'checking' | 'notLinked' | 'linked' | 'expired' | 'error' | 'noAccount' | 'notEligible'
 
 export interface SeerrState {
   status: SeerrStatus
@@ -124,6 +130,11 @@ export async function refreshSeerr(): Promise<void> {
   const setKey = (k: string | null) => {
     if (current()) setSeerrApiKey(k)
   }
+  if (seerrViaServer()) {
+    setKey(null)
+    await refreshViaServer(key, current, set)
+    return
+  }
   if (seerrProxyPath() == null) {
     setKey(null)
     set({
@@ -187,6 +198,36 @@ export async function refreshSeerr(): Promise<void> {
       link,
       error: errorText(e),
     })
+  }
+}
+
+/** Server mode: who this person is in Seerr, as our server finds them; never a sign-in form. */
+async function refreshViaServer(key: string | null, current: () => boolean, set: (s: Partial<SeerrState>) => void): Promise<void> {
+  if (!key) {
+    set({ status: 'notLinked', available: true, user: null, link: null, settings: null, error: null, sessionKey: key })
+    return
+  }
+  set({ status: 'checking', sessionKey: key, error: null })
+  try {
+    const me = await seerrApi.me()
+    const settings = await seerrApi.publicSettings()
+    if (!current()) return
+    set({
+      status: 'linked',
+      available: true,
+      settings,
+      user: me,
+      link: { method: 'server', username: null, seerrUserId: me.id, linkedAt: 0 },
+      error: null,
+    })
+  } catch (e) {
+    const code = serverCode(e)
+    const none = { user: null, link: null, settings: null }
+    if (code === 'no_seerr_account') set({ ...none, status: 'noAccount', available: true, error: null })
+    else if (code === 'no_password') set({ ...none, status: 'notEligible', available: true, error: null })
+    // no working key on the server: as if this deployment had no Seerr
+    else if (code === 'not_configured') set({ ...none, status: 'unavailable', available: false, error: null })
+    else set({ ...none, status: 'error', available: true, error: errorText(e) })
   }
 }
 
@@ -311,6 +352,27 @@ export async function unlinkSeerr(): Promise<void> {
     } catch {
       // the cookie may already be gone
     }
+  }
+}
+
+/**
+ * Security review N7 (with F6): a Jellyfin profile that does not stay signed in leaves no Seerr session in the
+ * browser either. Called when such a profile is left. Drops its API key from this tab, and ends the browser's
+ * Seerr cookie when that cookie is this profile's own Seerr account: the browser has one cookie for every
+ * profile, and another profile's must not be signed out. Never throws.
+ */
+export async function endSeerrSessionOf(serverId: string, userId: string): Promise<void> {
+  const key = userKey(serverId, userId)
+  writeApiKey(key, null)
+  const link = readLinks()[key]
+  // server mode: the browser holds no Seerr session at all
+  if (seerrViaServer() || seerrProxyPath() == null || !link || link.method === 'apiKey') return
+  try {
+    const me = await seerrApi.me({ apiKey: null })
+    if (me.id !== link.seerrUserId) return
+    await seerrApi.logout()
+  } catch {
+    // no Seerr session (401), or Seerr unreachable: nothing to end
   }
 }
 

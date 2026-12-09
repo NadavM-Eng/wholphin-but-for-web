@@ -1,0 +1,332 @@
+/* Default settings and one person's settings (admin, Users). Working layout in the admin kit's look until the designer's boards arrive. */
+
+.groupTitle {
+  composes: label from '../ui/AdminType.module.css';
+  margin: 18px 0 6px;
+  color: var(--c-on-surface-variant);
+}
+
+.groupTitle:first-child {
+  margin-top: 0;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+
+/* one setting: name and where its value comes from on the start side, the value and actions on the end side */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding-block: 10px;
+  border-block-end: 1PX solid var(--admin-grid);
+}
+
+.row:last-child {
+  border-block-end: none;
+}
+
+.rowText {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.rowLabel {
+  composes: primary from '../ui/AdminType.module.css';
+}
+
+.rowSource {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.rowValue {
+  composes: primary from '../ui/AdminType.module.css';
+  flex: 0 1 auto;
+  font-weight: 500;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.sourceIcon {
+  flex: none;
+  color: var(--c-primary);
+}
+
+.note {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+}
+
+.panelNote {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0 0 12px;
+}
+
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.editor {
+  display: flex;
+}
+
+.audience {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.audienceTitle {
+  composes: label from '../ui/AdminType.module.css';
+  margin: 0;
+}
+
+.preset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 16px;
+  padding-block: 8px;
+}
+
+.presetText {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.presetName {
+  composes: primary from '../ui/AdminType.module.css';
+  font-weight: 500;
+}
+
+.presetParts {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+  padding-inline-start: 18px;
+}
+
+.changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.change {
+  composes: primary from '../ui/AdminType.module.css';
+}
+
+.changeFrom {
+  color: var(--c-on-surface-variant);
+}
+
+.jellyfinGrid {
+  display: flex;
+  flex-direction: column;
+}
+
+.saveLine {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-block-start: 12px;
+}
+
+.danger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+/* the person line under the page bar (board ST-Person) */
+.personLine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block-end: 12px;
+}
+
+.personText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.personName {
+  composes: primary from '../ui/AdminType.module.css';
+  font-weight: 500;
+}
+
+.legendBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-block-end: 12px;
+}
+
+.infoLine {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--c-surface-1);
+}
+
+.infoLine > svg {
+  flex: none;
+  margin-block-start: 1px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* the defaults page (board ST-Defaults): the settings on the start side, the presets (320) at the end; one column
+   on a narrow window */
+.defaultsLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 16px;
+}
+
+@media (max-width: 1100px) {
+  .defaultsLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .presetsPanel {
+    order: -1;
+  }
+}
+
+.defaultsMain {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-inline-size: 0;
+}
+
+/* beside the list it stays in view; above it (one column) it scrolls away with the page */
+@media (min-width: 1101px) {
+  .presetsPanel {
+    position: sticky;
+    inset-block-start: 16px;
+  }
+}
+
+.defaultName {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.inlineAction {
+  margin-inline-start: -8px;
+}
+
+.chipLine {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.whoGets {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-block: 4px 6px;
+  margin-inline-end: 12px;
+  padding: 12px 14px;
+  border: 1PX solid var(--fx-golden-yellow);
+  border-radius: 10px;
+  background: var(--c-surface-3);
+  max-inline-size: 520px;
+}
+
+/* the two choices wrap to several lines on a phone: a little air between them */
+.whoGets [role='radiogroup'] {
+  row-gap: 10px;
+}
+
+.whoTitle {
+  composes: primary from '../ui/AdminType.module.css';
+  margin: 0;
+  font-weight: 500;
+}
+
+.whoButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.presetCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block: 4px;
+}
+
+.presetButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.peopleList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-block-size: 320px;
+  overflow-y: auto;
+}
+
+.personChoice {
+  composes: primary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.personChoice[data-selected] {
+  background: var(--c-surface-3);
+}

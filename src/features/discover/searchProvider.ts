@@ -1,6 +1,6 @@
 // The Seerr provider of the main search page's "Discover" results (src/features/search/searchExtensions.ts,
 // upstream SearchViewModel.searchSeerr): page 1 of Seerr's search, movies and TV only, as ready card props.
-import { cardAvailability, fromSearch, seerrApi, useSeerrStore, yearOfDate } from '../../api/seerr'
+import { cardAvailability, fromSearch, seerrRead, useSeerrStore, yearOfDate } from '../../api/seerr'
 import { getSession } from '../../api/session'
 import { i18next } from '../../i18n'
 import { registerSearchDiscoverProvider, type SearchDiscoverResult } from '../search/searchExtensions'
@@ -25,7 +25,7 @@ export function installSearchDiscoverProvider(): () => void {
       const settings = useSeerrStore.getState().settings
       const ctx = { jellyfinBaseUrl: getSession()?.api.basePath ?? null, settings }
       const t = (k: string, o?: Record<string, unknown>) => (o ? i18next.t(k, o) : i18next.t(k))
-      const results = (await seerrApi.search(query.trim(), 1, { signal })).results ?? []
+      const results = (await seerrRead.search(query.trim(), 1, { signal })).results ?? []
       return results
         .map((r) => fromSearch(ctx, r))
         .filter((i) => i.type === 'movie' || i.type === 'tv')

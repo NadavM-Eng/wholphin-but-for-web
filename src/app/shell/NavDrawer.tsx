@@ -7,11 +7,15 @@ import { useSession } from '../../api/session'
 import { isAdministrator } from '../../features/admin/shell/gate'
 import { AdminIcon } from '../../features/admin/shell/AdminIcon'
 import { AdminSubjectIcon } from '../../features/admin/shell/AdminSubjectIcon'
+import { HelpIcon } from '../../features/help/HelpIcon'
+import { useHelpTexts } from '../../features/help/helpTexts'
+import { useQuickConnectEnabled } from '../../features/settings/useQuickConnectEnabled'
+import { QuickConnectIcon } from './QuickConnectIcon'
 import { SUBJECTS, subjectForPath } from '../../features/admin/shell/subjects'
 import { useAdminTexts } from '../../i18n/useAdminTexts'
 import { DrawableIcon, FaIcon, MaterialIcon } from '../../ui'
 import { nav } from '../nav'
-import { ADMIN_ID, isAdminPath, type DrawerIcon, type DrawerItem, type DrawerSelection, type DrawerState } from './drawerItems'
+import { ADMIN_ID, isAdminPath, QUICK_CONNECT_ID, REQUESTS_ID, type DrawerIcon, type DrawerItem, type DrawerSelection, type DrawerState } from './drawerItems'
 import styles from './NavDrawer.module.css'
 import { NavDrawerItem } from './NavDrawerItem'
 import { pivotScrollTop } from '../../ui/lib/bringIntoView'
@@ -53,13 +57,17 @@ export function NavDrawer({ mode, open, state, selection, onNavigateFromDrawer, 
   const flags = useShellFlags()
   // Administrators only (web only, plan 3.3). The entry waits for the admin texts, which load on their own.
   const showAdmin = isAdministrator(session?.userDto)
+  // Quick Connect sits beside Admin, for everyone signed in
+  const showQuickConnect = useQuickConnectEnabled()
   // Inside /admin the list is the admin navigation (web only): Back to media, Overview and the subjects.
   const adminMode = showAdmin && isAdminPath(pathname)
   const adminTextsReady = useAdminTexts(showAdmin)
+  const helpTextsReady = useHelpTexts()
   const adminSelection = adminMode ? (subjectForPath(pathname)?.id ?? null) : null
   const moreExpanded = useShellStore((s) => s.moreExpanded)
   const rootRef = useRef<HTMLElement | null>(null)
   const listRef = useRef<HTMLDivElement | null>(null)
+  const footerRef = useRef<HTMLDivElement | null>(null)
   const hoverTimer = useRef(0)
   const pivotFrame = useRef(0)
   // Upstream always requests the user image and falls back to the letter on error; without a known
@@ -146,6 +154,29 @@ export function NavDrawer({ mode, open, state, selection, onNavigateFromDrawer, 
     if (Math.abs(top - list.scrollTop) >= 1) list.scrollTo({ top, behavior: 'auto' })
   }, [focusTargetId, itemCount, mode])
 
+  // The pinned footer shows a hairline at its top only while entries lie under it, and the list keeps arrow-key
+  // scrolls clear of it. Attributes and styles are set directly: scrolling never re-renders the drawer.
+  useEffect(() => {
+    const list = listRef.current
+    const footer = footerRef.current
+    if (!list || !footer) return
+    const update = () => {
+      const pinned = getComputedStyle(footer).position === 'sticky'
+      const under = pinned && list.scrollTop + list.clientHeight < list.scrollHeight - 1
+      footer.toggleAttribute('data-over', under)
+      list.style.scrollPaddingBlockEnd = pinned ? `${footer.offsetHeight}px` : ''
+    }
+    update()
+    list.addEventListener('scroll', update, { passive: true })
+    const observer = new ResizeObserver(update)
+    observer.observe(list)
+    observer.observe(footer)
+    return () => {
+      list.removeEventListener('scroll', update)
+      observer.disconnect()
+    }
+  }, [itemCount, mode, open, adminMode])
+
   const onItem = (item: DrawerItem) => activate(() => onNavigateFromDrawer(item.path))
   const itemLabel = (item: DrawerItem) =>
     item.kind === 'favorites'
@@ -154,7 +185,32 @@ export function NavDrawer({ mode, open, state, selection, onNavigateFromDrawer, 
         ? t('discover')
         : item.kind === 'calendar'
           ? t('web_calendar_title')
-          : (item.name ?? '')
+          : item.kind === 'requests'
+            ? t('web_request_title')
+            : (item.name ?? '')
+
+  const renderItem = (item: DrawerItem) => (
+    <NavDrawerItem
+      key={item.id}
+      data-drawer-id={item.id}
+      label={itemLabel(item)}
+      drawerOpen={open}
+      selected={selection === item.id}
+      focusTarget={focusTargetId === item.id}
+      href={item.path}
+      leading={
+        <span className={styles.icon}>
+          <ItemIcon icon={item.icon} />
+        </span>
+      }
+      onActivate={() => onItem(item)}
+    />
+  )
+  // Request content is among the first things people see, right below Search. It is first in the default order
+  // (drawerItems.builtinItems), and sits there while it is first in the person's own order; a person who moved it
+  // elsewhere in the pins dialog keeps it where they put it.
+  const topItem = state.items[0]?.id === REQUESTS_ID ? state.items[0] : null
+  const listItems = topItem ? state.items.slice(1) : state.items
 
   const user = session?.user
   const server = session?.server
@@ -250,6 +306,7 @@ export function NavDrawer({ mode, open, state, selection, onNavigateFromDrawer, 
           leading={<MaterialIcon name="search" className={styles.icon} />}
           onActivate={() => activate(() => onNavigateFromDrawer(nav.search()))}
         />
+        {topItem && renderItem(topItem)}
         <NavDrawerItem
           label={t('home')}
           drawerOpen={open}
@@ -259,23 +316,7 @@ export function NavDrawer({ mode, open, state, selection, onNavigateFromDrawer, 
           leading={<MaterialIcon name="home" className={styles.icon} />}
           onActivate={() => activate(onGoHome)}
         />
-        {state.items.map((item) => (
-          <NavDrawerItem
-            key={item.id}
-            data-drawer-id={item.id}
-            label={itemLabel(item)}
-            drawerOpen={open}
-            selected={selection === item.id}
-            focusTarget={focusTargetId === item.id}
-            href={item.path}
-            leading={
-              <span className={styles.icon}>
-                <ItemIcon icon={item.icon} />
-              </span>
-            }
-            onActivate={() => onItem(item)}
-          />
-        ))}
+        {listItems.map((item) => renderItem(item))}
         {state.moreItems.length > 0 && (
           <NavDrawerItem
             data-drawer-id="a_more"
@@ -313,7 +354,8 @@ export function NavDrawer({ mode, open, state, selection, onNavigateFromDrawer, 
           ))}
           </>
         )}
-        <div className={styles.footer}>
+        {/* Pinned to the drawer's bottom while the list scrolls under it (designer): Admin, Quick Connect, Help, Settings */}
+        <div ref={footerRef} className={styles.footer}>
           {showAdmin && adminTextsReady && !adminMode && (
             <NavDrawerItem
               data-drawer-id={ADMIN_ID}
@@ -328,6 +370,38 @@ export function NavDrawer({ mode, open, state, selection, onNavigateFromDrawer, 
                 </span>
               }
               onActivate={() => activate(() => onNavigateFromDrawer(nav.admin.overview()))}
+            />
+          )}
+          {/* Quick Connect sits beside Admin; inside /admin too */}
+          {showQuickConnect && (
+            <NavDrawerItem
+              data-drawer-id={QUICK_CONNECT_ID}
+              label={t('quick_connect')}
+              drawerOpen={open}
+              selected={selection === QUICK_CONNECT_ID}
+              focusTarget={focusTargetId === QUICK_CONNECT_ID}
+              href={nav.quickConnect()}
+              leading={
+                <span className={styles.icon}>
+                  <QuickConnectIcon />
+                </span>
+              }
+              onActivate={() => activate(() => onNavigateFromDrawer(nav.quickConnect()))}
+            />
+          )}
+          {/* the picture guides (designer GD-Format; lead: between Quick Connect and Settings) */}
+          {helpTextsReady && (
+            <NavDrawerItem
+              data-drawer-id="help"
+              label={t('web_help_link')}
+              drawerOpen={open}
+              href={nav.help()}
+              leading={
+                <span className={styles.icon}>
+                  <HelpIcon name="help" size={24} strokeWidth={1.9} />
+                </span>
+              }
+              onActivate={() => activate(() => onNavigateFromDrawer(nav.help()))}
             />
           )}
           <NavDrawerItem

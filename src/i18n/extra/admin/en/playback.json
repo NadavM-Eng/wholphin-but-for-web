@@ -37,7 +37,7 @@
   "web_admin_playback_tp_hw_encoding_help": "Only with hardware acceleration set on the Transcoding page.",
   "web_admin_playback_tp_key_frames": "Only key frames",
   "web_admin_playback_tp_key_frames_help": "Much faster, less exact pictures.",
-  "web_admin_playback_tp_scan": "Scan behaviour",
+  "web_admin_playback_tp_scan": "Scan behavior",
   "web_admin_playback_scan_NonBlocking": "Non-blocking",
   "web_admin_playback_scan_Blocking": "Blocking",
   "web_admin_playback_tp_priority": "Process priority",

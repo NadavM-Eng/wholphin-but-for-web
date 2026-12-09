@@ -37,6 +37,8 @@ export type ItemMenuDeps = {
   t: Translate
   navigate: (path: string) => void
   canDelete: boolean
+  /** Web: the signed-in user is an administrator and the title can be edited (features/itemEdit). */
+  canEdit?: boolean
   setPlayed: (item: BaseItemDto, played: boolean) => void
   setFavorite: (item: BaseItemDto, favorite: boolean) => void
   removeFromNextUp: (item: BaseItemDto) => void
@@ -178,6 +180,9 @@ export function buildItemMenu(item: BaseItemDto, opts: ItemMenuOptions, d: ItemM
   if (item.SeriesId) {
     // ContextMenu.kt:599 uses the auto-mirrored arrow here, unlike "Go to" (:354)
     out.push({ key: 'goToSeries', headline: t('go_to_series'), leading: <MaterialIcon name="arrow_forward" className={styles.autoMirror} />, onSelect: go(nav.item(item.SeriesId)) })
+  }
+  if (d.canEdit && id) {
+    out.push({ key: 'edit', headline: t('web_item_edit_menu'), leading: <MaterialIcon name="settings" />, onSelect: go(nav.itemEdit(id)) })
   }
   const hasSources = (item.MediaSources?.length ?? 0) > 0
   if (hasSources) {

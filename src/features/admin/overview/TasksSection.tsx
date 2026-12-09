@@ -5,6 +5,7 @@ import { nav } from '../../../app/nav'
 import { AdminConfirm } from '../ui/AdminConfirm'
 import { useScheduledTasks } from '../api/queries'
 import { useStopTask } from '../api/serverActions'
+import { categoryLabel } from '../maintenance/maintenanceModel'
 import { AdminButton } from '../ui/AdminButton'
 import { ProgressBar2 } from '../ui/ProgressBar2'
 import { BlockEmpty, BlockError, BlockLoading } from './BlockStates'
@@ -47,7 +48,7 @@ export function TasksSection() {
           {rows.map((task) => {
             const note = task.cancelling
               ? t('web_admin_overview_task_cancelling')
-              : (task.category ?? (task.percent == null ? t('web_admin_overview_task_waiting') : null))
+              : (categoryLabel(task.category, t) || (task.percent == null ? t('web_admin_overview_task_waiting') : null))
             return (
               <li key={task.id} className={styles.task} data-admin-task={task.id} data-admin-row>
                 <span className={styles.taskName} dir="auto" data-tip={note ? `${task.name} · ${note}` : task.name}>

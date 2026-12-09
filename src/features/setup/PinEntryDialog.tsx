@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CircularProgress, TextButton } from '../../ui'
-import type { PinKey } from './pin'
+import { hasArrowKeys, type PinKey } from './pin'
 import { PinArrowRow, PinEntryDots, PinPad } from './PinEntry'
 import { usePinInput } from './usePinInput'
 import styles from './PinEntry.module.css'
@@ -89,7 +89,7 @@ export function PinEntryDialog({ pin, onMatch, onServerAuth, onClose }: PinEntry
         }}
       >
         <h2 className={styles.title}>{t('enter_pin')}</h2>
-        <PinArrowRow onKey={(k) => !busy && input.append(k)} />
+        <PinArrowRow onKey={(k) => !busy && input.append(k)} onTouch={hasArrowKeys(pin)} />
         <PinEntryDots count={input.value.length} error={wrong} />
         {busy ? (
           <CircularProgress size={32} />

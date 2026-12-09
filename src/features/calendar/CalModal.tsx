@@ -26,6 +26,8 @@ export function CalModal({ open, onClose, label, sheet, width = 720, className, 
       label={label}
       variant="basic"
       elevation={1}
+      // the calendar draws its own phone sheet (with a grab bar)
+      phoneSheet={false}
       className={clsx(cal.cal, styles.modal, sheet ? styles.sheet : styles.centred, className)}
       style={sheet ? undefined : { width: `${width / 16}rem` }}
     >

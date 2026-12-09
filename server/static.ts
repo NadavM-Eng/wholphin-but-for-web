@@ -66,8 +66,25 @@ export function createStaticHandler(distDir: string) {
       'last-modified': st.mtime.toUTCString(),
     })
     if (c.req.header('if-none-match') === etag) return new Response(null, { status: 304, headers })
-    headers.set('content-length', String(st.size))
+    // Experiment (perf/exotic): a hashed asset's Brotli or gzip copy written at build time (vite.config.ts
+    // precompressAssets) is sent as it is; the compress middleware leaves a response with content-encoding alone.
+    let send = path
+    let size = st.size
+    if (!isIndex && pathname.startsWith('/assets/')) {
+      headers.set('vary', 'Accept-Encoding')
+      const accept = (c.req.header('accept-encoding') ?? '').split(',').map((p) => p.split(';')[0].trim().toLowerCase())
+      for (const [enc, ext] of [['br', '.br'], ['gzip', '.gz']] as const) {
+        if (!accept.includes(enc)) continue
+        const pre = await file(path + ext)
+        if (!pre) continue
+        send = path + ext
+        size = pre.size
+        headers.set('content-encoding', enc)
+        break
+      }
+    }
+    headers.set('content-length', String(size))
     if (method === 'HEAD') return new Response(null, { status: 200, headers })
-    return new Response(Readable.toWeb(createReadStream(path)) as ReadableStream, { status: 200, headers })
+    return new Response(Readable.toWeb(createReadStream(send)) as ReadableStream, { status: 200, headers })
   }
 }

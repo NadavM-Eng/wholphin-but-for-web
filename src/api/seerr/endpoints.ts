@@ -3,7 +3,8 @@
  * `{proxy}/api/v1`. `logout` is the one web addition: unlinking must also drop the session cookie,
  * which the Android app never needed because its cookie jar lived in memory.
  */
-import { seerrFetch, type SeerrQuery } from './client'
+import { SeerrError, seerrFetch, type SeerrQuery } from './client'
+import { SeerrAvailability } from './status'
 import type {
   GenreSlider,
   MediaRequest,
@@ -17,6 +18,7 @@ import type {
   RequestPostBody,
   RequestPutBody,
   SearchResult,
+  SeerrQuota,
   SeerrUser,
   ServiceDetails,
   ServiceServer,
@@ -26,6 +28,32 @@ import type {
 } from './types'
 
 type Opts = { signal?: AbortSignal }
+
+/**
+ * Seerr answers 202 with only `{ message }` when a show has no season left to ask for (it still lists them as in the
+ * library), so a 2xx without a request is a refusal, not a request.
+ */
+export function madeRequest(r: MediaRequest | { message?: string }): MediaRequest {
+  if (typeof (r as MediaRequest).id !== 'number') throw new SeerrError(202, (r as { message?: string }).message || 'No request was made', r)
+  const req = r as MediaRequest
+  // A film Seerr still lists as in the library (an item gone from Jellyfin, before Seerr's own sync notices): Seerr
+  // marks the request done at once ("Media already exists") and sends nothing to Radarr. Said like the 202 above.
+  if (req.type === 'movie' && req.media?.status === SeerrAvailability.AVAILABLE) throw new SeerrError(202, 'Media already exists', r)
+  return req
+}
+
+/** Why Seerr refused a request, when the person can't fix it by trying again. */
+export type RequestRefusal = 'exists' | 'listed'
+
+export function requestRefusal(e: unknown): RequestRefusal | null {
+  if (!(e instanceof SeerrError)) return null
+  // 409 "Request for this media already exists." (an open request of someone's for the same title)
+  if (e.status === 409) return 'exists'
+  // 202 "No seasons available to request" (every season still listed as in the library or asked for), or a film
+  // request Seerr closed at once because it still lists the film as in the library
+  if (e.status === 202) return 'listed'
+  return null
+}
 
 /** Sign-in calls answer within upstream's test-connection budget (connect 2 s + read 6 s). */
 const LOGIN_TIMEOUT_MS = 8000
@@ -134,10 +162,14 @@ export const seerrApi = {
     }),
 
   // requests
-  requests: (o: Opts = {}) => seerrFetch<RequestPage>('/request', { signal: o.signal }),
-  createRequest: (body: RequestPostBody) => seerrFetch<MediaRequest>('/request', { method: 'POST', body }),
+  /** `query`: take, skip, filter, sort, requestedBy (the Request content page asks for the person's own). */
+  requests: (o: Opts & { query?: SeerrQuery } = {}) => seerrFetch<RequestPage>('/request', { query: o.query, signal: o.signal }),
+  createRequest: async (body: RequestPostBody) => madeRequest(await seerrFetch<MediaRequest | { message?: string }>('/request', { method: 'POST', body })),
   updateRequest: (id: number, body: RequestPutBody) => seerrFetch<MediaRequest>(`/request/${id}`, { method: 'PUT', body }),
   deleteRequest: (id: number) => seerrFetch<unknown>(`/request/${id}`, { method: 'DELETE' }),
+
+  /** The person's own request limits (web: the Request content page's quota line). */
+  quota: (userId: number, o: Opts = {}) => seerrFetch<SeerrQuota>(`/user/${userId}/quota`, { signal: o.signal }),
 
   // radarr / sonarr (advanced request options)
   radarrServers: (o: Opts = {}) => seerrFetch<ServiceServer[]>('/service/radarr', { signal: o.signal }),

@@ -59,9 +59,25 @@ export class Phone {
     return this.page
   }
 
+  /**
+   * Switches to the tab Chrome shows. An Android VIEW intent can bring an older tab to the front instead of adding one,
+   * so the last tab in the list is not always the one on screen: the visible document wins, else the last tab.
+   */
+  async foreground() {
+    const pages = this.browser.contexts()[0].pages()
+    for (const pg of [...pages].reverse()) {
+      const visible = await pg.evaluate(() => document.visibilityState === 'visible').catch(() => false)
+      if (visible) {
+        if (pg !== this.page) { this.page = pg; this.watch(pg) }
+        return this.page
+      }
+    }
+    return this.current()
+  }
+
   async goto(url) { this.cal = null; await this.page.goto(url, { waitUntil: 'load' }); await this.settle() }
   /** Opens the address the way a person does from outside (Android VIEW intent into Chrome). */
-  async open(url) { openUrl(url); await sleep(2500); this.current(); this.cal = null; await this.settle() }
+  async open(url) { openUrl(url); await sleep(2500); await this.foreground(); this.cal = null; await this.settle() }
 
   /** Waits for network quiet and two animation frames (no fixed long sleeps). */
   async settle(ms = 400) {
@@ -185,7 +201,7 @@ export class Phone {
     await this.settle(200)
   }
   key(name, times = 1) { for (let i = 0; i < times; i++) sh(`input keyevent ${KEY[name] ?? name}`) }
-  async back() { this.key('back'); await sleep(500); this.current(); await this.settle(300) }
+  async back() { this.key('back'); await sleep(500); await this.foreground(); await this.settle(300) }
   /** The Back gesture: a swipe in from the left screen edge. */
   async backGesture() {
     const H = this.cal?.H ?? 2424

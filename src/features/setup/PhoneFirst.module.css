@@ -1,0 +1,122 @@
+/* Board FP-First: a surface-3 box with a primary edge at the start, the code in six boxes (the fourth set apart), numbered steps. */
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1PX solid var(--c-surface-variant);
+  border-inline-start: 3px solid var(--c-primary);
+  background: var(--c-surface-3);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.headIcon {
+  color: var(--c-primary);
+}
+
+.title {
+  composes: t-titleLarge from global;
+  margin: 0;
+  color: var(--c-on-surface);
+}
+
+.text {
+  composes: t-bodyMedium from global;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.code {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+}
+
+.digit {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 65px;
+  border: 1PX solid var(--c-surface-variant);
+  background: var(--c-background);
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--c-on-surface);
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}
+
+.digit:nth-child(4) {
+  margin-left: 13px;
+}
+
+.codeWait {
+  display: grid;
+  place-items: center;
+  min-height: 65px;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  composes: t-bodyMedium from global;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--c-on-surface);
+}
+
+.stepNo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--c-secondary-container);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.status {
+  composes: t-bodySmall from global;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--c-on-surface-variant);
+}
+
+.statusText {
+  flex: 1;
+  min-width: 160px;
+}
+
+@media (max-width: 599px) {
+  .box {
+    padding: 16px 14px;
+  }
+
+  .digit {
+    width: 42px;
+    height: 53px;
+    font-size: 26px;
+  }
+
+  .digit:nth-child(4) {
+    margin-left: 10px;
+  }
+}

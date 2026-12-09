@@ -1,0 +1,83 @@
+/* The preset's Now → After table (board ST-Person-States 3): unchanged rows greyed, new values in gold. */
+.body {
+  container: applytable / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lead {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+}
+
+.table {
+  composes: primary from '../ui/AdminType.module.css';
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.th {
+  composes: label from '../ui/AdminType.module.css';
+  padding-block: 0 6px;
+  color: var(--c-on-surface-variant);
+  text-align: start;
+  font-weight: 400;
+}
+
+.table td {
+  padding-block: 4px;
+  padding-inline-end: 12px;
+  vertical-align: top;
+}
+
+.table tr:not([data-changes]) td {
+  color: var(--c-on-surface-variant);
+  opacity: 0.7;
+}
+
+/* "›" is a mirrored character: it points the reading way in Hebrew by itself */
+.arrow {
+  color: var(--c-on-surface-variant);
+  white-space: nowrap;
+}
+
+.after {
+  white-space: nowrap;
+}
+
+.table tr[data-changes] .after {
+  color: var(--fx-golden-yellow);
+  font-weight: 500;
+}
+
+.note {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--c-surface-3);
+}
+
+/* a phone: each setting on its own line, then "now › after" under it, so the dialog fits and Cancel stays in reach */
+@container applytable (max-width: 420px) {
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    column-gap: 8px;
+    padding-block: 5px;
+  }
+
+  .table td {
+    padding: 0;
+  }
+
+  .table td:first-child {
+    grid-column: 1 / -1;
+    font-weight: 500;
+  }
+}

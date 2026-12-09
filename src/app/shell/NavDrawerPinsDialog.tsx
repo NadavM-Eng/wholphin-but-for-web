@@ -41,7 +41,9 @@ function PinsDialogBody({ onClose }: { onClose: () => void }) {
         ? t('discover')
         : it.kind === 'calendar'
           ? t('web_calendar_title')
-          : (it.name ?? '')
+          : it.kind === 'requests'
+            ? t('web_request_title')
+            : (it.name ?? '')
   const initial = orderPinsForDialog(
     drawer.items.map((it) => ({ id: it.id, title: nameOf(it), pinned: true })),
     drawer.moreItems.map((it) => ({ id: it.id, title: nameOf(it), pinned: false })),

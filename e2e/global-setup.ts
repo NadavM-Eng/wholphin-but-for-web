@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import type { FullConfig } from '@playwright/test'
 import { JellyfinApi, authHeader } from './fixtures/api'
-import { REPO_ROOT, e2eDeviceId, testServerAdmin, testServerEnv } from './fixtures/env'
+import { REPO_ROOT, assertThrowaway, e2eDeviceId, testServerAdmin, testServerEnv } from './fixtures/env'
 import { sweepLeftovers } from './fixtures/sweep'
 
 const HINT =
@@ -52,6 +52,55 @@ async function removeStalePlaylists(baseUrl: string): Promise<void> {
     }
   } finally {
     await fetch(`${baseUrl}/Sessions/Logout`, { method: 'POST', headers }).catch(() => undefined)
+  }
+}
+
+/** Our settings documents (src/api/settingsCatalog/types.ts): client and ids. */
+const SETTINGS_CLIENT = 'Wholphin Web'
+const SETTINGS_DOCS = ['wholphin-web-mine', 'wholphin-web-managed']
+
+/**
+ * Settings follow a person through their Jellyfin display preferences, so a setting an earlier run (or a manual
+ * check) left on a test account would change later runs (the admin look test's Hebrew did). The e2e browsers do not
+ * sync (auth.setup.ts), and this empties our documents of the e2e accounts (test user, second user, administrator)
+ * at the start, on a throwaway server only. Skipped without the administrator's credentials.
+ */
+async function resetSyncedSettings(baseUrl: string, names: readonly string[]): Promise<void> {
+  const admin = testServerAdmin()
+  if (!admin) return
+  const url = assertThrowaway(baseUrl)
+  const deviceId = e2eDeviceId('global-setup-admin')
+  const signIn = await fetch(`${url}/Users/AuthenticateByName`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: authHeader(deviceId) },
+    body: JSON.stringify({ Username: admin.user, Pw: admin.password }),
+    signal: AbortSignal.timeout(15_000),
+  })
+  if (!signIn.ok) return
+  const { AccessToken: token } = (await signIn.json()) as { AccessToken: string }
+  const headers = { Authorization: authHeader(deviceId, token), Accept: 'application/json' }
+  try {
+    const res = await fetch(`${url}/Users`, { headers, signal: AbortSignal.timeout(15_000) })
+    if (!res.ok) return
+    const users = ((await res.json()) as { Id: string; Name?: string }[]).filter((u) => names.includes(u.Name ?? ''))
+    for (const u of users) {
+      for (const doc of SETTINGS_DOCS) {
+        const at = `${url}/DisplayPreferences/${doc}?userId=${u.Id}&client=${encodeURIComponent(SETTINGS_CLIENT)}`
+        const cur = await fetch(at, { headers, signal: AbortSignal.timeout(15_000) })
+        if (!cur.ok) continue
+        const dto = (await cur.json()) as { CustomPrefs?: Record<string, string | null> }
+        if (!dto.CustomPrefs || !('wholphin-web' in dto.CustomPrefs)) continue
+        const { ['wholphin-web']: _ours, ...rest } = dto.CustomPrefs
+        await fetch(at, {
+          method: 'POST',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...dto, CustomPrefs: rest }),
+          signal: AbortSignal.timeout(15_000),
+        })
+      }
+    }
+  } finally {
+    await fetch(`${url}/Sessions/Logout`, { method: 'POST', headers }).catch(() => undefined)
   }
 }
 
@@ -108,6 +157,7 @@ export default async function globalSetup(_config: FullConfig) {
     await api.dispose()
   }
   await removeStalePlaylists(env.url).catch(() => undefined)
+  await resetSyncedSettings(env.url, [env.user, env.user2, testServerAdmin()?.user ?? '']).catch(() => undefined)
   await sweepLeftovers().catch(() => undefined) // wholphin-e2e-* objects an earlier admin run left behind
   try {
     const second = await JellyfinApi.signIn(e2eDeviceId('global-setup'), 'user2')

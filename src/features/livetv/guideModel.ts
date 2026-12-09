@@ -5,6 +5,7 @@
 // times. The port measures real elapsed time instead, so a guide spanning a DST switch places programs by their
 // real duration (upstream needed `abs(endHours - startHours)` for exactly that case, TvGuideGrid.kt:447).
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models'
+import { ltr } from '../../lib/bidi'
 import { formatDuration, formatSeasonEpisode, roundMinutesMs, ticksToMs, type Translate } from '../../lib/format'
 
 /** `MAX_HOURS` (LiveTvViewModel.kt:71). */
@@ -22,6 +23,14 @@ export const GUIDE_DIMENSIONS = {
   channelHeight: 64,
   currentTimeWidth: 2,
 } as const
+
+/**
+ * Web: the channel column's width in dp for a guide box `boxDp` wide. Upstream's fixed 120dp cuts most channel names
+ * ("101 Test Ne…") even where the window has room: 15 percent of the box, from 120 up to 200dp.
+ */
+export function channelColumnDp(boxDp: number): number {
+  return Math.round(Math.min(200, Math.max(GUIDE_DIMENSIONS.channelWidth, boxDp * 0.15)))
+}
 
 const HOUR_MS = 3_600_000
 const MINUTE_MS = 60_000
@@ -131,10 +140,40 @@ export function timelineLabel(time: number, guideStart: number, locale?: string)
   }).format(new Date(time))
 }
 
-/** `DateUtils.formatDateRange(FORMAT_SHOW_TIME [| FORMAT_SHOW_WEEKDAY])`. */
+const TIME_PARTS = new Set<string>(['hour', 'minute', 'second', 'fractionalSecond', 'dayPeriod'])
+
+/**
+ * Formatted date parts with every run of clock parts (a time, or "2:19–2:49" when both ends share the day) in a
+ * left-to-right isolate. In a right-to-left line the dash between two times sits between digits on both sides,
+ * so the browser draws the range backwards ("2:49–2:19"); a weekday or date around it keeps the line's direction.
+ */
+function isolateTimes(parts: readonly Intl.DateTimeFormatPart[]): string {
+  let out = ''
+  let i = 0
+  while (i < parts.length) {
+    if (!TIME_PARTS.has(parts[i].type)) {
+      out += parts[i++].value
+      continue
+    }
+    // the run ends at the last clock part before the next non-clock, non-literal part
+    let end = i
+    for (let j = i + 1; j < parts.length; j++) {
+      if (TIME_PARTS.has(parts[j].type)) end = j
+      else if (parts[j].type !== 'literal') break
+    }
+    out += ltr(parts.slice(i, end + 1).map((p) => p.value).join(''))
+    i = end + 1
+  }
+  return out
+}
+
+/**
+ * `DateUtils.formatDateRange(FORMAT_SHOW_TIME [| FORMAT_SHOW_WEEKDAY])`. Web: the times are left-to-right isolates
+ * (docs/spec/design/calendar.md, "Mixed text"), so Hebrew reads 14:19–14:49 and not 14:49–14:19.
+ */
 export function formatTimeRange(start: number, end: number, locale?: string, weekday = false): string {
   const f = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', ...(weekday ? { weekday: 'long' } : {}) })
-  return end > start ? f.formatRange(new Date(start), new Date(end)) : f.format(new Date(start))
+  return isolateTimes(end > start ? f.formatRangeToParts(new Date(start), new Date(end)) : f.formatToParts(new Date(start)))
 }
 
 /** DVR Schedule date heading (`FORMAT_SHOW_WEEKDAY | FORMAT_SHOW_DATE`). */

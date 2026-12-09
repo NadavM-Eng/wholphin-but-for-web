@@ -1,0 +1,29 @@
+/* R-Entry, "Search with no library result": a row 44+ high, padding 10 12, gap 12, the request icon, the sentence and a
+   chevron at the end; the Calendar's light surface on hover and focus. */
+.row {
+  composes: t-bodyMedium from global;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 640px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  color: var(--c-on-surface);
+  text-decoration: none;
+}
+
+.icon,
+.chevron {
+  display: inline-flex;
+  flex: none;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.chevron {
+  margin-inline-start: auto;
+}

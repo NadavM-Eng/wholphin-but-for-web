@@ -1,4 +1,4 @@
-// The Calendar's line icons (drawn for the C3 boards): chevrons, filter, play, bell, check, close, info, arrow, episode, warning, plug, link, home, refresh, gear, calendar.
+// The Calendar's line icons (drawn for the C3 boards, also used by Request content): chevrons, filter, play, bell, check, close, info, arrow, episode, warning, plug, link, home, refresh, gear, calendar, request (plus in a square), search, dash, key and clock (asking for access).
 import type { CSSProperties } from 'react'
 import { dpCss } from '../../theme/scale'
 
@@ -15,6 +15,18 @@ const STROKES = {
     </>
   ),
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  key: (
+    <>
+      <circle cx="8" cy="15" r="4" />
+      <path d="M11 12l9-9M16 7l3 3M14 9l2 2" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </>
+  ),
   close: <path d="M6 6l12 12M18 6L6 18" />,
   info: (
     <>
@@ -67,6 +79,21 @@ const STROKES = {
       <path d="M8 14h2M14 14h2M8 17h2" />
     </>
   ),
+  /** Request (the plus in a square): the bell stays for "Waiting for approval" / requested. */
+  request: (
+    <>
+      <rect x="3.5" y="4" width="17" height="16" rx="1" />
+      <path d="M12 8.5v7M8.5 12h7" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+    </>
+  ),
+  /** The dash of a partly ticked checkbox ("All seasons"). */
+  dash: <path d="M6 12h12" />,
 } as const
 
 export type CalIconName = keyof typeof STROKES | 'play'

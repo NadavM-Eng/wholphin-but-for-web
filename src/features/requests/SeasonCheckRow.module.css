@@ -1,0 +1,96 @@
+/* Season rows (R-Show, R-Controls "Season rows"): 44 high, the hover box bleeding 8 past the content; the episode
+   count 80 wide in t-bodySmall, the status 170 wide at the end (120 on phones). */
+.row {
+  composes: t-bodyMedium from global;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% + 16px);
+  min-height: 44px;
+  box-sizing: border-box;
+  padding-inline: 8px;
+  margin-inline: -8px;
+}
+
+.box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--req-hover-line);
+}
+
+.on {
+  border-color: var(--c-primary);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+/* A locked season: a grey box with a dark tick, the label at 38% (its status keeps its colour). */
+.lockedBox {
+  border-color: var(--req-locked);
+  background: var(--req-locked);
+  color: var(--c-surface);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+}
+
+.strong {
+  font-weight: 500;
+}
+
+.locked .label {
+  color: rgb(from var(--c-on-surface) r g b / 0.38);
+}
+
+.episodes {
+  composes: t-bodySmall from global;
+  flex: none;
+  width: 80px;
+  color: var(--c-on-surface-variant);
+  text-align: start;
+}
+
+.status {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  width: 170px;
+  text-align: start;
+}
+
+/* On the light hover / focus surface, everything in the row turns dark. */
+.row:focus-visible .episodes,
+.row:focus-visible .status *,
+.row:active .episodes,
+.row:active .status * {
+  color: var(--c-inverse-on-surface);
+}
+
+@media (hover: hover) {
+  .row:hover:not([aria-disabled='true']) .episodes,
+  .row:hover:not([aria-disabled='true']) .status * {
+    color: var(--c-inverse-on-surface);
+  }
+
+  .row:hover:not([aria-disabled='true']) .box:not(.on) {
+    border-color: var(--c-inverse-on-surface);
+  }
+}
+
+@media (max-width: 599.98px) {
+  .status {
+    width: 120px;
+  }
+
+  .episodes {
+    width: auto;
+  }
+}

@@ -10,7 +10,7 @@ export type StateMessageProps = {
   /** The error icon is in --c-error. */
   tone?: 'default' | 'error'
   title: string
-  body: string
+  body?: string
   children?: ReactNode
   /** Marker: data-calendar-state. */
   state: string
@@ -23,7 +23,7 @@ export function StateMessage({ icon, tone, title, body, children, state }: State
         <CalIcon name={icon} size={28} strokeWidth={1.8} />
       </span>
       <h2 className={styles.title}>{title}</h2>
-      <p className={clsx(cal.secondary, styles.body)}>{body}</p>
+      {body && <p className={clsx(cal.secondary, styles.body)}>{body}</p>}
       {children && <div className={styles.buttons}>{children}</div>}
     </div>
   )

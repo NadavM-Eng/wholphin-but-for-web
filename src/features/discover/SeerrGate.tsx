@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router'
 import { refreshSeerr, useSeerrSession } from '../../api/seerr'
+import { nav } from '../../app/nav'
 import { Button, LoadingPage } from '../../ui'
 import { SeerrLinkDialog } from './SeerrLinkDialog'
 import { seerrUserLine, plainT } from './seerrText'
@@ -14,6 +16,7 @@ export function SeerrGate({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const seerr = useSeerrSession()
   const [linking, setLinking] = useState(false)
+  const navigate = useNavigate()
 
   if (seerr.status === 'linked') return <>{children}</>
   if (seerr.status === 'checking') return <LoadingPage delayMs={300} label={t('loading')} />
@@ -32,6 +35,14 @@ export function SeerrGate({ children }: { children: ReactNode }) {
     case 'expired':
       message = t('web_seerr_expired')
       action = <Button onClick={() => setLinking(true)}>{t('web_seerr_sign_in_again')}</Button>
+      break
+    // server mode: nobody signs in to Seerr; asking for access lives on the Request content page
+    case 'noAccount':
+      message = t('web_seerr_no_account')
+      action = <Button onClick={() => void navigate(nav.requests())}>{t('web_seerr_open_requests')}</Button>
+      break
+    case 'notEligible':
+      message = t('web_request_access_not_eligible_body')
       break
     default:
       message = t('web_seerr_not_linked')

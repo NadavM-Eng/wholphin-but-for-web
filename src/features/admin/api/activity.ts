@@ -164,7 +164,40 @@ export async function renameDevice(api: Api, id: string, name: string): Promise<
   await getDeviceApi(api).updateDeviceOptions({ id, deviceOptionsDto: { DeviceId: id, CustomName: name.trim() || null } })
 }
 
-/** Removes devices one request each (the server takes one id per call); stops at the first failure. */
-export async function removeDevices(api: Api, ids: readonly string[]): Promise<void> {
-  for (const id of ids) await getDeviceApi(api).deleteDevice({ id: [id] })
+export interface RemoveDevicesResult {
+  /** List rows now gone (a device that was already gone counts). */
+  removed: number
+  /** List rows asked for. */
+  total: number
+  /** The first failure other than "already gone", for the message. */
+  firstError: unknown
+}
+
+const statusOf = (err: unknown) => (err as { response?: { status?: number } } | null)?.response?.status
+
+/**
+ * Removes the devices of the given list rows. The server's device list has one row per sign-in, keyed by the app's
+ * device id, so several rows can share an id, and one DELETE /Devices?id= signs out every row of it; a second request
+ * for the same id then answers 404. So: one request per distinct id, 404 counts as removed, and a failure does not
+ * stop the others. Counts are in rows, the unit the dialogs show.
+ */
+export async function removeDevices(
+  api: Api,
+  ids: readonly string[],
+  deleteOne: (id: string) => Promise<unknown> = (id) => getDeviceApi(api).deleteDevice({ id: [id] }),
+): Promise<RemoveDevicesResult> {
+  const rows = new Map<string, number>()
+  for (const id of ids) rows.set(id, (rows.get(id) ?? 0) + 1)
+  let removed = 0
+  let firstError: unknown = null
+  for (const [id, count] of rows) {
+    try {
+      await deleteOne(id)
+      removed += count
+    } catch (err) {
+      if (statusOf(err) === 404) removed += count
+      else firstError ??= err
+    }
+  }
+  return { removed, total: ids.length, firstError }
 }

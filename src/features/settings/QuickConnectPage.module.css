@@ -1,0 +1,51 @@
+/* One card on the page, the width of a sign-in card (460), starting under the page's top edge. */
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 24px 16px 48px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 460px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 24px;
+  border: 1PX solid var(--c-surface-variant);
+  background: var(--c-surface-1);
+}
+
+.title {
+  composes: t-headlineSmall from global;
+  margin: 0;
+  color: var(--c-on-surface);
+}
+
+.paused {
+  composes: t-bodySmall from global;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+/* "Done: … is signed in" with a check (board QC-Scan C), for about 1.5 s before the phone leaves */
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.doneCheck {
+  color: var(--fx-admin-ok);
+}
+
+.doneText {
+  composes: t-headlineSmall from global;
+  margin: 0;
+  color: var(--c-on-surface);
+}

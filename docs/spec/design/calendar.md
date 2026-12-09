@@ -239,7 +239,7 @@ All of them close on Escape or a click outside, and focus returns to what opened
     |---|---|
     | **Play** (filled `--c-primary`) | Only with `hasFile` |
     | **Go to show** / **Go to film** | Always |
-    | **Request** | Only when Seerr is set up and the title isn't in the library and isn't requested; after sending it becomes a disabled "Requested" |
+    | **Request** (plus-in-square icon, the same as the Request content page; the bell only marks "Requested") | Only when Seerr is set up and the title isn't in the library and isn't requested; after sending it becomes a disabled "✓ Requested" |
 
     Close is a 40×40 borderless icon button at top end, 12 from the edges.
 - **Notice after Request:** 440 wide, minimum 48 high, at the bottom start, 24 from the edges. It shows a green check, "Requested "The Winter Ledger".", and an Undo button. It closes after 5 seconds.
@@ -286,6 +286,8 @@ The header stays in every state. Messages sit start-aligned in the calendar area
   - `--c-surface-1` with a 1PX top border and a 32×4 grab bar;
   - the same content as the desktop panel;
   - at the bottom, a full-width 48-high filled button "Show 21 releases" that closes the sheet.
+- **Phone title:** the Day view's title uses the short date ("Tue, Dec 8"; in Hebrew "יום ג׳, 8 בדצמ׳") so it never truncates. Week and Agenda use their short ranges, as drawn. (Found in the 2026-12-08 sweep.)
+- **Notice on the phone:** the "Requested …" notice sits 8 above the top of an open bottom sheet, or appears when the sheet closes. It never covers the sheet's buttons. (Found in the 2026-12-08 sweep.)
 - **Details** become a bottom sheet: an 88×132 poster beside the title, episode line and type, then the time, the overview, and full-width 48-high buttons (Play filled, Go to show outlined).
 
 ## Right to left (Hebrew)

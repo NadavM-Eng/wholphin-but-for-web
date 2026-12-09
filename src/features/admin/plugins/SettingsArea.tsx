@@ -147,10 +147,6 @@ export function SettingsArea({ entry, serverVersion, actions }: { entry: PluginE
   } else {
     body = (
       <>
-        <p className={styles.sealed}>
-          <LineIcon name="display" size={16} />
-          {t('web_admin_plugins_sealed')}
-        </p>
         {status.state === 'failed' ? (
           <EmptyState
             icon="info"

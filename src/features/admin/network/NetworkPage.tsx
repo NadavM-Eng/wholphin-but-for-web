@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApi } from '../../../api/session'
-import { Switch } from '../../../ui/inputs/Switch'
+import { AdminSwitch } from '../ui/AdminSwitch'
 import { adminKeys } from '../api/keys'
 import { networkKeys, saveNetwork, useNetworkConfig } from '../api/network'
 import { describeAdminError } from '../api/useAdminMutation'
@@ -80,7 +80,7 @@ export default function NetworkPage() {
       case 'port':
         return <NumberField value={(v as number | undefined) ?? null} onChange={(n) => set(n ?? 0)} label={name} min={1} max={65535} integer invalid={!!fieldError(f.key)} />
       case 'switch':
-        return <Switch checked={!!v} onChange={set} label={name} />
+        return <AdminSwitch checked={!!v} onChange={set} label={name} />
       case 'filterMode':
         return <Select value={v ? 'block' : 'allow'} onChange={(x) => set(x === 'block')} options={[{ value: 'allow', label: words.allow }, { value: 'block', label: words.block }]} label={name} width={200} name={f.key} />
       case 'list':
@@ -135,7 +135,6 @@ export default function NetworkPage() {
         <LineIcon name="warn" size={20} />
         <div>
           <strong>{t('web_admin_net_banner_title')}</strong>
-          <span>{t('web_admin_net_banner_body')}</span>
           <span>
             {t('web_admin_net_banner_address')} <code className={styles.mono}>{api.basePath}</code>
           </span>

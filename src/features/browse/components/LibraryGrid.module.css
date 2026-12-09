@@ -183,4 +183,17 @@
   .lettersSpacer {
     width: 26px;
   }
+  /* Web: on a phone the "n / total" footer would lie over the titles of the cards at the bottom (two cards fill the
+     width), so it gets a line of its own under the grid instead of floating over it. */
+  .gridBox {
+    flex-direction: column;
+  }
+  .footer {
+    position: static;
+    flex: none;
+    align-self: center;
+    transform: none;
+    background: none;
+    color: var(--c-on-surface-variant);
+  }
 }

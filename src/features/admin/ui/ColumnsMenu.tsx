@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { dp } from '../../../theme/scale'
 import { useCloseOnBack } from '../../../ui/lib/useCloseOnBack'
 import { AdminButton } from './AdminButton'
+import { CheckInput } from './CheckInput'
 import styles from './DataTable.module.css'
 import type { DataTableState } from './DataTable'
 import { resolveColumns, setVisible, stepColumn } from './dataTableModel'
@@ -123,14 +124,7 @@ export function ColumnsMenu<R>({ table }: { table: DataTableState<R> }) {
               {cols.map(({ column: c, visible }, i) => (
                 <li key={c.id} className={styles.menuRow}>
                   <label className={styles.menuCheck}>
-                    <input
-                      type="checkbox"
-                      checked={visible}
-                      disabled={visible && visibleCount <= 1}
-                      onChange={(e) => table.setPrefs(setVisible(table.columns, table.prefs, c.id, e.target.checked))}
-                      data-focusable
-                      data-admin-column-toggle={c.id}
-                    />
+                    <CheckInput checked={visible} disabled={visible && visibleCount <= 1} onChange={(on) => table.setPrefs(setVisible(table.columns, table.prefs, c.id, on))} data-admin-column-toggle={c.id} />
                     <span>{c.header}</span>
                   </label>
                   <span className={styles.menuMoves}>

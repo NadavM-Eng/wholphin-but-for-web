@@ -1,5 +1,5 @@
 import type { MediaStream } from '@jellyfin/sdk/lib/generated-client/models'
-import { Fragment } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { useSession } from '../../../api/session'
 import { formatAudioCodec, formatBitrate, formatBytes, formatDate, formatDuration, formatSubtitleCodec, ticksToMs, type Translate } from '../../../lib/format'
 import { dpCss } from '../../../theme/scale'
@@ -107,6 +107,28 @@ function Section({ title, items, additional }: { title: string; items: Pair[]; a
 }
 
 /**
+ * True while the dialog that holds `marker` (its scroll box) has more text below its bottom edge. Web: drives a fade
+ * at that edge, so a line cut by it reads as "scroll for more"; the TV dialog scrolls by D-pad and shows no cue.
+ */
+function useMoreBelow(marker: { current: HTMLElement | null }): boolean {
+  const [more, setMore] = useState(false)
+  useEffect(() => {
+    const box = marker.current?.parentElement
+    if (!box) return
+    const update = () => setMore(box.scrollTop + box.clientHeight < box.scrollHeight - 1)
+    update()
+    box.addEventListener('scroll', update, { passive: true })
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null
+    ro?.observe(box)
+    return () => {
+      box.removeEventListener('scroll', update)
+      ro?.disconnect()
+    }
+  }, [marker])
+  return more
+}
+
+/**
  * Upstream `ItemDetailsDialog` (W/ui/data/ItemDetailsDialog.kt): a scrollable 680dp dialog with the title,
  * studios, genres, overview, last played and, per media source, the general / video / audio / subtitle info.
  * File path and source id only for administrators.
@@ -116,6 +138,8 @@ export function MediaInfoDialog({ info, onClose, showFilePath }: { info: MediaIn
   const isAdmin = useSession()?.userDto?.Policy?.IsAdministrator === true
   const showPath = showFilePath ?? isAdmin
   const lastPlayed = formatDate(info.lastPlayed, locale)
+  const end = useRef<HTMLDivElement>(null)
+  const more = useMoreBelow(end)
   return (
     <Dialog open onClose={onClose} variant="scrollable" elevation={3} label={info.title} style={{ width: `min(${dpCss(680)}, 100%)`, maxHeight: `min(${dpCss(440)}, 100%)` }}>
       <div className={styles.head}>
@@ -170,6 +194,7 @@ export function MediaInfoDialog({ info, onClose, showFilePath }: { info: MediaIn
           </Fragment>
         )
       })}
+      <div ref={end} className={styles.fade} data-more={more || undefined} aria-hidden="true" />
     </Dialog>
   )
 }

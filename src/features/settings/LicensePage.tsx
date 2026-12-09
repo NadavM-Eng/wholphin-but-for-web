@@ -22,14 +22,21 @@ const chipStyle = (license: string) => ({ '--chip': licenseChipColor(license) })
  */
 export default function LicensePage() {
   const { t } = useTranslation()
+  const notice = t('web_gpl_notice')
   const [open, setOpen] = useState<Entry | null>(null)
   const upstream = upstreamLabel()
   return (
     <FullPage title={t('license_info')}>
       <section className={styles.notice}>
         <h2 className={styles.heading}>{`${CLIENT_NAME} ${CLIENT_VERSION}`}</h2>
-        {/* the web-only notices have no translation: dir="auto" keeps English punctuation in place under RTL */}
-        <p dir="auto">{t('web_gpl_notice')}</p>
+        {/* web-only notices may fall back to English: dir="auto" keeps their punctuation in place under RTL */}
+        <p dir="auto">{notice}</p>
+        {/* FSF: an unofficial translation of a GPL text must say that only the English original is binding */}
+        {notice !== t('web_gpl_notice', { lng: 'en' }) && (
+          <p className={styles.translationNote} dir="auto" data-gpl-translation-note>
+            {t('web_gpl_translation_note')}
+          </p>
+        )}
         <p dir="auto">
           {t('web_upstream_attribution')}{' '}
           <a className={styles.link} href={UPSTREAM.repository} target="_blank" rel="noreferrer" data-focusable>

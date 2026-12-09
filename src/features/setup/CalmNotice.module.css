@@ -1,0 +1,40 @@
+/* Board SI-Desktop-Soon: 460 wide, surface-1 with the 1PX line and a 3px primary edge at the start. */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 460px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  padding-inline-start: 18px;
+  border: 1PX solid var(--c-surface-variant);
+  border-inline-start: 3px solid var(--c-primary);
+  background: var(--c-surface-1);
+  text-align: start;
+}
+
+.icon {
+  color: var(--c-primary);
+  margin-top: 2px;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  composes: t-titleMedium from global;
+  margin: 0;
+  color: var(--c-on-surface);
+}
+
+.body {
+  composes: t-bodyMedium from global;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}

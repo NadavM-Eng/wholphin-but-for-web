@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { refreshSeerr, unlinkSeerr, useSeerrSession } from '../../api/seerr'
+import { seerrViaServer } from '../../api/seerr/client'
 import { toast } from '../../app/toast'
 import { ConfirmDialog, Dialog, DialogPopup, ListItem, TextButton } from '../../ui'
 import { SeerrLinkDialog } from './SeerrLinkDialog'
@@ -24,20 +25,29 @@ export function SeerrSettingsEntry({ className }: SeerrSettingsEntryProps) {
   const seerr = useSeerrSession()
   const [mode, setMode] = useState<Mode>('none')
 
+  // server mode: nothing to sign in to or remove here; the server connects Seerr, Request content asks for access
+  const viaServer = seerrViaServer()
   const summary =
     seerr.status === 'unavailable'
       ? t('unavailable')
       : seerr.status === 'checking'
         ? t('web_seerr_checking')
         : seerr.status === 'linked'
-          ? t('enabled')
+          ? viaServer
+            ? t('web_seerr_via_server')
+            : t('enabled')
           : seerr.status === 'expired'
             ? t('web_seerr_session_expired')
             : seerr.status === 'error'
               ? t('voice_error_server')
-              : t('add_server')
+              : seerr.status === 'noAccount'
+                ? t('web_request_access_title')
+                : seerr.status === 'notEligible'
+                  ? t('web_request_access_not_eligible_title')
+                  : t('add_server')
 
   const onClick = () => {
+    if (viaServer) return seerr.status === 'unavailable' || seerr.status === 'error' ? setMode('info') : undefined
     switch (seerr.status) {
       case 'unavailable':
         return setMode('info')

@@ -65,6 +65,7 @@
 /* Every text here is a Compose Text without a LineHeightStyle: the leading above the first and below the last
    line is trimmed (see common/DetailHeader.module.css). */
 .name {
+  composes: t-pageAlign from global;
   composes: t-displaySmall t-trim from global;
   color: var(--c-on-surface);
   padding-bottom: 8px;
@@ -103,6 +104,18 @@
 
 .favorite {
   display: flex;
+}
+
+/* Web: no photo, so no empty photo cell; the panel starts at the page's start edge (PersonPage.tsx). */
+.header[data-no-photo] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Web: no biography, so the panel hugs its name, dates and button instead of spreading wide and empty. */
+.header[data-no-overview] .info {
+  width: fit-content;
+  max-width: 100%;
+  min-width: min(100%, 320px);
 }
 
 /* Phones: photo above the panel. */

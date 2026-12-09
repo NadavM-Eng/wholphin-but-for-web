@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '../../app/toast'
-import { isPinLongEnough } from './pin'
+import { hasArrowKeys, isPinLongEnough } from './pin'
 import { PinArrowRow, PinEntryDots, PinPad } from './PinEntry'
 import { usePinInput } from './usePinInput'
 import styles from './PinEntry.module.css'
@@ -12,13 +12,15 @@ type PinCreateProps = {
   onTextChange: (value: string) => void
   /** null hides the confirm hint and OK key (the remove variant). */
   onConfirm: ((value: string) => void) | null
+  /** Keep the arrow row on touch screens (the PIN being typed holds arrows); a new PIN on a touch screen is digits. */
+  arrowsOnTouch?: boolean
 }
 
 /**
  * `PinEntryCreate` (PinEntry.kt:110-172): title, hint row, dots and "Press center to confirm"; Enter (or the
  * OK key) confirms. The column itself takes focus so every key lands in the PIN.
  */
-function PinEntryCreate({ title, onTextChange, onConfirm }: PinCreateProps) {
+function PinEntryCreate({ title, onTextChange, onConfirm, arrowsOnTouch = false }: PinCreateProps) {
   const { t } = useTranslation()
   const input = usePinInput(onTextChange)
   return (
@@ -37,7 +39,7 @@ function PinEntryCreate({ title, onTextChange, onConfirm }: PinCreateProps) {
       }}
     >
       <h2 className={styles.title}>{title}</h2>
-      <PinArrowRow onKey={input.append} />
+      <PinArrowRow onKey={input.append} onTouch={arrowsOnTouch} />
       <PinEntryDots count={input.value.length} />
       {onConfirm && <p className={styles.hint}>{t('web_press_enter_to_confirm')}</p>}
       <PinPad onKey={input.append} onBackspace={input.backspace} onConfirm={onConfirm ? () => onConfirm(input.value) : undefined} />
@@ -74,7 +76,9 @@ export function SetPinFlow({ currentPin, onAddPin, onRemovePin, onDismiss }: Set
 
   return (
     <SetupDialog open onClose={onDismiss} label={t(state === 'CONFIRM_PIN' ? 'confirm_pin' : 'enter_pin')} size="compact" initialFocus={focusColumn}>
-      {state === 'ENTER_PIN_TO_REMOVE' && <PinEntryCreate key={state} title={t('enter_pin')} onTextChange={removeCheck} onConfirm={null} />}
+      {state === 'ENTER_PIN_TO_REMOVE' && (
+        <PinEntryCreate key={state} title={t('enter_pin')} onTextChange={removeCheck} onConfirm={null} arrowsOnTouch={hasArrowKeys(currentPin)} />
+      )}
       {state === 'ENTER_PIN' && (
         <PinEntryCreate
           key={state}

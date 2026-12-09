@@ -21,6 +21,7 @@ import { keepPressToControl } from '../../ui/lib/touchIntent'
 import { ChannelCell } from './ChannelCell'
 import styles from './GuideGrid.module.css'
 import {
+  channelColumnDp,
   GUIDE_DIMENSIONS as D,
   guideHours,
   hoursBetween,
@@ -70,6 +71,8 @@ type Props = {
   onScrollRow: (row: number) => void
   /** Up was pressed on the first row; return true when focus was moved (else the global navigator decides) */
   onExitUp?: () => boolean
+  /** the channel column's width in dp (it grows with the guide's width), for the buttons that line up with it */
+  onChannelWidth?: (dpWidth: number) => void
   ref?: Ref<GuideGridHandle>
 }
 
@@ -112,18 +115,20 @@ export function GuideGrid({
   onHoverProgram,
   onScrollRow,
   onExitUp,
+  onChannelWidth,
   ref,
 }: Props) {
   const { t, locale } = useTranslate()
   const dp = useDp()
   const hourW = dp(D.timelineHourWidth)
   const rowH = dp(D.channelHeight)
-  const chW = dp(D.channelWidth)
+  const [view, setView] = useState<View>({ left: 0, top: 0, width: 0, height: 0 })
+  const chDp = channelColumnDp(view.width / dp(1))
+  const chW = dp(chDp)
   const tlH = dp(D.timelineHeight)
   const lineW = dp(D.currentTimeWidth)
 
   const box = useRef<HTMLDivElement>(null)
-  const [view, setView] = useState<View>({ left: 0, top: 0, width: 0, height: 0 })
   const [focus, setFocus] = useState<GuidePosition | null>(() => savedViews.get(restoreKey)?.focus ?? null)
   const [now, setNow] = useState(() => Date.now())
 
@@ -131,6 +136,8 @@ export function GuideGrid({
   const hours = guideHours(guideTimes)
   const contentW = chW + hours * hourW
   const contentH = tlH + channels.length * rowH
+
+  useEffect(() => onChannelWidth?.(chDp), [chDp, onChannelWidth])
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), NOW_TICK_MS)

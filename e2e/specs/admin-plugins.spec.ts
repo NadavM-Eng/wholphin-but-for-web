@@ -81,7 +81,10 @@ test.describe('Plugins', () => {
     expect(sent[1]).toContain('plugins.invented.example')
   })
 
-  test('a plugin page: the sealed settings frame loads, raw settings are valid JSON, versions and About', { tag: [TAG.admin] }, async ({ app, page }) => {
+  test('a plugin page: the sealed settings frame loads, raw settings are valid JSON, versions and About', { tag: [TAG.admin] }, async ({ app, page, adminApi }) => {
+    // the admin test server (8098) has Playback Reporting; a server without it has no settings page to show
+    const installed = await adminApi.request<{ Id: string; Status: string }[]>('GET', '/Plugins')
+    test.skip(!installed.some((p) => p.Id.replace(/-/g, '') === PLAYBACK_REPORTING && p.Status === 'Active'), 'Playback Reporting is not installed on this test server')
     await app.goto(`/admin/plugins/${PLAYBACK_REPORTING}`)
     const root = app.pageRoot
     await expect(root.locator('[data-admin-panel="plugin-settings"]')).toContainText('sealed frame')

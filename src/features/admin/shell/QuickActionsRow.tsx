@@ -1,4 +1,4 @@
-// The quick-action buttons in the Overview's header as quiet text buttons with thin separators, the ones the user chose in their order, and "Customise"; actions ask first where the registry says so.
+// The quick-action buttons in the Overview's header as quiet text buttons with the pages' own line icons, the ones the user chose in their order, and "Customise"; actions ask first where the registry says so.
 import { useIsMutating } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -68,10 +68,10 @@ export function QuickActionsRow() {
               {content}
             </AdminButton>
           )
+        // no rules between the actions: no other bar has them (audit F07)
         return (
           <span key={a.id} className={styles.item}>
             {button}
-            <span className={styles.sep} aria-hidden="true" />
           </span>
         )
       })}

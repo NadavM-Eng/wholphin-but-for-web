@@ -630,6 +630,13 @@ a.compactWhat:focus-visible {
     gap: 8px;
   }
 
+  /* the buttons need more than the bar's 72px: the row makes room for all three while they show (sweep #19) */
+  .compact:hover,
+  .compact:focus-within,
+  .compact[data-open] {
+    grid-template-columns: 10px minmax(0, 0.8fr) minmax(0, 1.2fr) max-content;
+  }
+
   .barEnd {
     margin-inline-start: 0;
     justify-content: flex-start;

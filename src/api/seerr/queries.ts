@@ -10,6 +10,7 @@ import { qk } from '../queryKeys'
 import { useSession } from '../session'
 import { isAuthError } from './client'
 import { seerrApi } from './endpoints'
+import { seerrRead } from './libraryCheck'
 import {
   discoverQuery,
   MOVIE_CERTIFICATIONS,
@@ -91,15 +92,15 @@ export function useDiscoverRow(kind: DiscoverRowKind) {
       guard(async (): Promise<DiscoverItem[]> => {
         switch (kind) {
           case 'TRENDING':
-            return ((await seerrApi.trending(1, { signal })).results ?? []).map((r) => fromSearch(ctx, r))
+            return ((await seerrRead.trending(1, { signal })).results ?? []).map((r) => fromSearch(ctx, r))
           case 'DISCOVER_MOVIES':
-            return ((await seerrApi.discoverMovies({ page: 1 }, { signal })).results ?? []).map((r) => fromMovie(ctx, r))
+            return ((await seerrRead.discoverMovies({ page: 1 }, { signal })).results ?? []).map((r) => fromMovie(ctx, r))
           case 'DISCOVER_TV':
-            return ((await seerrApi.discoverTv({ page: 1 }, { signal })).results ?? []).map((r) => fromTv(ctx, r))
+            return ((await seerrRead.discoverTv({ page: 1 }, { signal })).results ?? []).map((r) => fromTv(ctx, r))
           case 'UPCOMING_MOVIES':
-            return ((await seerrApi.upcomingMovies(1, { signal })).results ?? []).map((r) => fromMovie(ctx, r))
+            return ((await seerrRead.upcomingMovies(1, { signal })).results ?? []).map((r) => fromMovie(ctx, r))
           case 'UPCOMING_TV':
-            return ((await seerrApi.upcomingTv(1, { signal })).results ?? []).map((r) => fromTv(ctx, r))
+            return ((await seerrRead.upcomingTv(1, { signal })).results ?? []).map((r) => fromTv(ctx, r))
         }
       }),
   })
@@ -208,14 +209,14 @@ export function useRequests() {
     enabled: active,
     queryFn: ({ signal }) =>
       guard(async (): Promise<RequestGridItem[]> => {
-        const results = (await seerrApi.requests({ signal })).results ?? []
+        const results = (await seerrRead.requests({ signal })).results ?? []
         const usable = results.filter((r) => r.media?.tmdbId != null && (r.type === 'movie' || r.type === 'tv'))
         return mapLimit(usable, 3, async (request) => {
           const id = request.media!.tmdbId!
           const item =
             request.type === 'movie'
-              ? fromMovie(ctx, await seerrApi.movie(id, { signal }))
-              : fromTv(ctx, await seerrApi.tv(id, { signal }))
+              ? fromMovie(ctx, await seerrRead.movie(id, { signal }))
+              : fromTv(ctx, await seerrRead.tv(id, { signal }))
           return { request, item }
         })
       }),
@@ -234,7 +235,7 @@ export function useDiscoverSearch(query: string) {
     staleTime: 5 * 60_000,
     queryFn: ({ signal }) =>
       guard(async () =>
-        ((await seerrApi.search(q, 1, { signal })).results ?? [])
+        ((await seerrRead.search(q, 1, { signal })).results ?? [])
           .map((r) => fromSearch(ctx, r))
           .filter((i) => i.type === 'movie' || i.type === 'tv'),
       ),
@@ -269,7 +270,7 @@ export function useDiscoverPager(type: DiscoverRequestType, filter: DiscoverFilt
         const page = pageParam
         switch (type) {
           case 'DISCOVER_MOVIES': {
-            const r = await seerrApi.discoverMovies(discoverQuery(filter, sort, false, page), { signal })
+            const r = await seerrRead.discoverMovies(discoverQuery(filter, sort, false, page), { signal })
             return {
               items: (r.results ?? []).map((x) => fromMovie(ctx, x)),
               total: r.totalResults ?? 0,
@@ -277,7 +278,7 @@ export function useDiscoverPager(type: DiscoverRequestType, filter: DiscoverFilt
             }
           }
           case 'DISCOVER_TV': {
-            const r = await seerrApi.discoverTv(discoverQuery(filter, sort, true, page), { signal })
+            const r = await seerrRead.discoverTv(discoverQuery(filter, sort, true, page), { signal })
             return {
               items: (r.results ?? []).map((x) => fromTv(ctx, x)),
               total: r.totalResults ?? 0,
@@ -285,7 +286,7 @@ export function useDiscoverPager(type: DiscoverRequestType, filter: DiscoverFilt
             }
           }
           case 'TRENDING': {
-            const r = await seerrApi.trending(page, { signal })
+            const r = await seerrRead.trending(page, { signal })
             return {
               items: (r.results ?? []).map((x) => fromSearch(ctx, x)),
               total: r.totalResults ?? 0,
@@ -293,7 +294,7 @@ export function useDiscoverPager(type: DiscoverRequestType, filter: DiscoverFilt
             }
           }
           case 'UPCOMING_MOVIES': {
-            const r = await seerrApi.upcomingMovies(page, { signal })
+            const r = await seerrRead.upcomingMovies(page, { signal })
             return {
               items: (r.results ?? []).map((x) => fromMovie(ctx, x)),
               total: r.totalResults ?? 0,
@@ -301,7 +302,7 @@ export function useDiscoverPager(type: DiscoverRequestType, filter: DiscoverFilt
             }
           }
           case 'UPCOMING_TV': {
-            const r = await seerrApi.upcomingTv(page, { signal })
+            const r = await seerrRead.upcomingTv(page, { signal })
             return {
               items: (r.results ?? []).map((x) => fromTv(ctx, x)),
               total: r.totalResults ?? 0,
@@ -368,7 +369,7 @@ export function useMovieDetails(id: number | null) {
     // Upstream re-fetches the movie on every resume (LifecycleResumeEffect): refetch on mount / focus.
     staleTime: 0,
     refetchOnWindowFocus: true,
-    queryFn: ({ signal }) => guard(() => seerrApi.movie(id!, { signal })),
+    queryFn: ({ signal }) => guard(() => seerrRead.movie(id!, { signal })),
   })
 }
 
@@ -378,7 +379,7 @@ export function useTvDetails(id: number | null) {
   return useQuery({
     queryKey: key('tv', id),
     enabled: active && id != null,
-    queryFn: ({ signal }) => guard(() => seerrApi.tv(id!, { signal })),
+    queryFn: ({ signal }) => guard(() => seerrRead.tv(id!, { signal })),
   })
 }
 
@@ -396,12 +397,12 @@ export function useRelated(type: 'movie' | 'tv', kind: 'similar' | 'recommendati
         if (type === 'movie') {
           const r =
             kind === 'similar'
-              ? await seerrApi.movieSimilar(id!, 1, { signal })
-              : await seerrApi.movieRecommendations(id!, 1, { signal })
+              ? await seerrRead.movieSimilar(id!, 1, { signal })
+              : await seerrRead.movieRecommendations(id!, 1, { signal })
           return (r.results ?? []).map((x) => fromMovie(ctx, x))
         }
         const r =
-          kind === 'similar' ? await seerrApi.tvSimilar(id!, 1, { signal }) : await seerrApi.tvRecommendations(id!, 1, { signal })
+          kind === 'similar' ? await seerrRead.tvSimilar(id!, 1, { signal }) : await seerrRead.tvRecommendations(id!, 1, { signal })
         return (r.results ?? []).map((x) => fromTv(ctx, x))
       }),
   })
@@ -417,7 +418,7 @@ export function usePersonCredits(id: number | null) {
     staleTime: 30 * 60_000,
     queryFn: ({ signal }) =>
       guard(async () => {
-        const c = await seerrApi.personCombinedCredits(id!, { signal })
+        const c = await seerrRead.personCombinedCredits(id!, { signal })
         return mergeCredits([...(c.cast ?? []).map((x) => fromCredit(ctx, x)), ...(c.crew ?? []).map((x) => fromCredit(ctx, x))])
       }),
   })
@@ -558,13 +559,13 @@ export function useSeerrSimilarFor(item: TmdbItem) {
         if (tmdb == null) return []
         switch (type) {
           case 'Movie':
-            return ((await seerrApi.movieSimilar(tmdb, 1, { signal })).results ?? []).map((x) => fromMovie(ctx, x))
+            return ((await seerrRead.movieSimilar(tmdb, 1, { signal })).results ?? []).map((x) => fromMovie(ctx, x))
           case 'Series':
           case 'Season':
           case 'Episode':
-            return ((await seerrApi.tvSimilar(tmdb, 1, { signal })).results ?? []).map((x) => fromTv(ctx, x))
+            return ((await seerrRead.tvSimilar(tmdb, 1, { signal })).results ?? []).map((x) => fromTv(ctx, x))
           case 'Person': {
-            const c = await seerrApi.personCombinedCredits(tmdb, { signal })
+            const c = await seerrRead.personCombinedCredits(tmdb, { signal })
             return mergeCredits([
               ...(c.cast ?? []).map((x) => fromCredit(ctx, x)),
               ...(c.crew ?? []).map((x) => fromCredit(ctx, x)),
@@ -587,7 +588,7 @@ export function useSeerrSeriesFor(series: TmdbItem) {
     queryKey: key('tv', tmdb, 'forSeries'),
     enabled: active && tmdb != null,
     staleTime: 5 * 60_000,
-    queryFn: ({ signal }) => guard(async () => fromTv(ctx, await seerrApi.tv(tmdb!, { signal }))),
+    queryFn: ({ signal }) => guard(async () => fromTv(ctx, await seerrRead.tv(tmdb!, { signal }))),
   })
 }
 

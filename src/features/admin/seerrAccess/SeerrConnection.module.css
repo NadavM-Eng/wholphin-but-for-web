@@ -1,0 +1,109 @@
+/* The "Request service (Seerr)" card (board SA-Seerr-Connect): the sentence, the address in monospace, the green connected line or the red problem line, the fixed "New access requests" row, the key field with Show, its hint or "Testing…" spinner, and the text actions. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.intro {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+  max-width: 640px;
+  color: var(--c-on-surface);
+}
+
+.address {
+  composes: label from '../ui/AdminType.module.css';
+  margin: 0;
+}
+
+.address code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+.fixed {
+  composes: secondary from '../ui/AdminType.module.css';
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.good,
+.bad {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+}
+
+.good {
+  color: var(--fx-admin-ok);
+}
+
+.bad {
+  color: var(--c-error);
+}
+
+.good > svg,
+.bad > svg {
+  margin-block-start: 2px;
+}
+
+.factRow {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--c-on-surface);
+}
+
+.factValue {
+  color: var(--c-on-surface-variant);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.keyBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.keyLabel {
+  composes: heading from '../ui/AdminType.module.css';
+}
+
+.keyRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hint {
+  composes: label from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+.spinner {
+  inline-size: 14px;
+  block-size: 14px;
+  border: 2px solid var(--admin-line);
+  border-block-start-color: var(--c-on-surface-variant);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

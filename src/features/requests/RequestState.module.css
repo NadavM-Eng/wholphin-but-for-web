@@ -1,0 +1,61 @@
+/* States (R-States): a 28 icon, t-titleLarge heading, t-bodyMedium line in the secondary colour (at most 520 wide), buttons 8 apart. */
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-block: 40px;
+}
+
+/* No rights: above the list, between two hairlines. */
+.inline {
+  padding-block: 20px;
+  margin-bottom: 8px;
+}
+
+.icon {
+  display: inline-flex;
+  color: var(--c-on-surface);
+}
+
+.error {
+  color: var(--c-error);
+}
+
+.link {
+  color: var(--c-primary);
+}
+
+/* the boards' green check (RQ-Access 3) */
+.ok {
+  color: var(--fx-admin-ok);
+}
+
+/* Our own sentence (the typed words inside it are an isolate), on the page's side. */
+.title {
+  composes: t-titleLarge from global;
+  margin: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+:global(:root[dir='rtl']) .title {
+  text-align: right;
+}
+
+.body {
+  composes: t-bodyMedium from global;
+  margin: 0;
+  max-width: 520px;
+  color: var(--c-on-surface-variant);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  /* the row spans the state (its buttons stay at the start), so a field inside can be as wide as the screen allows */
+  align-self: stretch;
+  gap: 8px;
+  margin-top: 6px;
+}

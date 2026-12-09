@@ -1,5 +1,7 @@
 /* The admin table (components sheet K-Tables): scrolls inside its panel both ways with the header row and the first column pinned; headers sort on click (accent arrow on the sorted column, a faint one on hover), resize by their end edge (the edge turns accent while grabbed), move by dragging; rows lit on hover, ringed when the keyboard is in them, tinted when chosen; the Columns pop-up in the menu look. */
 .wrap {
+  /* the phone card layout below asks how wide the table's own box is */
+  container: admin-table / inline-size;
   position: relative;
   overflow: auto;
   max-block-size: min(72dvh, 1100px);
@@ -297,7 +299,6 @@ tbody tr:has(:focus-visible) > :last-child {
   inline-size: 18px;
   block-size: 18px;
   margin: 0;
-  accent-color: var(--c-primary);
 }
 
 .menuMoves {
@@ -371,4 +372,126 @@ tbody tr:has(:focus-visible) > :last-child {
 .reset:focus-visible {
   outline: 2px solid var(--admin-ring);
   outline-offset: -2px;
+}
+
+/* ---------- a phone: one card per row (audit #21) ---------- */
+
+/* the cards flow with the page instead of scrolling in a box of their own (a container cannot query itself, so the
+   window's width decides this one) */
+@media (max-width: 37.5rem) {
+  .wrap {
+    max-block-size: none;
+    overflow: visible;
+  }
+}
+
+/* the card's ⋮ lives in its own cell, which the table itself never shows */
+.cardMenu {
+  display: none;
+}
+
+@container admin-table (max-width: 37.5rem) {
+  /* the table's inline width (its columns' sum) gives way to the screen */
+  .table {
+    display: block;
+    inline-size: 100% !important;
+  }
+
+  .table > colgroup,
+  .table > thead {
+    display: none;
+  }
+
+  .table > tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 4px 8px;
+  }
+
+  .table > tbody > tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    padding: 12px 14px;
+    border: 1PX solid var(--admin-grid);
+    border-radius: 8px;
+    background: var(--admin-panel);
+  }
+
+  .table > tbody > tr > .td {
+    position: static;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(88px, 38%) minmax(0, 1fr);
+    gap: 12px;
+    align-items: baseline;
+    block-size: auto;
+    padding: 0;
+    overflow: visible;
+    white-space: normal;
+    background: none;
+    /* the page's side for every value, also an English file name or address in a Hebrew card */
+    text-align: left;
+  }
+
+  :global([dir='rtl']) .table > tbody > tr > .td {
+    text-align: right;
+  }
+
+  .table > tbody > tr > .td[data-empty] {
+    display: none;
+  }
+
+  .table > tbody > tr > .td::before {
+    content: attr(data-label);
+    color: var(--c-on-surface-variant);
+  }
+
+  /* the first column is the card's title, beside the ⋮ */
+  .table > tbody > tr > .td[data-card='title'] {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 500;
+  }
+
+  .table > tbody > tr > .td[data-card='title']::before,
+  .table > tbody > tr > .td[data-card='actions']::before {
+    content: none;
+  }
+
+  /* a table without a row menu keeps its action column as the card's last line */
+  .table > tbody > tr > .td[data-card='actions'] {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .table > tbody > tr > .td[data-card='actions'] * {
+    opacity: 1;
+  }
+
+  .table > tbody > tr > .td[data-card='menu-replaced'],
+  .table > tbody > tr > .filler {
+    display: none;
+  }
+
+  .table > tbody > tr > .cardMenu {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    margin-block: -6px;
+    margin-inline-end: -8px;
+  }
+
+  .table > tbody > tr:hover > .td,
+  .table > tbody > tr:focus-within > .td {
+    background: none;
+  }
 }

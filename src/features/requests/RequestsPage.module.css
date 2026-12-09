@@ -1,0 +1,94 @@
+/* The page (R-Search, R-Home): 8 more start padding than the shell's so it starts 80 from the window edge, as the
+   Calendar does; the header 16 from the top with 16 gaps and 96 end padding for the app clock; the list at most 1080. */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-inline-start: 8px;
+  padding-bottom: 48px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 16px;
+  padding-bottom: 8px;
+  padding-inline-end: min(var(--shell-clock-reserve, 0px), 96px);
+}
+
+/* t-headlineMedium at line height 40 (centred with the 40-high clock) */
+.title {
+  composes: t-headlineMedium from global;
+  margin: 0;
+  line-height: 40px;
+}
+
+.searchRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.quota {
+  composes: t-bodySmall from global;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}
+
+/* The rows switch to the phone layout below 720 of this width (TitleRow.module.css). */
+.list {
+  container: requests / inline-size;
+  max-width: 1080px;
+  min-width: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  transition: opacity var(--cal-ease);
+}
+
+/* the previous search's rows while the next one loads */
+.stale {
+  opacity: 0.6;
+}
+
+.resultsFor {
+  composes: t-titleSmall from global;
+  margin: 8px 0 4px;
+  color: var(--c-on-surface-variant);
+}
+
+.yours {
+  composes: t-titleMedium from global;
+  margin: 8px 0 4px;
+}
+
+.closing {
+  border-top: 1PX solid var(--cal-line);
+}
+
+/* Phones (the shell's compact layout): the title at t-titleLarge, the field across the width, the switch under it. */
+@media (max-width: 599.98px) {
+  .page {
+    padding-inline-start: 0;
+  }
+
+  .header {
+    padding-top: 0;
+    gap: 12px;
+  }
+
+  .title {
+    font-size: 22px;
+    line-height: 40px;
+  }
+
+  .searchRow > :first-child {
+    flex-basis: 100%;
+    width: 100%;
+  }
+}

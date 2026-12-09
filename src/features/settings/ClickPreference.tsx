@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ListItem } from '../../ui'
+import { contextMenuPoint } from '../../ui/lib/contextMenu'
 import styles from './Preference.module.css'
+import { PrefMoreButton } from './PrefMoreButton'
+import { usePrefRowExtras } from './PrefRowContext'
 
 export type ClickPreferenceProps = {
   id: string
@@ -18,7 +22,11 @@ export type ClickPreferenceProps = {
   titleClassName?: string
 }
 
-/** `ClickPreference` (ClickPreference.kt): tv ListItem, headline titleSmall, supporting bodySmall. */
+/**
+ * `ClickPreference` (ClickPreference.kt): tv ListItem, headline titleSmall, supporting bodySmall. Web: inside a
+ * Settings row frame (PrefRowFrame) it adds the title's mark, "· only on this device" after the summary, and the
+ * row's menu: right-click, Menu key, long-press and a "more" button at the end (board ST-App-Rows).
+ */
 export function ClickPreference({
   id,
   title,
@@ -30,25 +38,41 @@ export function ClickPreference({
   disabled,
   titleClassName,
 }: ClickPreferenceProps) {
+  const { t } = useTranslation()
+  const extras = usePrefRowExtras()
+  const rowMenu = onLongClick ? null : extras?.openMenu
+  const fullSummary = summary || extras?.summarySuffix ? (
+    <span className={styles.summary}>
+      {summary}
+      {extras?.summarySuffix}
+    </span>
+  ) : undefined
   return (
-    <div className={styles.row} data-pref-id={id}>
+    <div className={rowMenu ? `${styles.row} ${styles.withMore}` : styles.row} data-pref-id={id}>
       <ListItem
         className={styles.item}
-        headline={<span className={titleClassName ?? styles.title}>{title}</span>}
-        supporting={summary ? <span className={styles.summary}>{summary}</span> : undefined}
+        headline={
+          <span className={titleClassName ?? styles.title}>
+            {title}
+            {extras?.mark}
+          </span>
+        }
+        supporting={fullSummary}
         trailing={trailing}
         leading={leading}
         disabled={disabled}
         onClick={() => onClick?.()}
         onContextMenu={
-          onLongClick
+          onLongClick || rowMenu
             ? (e) => {
                 e.preventDefault()
-                onLongClick()
+                if (onLongClick) onLongClick()
+                else rowMenu?.(contextMenuPoint(e))
               }
             : undefined
         }
       />
+      {rowMenu && <PrefMoreButton label={t('web_pref_more', { p1: typeof title === 'string' ? title : '' })} onOpen={() => rowMenu(null)} />}
     </div>
   )
 }

@@ -1,17 +1,17 @@
-// Ref-counted admin live connection: one WebSocket per browser for the signed-in user (one tab holds it, the others hear it), closed cleanly when the admin panel is left, feeding the reducer.
+// The admin panel's share of the app's one live Jellyfin connection (src/api/live): asks for the admin message types while an admin page is open, feeds every message to the reducer, and follows the connection's up/down state.
 import type { Api } from '@jellyfin/sdk'
 import type { QueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { acquireLiveTopics, isLiveUp, subscribeLive, type LiveListener } from '../../../api/live/connection'
 import { useSession } from '../../../api/session'
-import { adminKeys } from './keys'
+import { adminKeys, liveTargets } from './keys'
 import { applyLiveMessage, queryClientSink, type LiveMessage, type LiveSink } from './liveReducer'
-import { openLiveSocket, type LiveSocket, type LiveSocketOptions } from './liveSocket'
 import { dispatchPower, resetAdminLive, setAdminLive } from './liveStore'
 
 /**
- * The message types the admin panel listens to. The first three have a Start/Stop pair (liveSocket.ts sends them,
- * interval 0,1000); the others need no subscription message.
+ * The message types the admin panel listens to. The first three have a Start/Stop pair, sent by the shared connection
+ * while an admin page holds them (Jellyfin refuses them for a non-admin); the others come without asking.
  */
 export const ADMIN_SOCKET_TYPES = [
   'Sessions',
@@ -27,59 +27,43 @@ export const ADMIN_SOCKET_TYPES = [
   'PackageInstallationFailed',
   'PackageInstallationCancelled',
   'PackageUninstalled',
+  'LibraryChanged',
+  'UserUpdated',
+  'UserDeleted',
+  'TimerCreated',
+  'TimerCancelled',
+  'SeriesTimerCreated',
+  'SeriesTimerCancelled',
 ] as const
 
-/** Drop the socket this long after the last admin page left, so moving between pages does not reconnect. */
+/** The types the admin panel asks the server to start (the ones with a Start/Stop pair). */
+export const ADMIN_TOPICS = ['Sessions', 'ScheduledTasksInfo', 'ActivityLogEntry'] as const
+
+/** Let go of the admin types this long after the last admin page left, so moving between pages does not stop and restart them. */
 export const SOCKET_GRACE_MS = 1500
 
-/** What the coordinator needs from the browser; tests pass their own. */
-export interface LiveEnv {
-  /** Web Locks (secure contexts): one tab of this browser holds the socket, the others listen to it. */
-  locks?: Pick<LockManager, 'request'>
-  channel?: (name: string) => Pick<BroadcastChannel, 'postMessage' | 'close' | 'addEventListener'>
-  openSocket: (opts: LiveSocketOptions) => LiveSocket
-  /** pagehide/pageshow, so a page that is going away closes its socket first. */
-  window?: Pick<Window, 'addEventListener' | 'removeEventListener'>
+/** What the admin side needs from the shared connection; tests pass their own. */
+export interface AdminLiveEnv {
+  subscribe: (listener: LiveListener) => () => void
+  acquireTopics: (types: readonly string[]) => () => void
+  isUp: () => boolean
 }
 
-function browserEnv(): LiveEnv {
-  return {
-    locks: typeof navigator !== 'undefined' && navigator.locks ? navigator.locks : undefined,
-    channel: typeof BroadcastChannel !== 'undefined' ? (name) => new BroadcastChannel(name) : undefined,
-    openSocket: openLiveSocket,
-    window: typeof window !== 'undefined' ? window : undefined,
-  }
-}
+const sharedEnv: AdminLiveEnv = { subscribe: subscribeLive, acquireTopics: acquireLiveTopics, isUp: isLiveUp }
 
-/** The /socket address the SDK would use (token as the ApiKey parameter), as ws:// or wss://. */
-export function socketUrl(api: Api): string {
-  return api.getUri('/socket', { ApiKey: api.accessToken }).replace(/^http/, 'ws')
-}
-
-type ChannelMessage = { kind: 'msg'; message: unknown } | { kind: 'status'; up: boolean } | { kind: 'hello' }
-
-/**
- * One live connection for this tab. Every tab of a browser shares one device id, so to Jellyfin they are one session;
- * the lock makes sure only one of them has a socket open at a time (two sockets of one session that close together
- * can crash the server, see liveSocket.ts). The tab holding the lock passes every message on to the other tabs over a
- * BroadcastChannel; when it leaves, it closes its socket with the handshake first and only then hands the lock on.
- */
-function connect(api: Api, qc: QueryClient, sink: LiveSink, key: string, env: LiveEnv): () => void {
-  const name = `wholphin-admin-socket:${key}`
-  const channel = env.channel?.(name) ?? null
-  let leading = false
-  let leaderUp = false
-  let leave: () => void = () => {}
-  const left = new Promise<void>((r) => (leave = r))
-  const abort = new AbortController()
-
+/** Joins the shared connection for the admin panel; returns the function that leaves it. */
+function connect(qc: QueryClient, sink: LiveSink, env: AdminLiveEnv): () => void {
+  let wasUp = false
   const refetchAll = () => {
-    // The server pushes only on change, so after a (re)connect everything is read again over HTTP.
-    for (const k of [adminKeys.sessions(), adminKeys.tasks(), adminKeys.activityArea(), adminKeys.systemInfo()]) {
+    // The server pushes only on change, so after a (re)connect everything is read again over HTTP. After a gap
+    // (not the first connect, when the pages are loading anyway) that includes what the missed messages would have refreshed.
+    const gap = wasUp ? [...liveTargets.people(), ...liveTargets.libraries()] : []
+    wasUp = true
+    for (const k of [adminKeys.sessions(), adminKeys.tasks(), adminKeys.activityArea(), adminKeys.systemInfo(), ...gap]) {
       void qc.invalidateQueries({ queryKey: k })
     }
   }
-  // after this tab left, nothing more reaches its store (the socket may still be closing)
+  // after the admin panel left, nothing more reaches its store
   let active = true
   const onStatus = (up: boolean) => {
     if (!active) return
@@ -88,61 +72,22 @@ function connect(api: Api, qc: QueryClient, sink: LiveSink, key: string, env: Li
     if (up) dispatchPower({ type: 'socketUp' })
     if (up) refetchAll()
   }
-  const apply = (message: unknown) => active && applyLiveMessage(message as LiveMessage, sink)
-
-  channel?.addEventListener('message', (event: MessageEvent<ChannelMessage>) => {
-    const d = event.data
-    if (leading) {
-      if (d.kind === 'hello') channel.postMessage({ kind: 'status', up: leaderUp } satisfies ChannelMessage)
-      return
-    }
-    if (d.kind === 'msg') apply(d.message)
-    else if (d.kind === 'status') onStatus(d.up)
-  })
-
-  let stopSocket: (() => void) | null = null
-  const lead = async () => {
-    leading = true
-    if (!active) return channel?.close()
-    const socket = env.openSocket({
-      url: socketUrl(api),
-      types: ADMIN_SOCKET_TYPES,
-      onMessage: (message) => {
-        apply(message)
-        channel?.postMessage({ kind: 'msg', message } satisfies ChannelMessage)
-      },
-      onStatus: (up) => {
-        leaderUp = up
-        onStatus(up)
-        channel?.postMessage({ kind: 'status', up } satisfies ChannelMessage)
-      },
-    })
-    stopSocket = () => void socket.stop()
-    await left
-    // the lock is handed on only after this socket has closed, so two never overlap
-    await socket.stop()
-    channel?.close()
-  }
 
   setAdminLive({ socketUp: false })
-  if (env.locks) {
-    channel?.postMessage({ kind: 'hello' } satisfies ChannelMessage)
-    env.locks.request(name, { signal: abort.signal }, lead).catch(() => {
-      // aborted while waiting for the lock: this tab left before it was its turn
-      channel?.close()
-    })
-  } else {
-    // no Web Locks (an insecure http:// address): this tab keeps its own socket
-    void lead()
-  }
+  const unsubscribe = env.subscribe({
+    message: (message) => {
+      if (active) applyLiveMessage(message as LiveMessage, sink)
+    },
+    status: onStatus,
+  })
+  const releaseTopics = env.acquireTopics(ADMIN_TOPICS)
+  // the connection may already be up (the viewer side opened it): the admin store starts from that
+  if (env.isUp()) onStatus(true)
 
   return () => {
     active = false
-    abort.abort()
-    // close right here, not a tick later: on pagehide the page may be gone by then
-    stopSocket?.()
-    leave()
-    if (!leading) channel?.close()
+    unsubscribe()
+    releaseTopics()
     resetAdminLive()
   }
 }
@@ -151,44 +96,24 @@ interface Entry {
   count: number
   release: (() => void) | null
   graceTimer: ReturnType<typeof setTimeout> | null
-  /** The page went into the back/forward cache with the admin open; reconnect when it comes back. */
-  hidden: boolean
-  onPageHide: () => void
-  onPageShow: (event: Event) => void
 }
 const entries = new WeakMap<Api, Entry>()
 
 /**
- * Opens the live connection for `api` (or joins the open one) and returns the function that leaves it.
- * The connection closes `graceMs` after the last one left, and at once when the page is hidden for good (pagehide).
+ * Joins the live connection for the admin panel of `api` (or the join already made) and returns the function that
+ * leaves it. The admin types are let go `graceMs` after the last admin page left. Opening, closing, the one-socket rule
+ * across tabs and pagehide belong to the shared connection.
  */
 export function acquireAdminSocket(
   api: Api,
   qc: QueryClient,
-  key: string,
   sink: LiveSink = queryClientSink(qc, setAdminLive, (state, at) => dispatchPower({ type: 'set', state, at })),
   graceMs: number = SOCKET_GRACE_MS,
-  env: LiveEnv = browserEnv(),
+  env: AdminLiveEnv = sharedEnv,
 ): () => void {
   let entry = entries.get(api)
   if (!entry) {
-    const created: Entry = {
-      count: 0,
-      release: null,
-      graceTimer: null,
-      hidden: false,
-      onPageHide: () => {
-        created.release?.()
-        created.release = null
-        created.hidden = true
-      },
-      onPageShow: (event) => {
-        if (!(event as PageTransitionEvent).persisted || !created.hidden) return
-        created.hidden = false
-        if (created.count > 0 && !created.release) created.release = connect(api, qc, sink, key, env)
-      },
-    }
-    entry = created
+    entry = { count: 0, release: null, graceTimer: null }
     entries.set(api, entry)
   }
   const e = entry
@@ -197,11 +122,7 @@ export function acquireAdminSocket(
     e.graceTimer = null
   }
   e.count += 1
-  if (e.count === 1) {
-    env.window?.addEventListener('pagehide', e.onPageHide)
-    env.window?.addEventListener('pageshow', e.onPageShow)
-  }
-  if (!e.release) e.release = connect(api, qc, sink, key, env)
+  if (!e.release) e.release = connect(qc, sink, env)
   let done = false
   return () => {
     if (done) return
@@ -213,26 +134,21 @@ export function acquireAdminSocket(
       if (e.count === 0) {
         e.release?.()
         e.release = null
-        e.hidden = false
-        env.window?.removeEventListener('pagehide', e.onPageHide)
-        env.window?.removeEventListener('pageshow', e.onPageShow)
       }
     }, graceMs)
   }
 }
 
 /**
- * Keeps the live connection open while the calling component is mounted (mount it once, in the admin layout).
- * Sign-out and user change unmount or change the session, which leaves the connection; a 401 on any HTTP call signs
- * the user out through the app's global handler, which does the same.
+ * Keeps the admin share of the live connection while the calling component is mounted (mount it once, in the admin
+ * layout). Sign-out and user change change the session, which leaves it.
  */
 export function useAdminLive(): void {
   const session = useSession()
   const qc = useQueryClient()
   const api = session?.api
-  const key = session ? `${session.server.id}:${session.user.id}` : ''
   useEffect(() => {
     if (!api) return
-    return acquireAdminSocket(api, qc, key)
-  }, [api, qc, key])
+    return acquireAdminSocket(api, qc)
+  }, [api, qc])
 }

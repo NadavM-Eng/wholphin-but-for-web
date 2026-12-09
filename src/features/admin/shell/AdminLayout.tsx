@@ -4,12 +4,14 @@ import { Outlet, useMatch } from 'react-router'
 import { setAutoScaleOverride } from '../../../theme/scale'
 import styles from './AdminLayout.module.css'
 import { useAdminLive } from '../api/adminSocket'
+import { useAdminRefreshOnReturn } from '../api/refreshOnReturn'
 import { useAdminDisplay } from './displayStore'
 import { NoticeStack } from '../ui/NoticeStack'
 import { TipLayer } from '../ui/TipLayer'
 
 export function AdminLayout() {
   useAdminLive()
+  useAdminRefreshOnReturn()
   // the admin pages keep the size their boards were approved at (1440 CSS px, scale 1) on every screen width
   useLayoutEffect(() => {
     setAutoScaleOverride(1)

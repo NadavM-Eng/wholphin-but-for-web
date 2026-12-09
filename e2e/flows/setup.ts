@@ -6,9 +6,12 @@ import type { App } from '../fixtures/app'
 import { testServerEnv } from '../fixtures/env'
 
 export const serverList = (page: Page) => page.getByRole('heading', { name: 'Select Server' })
-export const userList = (page: Page) => page.getByRole('heading', { name: 'Select User' })
+export const userList = (page: Page) => page.getByRole('heading', { name: "Who's watching?" })
 export const addServerDialog = (page: Page) => page.getByRole('dialog', { name: 'Add Server' })
-export const loginDialog = (page: Page) => page.getByRole('dialog', { name: 'Login' })
+/** The Quick Connect dialog: the code to type and the QR ("Use name and password" opens the page's password panel). */
+export const loginDialog = (page: Page) => page.getByRole('dialog', { name: 'Quick Connect' })
+/** The password panel that opens under a circle, or under "Another account" with a name field. */
+export const passwordPanel = (page: Page) => page.locator('[data-password-panel]')
 
 /** A user circle on the user list (role=button named after the user). */
 export const userCircle = (page: Page, name: string) => page.locator('[data-card-surface]').and(page.getByRole('button', { name, exact: true }))
@@ -24,22 +27,21 @@ export async function addServer(app: App, url = testServerEnv().url) {
   await expect(userList(page)).toBeVisible({ timeout: 20_000 })
 }
 
-/** From the user list: Add User, then the username/password form (the dialog opens on Quick Connect). */
+/** From the user list: "Another account", which opens the name and password panel under it. */
 export async function openPasswordLogin(app: App) {
   const { page } = app
-  await app.activate(page.getByRole('button', { name: 'Add User' }))
-  const dialog = loginDialog(page)
-  await app.activate(dialog.getByRole('button', { name: 'Use username/password' }))
-  await expect(dialog.getByRole('textbox', { name: 'Username' })).toBeVisible()
-  return dialog
+  await app.activate(page.getByRole('button', { name: 'Another account', exact: true }))
+  const panel = passwordPanel(page)
+  await expect(panel.getByRole('textbox', { name: 'Username' })).toBeVisible()
+  return panel
 }
 
-/** Fills the password form and submits it. */
+/** Fills the "Another account" panel and signs in. */
 export async function submitPassword(app: App, username: string, password: string) {
-  const dialog = loginDialog(app.page)
-  await dialog.getByRole('textbox', { name: 'Username' }).fill(username)
-  await dialog.getByRole('textbox', { name: 'Password' }).fill(password)
-  await app.activate(dialog.getByRole('button', { name: 'Login', exact: true }))
+  const panel = passwordPanel(app.page)
+  await panel.getByRole('textbox', { name: 'Username' }).fill(username)
+  await panel.getByLabel('Password', { exact: true }).fill(password)
+  await app.activate(panel.getByRole('button', { name: 'Sign in', exact: true }))
 }
 
 /** Full sign-in through the UI from a signed-out start: add the test server, add the user, log in. */

@@ -2,7 +2,7 @@
 
 This document lists every significant decision in the Wholphin Web project, who made it, why, and where it shows up in the code. It is meant for reviewing the project once it is finished.
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 
 Related documents: [README.md](README.md) (index), [PROJECT-LOG.md](PROJECT-LOG.md) (chronology), [ARCHITECTURE.md](ARCHITECTURE.md) (structure), [DEVIATIONS.md](DEVIATIONS.md) (differences from upstream), [TOOLING.md](TOOLING.md) (tools and commands), [STATUS.md](STATUS.md) (current state), [spec/](spec/) (behavior specs extracted from upstream), [CLAUDE.md](../CLAUDE.md) (working agreement).
 
@@ -90,6 +90,13 @@ That was the state when this document was first written (2026-11-17). Since then
 - **Phase 49** (2026-12-04): pages left behind are released from memory (T-117). `50d8f80`, `6677f9c`.
 - **Phase 50** (2026-12-05 to 2026-12-07): the release calendar over the Jellyfin Enhanced plugin's API (O-83, T-118 to T-122). `0883c17`, `0d69028`, `91b2ee5`.
 - **Phase 51** (2026-12-07): the documents up to phase 50, a privacy pass, and the sixth public release, assembled with a temporary index (T-123).
+- **Phase 52** (2026-12-07): AC-3 and E-AC-3 sound decoded in the browser (T-124, A-175); the switch in Settings > Video (O-84); three releases put live on the owner's yes (O-87): `fe2360c` (including `1fb0024`), `08d618b`, `fce9026`; everything after them up to `6ac7936` went live on 2026-12-08 (O-88).
+- **Phase 53** (2026-12-08, overnight): the admin panel in Hebrew, the consistency audit, phone cards, the Statistics page (T-125, A-176 to A-178). `83a92e4` to `7461c95`. On `main` only.
+- **Phase 54** (2026-12-08, overnight): Request content (T-126, A-179), phone sheets (A-180), Hebrew complete (A-181), on-device voice search (T-127, A-182), the interface sweep (A-183), start-up (T-128, A-184). `9a82eb1` to `29aa091`. On `main` only.
+- **Phase 55** (2026-12-08, overnight): plans for sign-up, password reset and default settings (A-185), the library's public release prepared (O-85, T-129). `676badd`, `2b6b6e8`.
+- **Phase 56** (2026-12-08): the 02:10 incident and its rule (T-130).
+- **Phase 57** (2026-12-08): the accounts wave, live updates, the safe QR sign-in and the one-heavy-job rule; six releases live (O-88 to O-103, T-131 to T-134). `6ac7936` to `72e5350`.
+- **Phase 58** (2026-12-09, night): the text review, the item editor, Request content without a Seerr sign-in, settings that follow the person, the Help guides, the plan for an Android TV app (O-104 to O-113, T-135 to T-140). `0cc7e25`, `3681ee8`, `1e4fd50`, `15b5cf5`. All off until switched on.
 
 > **Landing state of the comparison pass:** landed. On `main` since 2026-11-18, commit `e1b7e04` (fast-forward of `main` to `final`, which holds the merge `3085fba` of `parity` at `2a25082` and the top-up merges `f27f68a` and `b120d5f`).
 
@@ -105,7 +112,7 @@ O-19 to O-25 come from the lead's conversation with the owner on 2026-11-17 and 
 
 O-26 to O-29 come from later on 2026-11-18, around the trial deployment and the owner's first test of the app. They are recorded the same way: in no file, reported by the lead, summarized and not quoted.
 
-O-73 to O-79 come from 2026-11-29 to 2026-12-04 (the admin panel, the new agents, the native hosting, the episode strip) and are recorded the same way, as are O-80 to O-83 (2026-12-04 to 2026-12-07: the owner's review of the admin pages, its tables and filters, and the release calendar). O-30 to O-72 come from 2026-11-18 (after the touch fix) to 2026-11-24: the way to the first public release, the maintenance rounds after it, the second release, the order of Settings, the subtitle report after a skip, the mouse on the episode strip, the language list, the code map, the stored images, the third release, the admin panel (its mockup, its hold, and the owner's rules for how the lead works) five reports and requests about the player, the seamless episode change, where to announce, the fourth release, the Android usage engineer and the phone changes, in which the owner tried each change on the trial and answered. They are in no file either; the lead reported them for this document. Here the words in quotation marks are the owner's own, with the spelling corrected; everything else is the lead's summary.
+O-73 to O-79 come from 2026-11-29 to 2026-12-04 (the admin panel, the new agents, the native hosting, the episode strip) and are recorded the same way, as are O-80 to O-83 (2026-12-04 to 2026-12-07: the owner's review of the admin pages, its tables and filters, and the release calendar), and O-84 to O-87 (2026-12-07: the sound switch's place, the library made public, a browser for three agents, four changes live). O-30 to O-72 come from 2026-11-18 (after the touch fix) to 2026-11-24: the way to the first public release, the maintenance rounds after it, the second release, the order of Settings, the subtitle report after a skip, the mouse on the episode strip, the language list, the code map, the stored images, the third release, the admin panel (its mockup, its hold, and the owner's rules for how the lead works) five reports and requests about the player, the seamless episode change, where to announce, the fourth release, the Android usage engineer and the phone changes, in which the owner tried each change on the trial and answered. They are in no file either; the lead reported them for this document. Here the words in quotation marks are the owner's own, with the spelling corrected; everything else is the lead's summary.
 
 ### O-1. Name and license
 
@@ -773,6 +780,292 @@ O-73 to O-79 come from 2026-11-29 to 2026-12-04 (the admin panel, the new agents
 - **Context:** The Jellyfin Enhanced plugin has a release calendar that shows what is coming from the download managers. The owner asked for the same as a Wholphin page in the main app's look (not the admin panel's), with Day, Week, Month and Agenda views.
 - **What the owner decided (2026-12-07):** after two rounds of boards, direction A, "quiet text", in its third draft (C3-A). For the Calendar only: no rounded corners, outlined rectangular buttons, and no names of the download managers anywhere a user can see. List is the only layout (the plugin's poster and backdrop modes are not built). The page must work well in Hebrew. Whether the square corners and outlined buttons spread to the rest of the app is not decided.
 - **What it changed:** T-118 to T-122; commit `0883c17` (PROJECT-LOG phase 50). The design spec is `docs/spec/design/calendar.md`.
+
+### O-84. "Decode sound in the browser" sits in Settings > Video
+
+- **Context:** The playback engineer put the new switch (T-124) in Settings > Audio beside the AC-3 setting.
+- **What the owner decided (2026-12-07):** the switch belongs in Settings > Video, beside the AV1 and HDR rows. It stays on by default.
+- **What it changed:** `src/features/settings/topics.ts`; commit `fe2360c`, on the owner's server the same evening (O-87); the end-to-end test of the row (`16b4ad2`).
+
+### O-85. The in-browser sound library is made public
+
+- **Context:** The player's AC-3 and E-AC-3 decoder (T-124) is the owner's own library, eac3-web-player, kept in a private repository while it was built.
+- **What the owner decided (2026-12-07 and 2026-12-08):** the library goes public, at the public address `github.com/NadavM-Eng/eac3-web-player`, with its 1.0.0 release.
+- **What was done:** the release is prepared (a clean single-commit copy, release notes, a GitHub Release tarball; no npm package, T-129). Not done: the private repository has to be renamed first, and the engineer's session guard blocked that. The owner runs the rename or tells the engineer (Q-54).
+- **What it changed:** `vendor/eac3-web-player-1.0.0.tgz`; commit `f3a3edd`.
+
+### O-86. Three agents may use the owner's own browser
+
+- **Context:** Checks against the live site with real data in the owner's own browser find what the throwaway test servers miss; until then only the lead could look at the owner's real admin dashboard there.
+- **What the owner decided (2026-12-08):** the designer, the admin panel developer and the playback engineer may use the owner's real browser through Claude in Chrome when a check needs it (the Android engineer was left out).
+- **Scope the lead set with it:** only tabs the agent opens itself, closed afterwards; the owner's own tabs never touched; no settings changes, clearing data, sign-outs or passwords; the real dashboard and the live admin panel look-only; no sound (media muted before it plays); real names, titles and watch data never written into files, commits or reports.
+- **What it changed:** nothing in the code.
+
+### O-87. Three releases go live on 2026-12-07, and nothing after them
+
+- **Context:** O-45: a new build replaces what runs for the owner only after the owner's yes for that build.
+- **What the owner decided (2026-12-07):** yes for `fe2360c` (the sound decoded in the browser from `1fb0024`, with the switch in Settings > Video), `08d618b` (library 0.1.3) and `fce9026` (the device clean-up); `1fb0024` itself was built but replaced by `fe2360c` before going live. Everything committed after `fce9026`, the whole night of 2026-12-07/08, is not live and not in the public repository; the owner decides on it in the morning (Q-56).
+- **What it changed:** the lead built and put those builds live one by one.
+
+### O-88. Everything built on the night of 2026-12-07/08 goes live
+
+- **Context:** O-45 and O-87: nothing committed after `fce9026` was live; Q-56 asked whether to put it live.
+- **What the owner decided (2026-12-08, morning):** yes for the release `6ac7936`, which holds everything on `main` up to that commit (phases 53 to 56: the admin panel in Hebrew, the consistency audit, phone cards, Statistics, Request content, sheets on phones, the Hebrew texts, on-device voice search, the sound library 1.0.0, the interface sweep, the faster start-up and the 5 KB icon font).
+- **What it changed:** the lead put the release live the same morning and checked that the local port and the public address serve the release's bundle. Not live and not merged: the branch `perf/exotic`. Not in the public repository: everything since the sixth public release.
+
+### O-89. The revised sign-in page is built, with "Wholphin Web" as its wordmark, and who may see the people on it is studied
+
+- **Context:** Q-45. The designer's revised design A: a circle per person on every device, a lock for a password, the password panel under the pressed circle, "Type a name" from 12 people, "Another account" as a circle, and "Create an account" saying "coming soon" until sign-up exists.
+- **What the owner decided (2026-12-08):** build it, with one change: the top-left wordmark reads the project's name, "Wholphin Web" (the lead's reading of the owner's words; O-1). The owner also raised a privacy concern: anyone who opens the site sees every person on the sign-in page. They want a future option, such as a person hiding themselves, only the local network seeing the list, or something like Netflix.
+- **What it changed:** the sign-up and authentication developer builds the page and studies the privacy question (`docs/spec/auth/hidden-users-plan.md`, research only). The designer changes the wordmark on the boards. The list of shown people comes from one place, so that a later privacy mode can filter it.
+
+### O-90. Sign-up: the owner's answers
+
+- **Context:** Q-46, `docs/spec/auth/registration-plan.md` section 10.
+- **What the owner decided (2026-12-08):**
+  - Design B: approve first, then the person chooses a password.
+  - Email: optional and for password recovery in the future. Its logic is built but switched off.
+  - "Who are you?" is required.
+  - **Nothing is pre-ticked at approval**, because private libraries exist.
+  - "Hebrew viewers" is pre-picked for Hebrew requests once presets exist.
+  - A rejected person gets a polite note.
+  - The form is in Hebrew and English.
+  - A password may have any length and **may be empty**, with a warning first.
+  - Wizarr is to be replaced later by invitations in the admin panel.
+  - Sign-ups start closed.
+  - Whether new accounts appear as circles is decided with O-89's study; until then they are hidden.
+  The full list is recorded in the plan.
+- **What it changed:** the build started: the admin side (approval list, Approve and Reject, the switch) by the admin panel developer against the mock client; the boards by the designer; the server and public screens by the sign-up and authentication developer after O-89's tasks.
+
+### O-91. Forgot password: as easy as possible
+
+- **Context:** Q-47, `docs/spec/auth/password-reset-plan.md` section 9.
+- **What the owner decided (2026-12-08):** most of the owner's users forget their passwords, so it must be as easy as possible.
+  - The owner switched Quick Connect on in Jellyfin. The admin panel's Server page already offers the same switch, and the owner asked that it works.
+  - No phone code (excessive for today's number of users).
+  - A reset always unlocks a locked account.
+  - The link works for 7 days (the lead's reading).
+  - No "Was this you?", no recovery codes, and no per-person recovery choice for now.
+  - The empty-password warning also suggests a device PIN for a shared TV.
+- **What it changed:** the reset build is queued after sign-up's server part, with the designer's screens and the admin panel's key-marked requests.
+
+### O-92. Default settings: the owner's answers, for a later build
+
+- **Context:** Q-48, `docs/spec/settings/default-settings-research.md` section 9. Still not for now.
+- **What the owner decided (2026-12-08):**
+  - Settings follow the person to every device.
+  - When changing a default, the owner chooses whether it reaches only untouched settings or everyone, and the owner can change one person's settings directly.
+  - Presets also write Jellyfin's own settings.
+  - "Hebrew viewers" means Hebrew subtitles Always and the original sound first.
+  - No Kids set.
+  - Watch history may show in "Preview as this person".
+  - An icon with a "Set by the administrator" hover marks rows the owner set.
+  - The language before a choice stays the device's.
+  - Seasonal extras later; one administrator; no per-device defaults.
+  - The lead chose catalog option B (our server's store, which sign-up adds).
+- **What it changed:** nothing built; the answers are in the study.
+
+### O-93. The lead's calls confirmed, two sweep questions, the speed branch, the licence notice in Hebrew
+
+- **Context:** Q-49 to Q-53, Q-55, Q-58.
+- **What the owner decided (2026-12-08):**
+  - Request content keeps the Calendar's look.
+  - The Statistics definitions stay.
+  - The voice model stays on huggingface.co.
+  - The Live TV guide stays left to right in Hebrew.
+  - Settings keeps its width.
+  - From `perf/exotic`, bring in the snapshot of the last Home, Home's data during start-up and the precompressed files now. Jellyfin through our own address waits for O-89's study.
+  - The Hebrew GPL notice stays translated, marked unofficial with the English text binding.
+  - Jellyfin's forgot-password PIN file is by design, so it is not reported. Its path reaches internet visitors only if Jellyfin takes every visitor for a local one, which O-89's study checks.
+- **What it changed:** the performance engineer prepares a branch with the three experiments for the lead's review. A small agent adds the "unofficial translation" note.
+
+### O-94. Who sees the people on the sign-in page: kept as it is, a better idea wanted
+
+- **Context:** O-89's study (`docs/spec/auth/hidden-users-plan.md`). The circles also come from Jellyfin's own public user list, which Jellyfin hands to anyone. It contains names, "no password" markers and who is an administrator, and Jellyfin's own page and apps show it too. Hiding the circles only on our site hides nothing. The suggested fix: hide everyone in Jellyfin, and show only the people saved on that device.
+- **What the owner decided (2026-12-08):** keep it as it is (everyone shown). The owner does not like any of the options offered, so the question stays open. "Saved on this device" would be enough for a family TV; no household list for now. Accounts without a password are left as they are, and the owner decides per person.
+- **What it changed:** nothing built. New sign-up accounts stay hidden in Jellyfin (the approval sets that). Experiment 4 of `perf/exotic` keeps waiting.
+
+### O-95. The flowcharts' open questions
+
+- **Context:** the designer's ten flowcharts of every person's journey. The owner asked for them both as an overview and as the checklist a tester walks for visual and UX problems.
+- **What the owner decided (2026-12-08):**
+  - Wrong passwords never lock by default; a limit can be set.
+  - A locked account is told "Your account is locked. Ask the owner."
+  - Asking again after a rejection is allowed after a wait the owner sets; by default, at any time.
+  - An unanswered request that expires says "No answer yet" with "ask again".
+  - An expired link offers "Ask for a new one".
+  - A renamed name is shown plainly.
+  - A push notification (web or phone) should become an option later.
+  - Invitations will be pre-approved.
+  The details are in `docs/spec/auth/registration-plan.md`.
+- **What it changed:** the sign-up, reset and admin builders follow these answers.
+
+### O-96. A security engineer: a kept, read-only critic
+
+- **Context:** the project now handles accounts, passwords and approvals (sign-up with approval, password reset, the admin panel on the Jellyfin admin API).
+- **What the owner decided (2026-12-08):** a sustained security engineer analyses everything from Jellyfin up to Wholphin Web, the sign-in flows and the agents' own approaches, and critiques, adjusts and proposes approaches, features and fixes. It is read-only and changes nothing unless the owner approves; the owning agents make the changes.
+- **What it changed:** a role file `.claude/agents/security.md` and a kept session. Its notes and findings stay in the git-ignored `dev/local/security/` until fixed, because the repository is published. Active tests run only against a local dev server and the throwaway test servers. It reviews every change that touches passwords, tokens, accounts, the server or secrets before that change goes live. Its first task is the threat model and a review of sign-up and reset while they are being built.
+
+### O-97. The first security reviews: what the owner accepts and what gets fixed
+
+- **Context:** O-96. The security engineer's first two reviews: sign-up, reset and sign-in, then the owner's own internet setup. The details stay git-ignored until fixed.
+- **What the owner decided (2026-12-08):**
+  - **Accepted as intended:** unlimited password guessing by default, with a limit only where the owner sets one in the admin panel; no slowing-down anywhere. Two accounts without a password, a guest account among them.
+  - **Already in place:** Jellyfin's known proxy is the loopback address. The lead saw it in the owner's dashboard, looking only.
+  - **Approved fixes:** (1) a password-reset request from a device the account never used no longer opens the new-password screen on that device; the owner sends the link through their own channel instead. (2) Robots cannot fill the sign-up and reset waiting lists: the bot check comes before the limits are counted. (3) "Stay signed in" unticked leaves no working sign-in in the browser.
+- **What it changed:** the sign-up and authentication developer and the admin panel developer build the three fixes. The security engineer reviews them before they go live. The remaining findings wait for the owner.
+
+### O-98. The accounts release goes live (7ef6ba0)
+
+- **Context:** O-89 to O-97. Everything since `6ac7936` was committed and tested twice by walking the flowcharts. The security engineer reviewed the security fixes.
+- **What the owner decided (2026-12-08, evening):** "Yes go live", after the lead listed everything that would change.
+- **What it changed:**
+  - live: the revised sign-in page; "Forgot password?" offering Quick Connect first; "Stay signed in" unticked forgets fully; Add user with nothing ticked and no all-library window; the never-lock default with the Jellyfin 10.11 note; grey off switches; speed experiments 1 to 3; the release date and commit in About; no page flash; the Hebrew licence note.
+  - Sign-up and the "ask the owner" reset are in the release but switched off (no `SIGNUP_ENABLED`). Turning them on is a separate step that needs the owner's yes.
+  - Verified: the local port and the public address serve the release's bundle, and the public address delivers the Brotli files intact through the proxy.
+
+### O-99. Sign-up switched on (closed), and a fix for a busy Jellyfin goes live (a8b1adb)
+
+- **Context:** the owner asked to have sign-up and "Create an account" and to see them in the admin panel. They were hidden because the live server had no sign-up settings.
+- **What the owner decided (2026-12-08, evening):**
+  - "I want you to add the sign up and the create an account": the lead added the sign-up settings to the live server's configuration, with a new secret and a data folder, both git-ignored, and a backup of the old file. Sign-ups and reset requests start closed; the owner opens them in Admin → Users.
+  - "Yes, go live" for `a8b1adb`.
+- **What it changed:**
+  - The Windows supervisor passed only a fixed list of settings and dropped the new ones; `2b1fa61` adds them to `SERVER_KEYS`.
+  - `a8b1adb`: during a Jellyfin library scan the anonymous user list took 4 to 20 s, and the sign-in page gave up after 6 s. It now waits up to 30 s and says that Jellyfin is busy.
+  - Verified: the live config reports sign-up on, its info endpoint says closed, its admin routes answer 401 without a sign-in, and both the local and the public address serve the release.
+
+### O-100. After the crash: one heavy job at a time; the live-updates release goes live (bbd82ca)
+
+- **Context:** at about 21:03 on 2026-12-08 the owner's PC crashed (bugcheck 0x4E, PFN_LIST_CORRUPT, `nt!MiDecommitFreePage`). It happened while a headless test browser was closing, with three agents' heavy jobs running at once. No driver is named in the dump and Windows logged no hardware errors. The likely cause is memory instability, with DDR5-6000 under EXPO, exposed by the heavy load. The owner had the lead investigate personally and allowed WinDbg to be installed.
+- **What the owner decided (2026-12-08, night):**
+  - "You can make everything else live": everything except the Quick Connect pop-up, whose plan the security engineer sent back with two required changes;
+  - earlier: hold the reset security fix and release everything together.
+- **What it changed:**
+  - `tools/heavy-lock.mjs`: every heavy job (browser tests, builds, crawls, measurements) waits for a machine-wide lock, and agents are told to use it.
+  - Release `bbd82ca` is live. It contains:
+    - live updates for viewers and the admin panel, over one Jellyfin socket per browser, plus a refresh when the tab comes back;
+    - the sign-up and reset push channel (security review: ready);
+    - Quick Connect with clearer text, a side-menu item and a QR code;
+    - the language switch on the sign-in pages;
+    - the reset device fix (only a device signed in to that very account counts);
+    - repeats that replace a pending request;
+    - Request content placed under Search, and the scroll-to-centre fix.
+  - Verified: both addresses serve the release. The admin event stream answers 401 without a sign-in, and a bad ticket gets 404. A live stream through Caddy with a real ticket was not tried; the 60 s poll is the fallback.
+
+### O-101. Quick Connect: the QR sign-in redone safely, one tap at home (option E), the pop-up live (c72ffe8)
+
+- **Context:** the first QR link carried the code. The security engineer showed that a forwarded or crafted link could sign a stranger's device in (Q11). The owner rejected the interim "scan, then type the code" because scanning must sign in at once. Research (`docs/spec/auth/qr-sign-in-research.md`) compared YouTube, Netflix, Steam, device-code sign-in, passkey hybrid and Web Bluetooth; only option E keeps one tap in every browser.
+- **What the owner decided (2026-12-08, night):**
+  - "Go with option E";
+  - "Yes, go live" for `c72ffe8`, with the pop-up on;
+  - earlier: the phone leaves the Quick Connect screen after approving;
+  - earlier: the lead must not build or offer an approach the owner has rejected.
+- **What it changed:**
+  - **One tap only at home.** A QR carries a short-lived number from our server, renewed every 30 s and used once. Home means the PC's own LAN or exactly the public IPv4 the site's name resolves to; loopback never counts. This stays off (`QC_ONE_TAP`) until the owner confirms that the home address is not shared with other customers.
+  - **Elsewhere, the code is typed.**
+  - **The "someone wants to sign in as you" pop-up** is on (`QC_POPUP_ENABLED=1`) and never shows for administrators.
+  - **After approving,** the phone says "Done" and goes Home.
+  - Security reviews 4 and 8: ready.
+  - Verified: both addresses serve the release, and the public config reports the pop-up on and one tap absent.
+
+### O-102. One-tap QR sign-in at home switched on
+
+- **Context:** O-101. One tap at home waited for the owner to confirm that the home's IPv4 is not shared with other customers (security review 8, condition 3).
+- **What the owner decided (2026-12-08, night):** the router's own status page shows the same IPv4 as the public address, so it is the home's own address. "Yes, it is the same."
+- **What it changed:** the live server now has `QC_ONE_TAP=1` and `QC_HOME_INTERFACES` set to the PC's wired adapter (a private /24); backup kept beside the configuration. After the restart, the public config reports the QR feature on. Not yet verified: a real scan at home. Requests from the PC itself never count as home, so it cannot be tested from here.
+- **Later the same night:** the owner scanned at home and it worked. One tap had not fired earlier because the owner's account is an administrator, and administrators always type the code (by design). The owner keeps it that way.
+
+### O-103. Three fixes live: the QR-first Quick Connect window, titles gone from the library, Play on a missing file (6b3f85b)
+
+- **Context:**
+  - The owner found the Quick Connect window hard to read on a phone, asked for the QR in the centre, and asked that the window work on the phone too.
+  - The owner then reported a critical fault. Request content and Discover called a film "in your library" that had left the server long ago, and Play loaded forever. A title asked for before should be possible to ask for again.
+  - Cause: Jellyfin keeps items whose folder no library uses any more, and still answers them by id. Seerr's daily sync asks by id, so it never marks them Deleted.
+- **What the owner decided (2026-12-09, night):** build the dialog, for the phone too; then go live with `6b3f85b`, which includes `ff0ea52`.
+- **What it changed:**
+  - **Quick Connect window** (`ff0ea52`): the QR first, large and centred, then "or type a code". States: waiting, ran out, signed in (then Home). "Use name and password" opens the page's own password panel, and the old login dialog is gone. The phone says why one tap is not possible (administrator, stale, away, screen away). Designer approved; security found nothing new sent.
+  - **Titles gone from the library** (admin panel developer): "in your library", Play and Go to appear only when the person's own libraries list the title. Otherwise the title shows "No longer in the library" with Request, and a finished request can be made again. When Seerr refuses, the notice says why.
+  - **Play on a missing file** (playback engineer): one byte of the file is checked when a stream fails. A missing file or item shows "This title isn't available on the server anymore" within seconds, with Back and "Request it".
+  - Checks: the combined tree passed type check, lint and 1,872 unit tests. Each part passed its own browser tests on the throwaway servers. Both addresses serve the release.
+  - Not verified: the owner's real server, and a real phone.
+- **The leftover records on the server:** the owner received steps to remove them safely: a backup, then add and delete an empty throwaway library, which drops every folder no library uses, database rows and cached images only. After that, the Seerr availability sync. Deleting items one by one through Jellyfin's API would delete files on disk, so it is not used. Jellyfin 10.11 source checked by the lead. That first attempt failed; see O-104.
+
+### O-104. The leftover film records removed from the owner's Jellyfin (database only)
+
+- **Context:** O-103. 249 film records stayed in the owner's Jellyfin after their download folder left every library. The owner found the upstream bug, jellyfin/jellyfin#14680, which was fixed only in Jellyfin 12; the server runs 10.11. Two Jellyfin behaviours kept them:
+  - a folder that is missing or empty on disk is treated as an unplugged drive and never purged;
+  - the library-delete purge removes a folder and all its children in one batch, and fails on a watch-data unique constraint (#15343), so the whole delete is rolled back. The owner's log showed this at the first attempt.
+  - The Shokofin plugin then took over the throwaway library, because it manages Movies, Shows and mixed libraries, so the folder was never scanned.
+- **What the owner did (2026-12-09, night), following the lead's steps:**
+  1. a Jellyfin backup;
+  2. recreate the old folder at its exact path, holding one empty text file;
+  3. add it as a "Home Videos and Photos" library, which Shokofin leaves alone. Its scan removed the 249 records one at a time, so no batch clash;
+  4. delete that library and the folder;
+  5. run Seerr's Media Availability Sync.
+- **Result:** 0 leftover records. Every other library has the same counts as before. No media files were touched at any step. The admin panel developer checked everything read-only, signed out after each probe, and changed nothing on the server.
+- **Why not updating to Jellyfin 12:** it would fix the bug, but plugins may break and there is no way back. It remains the owner's decision for later.
+
+### O-105. Request content without a Seerr sign-in, as the night's feature
+
+- **Context:** Request content asked each viewer to sign in to Seerr (or paste a key). Many viewers cannot or will not. Plan: `docs/spec/auth/seerr-no-sign-in-plan.md`.
+- **What the owner decided (2026-12-08 night to 2026-12-09):**
+  - viewers do not sign in to Seerr: the administrator connects Seerr once; people with permission to request just request, the others ask the administrator;
+  - an asking person can add a note; the administrator approves or declines, and approving can import the person into Seerr or grant request permission;
+  - sign-up approval gets a "Requests" tick, unticked by default;
+  - no 4K requests.
+- **What it changed:** `1e4fd50` (T-135). Built, off until `SEERR_SERVER_MODE` is set. One residual waits for the owner: Q-59.
+
+### O-106. A review of all text on the site: less to read, one word per thing
+
+- **What the owner decided (2026-12-09):** go through every screen: no text that explains the obvious, no wordy dialogs, one word for each thing. The glossary and the unsure points went to the owner as one short list; the lead's choices are T-138.
+- **What it changed:** `0cc7e25`; the review and its status are in `dev/local/copy-review.md` (not in the repository). Request content's texts waited for its rebuild (O-105).
+
+### O-107. Picture guides in Hebrew for new users
+
+- **What the owner decided (2026-12-09):**
+  - the guides are interactive and as simple as possible: one action per step, with a picture;
+  - they live in the app (a Help page), and also exist as pictures to send by a messaging app;
+  - Hebrew first, English too.
+- **What it changed:** the Help feature (T-136, T-137), committed in `a5e7284`. Guide 3 (sign in on a TV with the phone) and guide 5 (the phone's player strip) were redrawn to the real screens.
+
+### O-108. Default settings for everyone and per person
+
+- **Context:** O-92 recorded the owner's answers for a later build; on 2026-12-09 the owner asked for the build. The answers are in section 9 of `docs/spec/settings/default-settings-research.md`.
+- **The answers that shaped it:**
+  - settings follow the person to every device, with "Only on this device" per setting (it differs from the TV app);
+  - when the administrator changes a default, the administrator chooses whether it reaches only people who never chose the setting, or everyone;
+  - the administrator can change one person's settings directly;
+  - the catalogue lives in our server's data folder; presets also write Jellyfin's own per-person settings;
+  - "Hebrew viewers": Hebrew interface, Hebrew subtitles always, original sound first; no children's set; no locks for now;
+  - watching history may show when the administrator looks at a person's settings; an icon marks a row the administrator set; the interface language before a choice stays the device's; no per-device-kind defaults; only the owner is an administrator.
+- **What it changed:** `15b5cf5` (T-135, T-139). Built, off until the two switches are set.
+
+### O-109. The admin panel should have everything Jellyfin's dashboard has
+
+- **What the owner decided (2026-12-09):** the admin side should offer everything Jellyfin's own dashboard does. The pages were all there; the per-title tools were not. A gap list was written (`dev/local/admin-gap.md`, not in the repository), the item editor came first.
+- **What it changed:** `3681ee8`, the page `/item/:id/edit`. The rest of the gap list is open (STATUS).
+
+### O-110. A history timeline on the status page
+
+- **What the owner decided (2026-12-09):** the live status page should also show what happened over time, as a timeline.
+- **What it changed:** asked of the status-page keeper; the page is the owner's private one and not part of the repository (T-131).
+
+### O-111. A reviewer agent in the Ponytail style
+
+- **What the owner decided (2026-12-09):** add a read-only reviewer that asks of every piece of code whether it needs to exist, or whether something already present does it, using the public Ponytail rules (MIT).
+- **What it changed:** `.claude/agents/ponytail.md`, read-only; the owning agents make any change it recommends. Not committed yet.
+
+### O-112. An Android TV app: Google Play, TV only, not started
+
+- **What the owner decided (2026-12-09):** a plan for an Android TV app published on Google Play from the start, TV only, no download link.
+- **Facts in the plan** (`docs/spec/tv/android-tv-app-plan.md`): a personal Play developer account needs at least 12 testers for 14 days in a row before the public store; a phone version might help find testers; the app's name must differ from upstream's. about six to eight weeks to the store, if started.
+- **What it changed:** a plan only, written by the Android engineer after a walk with remote keys on a hidden TV emulator. Nothing is built or started until the owner says so.
+
+### O-113. Go-lives: the owner's yes, first delegated overnight, then taken back
+
+- **What the owner decided (2026-12-09):** first, the lead might approve go-lives overnight; later the same night the owner took that back. Nothing goes live and nothing goes public without the owner's own yes in chat. One release, `72e5350` (the language fix), went live in between.
+- **What it changed:** the four night commits stay off the live site and are off by default as well (T-135). This restores O-45 as it was.
 
 ---
 
@@ -2607,6 +2900,158 @@ T-58 to T-64 are the lead's decisions around the first public release and the ma
 - **Code:** none (git commands only).
 - **Status:** Prepared; the release commit is the lead's.
 
+### T-124. AC-3 and E-AC-3 sound is decoded in the browser, by a library, only where the element cannot play the file
+
+- **Context:** TV: the server converts AC-3 and E-AC-3 sound the device cannot decode, and repackages a file for a second audio track. The owner's principle is that the server converts nothing and all decoding happens on the viewer's side, and Chromium plays AC-3 in Matroska silently, without an error (decided by the playback engineer's Part F, reviewed by the lead, 2026-12-07).
+- **Decision:** The player hands the file to eac3-web-player when the server answers direct play and the `<video>` element cannot play it as asked. The picture and any sound the browser can decode are copied into Media Source Extensions; other sound is decoded in WebAssembly and re-packed as FLAC; both go into the same `<video>`. Only the direct-play lists of the device profile grow; the HLS profiles are unchanged. Any library error takes one step of the fallback ladder to the server path. The library's track count must equal the server's embedded audio count, or the server path is used. Remote and live sources never use the library. A file the element plays keeps the plain `<video>`.
+- **Why:** The owner's principle; the same element keeps sync, volume, speed and picture-in-picture (a decoder feeding Web Audio beside a muted video was rejected earlier in T-59); the live site cannot get worse than before, because the fallback is exactly the old path.
+- **Rejected:** retrying inside the library before falling back (it already retries reads five times); decoding everything in the library (a bigger change on the common path); pre-warming the decoder on the detail page (start-up was about 1 s without it).
+- **Consequences:** A 436 KB chunk plus the codec chunks, loaded only when a file needs them. Slow links start slowly (about 12 s at 10 Mbit/s, a documented limit). Three new dependencies of the library (Mediabunny and two codecs, MPL-2.0 and LGPL-2.1-or-later) inside a GPL-2.0-only project: judged compatible (PROJECT-LOG phase 55). The preference "Decode sound in the browser" (web-only, on by default) switches it off.
+- **Code:** `src/features/playback/engine/browserDecode.ts`, `backends.ts`, `deviceProfile.ts`, `engine.ts`; `vendor/`.
+- **Status:** Built, reviewed by the lead, live since `fe2360c` (which carries `1fb0024`) and its follow-up `08d618b`; the end-to-end specs of the player were not run on this change.
+
+### T-125. The Statistics page's definitions
+
+- **Context:** The owner wanted to see, for a request, how many other people watched the title, not only the requester. The research (`docs/spec/admin/statistics-research.md`) left several definitions open. The lead chose them on 2026-12-08.
+- **Decision:** Watched means finished; people who started and did not finish are shown apart. A 4K copy of a title counts as the same title. Names are shown. The page needs the Seerr right to manage requests, or admin. First plays are known only for movies, through Playback Reporting.
+- **Why:** The simplest reading that answers the owner's example without double counting; names are on an admin page that the administrator already sees elsewhere.
+- **Rejected:** counting a start as a watch; counting a 4K request as another title; showing the Jellyfin-only extras "titles finished" and "library titles nobody started" (heavy queries over the whole library, left out).
+- **Consequences:** The page shows less than the design drew: the Arrived cell shows the status instead of spanning, and the table is sorted by an Order list.
+- **Code:** `src/features/admin/statistics/statsModel.ts`, `StatisticsPage.tsx`.
+- **Status:** **Pending owner confirmation.** Built on `main`, not live.
+
+### T-126. The calendar's C3 look extends to Request content
+
+- **Context:** The owner approved the C3-A look (square corners, outlined buttons) for the Calendar only (O-83). The new Request content page sits next to it and shares its seasons dialog.
+- **Decision:** Request content uses the same look: square corners, outlined buttons, quiet text. The seasons dialog is shared with the Calendar.
+- **Why:** One look across the two pages that ask for titles; one dialog to maintain.
+- **Rejected:** a second look in the rounded pill style of the rest of the app.
+- **Consequences:** Two pages with the C3 look in an app that otherwise keeps its TV shapes; whether it spreads further stays open (O-83).
+- **Code:** `src/features/requests/`, `src/features/calendar/CalButton*`.
+- **Status:** **Pending owner confirmation.** Built on `main`, not live.
+
+### T-127. Voice search on the device through Whisper, with the model from huggingface.co
+
+- **Context:** Chrome and Edge have a recognizer that works; Brave exposes one with no service behind it and Firefox has none. The lead accepted the search engineer's design on 2026-12-08.
+- **Decision:** Brave and Firefox offer Whisper base (8-bit) through `@huggingface/transformers` (Apache-2.0, covered by `LICENSE-EXCEPTION.md`). The model, about 90 MB, downloads once after the person agrees, from huggingface.co; the production server opens `connect-src` for it only when the Jellyfin address is set; the audio never leaves the device. Chrome and Edge keep their own recognizer with `he-IL` and `en-US`.
+- **Why:** Voice search that works in the browsers where the built-in one does not, with no audio sent anywhere.
+- **Rejected:** serving the model from the owner's own server (it adds a 90 MB file to host); sending audio to a cloud service.
+- **Consequences:** The page reaches a third-party host for the model once. The WebGPU runtime is aliased to the WebAssembly one; `onnxruntime-node` and `sharp` are replaced by `vendor/node-only-stub` (package overrides).
+- **Code:** `src/features/search/`, `server/security.ts`, `vite.config.ts`, `vendor/node-only-stub/`.
+- **Status:** **Pending owner confirmation** of the model's source (Q-53). Built on `main`, not live.
+
+### T-128. Start-up: requests in parallel, 12 rows at a time, a message when Jellyfin stalls
+
+- **Context:** The owner's page waited 57 s on the call for the current user during the incident (T-130); and Home's first picture came 1.8 s after load at a 60 ms round trip.
+- **Decision:** The session check and Home's first requests go out together; `config.json` and the fonts are preloaded; Home loads 12 rows at a time. The current-user call has a 20 s limit and keeps the sign-in when it times out. The loading screen says "Waiting for the server..." with Retry after 5 s and "The server is not answering. You are still signed in." after 20 s, with "Choose another user". Four larger experiments stay on the unmerged branch `perf/exotic` (Jellyfin through the app's own origin, Brotli at build time, Home's first data during start-up, a snapshot of the last Home), measured at 1.0 s down to 0.5 s on a repeat visit.
+- **Why:** The safe changes cost no behaviour; the experiments change what is sent where and need the owner's say.
+- **Rejected:** merging the experiments unasked.
+- **Consequences:** Home's rows load 12 at a time where upstream limits to 4 (DEVIATIONS section 24).
+- **Code:** `src/api/session.ts`, `src/app/LoadingScreen.tsx`, `src/features/home/`.
+- **Status:** The safe changes: built on `main`, not live. The branch: not merged (Q-55).
+
+### T-129. The sound library is released without npm
+
+- **Context:** The library (O-85) is a browser library with large WebAssembly parts.
+- **Decision:** A GitHub Release with a `.tgz`, installed from the file; no npm package; Mediabunny is a peer dependency of 1.0.0. The lead's call.
+- **Why:** No registry account or name to keep; the app already vendors the tarball.
+- **Rejected:** publishing to npm.
+- **Consequences:** Whoever uses the library installs it from the release address.
+- **Code:** `vendor/eac3-web-player-1.0.0.tgz`.
+- **Status:** **Pending owner confirmation.** Prepared, not published.
+
+### T-130. One heavy job at a time, and no tests against the real Jellyfin
+
+- **Context:** On 2026-12-08 at about 02:10 the real Jellyfin stopped answering for about a minute (PROJECT-LOG phase 56). The disk was over 100 percent busy from many parallel agent jobs, and a dev tool's probe was signing in every 400 ms.
+- **Decision:** From then on: one heavy job at a time, at low priority; no test run against the real Jellyfin; the probe in `/__dev/session?probe=1` no longer signs in.
+- **Why:** The system and the project share one physical disk; other people use the real server.
+- **Rejected:** keeping the parallelism of O-24 and tolerating the lag.
+- **Consequences:** The night's work slows down; it narrows O-24 and O-17 in practice.
+- **Code:** `vite.config.ts` (the dev session route).
+- **Status:** In force.
+
+### T-131. A live status page for the owner, kept by one agent
+
+- **Context:** the owner follows many pieces of work at once and has little time to read.
+- **Decision:** a private page backed by a database, with a protocol every agent follows to update its item when work changes state (`dev/local/board-protocol.md`, not in the repository); one kept agent owns the page (`29762f6`). A history timeline was added at the owner's request (O-110).
+- **Why:** one place to look; very little to read.
+- **Rejected:** status messages in chat for every step.
+- **Code:** none in the repository.
+- **Status:** In use.
+
+### T-132. The three safe speed experiments merged
+
+- **Context:** O-93 allowed three of the four experiments of the branch `perf/exotic`.
+- **Decision:** merged `perf/safe`: Home's first data during the session check, precompressed assets (`.br` and `.gz` made at build time and sent by `server/static.ts`), and the last Home shown at once on a repeat visit.
+- **Why:** measured at a 60 ms round trip, Home's first frame went from 1181 to 994 ms, and from 948 to 489 ms on a repeat visit.
+- **Rejected:** merging the same-origin Jellyfin experiment before the sign-in study (Q-55).
+- **Consequences:** a snapshot of the first screen's data sits in the browser for up to seven days (DEVIATIONS section 25).
+- **Code:** `src/api/sessionSnapshot.ts`, `src/app/startupPrefetch.ts`, `vite.config.ts`, `server/static.ts`.
+- **Status:** Live.
+
+### T-133. The flowcharts are the test plan
+
+- **Context:** the user journeys were drawn as flowcharts for the owner.
+- **Decision:** a tester walks them box by box in a hidden browser against the throwaway servers. Pass one covered 134 of 174 boxes and found 19 faults (F01 to F19); each fix is checked in the next pass.
+- **Why:** the charts say what a person does; walking them finds visual and flow bugs a unit test does not.
+- **Code:** the walking scripts are in a git-ignored folder under `shots/out/`.
+- **Status:** In use.
+
+### T-134. Tools use the throwaway Jellyfin by default
+
+- **Context:** a finding of the security engineer (F15) and the crash: development tools reached the real server.
+- **Decision:** the dev sign-in routes, the crawler and the Discover spec default to the throwaway Jellyfin; the real one needs `WW_REAL_JELLYFIN=1`. Tool device ids are fixed per run (`wholphin-e2e-<run>-<project>`, `wholphin-shots-<port>`, `wholphin-perf-*`), so a crawl no longer leaves a new device each time.
+- **Why:** safety, and a clean device list on the real server.
+- **Code:** `vite.config.ts` (dev routes), `tools/shots/`, `e2e/`.
+- **Status:** In force (`bef5c74`).
+
+### T-135. New features ship behind switches that are off
+
+- **Context:** O-113, and security reviews that left decisions to the owner.
+- **Decision:** the night's features each have a server switch, off unless set: `SEERR_SERVER_MODE` (Request content without a Seerr sign-in), `SETTINGS_SYNC_ENABLED` (settings follow the person) and `SETTINGS_DEFAULTS_ENABLED` (defaults and presets). Off means exactly the behaviour before. `/config.json` tells the app which are on. Every server key must also be in `SERVER_KEYS` of `tools/windows/native-lib.mjs`, or the supervisor drops it (the lesson of `2b1fa61`).
+- **Why:** the owner can approve each one on its own, and a release can contain code that is not yet wanted.
+- **Rejected:** one switch for all; shipping them on.
+- **Code:** `server/seerrAccess/serverMode.ts`, `server/settings/`, `server/config.ts`, `src/stores/preferences.ts`.
+- **Status:** In force.
+
+### T-136. Help guides: real screenshots where the app can show the screen, drawings elsewhere
+
+- **Context:** O-107. Some screens cannot be photographed (a TV's sign-in, a screen before an account exists).
+- **Decision:** `tools/help/shots.mjs` takes real phone-sized screenshots from the throwaway server and the test account; where that is impossible, the designer's drawings are used (`tools/help/drawn-screens.mjs`). The pictures use invented content.
+- **Why:** real screens stay true when the app changes.
+- **Code:** `tools/help/`, `src/features/help/`.
+- **Status:** Built and committed (`a5e7284`); not live.
+
+### T-137. "Help" sits in the footer of the side menu
+
+- **Context:** O-107; the designer proposed the placement.
+- **Decision:** a "Help" entry in the drawer's footer and a "Need help?" link on the sign-in pages.
+- **Why:** it is found where people look when stuck, and does not crowd the main entries.
+- **Code:** `src/app/shell/NavDrawer.tsx`, `src/features/help/HelpFooterLink.tsx`, `HelpLink.tsx`.
+- **Status:** Built and committed (`a5e7284`); not live.
+
+### T-138. The glossary of the text review
+
+- **Context:** O-106.
+- **Decision:** sign in and sign out (never "log in"); Quick Connect (Hebrew: one name everywhere, overriding upstream's hyphenated one); "the admin" for the person who runs the server; "the server", and the server product's name only on Add Server and in the admin panel; "Requests" for the feature, and "Seerr" only in the admin panel; film, show and episode, never "title"; Play as one word per language; "account" for viewers and "user" only in admin lists. Where unsure (owner or admin; the Hebrew words for Play and Undo), the lead chose and listed the point for the owner.
+- **Why:** one word for a thing makes the text shorter and easier.
+- **Code:** `src/i18n/extra/` (a web string with an upstream key overrides it, because web extras merge last).
+- **Status:** Applied in `0cc7e25`.
+
+### T-139. No one-time "settings now follow you" notice, no preset editor yet
+
+- **Context:** O-108. The designer drew both.
+- **Decision:** neither is built for now; the first sync changes nothing on screen and overwrites nothing in the account.
+- **Why:** less to read and less to build; the owner can ask for them.
+- **Code:** `tools/settings/AGENT-NOTES.md` keeps the design.
+- **Status:** Open to the owner's later wish.
+
+### T-140. One commit per feature
+
+- **Context:** four features were built in one night.
+- **Decision:** each feature is its own commit, with the owner's request in its subject, so the owner can approve or revert each one.
+- **Code:** `0cc7e25`, `3681ee8`, `1e4fd50`, `15b5cf5`.
+- **Status:** In force.
 ---
 
 ## Part 3: Decisions made by agents during the build
@@ -2937,6 +3382,17 @@ Choices of the admin panel developer (A-167 to A-171, 2026-12-04 and 2026-12-05)
 | A-172 | **Titles take their own direction, and a physical alignment.** A title from the server, in Hebrew or English, in either page language, gets `dir="auto"` with its ellipsis on the same element, and is aligned left, or right on a right-to-left page. `text-align: match-parent` was measured to compute to `start` in Chromium, which would align a Hebrew title right on an English page, so it is not used. Codes and times sit in `<bdi dir="ltr">`; the play triangle never mirrors. | `src/features/calendar/`, `docs/spec/design/calendar.md` |
 | A-173 | **The Calendar's states.** One unreachable source is a small notice above the calendar that does not block it, and does not name the source; an error of the whole request is a page state with a retry. The "not available on this server" state is reached only through an old link, because the drawer item is hidden without the plugin. Filters that hide everything say so and offer to clear them. | `src/features/calendar/PartialNotice.tsx`, `StateMessage.tsx` |
 | A-174 | **Request with Undo.** Request appears only when Seerr is set up and the title is not in the library and not requested; after a request a notice offers Undo, which withdraws it. "My requests" is disabled, with our own tooltip giving the reason, when the account is not linked to Seerr. These are web additions; the plugin's calendar has no request button. | `src/features/calendar/useEntryActions.ts`, `RequestNotice.tsx` |
+| A-175 | **The sound library's debug rows and the fallback name.** The debug overlay has four new rows, Sound (copied, or decoded to FLAC), Decoder (for example `ac3 6ch -> 2ch`), Why (audio codec, container or secondary audio) and Read (bytes read, feed restarts); the "Fallback" row shows the reason as `DirectPlay:eac3-server`. A track the library cannot play (DTS) is marked unsupported so the engine asks the server as before. "AC3 supported" off, or "downmix to stereo" on, adds no AC-3 to the profile. | `src/features/playback/ui/DebugOverlay.tsx`, `engine/` |
+| A-176 | **Admin tiles follow one rule.** Colour by slot (1 blue, 2 purple, 3 olive, 4 slate), red for trouble in any slot, a corner arrow on every tile that does something, the Devices tiles filter the table. Below 600 px of container width a DataTable becomes one card per row; a person's device count is the devices used, not the devices allowed (a bug fixed). Other audit points: units inside fields, TiB, a 12 or 24 hour axis by the clock setting, one empty state, one checkbox, US spelling. | `src/features/admin/overview/`, `ui/DataTable.tsx`, `users/` |
+| A-177 | **The admin panel in Hebrew.** 1,948 texts under `src/i18n/extra/admin/`, per language; Jellyfin's own Hebrew terms are used where they exist; names put into sentences are isolated (`src/lib/bidi.ts`); durations and lists come from `Intl.DurationFormat` and `Intl.ListFormat`; a test fails when a Hebrew text is missing. Hebrew names truncate at their own end. | `src/i18n/extra/admin/`, `src/lib/bidi.ts`, `adminHebrew.test.ts` |
+| A-178 | **Statistics page details.** Two panels (requests and who watched them; people and their requests); a title cell, a share bar, an outcome bar and an "others" cell per row; the Jellyfin-only extras are left out. | `src/features/admin/statistics/` |
+| A-179 | **Request content details.** The weekly limit is worded as a rolling one; "All seasons" is ticked when every requestable season is; nothing is pre-ticked (it protects the disk), except that the Calendar ticks the episode's season; specials (season 0) are left out; the person's own waiting seasons are locked and "Request more seasons" sends a new request (upstream Discover edits the pending one); Discover's own request dialogs are unchanged; the Connect note links to Settings > Home (the design board said Settings > Discover); on the Calendar a Request on a show opens the seasons dialog, and its Request icon is a plus in a square instead of a bell. | `src/features/requests/`, `src/features/calendar/useEntryActions.ts` |
+| A-180 | **Phone sheets, and the Hebrew choices.** The shared Dialog takes `phoneSheet` and becomes a bottom sheet below 600 px (the Calendar's dialog opts out); detail actions show labels at phone width. For Hebrew the translator supplied 51 of 59 missing upstream strings through `src/i18n/extra/he.json`, kept 8 in Latin on purpose, and listed unsure choices for the owner: "עגבניות" for Tomatoes, and the GPL notice's translation is unofficial, to be checked before a public release. | `src/ui/overlays/Dialog.tsx`, `src/i18n/extra/he.json` |
+| A-181 | **Hebrew test guards.** A test fails when a `web_` string has no Hebrew; the checks accept the upstream string arrays now in `extra/he.json`. | `webHebrew.test.ts` |
+| A-182 | **Voice search, details.** A refused microphone permission stays an error that can be tried again; "No microphone found" is its own message; there are time limits for the start and for processing; the button is hidden on plain http (no microphone there). The consent for the download is kept in `localStorage` (`wholphin.voice.onDevice.v1`). | `src/features/search/useVoiceInput.ts`, `onDeviceRecognition.ts`, `whisperClient.ts` |
+| A-183 | **The sweep's fixes.** Live TV time ranges in left-to-right isolates; quick-detail parts in `<bdi>`; "N items" through upstream's translated plural (an upstream bug in `BaseItem.kt` that wrote English is fixed); track flags in our own words, because the server's localized names follow the server's language; an empty Live TV is calm, not an error with "Send logs" (`TvGuideGrid.kt` shows an error there); the channel column is 15 percent of the guide (120 to 200 dp); a filter's value menu opens beside its menu; the media info shows a fade while more text is below; the person page draws no empty cells; tab strips snap to a tab's start with edge fades; the phone library footer is on its own line; a real not-found page; the calendar add-on probe is remembered for the tab (one 404 per load, not per page; `sessionStorage` key `wholphin.enhancedConfig.v1`, 30 minutes). Not faults: the subtitle preview's "spinner" is upstream's eclipse photo, and the narrow Settings column is the owner's panel decision. The Live TV guide stays left to right in Hebrew, a proposal (Q-51). | `src/features/livetv/`, `src/ui/`, `src/theme/global.css` |
+| A-184 | **Start-up tools.** `/Users/Me` waits 20 s (longer than the 6 s of a probe: a slow answer is still a good one and Retry shows at 5 s); no answer keeps the token and the saved user; an expired token ends at the user list as before. The icon font is a subset made from the full font by `tools/gen-icon-font.mjs` and a test fails when the code uses an icon the font lacks. | `src/api/session.ts`, `src/stores/session.ts`, `tools/gen-icon-font.mjs` |
+| A-185 | **The plans' recommendations.** Registration: design B (the app's server keeps an approval queue in a JSON file with no password and no address; the owner's own administrator token creates the user), ALTCHA (MIT) rather than Cap (Apache-2.0, not compatible with GPL-2.0-only) for the bot check, the client address from the right-most forwarded entry. Default settings: a catalogue of presets in a small file on our server, applied to each user's own server-side records. Shared by both: one data folder, one JSON store module, one administrator check, one prefix `/wh-api/`. Nothing of it is built except the mock of the sign-up API. | `docs/spec/auth/`, `docs/spec/settings/default-settings-research.md`, `src/api/signup/` |
 
 ---
 
@@ -2958,6 +3414,9 @@ These wait on the owner or on the lead. The numbers of earlier questions are kep
 | Q-37 | Keep the photo viewer's mirrored arrow keys in right-to-left languages? (owner or lead) | The repair kept them mirrored on purpose, against upstream's raw keys, and asked the lead to say if upstream's behavior is wanted instead (A-108). No answer is recorded. |
 | Q-38 | Should the Live TV guide float in the middle of a tall desktop window? (owner) | The comparison pass applied the TV rule (a guide shorter than its box is centered vertically) from 600 px width up, and left a note for the owner: with few channels on a tall window the grid floats in the free space; one line of CSS turns it off (A-124). On `main` since 2026-11-18; no answer is recorded. |
 | Q-44 | What form do the defaults of a deployment take? (owner and lead) | The owner wants the owner of a deployment to set the defaults for all its users; the first example is the default interface language (O-31, O-36). Nothing is built. The lead's idea, which is not agreed: a setting of the deployment served through `/config.json` (T-12), not a fork of the code. Open: which settings can get such a default, where it is set, and how it meets a choice a user has already made. |
+| Q-57 | Jellyfin restarts itself after an intro-detection plugin's automatic analysis (third time), and an avatar-list plugin is built for another Jellyfin version (owner) | Seen on 2026-12-08, not caused by the project. |
+| Q-59 | Seerr's key on our server: accept the residual? (owner) | With Request content without a Seerr sign-in (O-105), our server holds a Seerr key that can act as any Seerr user, and through Seerr's settings it can reach Seerr's own Jellyfin key. Before this feature, our server held no administrator credential. The feature is off until `SEERR_SERVER_MODE` is set, so the owner decides before it is switched on (security review 9; plan section 8). |
+| Q-60 | Should the Android TV app be started, and with which name and testers? (owner) | O-112; the plan is `docs/spec/tv/android-tv-app-plan.md`. Needs a name different from upstream, a decision on the reviewer account, and 12 testers for 14 days. |
 
 ### Waiting on the lead
 
@@ -3004,6 +3463,19 @@ Most of these were deferred by fixer agents with a recorded reason. The follow-u
 | Q-34 | Where should the web-only volume control sit in the player, and with which icon? | Settled on 2026-11-18, on the owner's request: the volume control keeps its speaker, and the audio-track button is the Material "audiotrack" music note (commit `6c14670`). The lead chose the icon and the owner approved it. See O-32. Where the control sits changed later with the player's layout: it is in the left group of the strip (T-60). |
 | Q-35 | Is the minus sign of the player's remaining-time label in the right place in Hebrew? | Settled by the player round of 2026-11-22 (commit `c2316a4`): the times are clocks, written left to right in every locale, so the minus stands in front of the digits in Hebrew and Arabic too. It came with the time format the owner chose (O-36); no word of the owner about the minus itself is recorded. See T-60. This replaces what A-160 had left as it was. |
 | Q-43 | Does the finished desktop version include the features that are not built? (Remote control from another device, the music library tabs' filter and full view options, Play on an album or artist from the shared menu, image subtitles drawn in the browser.) | Answered by the owner on 2026-11-18: they do not block "finished". Remote control is nice to have; the music extras do not matter as long as music works; image subtitles in the browser were left out on the lead's recommendation. PGS subtitles were built the same day after all, with the direct-play work (T-59). See O-30. |
+| Q-56 | Put everything since `fce9026` live? | Settled by the owner on 2026-12-08: yes; release `6ac7936` went live the same morning. See O-88. |
+| Q-45 | The sign-in screen's design A, revised for 28 people on all devices: build it? | Settled by the owner on 2026-12-08: build it, with "Wholphin Web" as the wordmark; who may see the people on it is studied. See O-89. |
+| Q-46 | Self-registration with approval: eleven questions | Answered by the owner on 2026-12-08; the build started. See O-90. |
+| Q-47 | Forgot password: eight questions | Answered by the owner on 2026-12-08: as easy as possible. See O-91. |
+| Q-48 | Default settings and presets: twelve questions | Answered by the owner on 2026-12-08, for a later build. See O-92. |
+| Q-49 | Confirm the lead's choices of the night | Confirmed by the owner on 2026-12-08. See O-93. |
+| Q-50 | The Settings column's width | Kept as it is (owner, 2026-12-08). See O-93. |
+| Q-51 | Should the Live TV guide stay left to right in Hebrew? | Yes (owner, 2026-12-08). See O-93. |
+| Q-52 | The Hebrew translation of the GPL notice | Kept in Hebrew, marked unofficial with the English text binding (owner, 2026-12-08). See O-93. |
+| Q-53 | Whisper's model from huggingface.co, or the owner's own server? | huggingface.co (owner, 2026-12-08). See O-93. |
+| Q-54 | Publish the sound library | The owner told the playback engineer to publish it (2026-12-08). |
+| Q-55 | Merge the branch `perf/exotic`, or parts of it? | Three of four experiments now; the same-origin Jellyfin API waits for O-89's study (owner, 2026-12-08). See O-93. |
+| Q-58 | Report Jellyfin's forgot-password data-folder path? | Not reported: the owner notes it is by design. See O-93. |
 
 ---
 

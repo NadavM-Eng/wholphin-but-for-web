@@ -86,11 +86,42 @@
   display: none;
 }
 
-/* Arrangement.spacedByWithFooter: Settings sits at the bottom when the list is shorter than the drawer. */
+/* Arrangement.spacedByWithFooter: Settings sits at the bottom when the list is shorter than the drawer. Web
+   (designer): when the list is longer, the footer (Admin, Quick Connect, Settings) stays pinned at the bottom and only
+   the entries above it scroll, on the drawer's own surface, with a hairline while entries lie under it. */
 .footer {
   margin-top: auto;
   width: 100%;
   flex: none;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  border-top: 1PX solid transparent;
+}
+
+.drawer[data-open] .footer {
+  background: var(--c-surface);
+}
+
+/* the phone's sheet has its own surface */
+.drawer.sheet .footer {
+  background: var(--c-surface-1);
+}
+
+.footer[data-over] {
+  border-top-color: var(--c-surface-variant);
+}
+
+/* The closed rail has no panel to pin it on, and a drawer under ~420 high (a phone held sideways) keeps its room for
+   the list: there the footer scrolls with the entries. */
+.drawer:not([data-open]) .footer {
+  position: static;
+}
+
+@media (max-height: 420px) {
+  .footer {
+    position: static;
+  }
 }
 
 /* ---- item ---- */

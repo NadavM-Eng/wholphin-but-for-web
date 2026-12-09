@@ -66,6 +66,27 @@
 }
 
 /* the heading keeps its width: what sits at the head's end (filters, links) moves to the next line instead */
+/* the head's end, the same on every panel (audit F11, F12): a count or caption in one size, actions ending on one edge */
+.end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.end > span,
+.end > p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--c-on-surface-variant);
+}
+
+/* a quiet text button's label ends where the panel's content ends, whatever page styled it */
+.end [data-admin-button^='text']:last-child {
+  margin-inline-end: -10px;
+}
+
 .titles {
   display: flex;
   flex: 1 0 auto;

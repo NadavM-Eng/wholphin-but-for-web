@@ -39,6 +39,11 @@
   background: var(--c-error);
 }
 
+/* Web: the on-device download question and its progress: the bubble waits instead of pulsing. */
+.bubbleStill {
+  animation: none;
+}
+
 @keyframes pulse {
   to {
     transform: scale(1.05);
@@ -95,6 +100,55 @@
   color: var(--c-error);
 }
 
+/* The download question is a sentence or two, not a word: one step smaller. */
+.statusOffer {
+  composes: t-titleLarge from global;
+}
+
+/* Web: the on-device model download, a 4dp bar in the primary colour (Material linear progress). */
+.progress {
+  position: relative;
+  /* full width also where the column centres its children (phones) */
+  align-self: stretch;
+  block-size: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--c-surface-variant);
+}
+
+.progress span {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 0;
+  background: var(--c-primary);
+  transition: inline-size 200ms linear;
+}
+
+.progress .progressIndeterminate {
+  inline-size: 30%;
+  animation: indeterminate 1200ms ease-in-out infinite;
+}
+
+@keyframes indeterminate {
+  from {
+    inset-inline-start: -30%;
+  }
+  to {
+    inset-inline-start: 100%;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.actions .retry {
+  margin-top: 0;
+}
+
 /* OutlinedButton, 50% pill, onSurface content, labelLarge, top padding 16. */
 .retry {
   composes: t-labelLarge from global;
@@ -134,11 +188,15 @@
   .retry {
     align-self: center;
   }
+  .actions {
+    justify-content: center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .bubble,
-  .rings span {
+  .rings span,
+  .progress .progressIndeterminate {
     animation: none;
   }
 }

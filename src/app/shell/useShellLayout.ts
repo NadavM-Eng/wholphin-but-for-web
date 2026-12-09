@@ -1,6 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore, type RefObject } from 'react'
 import { useLocation } from 'react-router'
 import { create } from 'zustand'
+import { isPanelPath } from './pageSnapshot'
 
 /** Below this width (CSS px) there is no rail: a menu button opens the drawer as an overlay sheet. */
 export const COMPACT_MAX_WIDTH = 599.98
@@ -59,8 +60,14 @@ export function usePublishShellLayout(clockOverlay: boolean, backOverlay: boolea
   useEffect(() => () => useShellLayoutStore.setState({ clockOverlay: false, backOverlay: false }), [])
 }
 
-/** NavDisplay's default transition, which Wholphin does not override: fade (tween 700, FastOutSlowIn). */
-const FADE_MS = 700
+/**
+ * NavDisplay's default transition is a cross-fade (tween 700, FastOutSlowIn). The web swaps the old page out at once
+ * and cannot cross-fade it, so a fade from 0 shows an empty screen for a few hundred ms (observed: the screen
+ * "flashes" when opening License information). The new page therefore fades in from FADE_FROM and not from 0, and
+ * faster (measured in docs/DEVIATIONS.md, page transition).
+ */
+const FADE_MS = 300
+const FADE_FROM = 0.55
 let firstPageShown = false
 let skipFade = false
 
@@ -92,7 +99,9 @@ export function usePageFade(ref: RefObject<HTMLElement | null>, enabled = true) 
       return
     }
     if (prev === pathname) return
+    // Leaving the Settings panel for another page (License information): the panel is gone in one frame, so that page just appears too
+    if (prev && isPanelPath(prev)) return
     if (typeof el.animate !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' })
+    el.animate([{ opacity: FADE_FROM }, { opacity: 1 }], { duration: FADE_MS, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' })
   }, [pathname, ref, enabled])
 }

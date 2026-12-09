@@ -4,10 +4,12 @@ import type { MouseEvent, ReactNode } from 'react'
 import { Link } from 'react-router'
 import styles from './StatTile.module.css'
 
-export type TileTone = 'blue' | 'purple' | 'red' | 'olive' | 'grey'
-
 export type StatTileProps = {
-  tone: TileTone
+  /**
+   * A tile that counts trouble (errors, failures, disabled, not working, needs attention): red wherever it sits. Every
+   * other tile takes its colour from its place in the row (1 blue, 2 purple, 3 olive, 4 slate), the same on every page.
+   */
+  problem?: boolean
   icon: ReactNode
   value: string
   caption: ReactNode
@@ -39,7 +41,10 @@ function jump(e: MouseEvent<HTMLAnchorElement>, id: string) {
   window.setTimeout(() => el.removeAttribute('data-admin-flash'), FLASH_MS)
 }
 
-/** The corner hint of a tile that leads somewhere: down for a panel on this page, an arrow for another page or a dialog. */
+/**
+ * The corner hint of every tile that does something: down when it acts on this page (a panel to jump to, a filter of
+ * the list below), forward for another page or a dialog. A tile that does nothing has none and does not react.
+ */
 function Go({ down }: { down?: boolean }) {
   return (
     <svg className={styles.go} viewBox="0 0 24 24" aria-hidden="true">
@@ -48,11 +53,11 @@ function Go({ down }: { down?: boolean }) {
   )
 }
 
-export function StatTile({ tone, icon, value, caption, title, anchor, to, onClick, pressed, name }: StatTileProps) {
+export function StatTile({ problem, icon, value, caption, title, anchor, to, onClick, pressed, name }: StatTileProps) {
   const filter = onClick && pressed !== undefined
   const body = (
     <>
-      {(anchor || to || (onClick && !filter)) && <Go down={!!anchor} />}
+      {(anchor || to || onClick) && <Go down={!!anchor || !!filter} />}
       <span className={styles.top}>
         {icon}
         <span className={styles.number} data-tile-number>
@@ -62,7 +67,7 @@ export function StatTile({ tone, icon, value, caption, title, anchor, to, onClic
       <span className={styles.caption}>{caption}</span>
     </>
   )
-  const common = { className: clsx(styles.tile, !anchor && !to && !onClick && styles.still), 'data-tone': tone, 'data-tip': title, 'data-admin-figure': name }
+  const common = { className: clsx(styles.tile, !anchor && !to && !onClick && styles.still), 'data-problem': problem || undefined, 'data-tip': title, 'data-admin-figure': name }
   if (anchor)
     return (
       <a {...common} href={`#${anchor}`} onClick={(e) => jump(e, anchor)} data-focusable>

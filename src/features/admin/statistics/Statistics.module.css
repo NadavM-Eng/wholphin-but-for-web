@@ -1,0 +1,314 @@
+/* Statistics (board "Statistics (admin)"): the bar's update line, the chips over the requests table, the title cell with its poster, the people's bars and the legend. */
+.updated {
+  composes: secondary from '../ui/AdminType.module.css';
+  color: var(--c-on-surface-variant);
+  white-space: nowrap;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* the bar's and the panel's controls sit side by side at their own width (a Select is 100% wide on its own, as the
+   Overview's filters also undo); doubled classes outrank the control's own class whatever order the sheets load in */
+.barSelect.barSelect,
+.sortSelect.sortSelect,
+.searchField.searchField {
+  inline-size: auto;
+  width: auto;
+}
+
+.barSelect.barSelect {
+  min-inline-size: 170px;
+}
+
+.searchField.searchField {
+  min-inline-size: 200px;
+}
+
+.sortSelect.sortSelect {
+  min-inline-size: 220px;
+}
+
+/* the requests' rows have room for a poster */
+.requestsTable :global(tbody td) {
+  block-size: 64px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 4px 12px;
+}
+
+.chipCount {
+  margin-inline-start: 6px;
+  color: var(--c-on-surface-variant);
+}
+
+.older {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-block-end: 12px;
+  color: var(--c-on-surface-variant);
+}
+
+/* ---------- table cells ---------- */
+.titleCell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.poster {
+  flex: none;
+  inline-size: 32px;
+  block-size: 48px;
+  border-radius: 3px;
+  object-fit: cover;
+  background: var(--c-surface-variant);
+}
+
+.titleText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.titleName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.titleName > span:first-child,
+.personText > span:first-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  composes: label from '../ui/AdminType.module.css';
+  color: var(--c-on-surface-variant);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.personText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.state[data-state='finished'] {
+  color: var(--fx-admin-ok);
+}
+
+.state[data-state='no'] {
+  color: var(--c-on-surface-variant);
+}
+
+.dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--c-on-surface-variant);
+}
+
+.dot[data-state='arrived'] {
+  background: var(--fx-admin-ok);
+}
+
+.dot[data-state='pending'] {
+  background: var(--fx-golden-yellow);
+}
+
+.dot[data-state='approved'] {
+  background: var(--c-primary);
+}
+
+.dot[data-state='failed'] {
+  background: var(--c-error);
+}
+
+.others {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.faces {
+  display: inline-flex;
+  flex: none;
+}
+
+.faces > * + * {
+  margin-inline-start: -8px;
+}
+
+.more {
+  composes: label from '../ui/AdminType.module.css';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 24px;
+  block-size: 24px;
+  margin-inline-start: -8px;
+  border-radius: 12px;
+  background: var(--c-surface-variant);
+}
+
+.names {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--c-on-surface-variant);
+}
+
+.muted {
+  color: var(--c-on-surface-variant);
+}
+
+/* ---------- people ---------- */
+.bar {
+  display: flex;
+  overflow: hidden;
+  inline-size: 100%;
+  block-size: 8px;
+  border-radius: 4px;
+  background: var(--admin-track);
+}
+
+.bar > span {
+  block-size: 100%;
+}
+
+.bar > [data-part='arrived'] {
+  background: var(--fx-admin-ok);
+}
+
+.bar > [data-part='waiting'] {
+  background: var(--fx-golden-yellow);
+}
+
+.bar > [data-part='declined'] {
+  background: var(--c-on-surface-variant);
+}
+
+.bar > [data-part='failed'] {
+  background: var(--c-error);
+}
+
+.share {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+}
+
+.shareFill {
+  display: block;
+  block-size: 100%;
+  border-radius: 4px;
+}
+
+.shareFill[data-tone='own'] {
+  background: var(--c-primary);
+}
+
+.shareFill[data-tone='others'] {
+  background: var(--fx-admin-tile-streams);
+}
+
+.legend {
+  composes: label from '../ui/AdminType.module.css';
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--c-on-surface-variant);
+}
+
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.note {
+  composes: label from '../ui/AdminType.module.css';
+  margin: 12px 0 0;
+  color: var(--c-on-surface-variant);
+}
+
+/* ---------- Jellyfin only ---------- */
+.top {
+  display: grid;
+  grid-template-columns: minmax(80px, 160px) minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.top > li {
+  display: contents;
+}
+
+.banner {
+  composes: secondary from '../ui/AdminType.module.css';
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1PX solid var(--admin-grid);
+  border-inline-start: 3px solid var(--c-primary);
+  border-radius: 4px;
+  background: var(--admin-panel);
+  color: var(--c-on-surface);
+}
+
+.banner > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.banner p {
+  margin: 4px 0 0;
+  color: var(--c-on-surface-variant);
+}
+
+.bannerLink {
+  flex: none;
+  color: var(--c-primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.bannerLink:hover,
+.bannerLink:focus-visible {
+  text-decoration: underline;
+}

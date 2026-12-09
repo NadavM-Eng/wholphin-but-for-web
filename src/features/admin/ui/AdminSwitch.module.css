@@ -1,0 +1,5 @@
+/* design D's off switch: a grey thumb and outline (the app's own off state uses the accent colour, which reads as "on") */
+.switch.switch[aria-checked='false']:not([aria-disabled='true']) {
+  --sw-outline: var(--c-on-surface-variant);
+  --sw-thumb: var(--c-on-surface-variant);
+}

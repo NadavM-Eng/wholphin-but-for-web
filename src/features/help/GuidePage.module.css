@@ -1,0 +1,254 @@
+/* A guide step (designer, GD-Format): on a phone the whole screen; the guide name and a 48 round Close, "Step i of n" at
+   17/500 and a segmented progress bar, the picture, one sentence at 24/32 (two lines at most), then Back (outlined, one
+   part) and Next (filled, two parts) at 60 high with 20 text, Next on the reading side. On a computer (GD-Desktop) the step
+   is a 720 window over the dimmed page: the picture 300 wide at the start side, the sentence at 30/40 beside it. */
+:global(html[dir='rtl']) .backdrop,
+:global(html[dir='rtl']) .page {
+  --help-dir: -1;
+}
+
+.backdrop {
+  min-height: 100dvh;
+}
+
+.page {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100dvh;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 0 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  background: var(--c-surface);
+  color: var(--c-on-surface);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--c-surface-1);
+  color: var(--c-on-surface);
+  outline: none;
+}
+
+.close:hover,
+.close:focus-visible {
+  background: var(--c-on-surface);
+  color: var(--c-inverse-on-surface);
+}
+
+.allGuides {
+  composes: t-labelLarge from global;
+  align-self: start;
+  padding: 10px 0;
+  color: var(--c-primary);
+}
+
+.progress {
+  display: grid;
+  gap: 8px;
+}
+
+.counter {
+  margin: 0;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 500;
+}
+
+.segments {
+  display: flex;
+  gap: 4px;
+}
+
+.segment {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--c-surface-variant);
+}
+
+.segment.done {
+  background: var(--c-primary);
+}
+
+/* Phones (designer): the picture as wide as the page allows in its 328:392 shape, or smaller when the height runs out;
+   the sentence 16 under it (they read together); spare height between the sentence and the buttons, which stay at the
+   bottom. --help-room is the height the picture may take: the body less a two-line sentence (64), the buttons (60) and
+   the gaps (2 x 16); the device chip of guide 3 takes 42 more. StepPicture sizes itself from it. */
+.body {
+  flex: 1 1 0;
+  min-height: 0;
+  container-type: size;
+  --help-room: calc(100cqh - 156px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.body:has(.device) {
+  --help-room: calc(100cqh - 198px);
+}
+
+.stage {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  touch-action: pan-y;
+}
+
+.device {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  background: rgb(from var(--c-primary) r g b / 0.14);
+  color: var(--c-primary);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.device.tv {
+  background: rgb(from var(--c-tertiary) r g b / 0.16);
+  color: var(--c-tertiary);
+}
+
+.words {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.words > .buttons {
+  margin-top: auto;
+}
+
+.sentence {
+  margin: 2px 0 0;
+  min-height: 64px;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.back,
+.next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 60px;
+  border-radius: 30px;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+}
+
+.back {
+  flex: 1;
+  border: 2px solid var(--fx-m3-outline-variant);
+  background: none;
+  color: var(--c-on-surface);
+}
+
+.next {
+  flex: 2;
+  border: none;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.back:hover,
+.back:focus-visible {
+  background: var(--c-on-surface);
+  color: var(--c-inverse-on-surface);
+}
+
+.next:hover,
+.next:focus-visible {
+  box-shadow: 0 0 0 3px var(--c-surface), 0 0 0 6px var(--c-primary);
+}
+
+/* a computer: a 720 window over the dimmed page, the picture beside the words */
+@media (min-width: 900px) and (min-height: 600px) {
+  .backdrop {
+    display: grid;
+    place-items: center;
+    background: rgb(from var(--fx-black) r g b / 0.6);
+  }
+
+  .page {
+    width: 720px;
+    max-width: calc(100vw - 48px);
+    height: auto;
+    max-height: calc(100dvh - 48px);
+    padding: 24px 32px;
+    border-radius: 28px;
+    background: var(--c-surface-3);
+    gap: 14px;
+  }
+
+  .title {
+    font-size: 22px;
+    line-height: 28px;
+  }
+
+  .body {
+    flex: none;
+    container-type: normal;
+    /* the picture column (300) sets the size here */
+    --help-room: 2000px;
+    flex-direction: row;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .stage {
+    flex: none;
+    width: 300px;
+  }
+
+  .words {
+    flex: 1;
+    gap: 18px;
+  }
+
+  .sentence {
+    font-size: 30px;
+    line-height: 40px;
+  }
+}

@@ -63,7 +63,7 @@ export function EntryMenu({ entry, onClose }: EntryMenuProps) {
         </EntryMenuItem>
       )}
       <hr className={styles.rule} />
-      <EntryMenuItem icon={<CalIcon name="bell" size={18} />} disabled={block != null} onClick={run(() => a.request(entry))} id="request">
+      <EntryMenuItem icon={<CalIcon name="request" size={18} />} disabled={block != null} onClick={run(() => a.request(entry))} id="request">
         {requestLabel}
       </EntryMenuItem>
     </div>

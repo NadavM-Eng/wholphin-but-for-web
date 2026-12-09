@@ -37,12 +37,17 @@ async function ensureJoined<T>(fetch: () => Promise<T>): Promise<T> {
 }
 
 /** Same query (key + request) as `useUserViews`, so both share one cache entry. */
-export function fetchUserViews(qc: QueryClient, api: Api, userId: string): Promise<BaseItemDto[]> {
-  return ensureJoined(() => qc.ensureQueryData({
-    queryKey: qk('userViews'),
+/** `GET /UserViews` as a query (`queryKey`: start-up's early request passes the key `qk()` will give). */
+export function userViewsQuery(api: Api, userId: string, queryKey: readonly unknown[] = qk('userViews')) {
+  return {
+    queryKey,
     staleTime: 5 * 60_000,
-    queryFn: async ({ signal }) => (await getUserViewApi(api).getUserViews({ userId }, { signal })).data.Items ?? [],
-  }))
+    queryFn: async ({ signal }: { signal?: AbortSignal }) => (await getUserViewApi(api).getUserViews({ userId }, { signal })).data.Items ?? [],
+  }
+}
+
+export function fetchUserViews(qc: QueryClient, api: Api, userId: string): Promise<BaseItemDto[]> {
+  return ensureJoined(() => qc.ensureQueryData(userViewsQuery(api, userId)))
 }
 
 export async function fetchLibraries(qc: QueryClient, api: Api, user: UserDto): Promise<Library[]> {

@@ -15,7 +15,7 @@ import { toast } from '../../app/toast'
 import { usePrefs } from '../../stores/preferences'
 import { Button, CircularProgress, ErrorMessage, MaterialIcon, TextButton } from '../../ui'
 import { getPlaybackEngine, PLAYBACK_SPEEDS, PlayerSurface, SubtitleLayer, usePlaybackStore } from './engine'
-import { canRetryWithTranscoding, playbackErrorDetail, playbackErrorText } from './playbackErrors'
+import { canRetryWithTranscoding, isUnavailable, playbackErrorDetail, playbackErrorText } from './playbackErrors'
 import styles from './PlayerView.module.css'
 import { ChaptersPanel } from './ui/ChaptersPanel'
 import { Controller } from './ui/Controller'
@@ -31,6 +31,7 @@ import { QueuePanel } from './ui/QueuePanel'
 import { SEEK_COMMIT_DEBOUNCE_MS } from './ui/SeekBar'
 import { ShortcutsDialog } from './ui/ShortcutsDialog'
 import { SkipIndicator } from './ui/SkipIndicator'
+import { UnavailableNotice } from './ui/UnavailableNotice'
 import { useSeekHold } from './useSeekHold'
 import { SkipSegmentButton } from './ui/SkipSegmentButton'
 import { STRIP_SHEETS, type ContentScale, type PlayerDialog } from './ui/types'
@@ -632,7 +633,9 @@ export function PlayerView({ onBack }: { onBack: () => void }) {
         />
       )}
 
-      {error && (
+      {error && isUnavailable(error) ? (
+        <UnavailableNotice onBack={onBack} />
+      ) : error ? (
         <div className={styles.error} data-player-error data-focus-trap>
           <ErrorMessage title={t('error')} message={playbackErrorText(rawT, error)} detail={playbackErrorDetail(playbackErrorText(rawT, error), error)} />
           <div className={styles.errorActions}>
@@ -645,7 +648,7 @@ export function PlayerView({ onBack }: { onBack: () => void }) {
             <TextButton onClick={onBack}>{t('web_back')}</TextButton>
           </div>
         </div>
-      )}
+      ) : null}
 
       {dialog === 'search' ? (
         <DownloadSubtitlesDialog onClose={() => setDialog(null)} />

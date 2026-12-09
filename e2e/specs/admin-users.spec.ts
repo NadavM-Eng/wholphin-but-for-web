@@ -1,5 +1,6 @@
 // Admin Users (design D): the list against the test server (search, filters in the address), then one throwaway user (wholphin-e2e-*) taken through the whole page for real: add, policy edits through the Save bar, administrator and back, password set and removed, a picture, and delete with the typed name. Nothing else on the server is changed.
 import { TAG, expect, test } from '../fixtures'
+import { assertThrowaway, e2eDeviceId, testServerEnv } from '../fixtures/env'
 
 /** A 1x1 PNG, for the picture upload. */
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
@@ -55,16 +56,21 @@ test.describe('One user, for real on the test server', () => {
     await root.locator('[data-admin-action="add-user"]').click()
     const dialog = page.locator('[data-admin-add-user]')
     await dialog.getByRole('textbox', { name: 'Name' }).fill(name)
-    await dialog.getByRole('switch', { name: 'Access to all libraries' }).click()
+    // nothing is ticked at the start (owner): "all libraries" off, no library, Add stays off
+    await expect(dialog.getByRole('switch', { name: 'Access to all libraries' })).toHaveAttribute('aria-checked', 'false')
     const boxes = dialog.getByRole('checkbox')
     const libCount = await boxes.count()
-    for (let i = 1; i < libCount; i++) await boxes.nth(i).uncheck()
+    for (const box of await boxes.all()) await expect(box).not.toBeChecked()
+    await expect(dialog.locator('[data-admin-add-user-submit]')).toHaveAttribute('aria-disabled', 'true')
+    if (libCount > 0) await boxes.first().check({ force: true })
     await dialog.locator('[data-admin-add-user-submit]').click()
     await expect(root.getByRole('heading', { level: 1, name })).toBeVisible()
     let user = (await get())!
     expect(user.HasPassword).toBe(false)
     expect(user.Policy.EnableAllFolders).toBe(false)
     expect((user.Policy.EnabledFolders as string[]).length).toBe(libCount > 0 ? 1 : 0)
+    // wrong passwords never lock a new account (owner, O-95)
+    expect(user.Policy.LoginAttemptsBeforeLockout).toBe(-1)
 
     // two policy edits: nothing is sent until Save; the bar names them
     const liveBefore = user.Policy.EnableLiveTvAccess === true
@@ -127,7 +133,9 @@ test.describe('One user, for real on the test server', () => {
     await pic.locator('[data-admin-picture-save]').click()
     await expect(pic).toHaveCount(0)
     await expect.poll(async () => !!(await get())!.PrimaryImageTag).toBe(true)
+    // removing asks first, as every remove does
     await root.getByRole('button', { name: 'Remove the picture' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Remove the picture' }).click()
     await expect.poll(async () => !!(await get())!.PrimaryImageTag).toBe(false)
 
     // delete: the typed name unlocks the button; back on the list, gone
@@ -141,20 +149,16 @@ test.describe('One user, for real on the test server', () => {
     await expect.poll(async () => (await get()) == null).toBe(true)
   })
 
-  test('your own account cannot be deleted, disabled or demoted: the panel says so', { tag: [TAG.admin] }, async ({ app, adminApi, page }) => {
+  test('your own account cannot be deleted, disabled or demoted: the panel says so', { tag: [TAG.admin] }, async ({ app, adminApi }) => {
     // the suite's admin session and the fixture sign in as the same administrator
     const me = await adminApi.request<UserJson>('GET', '/Users/Me')
     await app.goto(`/admin/users/${me.Id}`)
     const root = app.pageRoot
-    await expect(root.locator('[data-admin-danger="delete-user"]')).toContainText('You cannot delete the account you are signed in with.')
-    const refused = page.locator('[data-admin-self-refused]')
-    await root.locator('[data-admin-danger="delete-user"] button').click()
-    await expect(refused).toContainText('You cannot do this to yourself')
-    await refused.getByRole('button', { name: 'Close' }).first().click()
-    await expect(refused).toHaveCount(0)
-    await root.locator('[data-admin-row-action="admin"]').click()
-    await expect(refused).toBeVisible()
-    await page.keyboard.press('Escape')
+    await expect(root.locator('[data-admin-danger="delete-user"]')).toContainText('You cannot do this to yourself')
+    // every self-protection looks the same: faded, with the reason beside it (no dialog to dismiss)
+    await expect(root.locator('[data-admin-danger="delete-user"] button')).toBeDisabled()
+    await expect(root.locator('[data-admin-row-action="admin"]')).toBeDisabled()
+    await expect(root.locator('[data-admin-field="IsAdministrator"]')).toContainText('You cannot do this to yourself')
     await expect(root.locator('[data-admin-field="IsDisabled"] [role="switch"]')).toHaveAttribute('aria-disabled', 'true')
   })
 })
@@ -233,5 +237,46 @@ test.describe('Last watched and the display menu', () => {
     await button.click()
     await page.getByRole('menuitemcheckbox', { name: /Lines between rows/ }).click()
     await expect(layout).not.toHaveAttribute('data-admin-row-lines', /.*/)
+  })
+})
+
+test.describe('Wrong-password limit', () => {
+  test('set on the user page: from Jellyfin 12 it locks the account; on 10.11 it is only counted, and the page says so', { tag: [TAG.admin] }, async ({ app, adminApi }) => {
+    const base = assertThrowaway(testServerEnv().url)
+    const version = (await (await fetch(`${base}/System/Info/Public`)).json()) as { Version: string }
+    const enforced = Number(version.Version.split('.')[0]) >= 12
+    const user = await adminApi.createUser('lockout')
+    const password = `Pw-${Math.random().toString(36).slice(2)}-Aa1`
+    await adminApi.request('POST', '/Users/Password', { query: { userId: user.id }, body: { NewPw: password } })
+
+    // the limit, set the way the owner does it
+    await app.goto(`/admin/users/${user.id}`)
+    const root = app.pageRoot
+    const field = root.locator('[data-admin-field="LoginAttemptsBeforeLockout"]')
+    await expect(field.locator('input')).toHaveAttribute('placeholder', 'Never')
+    await field.locator('input').fill('2')
+    await root.locator('[data-admin-save-bar] [data-admin-save]').click()
+    await expect(root.locator('[data-admin-save-bar]')).toHaveCount(0)
+    expect((await adminApi.request<{ Policy: { LoginAttemptsBeforeLockout: number } }>('GET', `/Users/${user.id}`)).Policy.LoginAttemptsBeforeLockout).toBe(2)
+    if (!enforced) await expect(field).toContainText('counted but does not lock')
+
+    const auth = (token?: string) => `MediaBrowser Client="wholphin-e2e", Device="e2e", DeviceId="${e2eDeviceId('lockout-check')}", Version="1"${token ? `, Token="${token}"` : ''}`
+    const signIn = (pw: string) => fetch(`${base}/Users/AuthenticateByName`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: auth() }, body: JSON.stringify({ Username: user.name, Pw: pw }) })
+    for (let i = 0; i < 2; i++) expect((await signIn('wrong-password')).status).toBe(401)
+    const after = await adminApi.request<{ Policy: { IsDisabled: boolean; InvalidLoginAttemptCount: number } }>('GET', `/Users/${user.id}`)
+    expect(after.Policy.InvalidLoginAttemptCount).toBeGreaterThanOrEqual(2)
+    const right = await signIn(password)
+    if (enforced) {
+      expect(after.Policy.IsDisabled).toBe(true)
+      expect(right.status).not.toBe(200)
+    } else {
+      // Jellyfin 10.11 loads the user AsNoTracking, so the lock it sets is never saved (fixed in 12.0)
+      expect(after.Policy.IsDisabled).toBe(false)
+      expect(right.status).toBe(200)
+    }
+    if (right.status === 200) {
+      const token = ((await right.json()) as { AccessToken: string }).AccessToken
+      await fetch(`${base}/Sessions/Logout`, { method: 'POST', headers: { Authorization: auth(token) } })
+    }
   })
 })

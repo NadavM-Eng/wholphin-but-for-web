@@ -1,0 +1,7 @@
+{
+  "name": "node-only-stub",
+  "version": "0.0.0-wholphin",
+  "description": "Empty stand-in for @huggingface/transformers' Node-only dependencies (onnxruntime-node, sharp): Wholphin Web bundles only the library's browser build, which never imports them",
+  "license": "GPL-2.0-only",
+  "main": "index.js"
+}

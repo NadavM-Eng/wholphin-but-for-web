@@ -122,7 +122,7 @@ export function SubtitlePreview({ style, mode }: { style: SubtitleStyle; mode: S
           <div className={styles.full} style={{ opacity: style.imageOpacity / 100 }}>
             {/* default style and no setFixedTextSize upstream: Media3's fractional text size */}
             <Cue
-              text={t('web_subtitle_sample_image')}
+              text={t('web_subtitle_sample_1')}
               style={DEFAULT_SUBTITLE_STYLE}
               bottomFraction={DEFAULT_BOTTOM_FRACTION}
               fontSize={`${DEFAULT_TEXT_SIZE_FRACTION * 100}cqh`}

@@ -32,9 +32,9 @@ export function ProviderRows({ rows, tuners, summary, canAdd, nameOf, onAdd, onE
   }
   const context = useRowContextMenu(t('web_admin_livetv_provider_menu'))
   const items = (p: ListingsProviderInfo): RowMenuItem[] => [
-    { id: 'edit', label: t('web_admin_livetv_edit'), shortcut: 'F2', run: () => onEdit(p) },
-    { id: 'map', label: t('web_admin_livetv_map_channels'), run: () => onMap(p) },
-    { id: 'remove', label: t('web_admin_livetv_remove'), shortcut: 'Del', danger: true, run: () => onRemove(p) },
+    { id: 'edit', label: t('web_admin_livetv_edit'), icon: 'edit', shortcut: 'F2', run: () => onEdit(p) },
+    { id: 'map', label: t('web_admin_livetv_map_channels'), icon: 'display', run: () => onMap(p) },
+    { id: 'remove', label: t('web_admin_livetv_remove'), icon: 'trash', shortcut: 'Del', danger: true, run: () => onRemove(p) },
   ]
   const mapIn = rows.find((r) => r.provider.Id === summary.mapIn)?.provider
   const warn = unguidedIsWarning(summary.withoutGuide, summary.readChannels)

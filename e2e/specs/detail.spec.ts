@@ -363,7 +363,7 @@ test('"Send media info log to server" uploads a client log with the media source
   await app.goto(`/item/${movie.Id}`)
   await toolbar(page).getByRole('button', { name: 'More' }).click()
   await page.getByText('Send media info log to server', { exact: true }).click()
-  await expect(toast(page, 'Sent! Filename=e2e-media-info.log')).toBeVisible()
+  await expect(toast(page, 'Sent. Filename=e2e-media-info.log')).toBeVisible()
   const body = await page.evaluate(() => (window as unknown as { __e2eClientLog?: Promise<string> }).__e2eClientLog ?? '')
   // ServerReportService.sendMediaReportFor: header, playback preferences, media sources, the player's device profile
   expect(body).toMatch(/^Send media info\nserverVersion=/)

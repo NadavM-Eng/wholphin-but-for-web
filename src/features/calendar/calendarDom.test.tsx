@@ -155,6 +155,6 @@ describe('Hebrew calendar strings', () => {
   })
   it('never name a source', () => {
     const all = [...Object.entries(extraEn).filter(([k]) => k.startsWith('web_calendar_')), ...Object.entries(extraHe)]
-    expect(all.filter(([, v]) => /sonarr|radarr|shoko/i.test(v))).toEqual([])
+    expect(all.filter(([, v]) => /sonarr|radarr|shoko/i.test(String(v)))).toEqual([])
   })
 })

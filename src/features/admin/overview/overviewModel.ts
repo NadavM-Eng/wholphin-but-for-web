@@ -7,6 +7,8 @@ import type { NowPlayingRow } from '../api/nowPlaying'
 import { FAILED_SIGNIN_WINDOW_MS } from '../api/queries'
 import { ticksToMs } from '../api/ticks'
 import { SUBJECTS, isShipped, type Subject, type SubjectId } from '../shell/subjects'
+import { ACTIVITY_PERIODS, activitySearch } from '../devices/useActivityParams'
+import type { PeopleChoice } from '../ui/peopleChoice'
 
 /** The route an attention item opens, or null when its subject is not shipped yet (then the row is plain text). */
 export function attentionHref(item: AttentionItem, subjects: readonly Subject[] = SUBJECTS): string | null {
@@ -26,6 +28,16 @@ export function attentionHref(item: AttentionItem, subjects: readonly Subject[] 
 /** Link of a block heading ("All activity"...): the subject's route when it is shipped, else null. */
 export function subjectLink(id: SubjectId, path: string, subjects: readonly Subject[] = SUBJECTS): string | null {
   return isShipped(id, subjects) ? path : null
+}
+
+/**
+ * The Activity log a watching chart links to: its kind of event (plays or sign-ins) for the chart's people, over the
+ * shortest log period that covers the chart's period (the log offers 1, 7, 30 and 90 days). Null while Activity is
+ * not shipped.
+ */
+export function activityLink(kind: 'play' | 'signin', days: number, people: PeopleChoice, subjects: readonly Subject[] = SUBJECTS): string | null {
+  const period = ACTIVITY_PERIODS.find((p) => p >= days) ?? ACTIVITY_PERIODS[ACTIVITY_PERIODS.length - 1]
+  return subjectLink('devices', `${nav.admin.activity()}${activitySearch({ kind, days: period, people })}`, subjects)
 }
 
 export type AttentionTone = 'err' | 'warn' | 'note'

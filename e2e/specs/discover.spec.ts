@@ -47,13 +47,14 @@ async function linkSeerr(page: Page, account: { user: string; password: string }
 
 test('Discover: drawer entry, rows, a title page, and a request that never reaches Seerr', { tag: [TAG.desktop] }, async ({ page, app, guard }) => {
   const account = realServerAccount()
+  test.skip(process.env.WW_REAL_JELLYFIN !== '1', 'reads the real Jellyfin and Seerr: opt in with WW_REAL_JELLYFIN=1')
   test.skip(!account, 'TEST_JELLYFIN_USER / TEST_JELLYFIN_PASSWORD not configured')
   // titles without Rotten Tomatoes data answer 404 on /ratings; the UI ignores it like upstream
   guard.allow(/^http 404 GET \S+\/seerr-proxy\/api\/v1\/(movie|tv)\/\d+\/ratings$/, 'Seerr has no ratings for some titles')
   const writes = await mockSeerrWrites(page)
 
   // the real server, as the limited account (read-only)
-  await page.goto('/dev/login?next=/')
+  await page.goto('/dev/login?server=real&next=/')
   await page.waitForURL((u) => !u.pathname.startsWith('/dev/'), { timeout: 30_000 })
   await app.settle()
   await linkSeerr(page, account!)

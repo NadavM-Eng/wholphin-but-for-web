@@ -115,16 +115,47 @@ export function initI18n(language?: string | null): Promise<unknown> {
   return initPromise.then(() => setLanguage(language ?? null))
 }
 
+const CHOSEN_KEY = 'wholphin.language.v1'
+
+/**
+ * The language picked with the switch on the sign-in, sign-up or reset pages, remembered in this browser (web, owner).
+ * It stands in for "follow the system": a signed-in person's own language setting wins over it.
+ */
+export function chosenLanguage(): string | null {
+  try {
+    return matchLocale(globalThis.localStorage?.getItem(CHOSEN_KEY) ?? null)
+  } catch {
+    return null
+  }
+}
+
+/** The page switch: remember the choice in this browser and apply it at once. */
+export async function chooseLanguage(tag: string): Promise<string> {
+  try {
+    globalThis.localStorage?.setItem(CHOSEN_KEY, tag)
+  } catch {
+    // storage blocked: the choice lasts for this page only
+  }
+  return setLanguage(tag)
+}
+
 /**
  * Switches the UI language. `null` follows the browser (upstream: empty application locale list =
- * follow the system). Sets `<html lang dir>`.
+ * follow the system), or the language chosen on the sign-in pages when there is one. Sets `<html lang dir>`.
  */
 export async function setLanguage(tag: string | null): Promise<string> {
-  const target = matchLocale(tag) ?? browserLocale()
+  const target = matchLocale(tag) ?? chosenLanguage() ?? browserLocale()
+  // Loading a locale takes a moment; a call that started earlier (the startup one, with the signed-out
+  // "follow the system" value) must not land after a later one (the person's own language) and undo it.
+  const mine = ++languageCall
   await ensureLoaded(target)
+  if (mine !== languageCall) return i18next.language
   if (i18next.language !== target) await i18next.changeLanguage(target)
+  if (mine !== languageCall) return i18next.language
   applyDocumentLanguage(target)
   return target
 }
+
+let languageCall = 0
 
 export { i18next }

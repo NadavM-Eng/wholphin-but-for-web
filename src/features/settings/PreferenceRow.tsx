@@ -15,6 +15,7 @@ import { MultiChoicePreference } from './MultiChoicePreference'
 import { NavDrawerPinsPreference } from './NavDrawerPinsPreference'
 import { destinationPath, keyFor, optionIndex, relaysOutPage, rowSummary, sliderSpec, sliderSummary, titleKeyOf, validate } from './prefModel'
 import { ProfileProtectionPreference } from './ProfileProtectionPreference'
+import { PrefRowFrame } from './PrefRowFrame'
 import { QuickConnectPreference } from './QuickConnectPreference'
 import { ScreensaverStartPreference } from './ScreensaverStartPreference'
 import { SendAppLogsPreference } from './SendAppLogsPreference'
@@ -47,6 +48,17 @@ function commit(meta: PreferenceMeta, key: PreferenceKey, value: unknown) {
  * ComposablePreference by widget type.
  */
 export function PreferenceRow({ meta, hdrPage = false }: PreferenceRowProps) {
+  const { t } = useTranslation()
+  const key = keyFor(meta, hdrPage)
+  const titleKey = titleKeyOf(meta)
+  return (
+    <PrefRowFrame prefKey={key} title={titleKey ? t(titleKey) : meta.id}>
+      <PreferenceRowBody meta={meta} hdrPage={hdrPage} />
+    </PrefRowFrame>
+  )
+}
+
+function PreferenceRowBody({ meta, hdrPage = false }: PreferenceRowProps) {
   const { t } = useTranslation()
   const go = useNav()
   const key = keyFor(meta, hdrPage)

@@ -8,6 +8,7 @@ import { menuPositionBelow } from '../../../ui/lib/menuPosition'
 import { useCloseOnBack } from '../../../ui/lib/useCloseOnBack'
 import { Avatar } from './Avatar'
 import { ALL_PEOPLE, includesPerson, isAllPeople, peopleSummary, togglePerson, type PeopleChoice } from './peopleChoice'
+import { CheckInput } from './CheckInput'
 import styles from './PeoplePicker.module.css'
 import selectStyles from './Select.module.css'
 
@@ -161,23 +162,15 @@ export function PeoplePicker({ value: given, onChange: report, people, label, wi
               />
             )}
             <label className={clsx(styles.row, styles.allRow)}>
-              <input
-                type="checkbox"
-                checked={all}
-                // some but not everyone: the box shows a dash, and reads as "mixed"
-                ref={(el) => void (el && (el.indeterminate = partial))}
-                aria-checked={partial ? 'mixed' : all}
-                onChange={() => onChange(all ? { kind: 'only', ids: [] } : ALL_PEOPLE)}
-                data-focusable
-                data-admin-people-all
-              />
+              {/* some but not everyone: the box shows a dash, and reads as "mixed" */}
+              <CheckInput checked={all} mixed={partial} onChange={() => onChange(all ? { kind: 'only', ids: [] } : ALL_PEOPLE)} data-admin-people-all />
               <span>{t('web_admin_kit_people_all')}</span>
             </label>
             <ul className={styles.list}>
               {shown.map((p) => (
                 <li key={p.id}>
                   <label className={styles.row}>
-                    <input type="checkbox" checked={includesPerson(value, p.id)} onChange={() => onChange(togglePerson(value, p.id, ids))} data-focusable data-admin-person-toggle={p.id} />
+                    <CheckInput checked={includesPerson(value, p.id)} onChange={() => onChange(togglePerson(value, p.id, ids))} data-admin-person-toggle={p.id} />
                     <Avatar name={p.name} id={p.id} size={24} />
                     <span className={styles.name} dir="auto">
                       {p.name}

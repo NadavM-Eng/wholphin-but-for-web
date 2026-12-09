@@ -10,6 +10,8 @@ export interface SeerrUser {
   username?: string | null
   displayName?: string
   jellyfinUsername?: string | null
+  /** The linked Jellyfin user's id (admin Statistics matches requests to people with it). */
+  jellyfinUserId?: string | null
   userType?: number
   permissions?: number | null
   avatar?: string
@@ -23,6 +25,8 @@ export interface PublicSettings {
   mediaServerLogin?: boolean
   movie4kEnabled?: boolean
   series4kEnabled?: boolean
+  /** false: a show is requested whole (every season), never season by season */
+  partialRequestsEnabled?: boolean
   cacheImages?: boolean
   locale?: string
   discoverRegion?: string
@@ -39,6 +43,8 @@ export interface MediaInfo {
   requests?: MediaRequest[]
   jellyfinMediaId?: string | null
   jellyfinMediaId4k?: string | null
+  /** When the title reached the library (null until Seerr's library sync has seen it); admin Statistics. */
+  mediaAddedAt?: string | null
 }
 
 export interface Genre {
@@ -198,6 +204,21 @@ export interface Paged<T> {
   totalPages?: number
   totalResults?: number
   results?: T[]
+}
+
+/** One kind's quota (GET /user/{id}/quota): `limit` absent or 0 = no limit; `days` is a rolling window. */
+export interface SeerrQuotaPart {
+  days?: number
+  limit?: number
+  used?: number
+  remaining?: number
+  /** the limit is reached */
+  restricted?: boolean
+}
+
+export interface SeerrQuota {
+  movie?: SeerrQuotaPart
+  tv?: SeerrQuotaPart
 }
 
 export interface RequestPage {

@@ -1,6 +1,6 @@
 ﻿import { useQuery } from '@tanstack/react-query'
 import clsx from 'clsx'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 import { qk } from '../../api/queryKeys'
@@ -8,11 +8,12 @@ import { useApi } from '../../api/session'
 import { useNav } from '../../app/nav'
 import { toast } from '../../app/toast'
 import { usePrefs } from '../../stores/preferences'
+import { dpCss } from '../../theme/scale'
 import { DialogPopup, ExpandableButton, FaIcon, focusFromScript, LoadingPage, MaterialIcon } from '../../ui'
 import { useItemActions } from '../common/useItemActions'
 import collapse from '../common/Collapse.module.css'
 import { GuideGrid, type GuideGridHandle, type GuidePosition } from './GuideGrid'
-import { isFake, type TvChannel, type TvProgram } from './guideModel'
+import { GUIDE_DIMENSIONS, isFake, type TvChannel, type TvProgram } from './guideModel'
 import { LiveTvError } from './LiveTvError'
 import { LiveTvViewOptionsDialog } from './LiveTvViewOptionsDialog'
 import { fetchProgram } from './liveTvApi'
@@ -50,6 +51,8 @@ export function TvGuide({ onRowPosition }: Props) {
   const [dialogProgram, setDialogProgram] = useState<string | null>(null)
   const [channelDialog, setChannelDialog] = useState<{ index: number; channel: TvChannel } | null>(null)
   const [viewOptions, setViewOptions] = useState(false)
+  // the buttons start where the programs do, after the channel column (which grows with the guide's width)
+  const [channelDp, setChannelDp] = useState<number>(GUIDE_DIMENSIONS.channelWidth)
 
   // Only keyboard focus past the first row hides the tab row and the buttons; pointer input shows them again
   // (same rule as the Discover tabs, SE-15), since mouse and touch users scroll instead of moving focus.
@@ -109,8 +112,13 @@ export function TvGuide({ onRowPosition }: Props) {
   if (guide.status === 'error') return withDialog(<LiveTvError error={guide.error} className={styles.fill} />)
   if (guide.status === 'pending') return withDialog(<LoadingPage className={styles.fill} label={t('loading')} />)
   if (guide.channels.length === 0) {
-    // TvGuideGrid.kt:127 (hard-coded upstream)
-    return withDialog(<LiveTvError message={t('web_livetv_no_channels')} className={styles.fill} />)
+    // Upstream shows this sentence in its red ErrorMessage, with "Send app logs" (TvGuideGrid.kt:127). Nothing failed:
+    // the server simply has no channels, so the web says it calmly, as the empty library and DVR pages do.
+    return withDialog(
+      <p className={styles.empty} role="status">
+        {t('web_livetv_no_channels')}
+      </p>,
+    )
   }
 
   // header shows the focused program (initially the first program of the first row); hover counts as focus
@@ -158,6 +166,7 @@ export function TvGuide({ onRowPosition }: Props) {
           <div
             ref={buttons}
             className={styles.buttons}
+            style={{ '--channel-w': dpCss(channelDp) } as CSSProperties}
             onKeyDown={(e) => {
               // Down goes back to the program it came from. Spatial search would pick the cell under the button,
               // and in a right-to-left interface the buttons sit at the right edge over a left-to-right guide.
@@ -203,6 +212,7 @@ export function TvGuide({ onRowPosition }: Props) {
         }}
         onHoverProgram={setHovered}
         onScrollRow={guide.onFocusRow}
+        onChannelWidth={setChannelDp}
         onExitUp={() => {
           // the TV has one button above the grid: Up from any program of the first row lands on "View options"
           const first = buttons.current?.querySelector<HTMLElement>('[data-focusable]')

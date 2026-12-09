@@ -46,6 +46,11 @@ export interface ProfileOptions {
   /** experimental prefer AC3 for surround (already gated by `experimentalEnable`) */
   preferAc3ForSurround: boolean
   jellyfinTenEleven: boolean
+  /**
+   * "Decode sound in the browser" (web preference): where the eac3-web-player library runs (`caps.browserDecode`),
+   * direct play also covers AC-3 / E-AC-3 sound, Matroska the element cannot open, and any audio track of a file
+   */
+  browserDecode: boolean
   forceEnabledHdr: ReadonlySet<string>
   forceDisabledHdr: ReadonlySet<string>
 }
@@ -112,6 +117,7 @@ export function profileOptionsFromPrefs(prefs: Preferences, serverVersion: strin
     pgsRender: prefs.directPlayPgs,
     preferAc3ForSurround: prefs.experimentalEnable && prefs.preferAc3ForSurround,
     jellyfinTenEleven: tenEleven,
+    browserDecode: prefs.webDecodeAudioInBrowser,
     forceEnabledHdr: getHdrRangeTypesFor(prefs, 'HDR_OVERRIDE_ENABLE', tenEleven),
     forceDisabledHdr: getHdrRangeTypesFor(prefs, 'HDR_OVERRIDE_DISABLE', tenEleven),
   }
@@ -159,12 +165,17 @@ export function buildDeviceProfile(caps: Capabilities, o: ProfileOptions): Devic
   const v = caps.video
   const fileAudio = allowedAudio(caps, 'file', o)
   const hlsAudio = allowedAudio(caps, 'hls', o)
+  // Sound decoded in the browser (browserDecode.ts picks the library for these files). Only the direct-play lists
+  // grow: the server's HLS output keeps to what the browser decodes itself, so the fallback path is unchanged.
+  const decode = o.browserDecode && caps.browserDecode
+  const softAudio = decode && o.ac3Supported && !o.downMixStereo ? ['ac3', 'eac3'] : []
+  const withSoft = (list: string[]) => [...list, ...softAudio.filter((c) => !list.includes(c))]
 
   // ---- Direct play: only containers the <video> element demuxes. AVI/TS/MPEG are remuxed to HLS (spec B2).
   const directPlay: DirectPlayProfile[] = []
   if (caps.containers.mp4) {
     const codecs = [v.h264.file && 'h264', v.hevc.file && 'hevc', v.av1.file && 'av1', v.vp9.file && 'vp9'].filter(Boolean) as string[]
-    const audio = fileAudio.filter((c) => c !== 'vorbis')
+    const audio = withSoft(fileAudio.filter((c) => c !== 'vorbis'))
     if (codecs.length) {
       directPlay.push({
         Type: 'Video',
@@ -185,8 +196,14 @@ export function buildDeviceProfile(caps: Capabilities, o: ProfileOptions): Devic
   if (caps.containers.mkv) {
     const m = caps.matroska
     const codecs = (['h264', 'hevc', 'av1', 'vp9', 'vp8'] as const).filter((c) => m.video[c])
-    const audio = fileAudio.filter((c) => (m.audio as Record<string, boolean | undefined>)[c])
+    const audio = withSoft(fileAudio.filter((c) => (m.audio as Record<string, boolean | undefined>)[c]))
     if (codecs.length) directPlay.push({ Type: 'Video', Container: 'mkv', VideoCodec: codecs.join(','), AudioCodec: audio.join(',') })
+  } else if (decode) {
+    // the element cannot open Matroska (Safari, older Firefox): the library reads it and copies the picture into the
+    // media source, so the codecs are the media source's; sound is copied (AAC, Opus, FLAC) or decoded
+    const codecs = [v.h264.hls && 'h264', v.hevc.hls && 'hevc', v.av1.hls && 'av1', v.vp9.hls && 'vp9'].filter(Boolean) as string[]
+    const copied = (['aac', 'opus', 'flac'] as const).filter((c) => caps.audio[c].hls && hlsAudio.includes(c))
+    if (codecs.length) directPlay.push({ Type: 'Video', Container: 'mkv', VideoCodec: codecs.join(','), AudioCodec: withSoft([...copied]).join(',') })
   }
   // Remote HLS sources (e.g. a .strm pointing at an m3u8), Wholphin's "hls" container entry
   if (caps.mse || caps.nativeHls) {
@@ -404,7 +421,8 @@ export function buildDeviceProfile(caps: Capabilities, o: ProfileOptions): Devic
       // A <video> without the audioTracks API plays the first audio track of a file and cannot switch (measured
       // in Edge, Chrome and Firefox: the default flag is ignored). Any other track is "secondary" to the server,
       // which then remuxes with the video and that audio track copied (jellyfin-web: canPlaySecondaryAudio).
-      ...(caps.audioTrackSelection ? [] : [cond('Equals', 'IsSecondaryAudio', 'false')]),
+      // The library (browser decode) plays any audio track of a file and switches in place.
+      ...(caps.audioTrackSelection || decode ? [] : [cond('Equals', 'IsSecondaryAudio', 'false')]),
     ],
   })
 

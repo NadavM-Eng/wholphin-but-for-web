@@ -15,6 +15,13 @@ export interface SavedServer {
 }
 
 /** Saved user on a server (upstream `JellyfinUser`). */
+/** Whose sign-in the server ended (see `signedOut`). */
+export interface SignedOut {
+  serverId: string
+  userId: string
+  name: string | null
+}
+
 export interface SavedUser {
   id: string
   serverId: string
@@ -60,8 +67,18 @@ interface SessionState {
   selectedServerId: string | null
   /** id of the server forced by /config.json (preset mode), if any */
   presetServerId: string | null
-  /** set when a request came back 401 and the token was dropped (setup shows the expired toast) */
-  authExpired: boolean
+  /**
+   * The server ended a sign-in: its token was refused, at start-up or by any request. Revoked, or the account disabled
+   * (Jellyfin answers both with 401, the token is dropped) or refused with 403 at start-up (the token stays: it works
+   * again once the account is re-enabled). The sign-in page shows one calm notice naming the person until it is
+   * dismissed or someone signs in (flow test F05, G03). Not persisted.
+   */
+  signedOut: SignedOut | null
+  /**
+   * Start-up could not confirm the saved user: the server did not answer `GET /Users/Me` in time. The sign-in is
+   * kept; the loading screen offers Retry (web: a busy Jellyfin answered after almost a minute).
+   */
+  startupStalled: boolean
 }
 
 export const SESSION_STORAGE_KEY = 'wholphin.session.v1'
@@ -76,7 +93,8 @@ export const useSessionStore = create<SessionState>()(
       current: null,
       selectedServerId: null,
       presetServerId: null,
-      authExpired: false,
+      signedOut: null,
+      startupStalled: false,
     }),
     {
       name: SESSION_STORAGE_KEY,
@@ -104,10 +122,24 @@ export function patchUser(serverId: string, userId: string, patch: Partial<Saved
     const u = s.users[key]
     if (!u) return {}
     const next = { ...u, ...patch }
+    // The open session keeps its own token unless the patch is about the token: a profile that does not stay signed
+    // in has none in storage (security review F6) while its session runs.
+    const keepToken = !('accessToken' in patch) && s.current ? s.current.user.accessToken : undefined
     const current =
-      s.current && userKey(s.current.server.id, s.current.user.id) === key ? { ...s.current, user: next } : s.current
+      s.current && userKey(s.current.server.id, s.current.user.id) === key
+        ? { ...s.current, user: keepToken === undefined ? next : { ...next, accessToken: keepToken } }
+        : s.current
     return { users: { ...s.users, [key]: next }, current }
   })
+}
+
+/**
+ * What is written to storage for a user: a profile that asks for its password every time ("Require login", or
+ * "Stay signed in on this device" unticked) keeps no token there, so none is left in the browser once it is closed
+ * (security review F6, owner 2026-12-08). Its token lives only in the open session.
+ */
+export function storedForm(u: SavedUser): SavedUser {
+  return u.requireLogin && u.accessToken ? { ...u, accessToken: null } : u
 }
 
 export function getServer(id: string | null | undefined): SavedServer | null {
@@ -131,7 +163,15 @@ export function sortedServers(servers: Record<string, SavedServer>): SavedServer
   )
 }
 
-/** Stores the local profile protection (upstream ProfileProtection: NONE / PIN / LOGIN). UI comes later. */
+/**
+ * Stores the local profile protection (upstream ProfileProtection: NONE / PIN / LOGIN). "Require login" also takes
+ * the token out of storage (F6); a running session keeps it in memory (patchUser).
+ */
 export function setUserProtection(serverId: string, userId: string, protection: { pin: string | null; requireLogin: boolean }) {
   patchUser(serverId, userId, { pin: protection.requireLogin ? null : protection.pin, requireLogin: protection.requireLogin })
+  if (protection.requireLogin) {
+    // storage only: the open session (if it is this user) keeps its token until it ends
+    const key = userKey(serverId, userId)
+    useSessionStore.setState((s) => (s.users[key] ? { users: { ...s.users, [key]: { ...s.users[key], accessToken: null } } } : {}))
+  }
 }

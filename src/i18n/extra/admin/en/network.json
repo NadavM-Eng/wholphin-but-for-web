@@ -39,7 +39,6 @@
   "web_admin_net_filter_block": "Block these",
   "web_admin_net_needs_restart": "Takes effect after a restart",
   "web_admin_net_banner_title": "A wrong value here can lock everyone out, you included.",
-  "web_admin_net_banner_body": "Nothing is saved until you review the changes. Fields marked ↻ take effect only after a restart.",
   "web_admin_net_banner_address": "This panel reaches the server at",
   "web_admin_net_panel_ports": "Ports and HTTPS",
   "web_admin_net_panel_addresses": "Addresses",

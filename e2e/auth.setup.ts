@@ -13,6 +13,9 @@ for (const name of Object.keys(SIGNED_IN_PROJECTS) as SignedInProject[]) {
     await context.addInitScript((id) => {
       try {
         if (!localStorage.getItem('wholphin.deviceId')) localStorage.setItem('wholphin.deviceId', id)
+        // settings stay in each test's browser: a changed setting must not follow the shared test account into later
+        // tests (src/stores/prefsSync.ts SYNC_SWITCH_KEY); a test of the sync itself removes it
+        localStorage.setItem('wholphin.prefs.sync', 'off')
       } catch {
         // no storage on about:blank
       }

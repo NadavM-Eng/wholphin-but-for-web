@@ -58,7 +58,7 @@ export default function BackupsPage() {
   const rows = useMemo(() => (backups.data ?? []).map(toRow), [backups.data])
   const columns = useMemo(
     (): TableColumn<BackupRow>[] => [
-      { id: 'made', header: t('web_admin_maint_col_made'), width: 200, sortValue: (r) => r.made, firstDesc: true, cell: (r) => <span className={styles.strong}>{r.made ? made.format(r.made) : '—'}</span> },
+      { id: 'made', header: t('web_admin_maint_col_made'), width: 200, sortValue: (r) => r.made, firstDesc: true, cell: (r) => <span className={styles.strong}>{r.made ? made.format(r.made) : '–'}</span> },
       { id: 'contains', header: t('web_admin_maint_col_contains'), width: 320, sortValue: (r) => r.parts.length, cell: (r) => <span>{`${partsText(r.parts)}${r.version ? ` · ${r.version}` : ''}`}</span> },
       {
         id: 'file',
@@ -172,16 +172,16 @@ export default function BackupsPage() {
         ) : (
           <div>
             <FormRow label={t('web_admin_maint_col_made')}>
-              <RowValue>{manifest.data.DateCreated ? made.format(Date.parse(manifest.data.DateCreated)) : '—'}</RowValue>
+              <RowValue>{manifest.data.DateCreated ? made.format(Date.parse(manifest.data.DateCreated)) : '–'}</RowValue>
             </FormRow>
             <FormRow label={t('web_admin_maint_col_contains')}>
               <RowValue>{partsText(toRow(manifest.data).parts)}</RowValue>
             </FormRow>
             <FormRow label={t('web_admin_maint_server_version')}>
-              <RowValue>{manifest.data.ServerVersion ?? '—'}</RowValue>
+              <RowValue>{manifest.data.ServerVersion ?? '–'}</RowValue>
             </FormRow>
             <FormRow label={t('web_admin_maint_engine_version')}>
-              <RowValue>{manifest.data.BackupEngineVersion ?? '—'}</RowValue>
+              <RowValue>{manifest.data.BackupEngineVersion ?? '–'}</RowValue>
             </FormRow>
             <FormRow label={t('web_admin_maint_col_file')}>
               <code className={`${styles.mono} ${styles.wrap}`} dir="ltr">

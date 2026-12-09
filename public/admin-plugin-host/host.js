@@ -257,8 +257,11 @@ function start(m) {
   new MutationObserver((records) => {
     for (const r of records) for (const n of r.addedNodes) if (n.nodeType === 1) upgrade(n.parentElement ?? n)
   }).observe(document.getElementById('root'), { childList: true, subtree: true })
-  // the admin panel sizes the frame to the page
-  new ResizeObserver(() => post({ kind: 'height', height: document.documentElement.scrollHeight })).observe(document.body)
+  // the admin panel sizes the frame to the page: the content's own height, not the document's, which never shrinks
+  // below the frame it is in (audit F27: about 1,000px of empty frame under a short page)
+  const root = document.getElementById('root')
+  const report = () => post({ kind: 'height', height: Math.ceil(root.getBoundingClientRect().bottom + window.scrollY + 16) })
+  new ResizeObserver(report).observe(root)
   // links leave through the admin panel (this frame may not open windows)
   document.addEventListener('click', (e) => {
     // only a real click on a link (the parent still asks before opening it)

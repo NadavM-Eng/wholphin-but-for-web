@@ -4,7 +4,8 @@ import { BYTE_SUFFIXES } from '../../../lib/format'
 export function adminBytes(bytes: number, locale?: string): string {
   let unit = 0
   let count = bytes
-  while (count >= 1024 && unit + 1 < BYTE_SUFFIXES.length) {
+  // the next unit from 1000 on: "0.98 TiB", never "1,006.85 GiB" (audit F25)
+  while (count >= 1000 && unit + 1 < BYTE_SUFFIXES.length) {
     count /= 1024
     unit++
   }

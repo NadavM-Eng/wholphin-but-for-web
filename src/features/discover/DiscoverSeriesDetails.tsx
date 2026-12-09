@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import {
   canRequestTv,
   canUserCancelRequest,
+  hasOpenRequest,
   computeRequestSeasons,
   createImageUrl,
   fromCredit,
@@ -116,6 +117,7 @@ export function DiscoverSeriesDetails({ id }: { id: number }) {
         <DiscoverButtons
           availability={seriesAvailability(tv, userId)}
           canRequest={canRequestTv(seerr.user)}
+          openRequest={hasOpenRequest(tv.mediaInfo?.requests)}
           canCancel={canUserCancelRequest(seerr.user, tv.mediaInfo?.requests)}
           trailers={trailersOf(tv.relatedVideos)}
           onRequest={actions.openDialog}

@@ -1,0 +1,56 @@
+/* The segmented pair of the boards (the calendar's seg2): 36 high, 1PX lines, the chosen one on secondary-container. */
+.switch {
+  display: inline-flex;
+  align-self: flex-start;
+}
+
+.option {
+  composes: t-labelLarge from global;
+  height: 36px;
+  padding: 2px 16px 0;
+  border: 1PX solid var(--c-surface-variant);
+  background: transparent;
+  color: var(--c-on-surface-variant);
+  cursor: pointer;
+  transition:
+    background-color 120ms linear,
+    color 120ms linear;
+}
+
+.option + .option {
+  margin-inline-start: -1PX;
+}
+
+.on {
+  border-color: var(--c-secondary-container);
+  background: var(--c-secondary-container);
+  color: var(--c-on-surface);
+}
+
+@media (hover: hover) {
+  .option:hover {
+    border-color: var(--c-inverse-surface);
+    background: var(--c-inverse-surface);
+    color: var(--c-inverse-on-surface);
+  }
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--c-border);
+  outline-offset: 2px;
+}
+
+/* The page switch (boards SI, SU): the pair alone (owner: no globe), 36 high with 14 text; at TV size 48 high with 20 text
+   (the app's scale is 1.25 there, so 38.4 and 16 here). */
+.page {
+  display: flex;
+  align-items: center;
+}
+
+@media (min-width: 1600px) {
+  .page .option {
+    height: 38.4px;
+    padding: 2px 19px 0;
+    font-size: 16px;
+  }
+}

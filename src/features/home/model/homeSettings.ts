@@ -13,6 +13,8 @@ import type { UserDto } from '@jellyfin/sdk/lib/generated-client/models'
 import { getUserApi } from '@jellyfin/sdk/lib/utils/api/user-api'
 import { normalizeId, sameId } from '../../../lib/ids'
 import { readJson, readString, removeKey, writeJson, writeString } from '../../../lib/storage'
+import { qk } from '../../../api/queryKeys'
+import { queryClient } from '../../../api/queryClient'
 import { getDisplayPreferences, getWholphinDisplayPreferences, updateDisplayPreferences } from '../../common/displayPreferences'
 import { hasTvAccess, type Library } from '../../common/libraries'
 import {
@@ -101,6 +103,11 @@ export async function isServerPluginInstalled(api: Api, signal?: AbortSignal): P
   }
 }
 
+/** The plugin probe as a query, shared with the Home settings editor and start-up's early requests. */
+export function serverPluginQuery(api: Api, queryKey: readonly unknown[] = qk('home', 'serverPlugin')) {
+  return { queryKey, staleTime: 5 * 60_000, queryFn: ({ signal }: { signal?: AbortSignal }) => isServerPluginInstalled(api, signal) }
+}
+
 /** `ServerPluginApi.fetchHomePageSettings`: null/404/empty rows => none. */
 export async function loadFromPlugin(api: Api, signal?: AbortSignal): Promise<HomePageSettings | null> {
   const res = await pluginGet(api, '/wholphin/homesettings', signal)
@@ -163,9 +170,12 @@ export type ResolveContext = {
   api: Api
   serverId: string
   user: UserDto
-  /** Libraries for the default rows (drawer-unpinned ones already removed by the caller). */
-  defaultLibraries: readonly Library[]
-  allLibraries: readonly Library[]
+  /**
+   * Libraries for the default rows (drawer-unpinned ones already removed by the caller) and all of them. A promise,
+   * so the settings reads go out while the library list is still loading (web: each is a round trip plus a CORS
+   * preflight over the internet); awaited only where rows are built from libraries.
+   */
+  libraries: Promise<{ defaults: readonly Library[]; all: readonly Library[] }>
   signal?: AbortSignal
 }
 
@@ -184,7 +194,7 @@ async function tryLoad(fn: () => Promise<HomePageSettings | null> | HomePageSett
 export async function resolveHomeSettings(ctx: ResolveContext): Promise<ResolvedHomeSettings> {
   const userId = ctx.user.Id ?? ''
   const source = getSource(ctx.serverId, userId)
-  const fallback = (): ResolvedHomeSettings => ({ source: 'DEFAULT', rows: createDefaultRows(ctx.defaultLibraries) })
+  const fallback = async (): Promise<ResolvedHomeSettings> => ({ source: 'DEFAULT', rows: createDefaultRows((await ctx.libraries).defaults) })
   try {
     let found: { source: HomeSettingsSource; settings: HomePageSettings | null }
     switch (source) {
@@ -192,12 +202,14 @@ export async function resolveHomeSettings(ctx: ResolveContext): Promise<Resolved
         let s = await tryLoad(() => loadLocal(ctx.serverId, userId))
         let from: HomeSettingsSource = 'LOCAL'
         if (!s) {
+          // Web: the plugin is asked together with the server profile, not after it; the profile still wins.
+          const fromPlugin = tryLoad(async () => ((await queryClient.fetchQuery(serverPluginQuery(ctx.api))) ? loadFromPlugin(ctx.api, ctx.signal) : null))
           s = await tryLoad(() => loadFromServer(ctx.api, userId))
           from = 'SERVER_PROFILE'
-        }
-        if (!s && (await isServerPluginInstalled(ctx.api, ctx.signal))) {
-          s = await tryLoad(() => loadFromPlugin(ctx.api, ctx.signal))
-          from = 'PLUGIN'
+          if (!s) {
+            s = await fromPlugin
+            from = 'PLUGIN'
+          }
         }
         found = { source: from, settings: s }
         break
@@ -212,14 +224,14 @@ export async function resolveHomeSettings(ctx: ResolveContext): Promise<Resolved
         found = { source, settings: await loadFromPlugin(ctx.api, ctx.signal) }
         break
       case 'WEB_CONFIG': {
-        const rows = await parseFromWebConfig(ctx.api, userId, ctx.allLibraries, ctx.signal)
+        const rows = await parseFromWebConfig(ctx.api, userId, (await ctx.libraries).all, ctx.signal)
         found = { source, settings: rows ? { rows, version: SUPPORTED_HOME_PAGE_SETTINGS_VERSION } : null }
         break
       }
       case 'DEFAULT':
         return fallback()
     }
-    return found.settings ? { source: found.source, rows: found.settings.rows } : fallback()
+    return found.settings ? { source: found.source, rows: found.settings.rows } : await fallback()
   } catch {
     return fallback()
   }

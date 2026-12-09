@@ -1,0 +1,18 @@
+{
+  "web_admin_kit_saved": "נשמר",
+  "web_admin_kit_move_up": "הזזת {{p1}} למעלה",
+  "web_admin_kit_move_down": "הזזת {{p1}} למטה",
+  "web_admin_kit_remove": "הסרת {{p1}}",
+  "web_admin_kit_tag_add": "הוספה",
+  "web_admin_kit_folder_heading": "הוספת תיקייה",
+  "web_admin_kit_folder_up": "רמה אחת למעלה",
+  "web_admin_kit_folder_path": "נתיב התיקייה",
+  "web_admin_kit_folder_network": "נתיב שיתוף ברשת (לא חובה)",
+  "web_admin_kit_folder_network_placeholder": "נתיב ברשת",
+  "web_admin_kit_folder_network_help": "יש להזין נתיב ברשת אם מכשירים אחרים ניגשים לתיקייה הזו בנתיב אחר.",
+  "web_admin_kit_folder_add": "הוספת תיקייה",
+  "web_admin_kit_folder_loading": "התיקיות נטענות",
+  "web_admin_kit_folder_error": "אי אפשר לפתוח את התיקייה הזו.",
+  "web_admin_kit_folder_empty": "אין כאן תיקיות.",
+  "web_admin_kit_folder_go": "פתיחה"
+}

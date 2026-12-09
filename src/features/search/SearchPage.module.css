@@ -150,3 +150,22 @@
   display: flex;
   flex-direction: column;
 }
+
+/* web: "Not in your library? Request …" under the combined grid's "No results" (features/requests/RequestFromSearch) */
+.request {
+  margin: 8px 16px 0;
+}
+
+/* web: category results that are all empty say so (the TV app shows nothing), with Request content's row under it */
+.noResults {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.noResultsText {
+  composes: t-bodyMedium from global;
+  margin: 0;
+  color: var(--c-on-surface-variant);
+}

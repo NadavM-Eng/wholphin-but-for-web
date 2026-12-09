@@ -130,7 +130,8 @@ function MenuPopup({ items, label, where, shortcuts, onClose }: { items: readonl
 }
 
 /** The ⋮ button that opens the row's menu. */
-export function RowMenu({ items, label }: { items: readonly RowMenuItem[]; label: string }) {
+/** `card`: the phone card's copy of a row's ⋮ (DataTable), marked apart so the table's own stays the one tests find. */
+export function RowMenu({ items, label, card }: { items: readonly RowMenuItem[]; label: string; card?: boolean }) {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
   if (items.length === 0) return null
   return (
@@ -145,7 +146,8 @@ export function RowMenu({ items, label }: { items: readonly RowMenuItem[]; label
         data-open={anchor != null || undefined}
         onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}
         data-focusable
-        data-admin-row-more
+        data-admin-row-more={card ? undefined : true}
+        data-admin-card-more={card || undefined}
       >
         <LineIcon name="more" size={20} />
       </button>

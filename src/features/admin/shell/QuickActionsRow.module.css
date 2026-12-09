@@ -1,4 +1,4 @@
-/* The quick-action row (mockup A2): quiet text buttons divided by 20px rules, "Customise" last; wraps, and on a phone starts at the page's start edge. */
+/* The quick-action row (mockup A2): quiet text buttons with line icons, no rules between them, "Customise" last; wraps, and on a phone starts at the page's start edge. */
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -9,13 +9,6 @@
 .item {
   display: inline-flex;
   align-items: center;
-}
-
-.sep {
-  display: inline-block;
-  inline-size: 1PX;
-  block-size: 20px;
-  background: var(--admin-line);
 }
 
 .action {

@@ -9,6 +9,7 @@ import { ItemDialogsHost } from '../detail/common/ItemDialogsHost'
 import { buildItemMenu, buildPlayWithMenu, type ItemMenuOptions } from './itemMenu'
 import { getItemMenuHandlers } from './itemMenuHandlers'
 import { itemTitle } from './itemText'
+import { isEditableType } from '../itemEdit/metadataModel'
 import { canDeleteItem, useItemActions } from './useItemActions'
 import { useTranslate } from './useTranslate'
 
@@ -66,6 +67,7 @@ export function useItemContextMenu(defaults: ItemMenuOptions = {}): ItemContextM
       t: tr,
       navigate: (p) => void navigate(p),
       canDelete: canDeleteItem(state.item, manageMedia, session?.userDto),
+      canEdit: session?.userDto?.Policy?.IsAdministrator === true && isEditableType(state.item.Type),
       setPlayed: (i, v) => void actions.setPlayed(i, v),
       setFavorite: (i, v) => void actions.setFavorite(i, v),
       removeFromNextUp: (i) => void actions.removeFromNextUp(i),
